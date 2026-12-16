@@ -3884,6 +3884,22 @@
       [0.77637, 0.11035, 0.97241, 0.89648]
     ];
 
+    // 純水管 1×4 精靈圖（極矮／矮／中／高）預設裁切比例（供本機 file:// 模式使用）
+    const PIPE_NORM_BOXES = [
+      [0.064, 0.595, 0.186, 0.965],
+      [0.314, 0.405, 0.436, 0.965],
+      [0.564, 0.220, 0.686, 0.965],
+      [0.814, 0.035, 0.936, 0.965]
+    ];
+
+    function pickPipeFrameIndex(pipeH, totalFrames) {
+      if (totalFrames <= 1) return 0;
+      if (pipeH <= 88) return 0;
+      if (pipeH <= 104) return Math.min(1, totalFrames - 1);
+      if (pipeH <= 120) return Math.min(2, totalFrames - 1);
+      return Math.min(3, totalFrames - 1);
+    }
+
     /* ================================================================
        SECTION 4: 音樂與合成音效系統
        ================================================================ */
@@ -4457,8 +4473,11 @@
 
       tasks.push(async () => {
         const img = await loadImagePaths(['img/sheets/rob.png']);
-        if (img) spriteCache.pipe = analyzeSpriteSheet(img, 1);
-        updateProgress('載入綠色水管圖片...');
+        if (img) {
+          const is1x4 = (img.width / Math.max(1, img.height)) >= 2.2;
+          spriteCache.pipe = is1x4 ? analyzeAutoSplitSheet(img, PIPE_NORM_BOXES) : analyzeSpriteSheet(img, 1);
+        }
+        updateProgress('載入綠色水管 1×4 精靈圖...');
       });
 
       tasks.push(async () => {
@@ -7728,6 +7747,12 @@
       const aliveForPlants = getAlivePlayers();
       for (const pp of piranhaPlants) {
         if (pp.dead) continue;
+        const nearestP = getNearestAlivePlayer(pp.x);
+        if (nearestP) {
+          pp.facing = nearestP.x < pp.x ? -1 : 1;
+        } else if (!pp.facing) {
+          pp.facing = -1;
+        }
         pp.phase += dt * 2.1;
         const rawWave = Math.sin(pp.phase);
         const playerNearTop = aliveForPlants.some((pl) => Math.abs(pl.x - pp.x) < 62 && pl.y <= pp.baseY + 12);
@@ -9267,9 +9292,9 @@
       // 右側出口水管
       const ex = 1130;
       const topY = GROUND_Y - 108;
-      if (spriteCache.pipe && spriteCache.pipe.frames && spriteCache.pipe.frames[0]) {
+      if (spriteCache.pipe && spriteCache.pipe.frames && spriteCache.pipe.frames.length > 0) {
         const sp = spriteCache.pipe;
-        const fr = sp.frames[0];
+        const fr = sp.frames[pickPipeFrameIndex(108, sp.frames.length)] || sp.frames[0];
         ctx.save();
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
@@ -10511,7 +10536,7 @@
         const showEatFlower = !!(pp && !pp.dead && pp.rise > 0.05 && spriteCache.eatflower);
 
         if (showEatFlower) {
-          // 使用 img/sheets/eatflower.png 1×4 精靈圖（依探頭高度切換第 1~4 格，頂點交替咬合）
+          // 使用 img/sheets/eatflower.png 1×4 精靈圖（依探頭高度切換第 1~4 格，頂點依玩家方位向左／向右鏡像咬合）
           const ef = spriteCache.eatflower;
           let fIdx = 0;
           if (pp.rise < 0.30) fIdx = 0;
@@ -10521,13 +10546,16 @@
 
           const cellDrawH = Math.round((p.w * 1.06) / 0.453);
           const cellDrawW = Math.round(cellDrawH * (ef.cellW / Math.max(1, ef.cellH)));
-          const drawX = sx + p.w * 0.5 - cellDrawW * 0.5;
+          const pipeCenterX = sx + p.w * 0.5;
           const drawY = topY - Math.round(cellDrawH * 0.625);
           const efBottomY = drawY + cellDrawH;
+          const flipDir = pp.facing < 0 ? -1 : 1;
 
           ctx.save();
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = 'high';
+          ctx.translate(pipeCenterX, 0);
+          ctx.scale(flipDir, 1);
           // 若水管高於精靈圖內建管身，先無縫向下延伸同色管身至地面
           if (efBottomY < GROUND_Y + 2) {
             const stemSy = Math.floor(ef.cellH * 0.82);
@@ -10535,19 +10563,20 @@
             ctx.drawImage(
               ef.img,
               fIdx * ef.cellW, stemSy, ef.cellW, stemSh,
-              drawX, efBottomY - 6, cellDrawW, (GROUND_Y - (efBottomY - 6)) + 2
+              -cellDrawW * 0.5, efBottomY - 6, cellDrawW, (GROUND_Y - (efBottomY - 6)) + 2
             );
           }
           ctx.drawImage(
             ef.img,
             fIdx * ef.cellW, 0, ef.cellW, ef.cellH,
-            drawX, drawY, cellDrawW, cellDrawH
+            -cellDrawW * 0.5, drawY, cellDrawW, cellDrawH
           );
           ctx.restore();
-        } else if (spriteCache.pipe && spriteCache.pipe.frames && spriteCache.pipe.frames[0]) {
-          // 純水管（無食人花／食人花已消滅或縮回管內）：使用 img/sheets/rob.png
+        } else if (spriteCache.pipe && spriteCache.pipe.frames && spriteCache.pipe.frames.length > 0) {
+          // 純水管（無食人花／食人花已消滅或縮回管內）：依水管高度自動選取 img/sheets/rob.png 1×4 對應格
           const sp = spriteCache.pipe;
-          const fr = sp.frames[0];
+          const pIdx = pickPipeFrameIndex(p.h, sp.frames.length);
+          const fr = sp.frames[pIdx] || sp.frames[0];
           ctx.save();
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = 'high';
