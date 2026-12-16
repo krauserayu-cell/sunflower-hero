@@ -2951,6 +2951,8 @@
     const blockTextures = {};
     const spriteCache = {
       bg: null,
+      stage: null,
+      trees: null,
       coin: null,
       shell: null,
       clouds: [],
@@ -3109,7 +3111,7 @@
       });
     }
 
-    function loadImagePaths(paths, timeoutMs = 1500) {
+    function loadImagePaths(paths, timeoutMs = 15000) {
       return new Promise((resolve) => {
         let idx = 0;
         function tryNext() {
@@ -3258,7 +3260,7 @@
       } catch (e) {}
     }
 
-    function preloadAudioFile(paths, loop = false, timeoutMs = 1500) {
+    function preloadAudioFile(paths, loop = false, timeoutMs = 3000) {
       return new Promise((resolve) => {
         let idx = 0;
         function tryNext() {
@@ -3641,14 +3643,23 @@
         if (detailEl && label) detailEl.textContent = label;
       }
 
-      tasks.push(async () => {
-        const img = await loadImagePaths(['img/bg1.jpg', '/img/bg1.jpg', 'img/bg1.png', '/img/bg1.png']);
-        if (img) spriteCache.bg = img;
-        updateProgress('載入東勢國小校園背景...');
-      });
+      // 限制同時載入數量（避免在雲端硬碟 G: 或本機一次開啟百張大圖導致逾時漏圖）
+      async function runWithConcurrency(taskFns, limit = 6) {
+        let nextIdx = 0;
+        const workers = Array.from({ length: Math.min(limit, taskFns.length) }, async () => {
+          while (nextIdx < taskFns.length) {
+            const idx = nextIdx++;
+            try {
+              await taskFns[idx]();
+            } catch (e) {}
+          }
+        });
+        await Promise.all(workers);
+      }
 
+      // 1. 共同素材與雲朵（依專案路徑優先讀取 img/sheets/）
       tasks.push(async () => {
-        const img = await loadImagePaths(['img/sheets/coin.png', '/img/sheets/coin.png']);
+        const img = await loadImagePaths(['img/sheets/coin.png']);
         if (img) {
           const cols = (img.width / Math.max(1, img.height)) >= 2.2 ? 4 : 1;
           spriteCache.coin = analyzeSpriteSheet(img, cols);
@@ -3657,7 +3668,7 @@
       });
 
       tasks.push(async () => {
-        const img = await loadImagePaths(['img/sheets/small3.png', '/img/sheets/small3.png']);
+        const img = await loadImagePaths(['img/sheets/small3.png']);
         if (img) spriteCache.shell = analyzeSpriteSheet(img, 1);
         updateProgress('載入烏龜殼...');
       });
@@ -3665,10 +3676,8 @@
       ['cloud_1.png', 'cloud_2.png'].forEach((cname, cIdx) => {
         tasks.push(async () => {
           const img = await loadImagePaths([
-            `img/${cname}`,
-            `/img/${cname}`,
             `img/sheets/${cname}`,
-            `/img/sheets/${cname}`
+            `img/${cname}`
           ]);
           if (img) {
             const cols = (img.width / Math.max(1, img.height)) >= 2.2 ? 4 : 1;
@@ -3678,19 +3687,12 @@
         });
       });
 
+      // 2. 8 位向日葵英雄：大頭照、全身立繪與 6 種精靈圖（crouch 1×2，其餘 1×4）
       HEROES.forEach((h) => {
         tasks.push(async () => {
-          const av = await loadImagePaths([h.avatar, '/' + h.avatar]);
+          const av = await loadImagePaths([h.avatar]);
           if (av) spriteCache.avatars[h.key] = av;
-          const stand = await loadImagePaths([
-            h.fullBody,
-            '/' + h.fullBody,
-            `img/${h.key}_full.jpg`,
-            `img/${h.key}_stand.png`,
-            `img/sheets/${h.key}_stand.png`,
-            h.avatar,
-            '/' + h.avatar
-          ]);
+          const stand = await loadImagePaths([h.fullBody, h.avatar]);
           if (stand) {
             spriteCache.stands = spriteCache.stands || {};
             spriteCache.stands[h.key] = stand;
@@ -3701,11 +3703,7 @@
         });
         ['run', 'super', 'atkr', 'ko', 'crouch', 'swim'].forEach((action) => {
           tasks.push(async () => {
-            const paths = [`img/sheets/${h.key}_${action}.png`, `/img/sheets/${h.key}_${action}.png`];
-            if (action === 'super') {
-              paths.push(`img/sheets/${h.key}_supter.png`, `/img/sheets/${h.key}_supter.png`);
-            }
-            const img = await loadImagePaths(paths);
+            const img = await loadImagePaths([`img/sheets/${h.key}_${action}.png`]);
             const cols = action === 'crouch' ? 2 : 4;
             if (img) spriteCache[action][h.key] = analyzeSpriteSheet(img, cols);
             updateProgress(`準備 ${h.name} 動作圖...`);
@@ -3713,15 +3711,16 @@
         });
       });
 
+      // 3. 敵人精靈圖（依實際檔名對應：small1/2/4 無 KO 圖，大魔王 KO 檔名為 bigmonster1ko.png）
       const enemySheetEntries = [
-        { key: 'small1', runPaths: ['img/sheets/small1.png', '/img/sheets/small1.png'] },
-        { key: 'small2', runPaths: ['img/sheets/small2.png', '/img/sheets/small2.png'] },
-        { key: 'small4', runPaths: ['img/sheets/small4.png', '/img/sheets/small4.png'] },
-        { key: 'monster1', runPaths: ['img/sheets/monster1_run.png', '/img/sheets/monster1_run.png'] },
-        { key: 'monster2', runPaths: ['img/sheets/monster2_run.png', '/img/sheets/monster2_run.png'] },
-        { key: 'monster3', runPaths: ['img/sheets/monster3_run.png', '/img/sheets/monster3_run.png'] },
-        { key: 'monster4', runPaths: ['img/sheets/monster4_run.png', '/img/sheets/monster4_run.png'] },
-        { key: 'bigmonster1', runPaths: ['img/sheets/bigmonster1_run.png', '/img/sheets/bigmonster1_run.png'] }
+        { key: 'small1',      runPaths: ['img/sheets/small1.png'],       koPaths: null },
+        { key: 'small2',      runPaths: ['img/sheets/small2.png'],       koPaths: null },
+        { key: 'small4',      runPaths: ['img/sheets/small4.png'],       koPaths: null },
+        { key: 'monster1',    runPaths: ['img/sheets/monster1_run.png'], koPaths: ['img/sheets/monster1_ko.png'] },
+        { key: 'monster2',    runPaths: ['img/sheets/monster2_run.png'], koPaths: ['img/sheets/monster2_ko.png'] },
+        { key: 'monster3',    runPaths: ['img/sheets/monster3_run.png'], koPaths: ['img/sheets/monster3_ko.png'] },
+        { key: 'monster4',    runPaths: ['img/sheets/monster4_run.png'], koPaths: ['img/sheets/monster4_ko.png'] },
+        { key: 'bigmonster1', runPaths: ['img/sheets/bigmonster1_run.png'], koPaths: ['img/sheets/bigmonster1_ko.png'] }
       ];
 
       enemySheetEntries.forEach((item) => {
@@ -3730,84 +3729,104 @@
           if (img) spriteCache.run[item.key] = analyzeSpriteSheet(img, 4);
           updateProgress('載入敵人走路精靈圖...');
         });
-        tasks.push(async () => {
-          const koImg = await loadImagePaths([`img/sheets/${item.key}_ko.png`, `/img/sheets/${item.key}_ko.png`]);
-          if (koImg) spriteCache.ko[item.key] = analyzeSpriteSheet(koImg, 4);
-          updateProgress('載入敵人倒地精靈圖...');
-        });
+        if (item.koPaths) {
+          tasks.push(async () => {
+            const koImg = await loadImagePaths(item.koPaths);
+            if (koImg) spriteCache.ko[item.key] = analyzeSpriteSheet(koImg, 4);
+            updateProgress('載入敵人倒地精靈圖...');
+          });
+        }
       });
 
       tasks.push(async () => {
-        const a = await preloadAudioFile(['./mp3/menu.mp3', '/mp3/menu.mp3', 'mp3/menu.mp3'], true);
+        const bossSup = await loadImagePaths(['img/sheets/bigmonster1_super.png']);
+        if (bossSup) spriteCache.super.bigmonster1 = analyzeSpriteSheet(bossSup, 4);
+        updateProgress('準備大魔王魔鬼教頭...');
+      });
+
+      // 4. 學校司令台圖片（取代起點與終點城堡）、1×4 樹木精靈圖與選用背景圖
+      tasks.push(async () => {
+        const img = await loadImagePaths(['img/my_stage.png']);
+        if (img) spriteCache.stage = analyzeSpriteSheet(img, 1);
+        updateProgress('載入東勢國小司令台...');
+      });
+
+      tasks.push(async () => {
+        const img = await loadImagePaths(['img/sheets/prop_trees.png']);
+        if (img) spriteCache.trees = analyzeSpriteSheet(img, 4);
+        updateProgress('載入校園樹木 1×4 精靈圖...');
+      });
+
+      tasks.push(async () => {
+        const img = await loadImagePaths(['img/bg1.jpg'], 3000);
+        if (img) spriteCache.bg = img;
+        updateProgress('載入校園背景...');
+      });
+
+      // 5. 音樂與音效（單一相對路徑，避免重複 404）
+      tasks.push(async () => {
+        const a = await preloadAudioFile(['mp3/menu.mp3'], true);
         if (a) { menuAudio = a; menuLoaded = true; }
         updateProgress('載入選角介面音樂...');
       });
 
       tasks.push(async () => {
-        const a = await preloadAudioFile(['./mp3/select.mp3', '/mp3/select.mp3', 'mp3/select.mp3'], false);
+        const a = await preloadAudioFile(['mp3/select.mp3'], false);
         if (a) { selectAudio = a; selectLoaded = true; }
         updateProgress('載入選角確認音效...');
       });
 
       [1, 2, 3, 4].forEach((st) => {
         tasks.push(async () => {
-          const a = await preloadAudioFile([`./mp3/1-${st}.mp3`, `/mp3/1-${st}.mp3`, `mp3/1-${st}.mp3`], true);
+          const a = await preloadAudioFile([`mp3/1-${st}.mp3`], true);
           if (a) { stageBgmAudios[st] = a; }
           updateProgress(`載入 1-${st} 關卡背景音樂...`);
         });
       });
       tasks.push(async () => {
-        const a = await preloadAudioFile(['./mp3/2-1.mp3', '/mp3/2-1.mp3', 'mp3/2-1.mp3'], true);
+        const a = await preloadAudioFile(['mp3/2-1.mp3'], true);
         if (a) { stageBgmAudios[5] = a; }
         updateProgress('載入 2-1 關卡背景音樂...');
       });
       tasks.push(async () => {
-        const a = await preloadAudioFile(['./mp3/2-2.mp3', '/mp3/2-2.mp3', 'mp3/2-2.mp3'], true);
+        const a = await preloadAudioFile(['mp3/2-2.mp3'], true);
         if (a) { stageBgmAudios[6] = a; }
         updateProgress('載入 2-2 深海關卡背景音樂...');
       });
 
       tasks.push(async () => {
-        const a = await preloadAudioFile(['./mp3/bg.mp3', '/mp3/bg.mp3', 'mp3/bg.mp3'], true);
+        const a = await preloadAudioFile(['mp3/bg.mp3'], true);
         if (a) { bgmAudio = a; bgmLoaded = true; }
         updateProgress('載入備援背景音樂...');
       });
 
       tasks.push(async () => {
-        const a = await preloadAudioFile(['./mp3/gameover.mp3', '/mp3/gameover.mp3', 'mp3/gameover.mp3'], false);
+        const a = await preloadAudioFile(['mp3/gameover.mp3'], false);
         if (a) { gameoverAudio = a; gameoverLoaded = true; }
         updateProgress('載入結束音效...');
       });
 
       tasks.push(async () => {
-        const a = await preloadAudioFile(['./mp3/success.mp3', '/mp3/success.mp3', 'mp3/success.mp3'], false);
+        const a = await preloadAudioFile(['mp3/success.mp3'], false);
         if (a) { successAudio = a; successLoaded = true; }
         updateProgress('載入過關音樂...');
       });
 
       tasks.push(async () => {
-        const a = await preloadAudioFile(['./mp3/jump.mp3', '/mp3/jump.mp3', 'mp3/jump.mp3'], false);
+        const a = await preloadAudioFile(['mp3/jump.mp3'], false);
         if (a) { jumpAudio = a; jumpLoaded = true; }
         updateProgress('載入跳躍音效...');
       });
 
-      tasks.push(async () => {
-        const bossAv = await loadImagePaths(['img/bigmonster1.png', '/img/bigmonster1.png']);
-        if (bossAv) spriteCache.avatars.bigmonster1 = bossAv;
-        const bossSup = await loadImagePaths(['img/sheets/bigmonster1_super.png', '/img/sheets/bigmonster1_super.png']);
-        if (bossSup) spriteCache.super.bigmonster1 = analyzeSpriteSheet(bossSup, 4);
-        updateProgress('準備大魔王魔鬼教頭...');
-      });
-
       HEROES.forEach((h) => {
         tasks.push(async () => {
-          const a = await preloadAudioFile([`./mp3/ult_${h.key}.mp3`, `/mp3/ult_${h.key}.mp3`, `mp3/ult_${h.key}.mp3`], false, 1200);
+          const a = await preloadAudioFile([`mp3/ult_${h.key}.mp3`], false, 1800);
           if (a) heroUltAudios[h.key] = a;
           updateProgress(`載入 ${h.name} 大招語音...`);
         });
       });
 
-      await Promise.all(tasks.map((fn) => fn()));
+      await runWithConcurrency(tasks, 6);
 
       if (titleEl) titleEl.textContent = '向日葵班集結中 100%';
       if (fillEl) fillEl.style.width = '100%';
@@ -5020,12 +5039,14 @@
       } else if (castleEnding.phase === 'walk') {
         camX += (Math.min(LEVEL_WIDTH - VIEW_W, 8220) - camX) * Math.min(1, dt * 3.5);
         for (const p of players) {
-          p.x += 175 * dt;
+          p.vx = 175;
+          p.x += p.vx * dt;
           p.y = GROUND_Y;
-          p.runTime += dt * 9;
+          p.runTime += dt * 9.5;
           p.facing = 1;
         }
         if (players[0].x >= 8710) {
+          for (const p of players) p.vx = 0;
           castleEnding.phase = 'tribute';
           castleEnding.timer = 3.6;
           playSfx('win');
@@ -5720,6 +5741,7 @@
       flagAnim.timer = 0;
 
       initSkyCloudSeeds();
+      initPropTreeSeeds();
       buildLevel();
 
       // 套用老師後台魔王血量難度倍率
@@ -8289,10 +8311,14 @@
         }
       } else if (flagAnim.phase === 'walk') {
         for (const p of players) {
-          p.x += 170 * dt;
-          p.runTime += dt * 9;
+          p.vx = 170;
+          p.x += p.vx * dt;
+          p.runTime += dt * 9.5;
+          p.facing = 1;
         }
-        if (players[0].x >= CASTLE_X + 70) {
+        const walkTargetX = spriteCache.stage ? (CASTLE_X + 125) : (CASTLE_X + 70);
+        if (players[0].x >= walkTargetX) {
+          for (const p of players) p.vx = 0;
           flagAnim.phase = 'fireworks';
           flagAnim.timer = 2.4;
         }
@@ -8584,6 +8610,58 @@
       return true;
     }
 
+    function drawSchoolStage(drawX, targetH = 240) {
+      const st = spriteCache.stage;
+      if (!st || !st.frames || !st.frames[0]) return false;
+      const fr = st.frames[0];
+      // 本機 file:// 無法讀取像素裁切時，補償 my_stage.png 上下約 17%/16% 透明留白，確保底座緊貼地面
+      const drawH = fr.cropped ? targetH : Math.round(targetH / 0.67);
+      const drawW = drawH * (fr.sw / Math.max(1, fr.sh));
+      const drawY = fr.cropped
+        ? (GROUND_Y - drawH + 4)
+        : (GROUND_Y - Math.round(drawH * 0.84) + 4);
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(st.img, fr.sx, fr.sy, fr.sw, fr.sh, drawX, drawY, drawW, drawH);
+      ctx.restore();
+      return true;
+    }
+
+    // 隨機樹木外觀種子（使用 img/sheets/prop_trees.png 1×4 精靈圖）
+    let propTreeSeeds = [];
+    function initPropTreeSeeds() {
+      propTreeSeeds = [];
+      for (let i = 0; i < 32; i++) {
+        propTreeSeeds.push({
+          frameIdx: Math.floor(Math.random() * 4),
+          scale: 0.88 + Math.random() * 0.28,
+          flip: Math.random() < 0.5 ? -1 : 1
+        });
+      }
+    }
+    initPropTreeSeeds();
+
+    function drawPropTree(cx, baseY, seedIdx, targetH = 128, alpha = 1) {
+      const ts = spriteCache.trees;
+      if (!ts || !ts.frames || ts.frames.length === 0) return false;
+      if (!propTreeSeeds.length) initPropTreeSeeds();
+      const idx = ((seedIdx % propTreeSeeds.length) + propTreeSeeds.length) % propTreeSeeds.length;
+      const seed = propTreeSeeds[idx];
+      const fr = ts.frames[seed.frameIdx % ts.frames.length];
+      const drawH = Math.round(targetH * seed.scale);
+      const drawW = drawH * (fr.sw / Math.max(1, fr.sh));
+      ctx.save();
+      if (alpha < 1) ctx.globalAlpha = alpha;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.translate(cx, baseY + 4);
+      ctx.scale(seed.flip, 1);
+      ctx.drawImage(ts.img, fr.sx, fr.sy, fr.sw, fr.sh, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.restore();
+      return true;
+    }
+
     function drawBackground(nowSec = 0) {
       if (currentStage === 6) {
         if (inUnderwaterSection) {
@@ -8780,9 +8858,10 @@
           }
         }
 
-        // 起點左側經典小紅磚城堡（還原 1-3 起點畫面）
-        const startCastleX = 18 - camX;
-        if (startCastleX > -220 && startCastleX < VIEW_W + 100) {
+        // 起點左側東勢國小司令台（若無 my_stage.png 則退回小紅磚城堡）
+        const startCastleX = 12 - camX;
+        if (startCastleX > -420 && startCastleX < VIEW_W + 100) {
+          if (!drawSchoolStage(startCastleX, 205)) {
           ctx.save();
           ctx.fillStyle = '#c84c0c';
           ctx.strokeStyle = '#2a0a06';
@@ -8803,6 +8882,7 @@
           ctx.closePath();
           ctx.fill();
           ctx.restore();
+          }
         }
         return;
       }
@@ -8888,12 +8968,14 @@
             ctx.fillRect(bx + 68 + c * 64, 376 + r * 86, 40, 52);
           }
         }
-        ctx.fillStyle = '#78350f';
-        ctx.fillRect(bx + 482, 470, 26, 114);
-        ctx.fillStyle = '#16a34a';
-        ctx.beginPath();
-        ctx.arc(bx + 495, 444, 54, 0, Math.PI * 2);
-        ctx.fill();
+        if (!drawPropTree(bx + 495, GROUND_Y, i + 10, 152)) {
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(bx + 482, 470, 26, 114);
+          ctx.fillStyle = '#16a34a';
+          ctx.beginPath();
+          ctx.arc(bx + 495, 444, 54, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
 
@@ -9334,11 +9416,12 @@
         }
       }
 
-      // 第 5 關（2-1）：開場紅磚城堡、三連綠灌木與木柵欄、魔豆藤蔓
+      // 第 5 關（2-1）：開場東勢國小司令台、三連綠灌木與木柵欄、魔豆藤蔓
       if (currentStage === 5) {
         if (w2CastleDecor) {
           const csx = w2CastleDecor.x - camX;
-          if (csx + w2CastleDecor.w > -60 && csx < VIEW_W + 60) {
+          if (csx + 420 > -60 && csx < VIEW_W + 60) {
+            if (!drawSchoolStage(csx - 8, 225)) {
             ctx.save();
             ctx.fillStyle = '#c84c0c';
             ctx.strokeStyle = '#2a0a06';
@@ -9359,21 +9442,26 @@
             ctx.closePath();
             ctx.fill();
             ctx.restore();
+            }
           }
         }
-        for (const fx0 of [320, 1340, 2120, 3420, 4420, 5780, 7060]) {
+        [320, 1340, 2120, 3420, 4420, 5780, 7060].forEach((fx0, tIdx) => {
           const fsx = fx0 - camX;
-          if (fsx < -160 || fsx > VIEW_W + 160) continue;
+          if (fsx < -160 || fsx > VIEW_W + 160) return;
           ctx.save();
-          ctx.fillStyle = '#16a34a';
+          if (!drawPropTree(fsx + 42, GROUND_Y, tIdx, 126)) {
+            ctx.fillStyle = '#16a34a';
+            ctx.strokeStyle = '#052e16';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(fsx + 18, GROUND_Y - 12, 18, Math.PI, 0);
+            ctx.arc(fsx + 42, GROUND_Y - 18, 22, Math.PI, 0);
+            ctx.arc(fsx + 66, GROUND_Y - 12, 18, Math.PI, 0);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+          }
           ctx.strokeStyle = '#052e16';
           ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.arc(fsx + 18, GROUND_Y - 12, 18, Math.PI, 0);
-          ctx.arc(fsx + 42, GROUND_Y - 18, 22, Math.PI, 0);
-          ctx.arc(fsx + 66, GROUND_Y - 12, 18, Math.PI, 0);
-          ctx.closePath();
-          ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#facc15';
           ctx.fillRect(fsx + 96, GROUND_Y - 34, 8, 34);
           ctx.fillRect(fsx + 118, GROUND_Y - 34, 8, 34);
@@ -9383,7 +9471,7 @@
           ctx.strokeRect(fsx + 118, GROUND_Y - 34, 8, 34);
           ctx.strokeRect(fsx + 140, GROUND_Y - 34, 8, 34);
           ctx.restore();
-        }
+        });
         if (w2VineBlock) {
           const vx = w2VineBlock.x + w2VineBlock.w / 2 - camX;
           if (vx > -80 && vx < VIEW_W + 80) {
@@ -9746,27 +9834,39 @@
         ctx.strokeRect(fx + 5, fy, 92, 58);
       }
 
+      // 2-2 地表區點綴校園隨機樹木
+      if (currentStage === 6 && !inUnderwaterSection) {
+        [7560, 8380, 8860, 9120].forEach((tx0, tIdx) => {
+          const tsx = tx0 - camX;
+          if (tsx > -160 && tsx < VIEW_W + 160) {
+            drawPropTree(tsx, GROUND_Y, tIdx + 20, 128);
+          }
+        });
+      }
+
       const cx = CASTLE_X - camX;
-      if (currentStage !== 4 && cx > -240 && cx < VIEW_W + 240) {
-        ctx.fillStyle = '#b91c1c';
-        ctx.strokeStyle = '#2a0a06';
-        ctx.lineWidth = 4;
-        ctx.fillRect(cx, GROUND_Y - 210, 190, 210);
-        ctx.strokeRect(cx, GROUND_Y - 210, 190, 210);
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.arc(cx + 95, GROUND_Y - 70, 42, Math.PI, 0);
-        ctx.lineTo(cx + 137, GROUND_Y);
-        ctx.lineTo(cx + 53, GROUND_Y);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#fde047';
-        ctx.fillRect(cx + 18, GROUND_Y - 190, 154, 36);
-        ctx.strokeRect(cx + 18, GROUND_Y - 190, 154, 36);
-        ctx.fillStyle = '#2a0a06';
-        ctx.font = '900 20px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('🌻 東勢國小', cx + 95, GROUND_Y - 165);
+      if (currentStage !== 4 && cx > -440 && cx < VIEW_W + 240) {
+        if (!drawSchoolStage(cx - 25, 250)) {
+          ctx.fillStyle = '#b91c1c';
+          ctx.strokeStyle = '#2a0a06';
+          ctx.lineWidth = 4;
+          ctx.fillRect(cx, GROUND_Y - 210, 190, 210);
+          ctx.strokeRect(cx, GROUND_Y - 210, 190, 210);
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.arc(cx + 95, GROUND_Y - 70, 42, Math.PI, 0);
+          ctx.lineTo(cx + 137, GROUND_Y);
+          ctx.lineTo(cx + 53, GROUND_Y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#fde047';
+          ctx.fillRect(cx + 18, GROUND_Y - 190, 154, 36);
+          ctx.strokeRect(cx + 18, GROUND_Y - 190, 154, 36);
+          ctx.fillStyle = '#2a0a06';
+          ctx.font = '900 20px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🌻 東勢國小', cx + 95, GROUND_Y - 165);
+        }
       }
 
       ctx.imageSmoothingEnabled = true;
@@ -10112,7 +10212,8 @@
           usingCrouchSprite = true;
         } else if (spriteCache.run[hk]) {
           sheet = spriteCache.run[hk];
-          fIdx = Math.abs(p.vx) > 15 ? (Math.floor(p.runTime) % 4) : 0;
+          const isAutoWalking = (gameState === 'flag' && flagAnim.phase === 'walk') || (gameState === 'castleEnd' && castleEnding.phase === 'walk');
+          fIdx = (Math.abs(p.vx) > 15 || isAutoWalking) ? (Math.floor(p.runTime) % 4) : 0;
         }
 
         const standDims = getPlayerDims(p, true);
