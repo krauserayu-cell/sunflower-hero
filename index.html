@@ -6,6 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="向日葵英雄" />
   <title>奔跑吧！向日葵英雄：校園大冒險</title>
   <!-- 選用外部題庫（若專案資料夾有 questions.js 會自動優先讀取） -->
   <script src="questions.js" onerror="window.__noExternalQuestions = true;"></script>
@@ -15,6 +16,7 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
+      touch-action: manipulation;
     }
 
     html, body {
@@ -2146,20 +2148,54 @@
       }
     }
 
-    /* 手機橫向（如 iPhone / Android 橫放，高度 <= 520px）極致緊湊零重疊排版 */
+    /* 補齊主頁功能鈕與開始冒險鈕完整立體樣式 */
+    .btn-pink {
+      background: linear-gradient(180deg, #ec4899 0%, #db2777 100%);
+      color: #ffffff;
+      border: 2.5px solid #2a0a06;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #2a0a06;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.1s;
+    }
+    .btn-pink:active { transform: translateY(2px); box-shadow: 0 1px 0 #2a0a06; }
+
+    .btn-start {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #ea580c 100%);
+      color: #2a0a06;
+      border: 3px solid #2a0a06;
+      border-radius: 999px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #2a0a06, 0 0 16px rgba(250, 204, 21, 0.55);
+      transition: transform 0.1s;
+    }
+    .btn-start:active { transform: translateY(2px); box-shadow: 0 1px 0 #2a0a06; }
+
+    /* 手機橫向（如 iPhone / Android 橫放，含網址列有效高度僅 ~300~540px）極致完整零裁切排版 */
     @media (orientation: landscape) and (max-height: 540px) {
       .arena-stage {
-        gap: 6px;
+        gap: 4px;
         padding:
-          max(6px, env(safe-area-inset-top))
-          max(12px, env(safe-area-inset-right))
-          max(6px, env(safe-area-inset-bottom))
-          max(12px, env(safe-area-inset-left));
+          max(4px, env(safe-area-inset-top))
+          max(10px, env(safe-area-inset-right))
+          max(4px, env(safe-area-inset-bottom))
+          max(10px, env(safe-area-inset-left));
       }
 
       .arena-top-bar {
         flex-wrap: nowrap;
         gap: 6px;
+        align-items: center;
       }
 
       .arena-top-bar .school-tag {
@@ -2169,37 +2205,51 @@
       .arena-title-center {
         text-align: left;
         min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: nowrap;
+        overflow: hidden;
       }
 
       .arena-title-center h1 {
-        font-size: 17px;
-        letter-spacing: 0.5px;
+        font-size: 15px;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+        flex-shrink: 0;
       }
 
       .arena-sub-pills {
         justify-content: flex-start;
+        flex-wrap: nowrap;
         gap: 4px;
-        margin-top: 2px;
+        margin-top: 0;
+        overflow: hidden;
       }
 
       .arena-mini-chip {
         font-size: 10px;
-        padding: 1px 7px;
+        padding: 1px 6px;
+        white-space: nowrap;
       }
 
-      #quizBankStatus {
+      /* 矮螢幕僅保留最重要的關卡與題庫標籤，避免頂部換成兩行壓縮中間空間 */
+      #quizBankStatus,
+      .arena-sub-pills .arena-mini-chip:nth-child(3),
+      .arena-sub-pills .arena-mini-chip:nth-child(4) {
         display: none;
       }
 
       .btn-teacher-entry,
       #btnOpenRecStart,
       #btnFsStart {
-        padding: 4px 10px !important;
+        padding: 3px 9px !important;
         font-size: 11px !important;
         border-width: 2px !important;
+        white-space: nowrap;
       }
 
-      /* 取消 absolute，改為 flex: 1 自動撐滿中間區域，徹底杜絕上下重疊 */
+      /* 取消 absolute，改為 flex: 1 自動撐滿中間區域，徹底杜絕任何裁切與重疊 */
       .showcase-layer,
       .showcase-layer.mode-1p,
       .showcase-layer.mode-2p {
@@ -2207,16 +2257,16 @@
         inset: auto;
         flex: 1;
         min-height: 0;
-        padding: 0 4px;
-        gap: 10px;
+        padding: 0 2px;
+        gap: 8px;
       }
 
       .showcase-layer.mode-1p {
-        grid-template-columns: minmax(120px, 24vw) minmax(0, 1fr);
+        grid-template-columns: minmax(125px, 24vw) minmax(0, 1fr);
       }
 
       .showcase-layer.mode-2p {
-        grid-template-columns: minmax(90px, 17vw) minmax(0, 1fr) minmax(90px, 17vw);
+        grid-template-columns: minmax(86px, 16vw) minmax(0, 1fr) minmax(86px, 16vw);
       }
 
       .hero-portrait-slot {
@@ -2226,43 +2276,39 @@
       }
 
       .showcase-aura {
-        width: 140px;
-        height: 140px;
+        width: 145px;
+        height: 145px;
+      }
+
+      /* 隱藏立繪下方重複的名牌，把 100% 高度全留給主角全身圖，人物視覺放大約 1.4 倍！ */
+      .portrait-name-plate {
+        display: none;
       }
 
       .showcase-art-img {
-        max-height: 76%;
-      }
-
-      .portrait-name-plate {
-        margin-top: 2px;
-        padding: 2px 8px;
-        border-radius: 8px;
-      }
-
-      .portrait-name-plate .p-badge-line {
-        font-size: 9.5px;
-      }
-
-      .portrait-name-plate .p-big-name {
-        font-size: 15px;
+        max-height: 98%;
+        height: 96%;
       }
 
       .center-stats-stack {
         max-height: 100%;
+        height: 100%;
         overflow: hidden;
       }
 
       .showcase-layer.mode-1p .showcase-hud-panel,
       .showcase-hud-panel {
-        padding: 7px 11px;
+        padding: 6px 12px;
         border-width: 2px;
         border-radius: 12px;
+        justify-content: center;
+        gap: 4px;
+        overflow-y: auto;
       }
 
       .showcase-layer.mode-1p .panel-top-header,
       .panel-top-header {
-        margin-bottom: 3px;
+        margin-bottom: 2px;
         padding-bottom: 2px;
       }
 
@@ -2276,30 +2322,33 @@
         font-size: 11px;
       }
 
+      /* 4 條能力值改為 2×2 雙欄並排，瞬間省下一半垂直高度，所有數值＋大招 100% 完整顯示 */
       .stat-bars-list {
-        gap: 3px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3px 12px;
         margin-bottom: 4px;
       }
 
       .showcase-layer.mode-1p .s-bar-row,
       .s-bar-row {
         font-size: 11px;
-        gap: 6px;
+        gap: 5px;
       }
 
       .showcase-layer.mode-1p .s-bar-lbl,
       .s-bar-lbl {
-        width: 66px;
+        width: 62px;
       }
 
       .showcase-layer.mode-1p .s-bar-track,
       .s-bar-track {
-        height: 8px;
+        height: 7px;
       }
 
       .showcase-layer.mode-1p .s-bar-val,
       .s-bar-val {
-        width: 26px;
+        width: 22px;
         font-size: 10.5px;
       }
 
@@ -2330,54 +2379,54 @@
       .arena-bottom-dock {
         width: 100%;
         max-width: 100%;
-        padding: 6px 10px;
-        border-radius: 14px;
+        padding: 5px 8px;
+        border-radius: 12px;
         border-width: 2px;
       }
 
       .dock-controls-row {
-        margin-bottom: 5px;
-        gap: 6px;
+        margin-bottom: 4px;
+        gap: 5px;
       }
 
       .mode-btn {
-        padding: 3px 9px !important;
+        padding: 3px 8px !important;
         font-size: 11px !important;
         border-radius: 8px;
       }
 
       .pick-slot-btn {
-        padding: 3px 9px;
-        font-size: 11px;
+        padding: 2px 8px;
+        font-size: 10.5px;
       }
 
       #btnStartGame {
-        padding: 4px 16px !important;
-        font-size: 14px !important;
-        border-radius: 12px !important;
+        padding: 3px 16px !important;
+        font-size: 13.5px !important;
+        border-radius: 999px !important;
       }
 
       #heroGrid {
         grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
-        gap: 5px;
+        gap: 4px;
       }
 
       .hero-card {
-        padding: 3px 2px;
-        border-radius: 10px;
+        padding: 2px 2px;
+        border-radius: 9px;
         border-width: 2px;
-        gap: 2px;
+        gap: 1px;
       }
 
       .hero-avatar {
-        width: 34px;
-        height: 34px;
-        border-radius: 8px;
-        font-size: 18px;
+        width: 32px;
+        height: 32px;
+        border-radius: 7px;
+        font-size: 17px;
       }
 
       .hero-name {
-        font-size: 10px;
+        font-size: 9.5px;
       }
 
       /* 遊戲進行中 HUD 緊湊化 */
@@ -3262,6 +3311,11 @@
     async function toggleFullscreenLandscape() {
       const docEl = document.documentElement;
       const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const canNativeFs = !!(docEl.requestFullscreen || docEl.webkitRequestFullscreen);
+      if (!canNativeFs) {
+        alert('📱 iPhone 系統安全限制說明：\n\niPhone 的 Safari／Chrome 瀏覽器不允許網頁按鈕直接隱藏網址列。\n\n✨ 達成 100% 真全螢幕的方法：\n1. 點擊瀏覽器「分享 ⬆️」按鈕\n2. 選擇「加入主畫面」\n3. 之後從手機桌面的「向日葵英雄」圖示開啟，就會自動變成無網址列全螢幕 App！');
+        return;
+      }
       try {
         if (!isFs) {
           if (docEl.requestFullscreen) await docEl.requestFullscreen();
@@ -3275,7 +3329,7 @@
           else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
         }
       } catch (e) {
-        showToast('💡 iPhone Safari 請直接將手機橫放，或點分享→「加入主畫面」即可全螢幕遊玩！', 3400);
+        alert('📱 iPhone 瀏覽器不支援網頁直接全螢幕，請點「分享 ⬆️」→「加入主畫面」，從桌面開啟即可無網址列全螢幕遊玩！');
       }
       setTimeout(resizeCanvas, 200);
     }
@@ -3968,8 +4022,21 @@
       } catch (e) {}
     }
 
+    const IS_MOBILE_BROWSER = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
     function preloadAudioFile(paths, loop = false, timeoutMs = 3000) {
       return new Promise((resolve) => {
+        if (!paths || !paths.length) { resolve(null); return; }
+        // iOS / 手機瀏覽器在玩家點擊前會封鎖預載，canplaythrough 不會觸發；直接建立 Audio 實例待互動解鎖播放，並大幅加快手機載入速度
+        if (IS_MOBILE_BROWSER) {
+          const audio = new Audio();
+          audio.preload = 'metadata';
+          audio.loop = loop;
+          audio.setAttribute('playsinline', '');
+          audio.src = paths[0];
+          resolve(audio);
+          return;
+        }
         let idx = 0;
         function tryNext() {
           if (idx >= paths.length) { resolve(null); return; }
@@ -3978,7 +4045,8 @@
           audio.loop = loop;
           let settled = false;
           const timer = setTimeout(() => {
-            if (!settled) { settled = true; idx++; tryNext(); }
+            // 逾時但未發生載入錯誤時，仍保留該 Audio 實例，避免慢網速或省流量模式被誤判為無音效
+            if (!settled) { settled = true; resolve(audio); }
           }, timeoutMs);
           const onReady = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(audio); } };
           const onFail = () => { if (!settled) { settled = true; clearTimeout(timer); idx++; tryNext(); } };
@@ -4177,8 +4245,14 @@
 
     function unlockAudio() {
       ensureAudioCtx();
-      if (!isMuted && (gameState === 'menu' || (gameState === 'playing' && !(player && player.koPlaying)))) {
-        playBgm();
+      if (isMuted) return;
+      if (gameState === 'menu') {
+        playMenuMusic();
+      } else if (gameState === 'playing' && !(player && player.koPlaying)) {
+        const target = activeStageBgm || getStageBgmAudio(currentStage);
+        if (!target || target.paused) {
+          playBgm();
+        }
       }
     }
 
@@ -4845,13 +4919,13 @@
     // ★ 正常尺寸倍率常數：
     // 1) 調整 SCALE_SMALL = 1.20、SCALE_BIG = 1.42，讓變大後仍能順暢從磚塊底下走過（磚塊底約 y=454，地面 y=584，可用高度約 130px）
     // 2) 搭配腳底貼地補償（FOOT_GROUND_SINK），消除 1x4 去背精靈圖底部透明邊緣造成的「浮空感」
-    const SCALE_SMALL = 1.20;
-    const SCALE_BIG = 1.42;
-    const FOOT_GROUND_SINK = 14; // 視覺腳底往下貼緊草地與跑道（px in 1280x720）
+    const SCALE_SMALL = 1.40;
+    const SCALE_BIG = 1.60;
+    const FOOT_GROUND_SINK = 12; // 視覺腳底往下貼緊草地與跑道（px in 1280x720）
 
     function getPlayerDims(p = player, ignoreCrouch = false) {
-      if (!p) return { w: 46, h: 78 };
-      const giantMult = p.spTimer > 0 ? 1.65 : 1;
+      if (!p) return { w: 53, h: 95 };
+      const giantMult = p.spTimer > 0 ? 1.55 : 1;
       const sc = p.visualScale * giantMult;
       const baseW = Math.round(38 * sc);
       const baseH = Math.round(68 * sc);
@@ -7898,7 +7972,7 @@
 
         for (const s of solids) {
           // 磚塊下方走過寬容：若玩家頭頂只比磚塊底緣高出不到 12px 且正在走過，允許順暢通過不卡側邊
-          const isBrickUnderpass = (s.type === 'brick' || s.type === 'qblock' || s.type === 'hiddenCoin') && ((p.y - dims.h) >= s.y + s.h - 12);
+          const isBrickUnderpass = (s.type === 'brick' || s.type === 'qblock' || s.type === 'hiddenCoin') && ((p.y - dims.h) >= s.y + s.h - 16);
           if (!isBrickUnderpass && p.y > s.y + 10 && (p.y - dims.h) < s.y + s.h - 10) {
             if (p.x + dims.w * 0.45 > s.x && p.x - dims.w * 0.45 < s.x + s.w) {
               if (prevX <= s.x) p.x = s.x - dims.w * 0.45;
@@ -11083,7 +11157,7 @@
         if (usingSwimSprite && sheet && sheet.frames[fIdx]) {
           const fr = sheet.frames[fIdx];
           const aspect = fr.sw / Math.max(1, fr.sh);
-          const drawH = aspect > 1.15 ? (standDims.h * 0.72) : (standDims.h * 1.05);
+          const drawH = aspect > 1.15 ? (standDims.h * 0.84) : (standDims.h * 1.18);
           const drawW = drawH * aspect;
           const swimTilt = Math.max(-0.28, Math.min(0.28, p.vy * 0.00075));
           ctx.translate(0, -standDims.h * 0.48);
@@ -11093,7 +11167,7 @@
         } else if (sheet && sheet.frames[fIdx]) {
           ctx.scale(scaleX, scaleY);
           const fr = sheet.frames[fIdx];
-          const drawH = usingCrouchSprite ? (standDims.h * 0.88) : (standDims.h * 1.12);
+          const drawH = usingCrouchSprite ? (standDims.h * 0.98) : (standDims.h * 1.28);
           const drawW = drawH * (fr.sw / fr.sh);
           ctx.drawImage(sheet.img, fr.sx, fr.sy, fr.sw, fr.sh, -drawW / 2, -drawH, drawW, drawH);
         } else {
@@ -11686,6 +11760,30 @@
     function bindEvents() {
       document.getElementById('loadingOverlay').addEventListener('pointerdown', unlockAudio);
 
+      // 手機防連點縮放與雙指縮放（解決 iOS 連按兩次跳躍導致畫面放大偏移）
+      let lastTouchEndTime = 0;
+      document.addEventListener('touchend', (e) => {
+        const tag = e.target && e.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        const now = Date.now();
+        if (now - lastTouchEndTime <= 350) {
+          e.preventDefault();
+        }
+        lastTouchEndTime = now;
+      }, { passive: false });
+
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
+        document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+      });
+      document.addEventListener('dblclick', (e) => {
+        const tag = e.target && e.target.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') e.preventDefault();
+      }, { passive: false });
+
+      // 手機全域互動解鎖背景音樂（任一次點擊或觸控都會喚醒被 iOS 暫停的 BGM）
+      window.addEventListener('touchstart', unlockAudio, { passive: true });
+      window.addEventListener('pointerdown', unlockAudio, { passive: true });
+
       document.getElementById('btnMode1P').addEventListener('click', () => {
         gameMode = 1;
         activePickSlot = 0;
@@ -11917,12 +12015,20 @@
       function bindActionBtn(id, fn, onUp = null) {
         const el = document.getElementById(id);
         if (!el) return;
+        el.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+        }, { passive: false });
+        el.addEventListener('touchend', (e) => {
+          e.preventDefault();
+        }, { passive: false });
         el.addEventListener('pointerdown', (e) => {
           e.preventDefault();
+          unlockAudio();
           el.classList.add('active');
           fn();
         });
-        const endFn = () => {
+        const endFn = (e) => {
+          if (e && e.cancelable) e.preventDefault();
           el.classList.remove('active');
           if (onUp) onUp();
         };
