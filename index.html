@@ -2953,6 +2953,7 @@
       bg: null,
       stage: null,
       trees: null,
+      hills: null,
       coin: null,
       shell: null,
       clouds: [],
@@ -3191,6 +3192,83 @@
       }
       return { img, frames };
     }
+
+    // 針對非等寬排列的 1×4 去背精靈圖（如樹木、山坡）自動偵測獨立物件邊界，避免切到隔壁圖案
+    function analyzeAutoSplitSheet(img, fallbackNormBoxes) {
+      const w = img.width;
+      const h = img.height;
+      let frames = [];
+      try {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(img, 0, 0);
+        const data = g.getImageData(0, 0, w, h).data;
+        const colHas = new Uint8Array(w);
+        for (let x = 0; x < w; x++) {
+          for (let y = 0; y < h; y++) {
+            if (data[(y * w + x) * 4 + 3] > 15) { colHas[x] = 1; break; }
+          }
+        }
+        const segs = [];
+        let inSeg = false, sX = 0;
+        for (let x = 0; x < w; x++) {
+          if (colHas[x] && !inSeg) { inSeg = true; sX = x; }
+          else if (!colHas[x] && inSeg) { inSeg = false; if (x - sX >= 4) segs.push([sX, x - 1]); }
+        }
+        if (inSeg && w - sX >= 4) segs.push([sX, w - 1]);
+
+        if (segs.length === fallbackNormBoxes.length) {
+          for (const [x0, x1] of segs) {
+            let minY = h, maxY = -1;
+            for (let y = 0; y < h; y++) {
+              const rowOff = y * w;
+              for (let x = x0; x <= x1; x++) {
+                if (data[(rowOff + x) * 4 + 3] > 15) {
+                  if (y < minY) minY = y;
+                  if (y > maxY) maxY = y;
+                  break;
+                }
+              }
+            }
+            if (maxY >= minY) {
+              const sw = x1 - x0 + 1;
+              const sh = maxY - minY + 1;
+              frames.push({ sx: x0, sy: minY, sw, sh, coreH: sh, coreBottom: sh, cropped: true });
+            }
+          }
+        }
+      } catch (e) {
+        frames = [];
+      }
+
+      if (frames.length !== fallbackNormBoxes.length) {
+        frames = fallbackNormBoxes.map(([nx0, ny0, nx1, ny1]) => {
+          const sx = Math.floor(nx0 * w);
+          const sy = Math.floor(ny0 * h);
+          const sw = Math.max(1, Math.ceil(nx1 * w) - sx);
+          const sh = Math.max(1, Math.ceil(ny1 * h) - sy);
+          return { sx, sy, sw, sh, coreH: sh, coreBottom: sh, cropped: true };
+        });
+      }
+      const maxFrameH = Math.max(1, ...frames.map((f) => f.sh));
+      return { img, frames, maxFrameH };
+    }
+
+    const TREE_NORM_BOXES = [
+      [0.00270, 0.00889, 0.26991, 0.87556],
+      [0.27530, 0.00889, 0.48178, 0.99111],
+      [0.48718, 0.00889, 0.72065, 0.91111],
+      [0.72605, 0.00889, 0.99730, 0.83111]
+    ];
+
+    const HILL_NORM_BOXES = [
+      [0.02759, 0.16602, 0.16553, 0.89648],
+      [0.19873, 0.49805, 0.48560, 0.89648],
+      [0.52637, 0.29590, 0.72339, 0.89648],
+      [0.77637, 0.11035, 0.97241, 0.89648]
+    ];
 
     /* ================================================================
        SECTION 4: 音樂與合成音效系統
@@ -3753,8 +3831,14 @@
 
       tasks.push(async () => {
         const img = await loadImagePaths(['img/sheets/prop_trees.png']);
-        if (img) spriteCache.trees = analyzeSpriteSheet(img, 4);
+        if (img) spriteCache.trees = analyzeAutoSplitSheet(img, TREE_NORM_BOXES);
         updateProgress('載入校園樹木 1×4 精靈圖...');
+      });
+
+      tasks.push(async () => {
+        const img = await loadImagePaths(['img/sheets/mom.png']);
+        if (img) spriteCache.hills = analyzeAutoSplitSheet(img, HILL_NORM_BOXES);
+        updateProgress('載入背景山坡 1×4 精靈圖...');
       });
 
       tasks.push(async () => {
@@ -5742,6 +5826,7 @@
 
       initSkyCloudSeeds();
       initPropTreeSeeds();
+      initPropHillSeeds();
       buildLevel();
 
       // 套用老師後台魔王血量難度倍率
@@ -8662,6 +8747,41 @@
       return true;
     }
 
+    // 隨機背景山坡外觀種子（使用 img/sheets/mom.png 1×4 精靈去背圖）
+    let propHillSeeds = [];
+    function initPropHillSeeds() {
+      propHillSeeds = [];
+      for (let i = 0; i < 32; i++) {
+        propHillSeeds.push({
+          frameIdx: Math.floor(Math.random() * 4),
+          scale: 0.88 + Math.random() * 0.26,
+          flip: Math.random() < 0.5 ? -1 : 1
+        });
+      }
+    }
+    initPropHillSeeds();
+
+    function drawPropHill(cx, baseY, seedIdx, maxH = 225, alpha = 1) {
+      const hs = spriteCache.hills;
+      if (!hs || !hs.frames || hs.frames.length === 0) return false;
+      if (!propHillSeeds.length) initPropHillSeeds();
+      const idx = ((seedIdx % propHillSeeds.length) + propHillSeeds.length) % propHillSeeds.length;
+      const seed = propHillSeeds[idx];
+      const fr = hs.frames[seed.frameIdx % hs.frames.length];
+      const relH = fr.sh / Math.max(1, hs.maxFrameH || fr.sh);
+      const drawH = Math.round(maxH * relH * seed.scale);
+      const drawW = drawH * (fr.sw / Math.max(1, fr.sh));
+      ctx.save();
+      if (alpha < 1) ctx.globalAlpha = alpha;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.translate(cx, baseY + 3);
+      ctx.scale(seed.flip, 1);
+      ctx.drawImage(hs.img, fr.sx, fr.sy, fr.sw, fr.sh, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.restore();
+      return true;
+    }
+
     function drawBackground(nowSec = 0) {
       if (currentStage === 6) {
         if (inUnderwaterSection) {
@@ -8734,22 +8854,24 @@
             ctx.restore();
           }
         }
-        const hillSpan = 560;
+        const hillSpan = 480;
         const firstHill = Math.floor((camX * 0.35) / hillSpan);
-        for (let i = firstHill - 1; i <= firstHill + 3; i++) {
+        for (let i = firstHill - 1; i <= firstHill + 4; i++) {
           const hx = i * hillSpan - camX * 0.35;
-          const bigH = (i % 2 === 0) ? 168 : 112;
-          const bigW = (i % 2 === 0) ? 240 : 170;
-          ctx.save();
-          ctx.fillStyle = '#00a800';
-          ctx.strokeStyle = '#052e16';
-          ctx.lineWidth = 3.5;
-          ctx.beginPath();
-          ctx.moveTo(hx, GROUND_Y);
-          ctx.quadraticCurveTo(hx + bigW * 0.5, GROUND_Y - bigH * 1.65, hx + bigW, GROUND_Y);
-          ctx.closePath();
-          ctx.fill(); ctx.stroke();
-          ctx.restore();
+          if (!drawPropHill(hx + 120, GROUND_Y, i + 100, 220)) {
+            const bigH = (i % 2 === 0) ? 168 : 112;
+            const bigW = (i % 2 === 0) ? 240 : 170;
+            ctx.save();
+            ctx.fillStyle = '#00a800';
+            ctx.strokeStyle = '#052e16';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(hx, GROUND_Y);
+            ctx.quadraticCurveTo(hx + bigW * 0.5, GROUND_Y - bigH * 1.65, hx + bigW, GROUND_Y);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
         }
         return;
       }
@@ -8777,27 +8899,29 @@
           }
         }
 
-        const hillSpan = 560;
+        const hillSpan = 480;
         const firstHill = Math.floor((camX * 0.35) / hillSpan);
-        for (let i = firstHill - 1; i <= firstHill + 3; i++) {
+        for (let i = firstHill - 1; i <= firstHill + 4; i++) {
           const hx = i * hillSpan - camX * 0.35;
-          const bigH = (i % 2 === 0) ? 168 : 112;
-          const bigW = (i % 2 === 0) ? 240 : 170;
-          ctx.save();
-          ctx.fillStyle = '#00a800';
-          ctx.strokeStyle = '#052e16';
-          ctx.lineWidth = 3.5;
-          ctx.beginPath();
-          ctx.moveTo(hx, GROUND_Y);
-          ctx.quadraticCurveTo(hx + bigW * 0.5, GROUND_Y - bigH * 1.65, hx + bigW, GROUND_Y);
-          ctx.closePath();
-          ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#005800';
-          ctx.beginPath();
-          ctx.ellipse(hx + bigW * 0.42, GROUND_Y - bigH * 0.55, 8, 12, 0.2, 0, Math.PI * 2);
-          ctx.ellipse(hx + bigW * 0.58, GROUND_Y - bigH * 0.35, 8, 12, -0.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+          if (!drawPropHill(hx + 120, GROUND_Y, i + 100, 225)) {
+            const bigH = (i % 2 === 0) ? 168 : 112;
+            const bigW = (i % 2 === 0) ? 240 : 170;
+            ctx.save();
+            ctx.fillStyle = '#00a800';
+            ctx.strokeStyle = '#052e16';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(hx, GROUND_Y);
+            ctx.quadraticCurveTo(hx + bigW * 0.5, GROUND_Y - bigH * 1.65, hx + bigW, GROUND_Y);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#005800';
+            ctx.beginPath();
+            ctx.ellipse(hx + bigW * 0.42, GROUND_Y - bigH * 0.55, 8, 12, 0.2, 0, Math.PI * 2);
+            ctx.ellipse(hx + bigW * 0.58, GROUND_Y - bigH * 0.35, 8, 12, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
         }
         return;
       }
