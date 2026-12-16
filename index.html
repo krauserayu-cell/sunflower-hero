@@ -3019,6 +3019,7 @@
           </select>
           <select class="t-select" id="selAssetAction">
             <option value="super">大招特寫 (1×4)</option>
+            <option value="stand">原地站姿呼吸 (1×4)</option>
             <option value="run">跑步動作 (1×4)</option>
             <option value="atkr">攻擊動作 (1×4)</option>
             <option value="ko">倒地動作 (1×4)</option>
@@ -3564,10 +3565,13 @@
       stage: null,
       trees: null,
       hills: null,
+      pipe: null,
+      eatflower: null,
       coin: null,
       shell: null,
       clouds: [],
       avatars: {},
+      stand: {},
       run: {},
       super: {},
       atkr: {},
@@ -4389,7 +4393,7 @@
           }
           updateProgress(`集結 ${h.name} 立繪與頭像...`);
         });
-        ['run', 'super', 'atkr', 'ko', 'crouch', 'swim'].forEach((action) => {
+        ['stand', 'run', 'super', 'atkr', 'ko', 'crouch', 'swim'].forEach((action) => {
           tasks.push(async () => {
             const img = await loadImagePaths([`img/sheets/${h.key}_${action}.png`]);
             const cols = action === 'crouch' ? 2 : 4;
@@ -4449,6 +4453,25 @@
         const img = await loadImagePaths(['img/sheets/mom.png']);
         if (img) spriteCache.hills = analyzeAutoSplitSheet(img, HILL_NORM_BOXES);
         updateProgress('載入背景山坡 1×4 精靈圖...');
+      });
+
+      tasks.push(async () => {
+        const img = await loadImagePaths(['img/sheets/rob.png']);
+        if (img) spriteCache.pipe = analyzeSpriteSheet(img, 1);
+        updateProgress('載入綠色水管圖片...');
+      });
+
+      tasks.push(async () => {
+        const img = await loadImagePaths(['img/sheets/eatflower.png']);
+        if (img) {
+          spriteCache.eatflower = {
+            img,
+            cellW: Math.floor(img.width / 4),
+            cellH: img.height,
+            cols: 4
+          };
+        }
+        updateProgress('載入水管食人花 1×4 精靈圖...');
       });
 
       tasks.push(async () => {
@@ -9244,13 +9267,23 @@
       // 右側出口水管
       const ex = 1130;
       const topY = GROUND_Y - 108;
-      ctx.fillStyle = '#22c55e';
-      ctx.strokeStyle = '#052e16';
-      ctx.lineWidth = 3.5;
-      ctx.fillRect(ex + 6, topY + 26, 68, 82);
-      ctx.strokeRect(ex + 6, topY + 26, 68, 82);
-      ctx.fillRect(ex, topY, 80, 28);
-      ctx.strokeRect(ex, topY, 80, 28);
+      if (spriteCache.pipe && spriteCache.pipe.frames && spriteCache.pipe.frames[0]) {
+        const sp = spriteCache.pipe;
+        const fr = sp.frames[0];
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(sp.img, fr.sx, fr.sy, fr.sw, fr.sh, ex, topY, 80, 110);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#22c55e';
+        ctx.strokeStyle = '#052e16';
+        ctx.lineWidth = 3.5;
+        ctx.fillRect(ex + 6, topY + 26, 68, 82);
+        ctx.strokeRect(ex + 6, topY + 26, 68, 82);
+        ctx.fillRect(ex, topY, 80, 28);
+        ctx.strokeRect(ex, topY, 80, 28);
+      }
       ctx.fillStyle = '#fde047';
       ctx.font = '900 18px "Microsoft JhengHei", sans-serif';
       ctx.textAlign = 'center';
@@ -10418,34 +10451,36 @@
         ctx.restore();
       }
 
-      // 第2關水管食人花（畫在水管本體後方，產生從管口探頭效果）
-      for (const pp of piranhaPlants) {
-        if (pp.dead || pp.rise <= 0.02) continue;
-        const sx = pp.x - camX;
-        if (sx < -60 || sx > VIEW_W + 60) continue;
-        const topY = pp.baseY - pp.h * pp.rise;
-        ctx.save();
-        ctx.fillStyle = '#22c55e';
-        ctx.fillRect(sx - 6, topY + 24, 12, pp.baseY - topY);
-        ctx.fillStyle = '#ef4444';
-        ctx.strokeStyle = '#2a0a06';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(sx, topY + 18, 19, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(sx - 7, topY + 13, 3.5, 0, Math.PI * 2);
-        ctx.arc(sx + 8, topY + 15, 3.5, 0, Math.PI * 2);
-        ctx.fill();
-        const bite = Math.abs(Math.sin(nowSec * 14)) * 0.35;
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.moveTo(sx, topY + 18);
-        ctx.arc(sx, topY + 18, 18, -Math.PI * (0.5 + bite), -Math.PI * (0.5 - bite));
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+      // 第2關／第5關水管食人花（若未載入 eatflower.png 則使用程式備援繪製）
+      if (!spriteCache.eatflower) {
+        for (const pp of piranhaPlants) {
+          if (pp.dead || pp.rise <= 0.02) continue;
+          const sx = pp.x - camX;
+          if (sx < -60 || sx > VIEW_W + 60) continue;
+          const topY = pp.baseY - pp.h * pp.rise;
+          ctx.save();
+          ctx.fillStyle = '#22c55e';
+          ctx.fillRect(sx - 6, topY + 24, 12, pp.baseY - topY);
+          ctx.fillStyle = '#ef4444';
+          ctx.strokeStyle = '#2a0a06';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(sx, topY + 18, 19, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(sx - 7, topY + 13, 3.5, 0, Math.PI * 2);
+          ctx.arc(sx + 8, topY + 15, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          const bite = Math.abs(Math.sin(nowSec * 14)) * 0.35;
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.moveTo(sx, topY + 18);
+          ctx.arc(sx, topY + 18, 18, -Math.PI * (0.5 + bite), -Math.PI * (0.5 - bite));
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
       }
 
       // 第2關地下出口橫向水管
@@ -10470,22 +10505,70 @@
 
       for (const p of pipes) {
         const sx = p.x - camX;
-        if (sx + p.w < -60 || sx > VIEW_W + 60) continue;
+        if (sx + p.w < -100 || sx > VIEW_W + 100) continue;
         const topY = GROUND_Y - p.h;
-        const gBody = ctx.createLinearGradient(sx, 0, sx + p.w, 0);
-        gBody.addColorStop(0, '#15803d');
-        gBody.addColorStop(0.3, '#4ade80');
-        gBody.addColorStop(0.65, '#16a34a');
-        gBody.addColorStop(1, '#14532d');
+        const pp = p.hasPlant ? piranhaPlants.find((item) => item.pipe === p) : null;
+        const showEatFlower = !!(pp && !pp.dead && pp.rise > 0.05 && spriteCache.eatflower);
 
-        ctx.fillStyle = gBody;
-        ctx.strokeStyle = '#052e16';
-        ctx.lineWidth = 3.5;
-        ctx.fillRect(sx + 6, topY + 26, p.w - 12, p.h - 26);
-        ctx.strokeRect(sx + 6, topY + 26, p.w - 12, p.h - 26);
+        if (showEatFlower) {
+          // 使用 img/sheets/eatflower.png 1×4 精靈圖（依探頭高度切換第 1~4 格，頂點交替咬合）
+          const ef = spriteCache.eatflower;
+          let fIdx = 0;
+          if (pp.rise < 0.30) fIdx = 0;
+          else if (pp.rise < 0.60) fIdx = 1;
+          else if (pp.rise < 0.85) fIdx = 2;
+          else fIdx = (Math.floor(nowSec * 6) % 2 === 0) ? 3 : 2;
 
-        ctx.fillRect(sx, topY, p.w, 28);
-        ctx.strokeRect(sx, topY, p.w, 28);
+          const cellDrawH = Math.round((p.w * 1.06) / 0.453);
+          const cellDrawW = Math.round(cellDrawH * (ef.cellW / Math.max(1, ef.cellH)));
+          const drawX = sx + p.w * 0.5 - cellDrawW * 0.5;
+          const drawY = topY - Math.round(cellDrawH * 0.625);
+          const efBottomY = drawY + cellDrawH;
+
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          // 若水管高於精靈圖內建管身，先無縫向下延伸同色管身至地面
+          if (efBottomY < GROUND_Y + 2) {
+            const stemSy = Math.floor(ef.cellH * 0.82);
+            const stemSh = Math.max(4, ef.cellH - stemSy);
+            ctx.drawImage(
+              ef.img,
+              fIdx * ef.cellW, stemSy, ef.cellW, stemSh,
+              drawX, efBottomY - 6, cellDrawW, (GROUND_Y - (efBottomY - 6)) + 2
+            );
+          }
+          ctx.drawImage(
+            ef.img,
+            fIdx * ef.cellW, 0, ef.cellW, ef.cellH,
+            drawX, drawY, cellDrawW, cellDrawH
+          );
+          ctx.restore();
+        } else if (spriteCache.pipe && spriteCache.pipe.frames && spriteCache.pipe.frames[0]) {
+          // 純水管（無食人花／食人花已消滅或縮回管內）：使用 img/sheets/rob.png
+          const sp = spriteCache.pipe;
+          const fr = sp.frames[0];
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(sp.img, fr.sx, fr.sy, fr.sw, fr.sh, sx, topY, p.w, p.h + 2);
+          ctx.restore();
+        } else {
+          const gBody = ctx.createLinearGradient(sx, 0, sx + p.w, 0);
+          gBody.addColorStop(0, '#15803d');
+          gBody.addColorStop(0.3, '#4ade80');
+          gBody.addColorStop(0.65, '#16a34a');
+          gBody.addColorStop(1, '#14532d');
+
+          ctx.fillStyle = gBody;
+          ctx.strokeStyle = '#052e16';
+          ctx.lineWidth = 3.5;
+          ctx.fillRect(sx + 6, topY + 26, p.w - 12, p.h - 26);
+          ctx.strokeRect(sx + 6, topY + 26, p.w - 12, p.h - 26);
+
+          ctx.fillRect(sx, topY, p.w, 28);
+          ctx.strokeRect(sx, topY, p.w, 28);
+        }
 
         if (p.secret && !p.entered) {
           const bob = Math.sin(nowSec * 6) * 5;
@@ -10944,17 +11027,26 @@
           sheet = spriteCache.crouch[hk];
           fIdx = Math.floor(p.crouchAnimTime || 0) % Math.max(1, sheet.frames.length);
           usingCrouchSprite = true;
-        } else if (spriteCache.run[hk]) {
-          sheet = spriteCache.run[hk];
+        } else {
           const isAutoWalking = (gameState === 'flag' && flagAnim.phase === 'walk') || (gameState === 'castleEnd' && castleEnding.phase === 'walk');
-          fIdx = (Math.abs(p.vx) > 15 || isAutoWalking) ? (Math.floor(p.runTime) % 4) : 0;
+          const isMoving = Math.abs(p.vx) > 15 || isAutoWalking;
+          if (!isMoving && p.onGround && !p.crouching && spriteCache.stand[hk]) {
+            sheet = spriteCache.stand[hk];
+            fIdx = Math.floor(nowSec * 5.2) % Math.max(1, sheet.frames.length);
+          } else if (spriteCache.run[hk]) {
+            sheet = spriteCache.run[hk];
+            fIdx = isMoving ? (Math.floor(p.runTime) % 4) : 0;
+          } else if (spriteCache.stand[hk]) {
+            sheet = spriteCache.stand[hk];
+            fIdx = Math.floor(nowSec * 5.2) % Math.max(1, sheet.frames.length);
+          }
         }
 
         const standDims = getPlayerDims(p, true);
         const cLerp = (usingCrouchSprite || usingSwimSprite) ? 0 : (p.crouchLerp || 0);
         const scaleX = p.facing * (1 + cLerp * 0.22);
         const scaleY = 1 - cLerp * 0.46;
-        if (p.crouching && sheet === spriteCache.run[hk]) {
+        if (p.crouching && (sheet === spriteCache.run[hk] || sheet === spriteCache.stand[hk])) {
           fIdx = 0;
         }
 
