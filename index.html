@@ -10,6 +10,9 @@
   <title>奔跑吧！向日葵英雄：校園大冒險</title>
   <!-- 選用外部題庫（若專案資料夾有 questions.js 會自動優先讀取） -->
   <script src="questions.js" onerror="window.__noExternalQuestions = true;"></script>
+  <!-- Firebase Realtime Database SDK (連線組隊核心) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -4463,6 +4466,282 @@
       flex-wrap: wrap;
     }
 
+
+    /* ================================================================
+       第一階段：4 人連線組隊大廳（Firebase Realtime Database 待機室）
+       ================================================================ */
+    .lobby-tool-btn.tool-coop {
+      background: linear-gradient(180deg, #06b6d4 0%, #0284c7 100%);
+      border-color: rgba(186, 230, 253, 0.75);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.45);
+    }
+
+    #coopLobbyModal {
+      position: fixed;
+      inset: 0;
+      z-index: 96;
+      background: rgba(7, 13, 29, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .coop-lobby-card {
+      width: min(920px, 97vw);
+      max-height: 94dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      border: 4px solid #38bdf8;
+      border-radius: 26px;
+      padding: 18px 22px;
+      color: #f8fafc;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .coop-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .coop-header h2 {
+      margin: 0;
+      font-size: clamp(18px, 2.5vw, 24px);
+      color: #7dd3fc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .coop-conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid #334155;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    .coop-entry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .coop-entry-grid { grid-template-columns: 1fr; }
+    }
+
+    .coop-action-box {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
+      border: 2.5px solid #475569;
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .coop-action-box.host-box { border-color: rgba(250, 204, 21, 0.65); }
+    .coop-action-box.join-box { border-color: rgba(56, 189, 248, 0.65); }
+
+    .coop-code-input {
+      width: 100%;
+      max-width: 240px;
+      height: 54px;
+      background: #090d16;
+      border: 3px solid #38bdf8;
+      border-radius: 14px;
+      text-align: center;
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 10px;
+      color: #fde047;
+      font-family: inherit;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .coop-code-input::placeholder {
+      font-size: 14px;
+      letter-spacing: 1px;
+      color: #64748b;
+    }
+
+    .coop-room-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid #facc15;
+      border-radius: 16px;
+      padding: 10px 16px;
+    }
+
+    .coop-room-code-big {
+      font-size: clamp(24px, 3.6vw, 34px);
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: #fde047;
+      text-shadow: 0 2px 10px rgba(250, 204, 21, 0.45);
+    }
+
+    .coop-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 760px) {
+      .coop-slots-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .coop-slot-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 2.5px dashed #475569;
+      border-radius: 16px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+      min-height: 148px;
+      justify-content: center;
+      position: relative;
+    }
+
+    .coop-slot-card.occupied {
+      border-style: solid;
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+    }
+
+    .coop-slot-card.is-me {
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.55);
+    }
+
+    .coop-slot-badge {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+      color: #fff;
+      border: 2px solid #0f172a;
+    }
+
+    .coop-slot-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      border: 2.5px solid #facc15;
+      background: #0f172a;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .coop-slot-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .coop-slot-stu {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #f8fafc;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .coop-slot-hero {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .coop-slot-status {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(71, 85, 105, 0.5);
+      color: #cbd5e1;
+    }
+
+    .coop-slot-status.ready {
+      background: rgba(22, 163, 74, 0.25);
+      color: #4ade80;
+      border: 1px solid #4ade80;
+    }
+
+    .coop-hero-strip {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (max-width: 780px) {
+      .coop-hero-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+
+    .coop-hero-pick {
+      background: #1e293b;
+      border: 2px solid #475569;
+      border-radius: 11px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      color: #f8fafc;
+      font-family: inherit;
+      transition: transform 0.1s, border-color 0.12s;
+    }
+
+    .coop-hero-pick:hover:not(.locked) { transform: translateY(-2px); border-color: #fde047; }
+    .coop-hero-pick.active {
+      background: linear-gradient(180deg, #0369a1, #0c4a6e);
+      border-color: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+    }
+    .coop-hero-pick.locked { opacity: 0.45; cursor: not-allowed; }
+    .coop-hero-pick img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; }
+    .coop-hero-pick span { font-size: 10.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+    .coop-room-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1.5px solid rgba(148, 163, 184, 0.25);
+    }
+
   </style>
 </head>
 <body>
@@ -4553,6 +4832,7 @@
           </div>
         </div>
         <nav class="lobby-nav-btns">
+          <button type="button" class="lobby-tool-btn tool-coop" id="btnOpenCoopLobby">🌐 連線組隊</button>
           <button type="button" class="lobby-tool-btn tool-shop" id="btnOpenShop">🛍️ 商城</button>
           <button type="button" class="lobby-tool-btn tool-rank" id="btnOpenClassRank">🏅 排位榜</button>
           <button type="button" class="lobby-tool-btn tool-rec" id="btnOpenRecStart">📋 錯題本</button>
@@ -4587,7 +4867,8 @@
           <div class="lobby-showcase-wrap" id="showcaseLayer"></div>
           <div class="lobby-mode-bar">
             <button type="button" class="mode-btn active" id="btnMode1P">👤 單人</button>
-            <button type="button" class="mode-btn" id="btnMode2P">👥 雙人合作</button>
+            <button type="button" class="mode-btn" id="btnMode2P">👥 雙人同機</button>
+            <button type="button" class="mode-btn" id="btnOpenCoopMode" style="border-color:#38bdf8;color:#7dd3fc;">🌐 2~4人連線</button>
             <button type="button" class="mode-btn lobby-rand-btn" id="btnRandomHero">🎲 隨機</button>
             <div class="pick-slot-group" id="pickSlotGroup">
               <button type="button" class="pick-slot-btn active-p1" id="btnPickP1">🔵 1P：小睿睿</button>
@@ -4625,6 +4906,82 @@
           </div>
         </section>
       </main>
+    </div>
+  </div>
+
+  <!-- 3A-2. 4 人連線組隊大廳彈窗（Firebase Realtime Database） -->
+  <div id="coopLobbyModal">
+    <div class="coop-lobby-card">
+      <div class="coop-header">
+        <h2>🌐 2～4 人連線組隊大廳（平板跨裝置協力闖關）</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="coop-conn-pill" id="coopConnStatus">🟡 連線初始化中...</span>
+          <button type="button" class="btn-modal secondary" id="btnCloseCoopLobby" style="padding:6px 14px;font-size:13.5px;">✖ 關閉</button>
+        </div>
+      </div>
+
+      <!-- 步驟 1：建立房間 / 輸入 4 碼房號加入 -->
+      <div id="coopEntryView">
+        <div style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:rgba(15,23,42,0.72);border:1.5px solid #334155;border-radius:14px;padding:8px 14px;font-size:13px;">
+          <span>🎒 目前登入學生：<b id="coopMyIdentity" style="color:#fde047;">訪客冒險家</b></span>
+          <span style="color:#94a3b8;">💡 支援 2～4 台平板同時連線，通關後全隊帳號一起拿星等與解鎖下一關！</span>
+        </div>
+        <div class="coop-entry-grid">
+          <div class="coop-action-box host-box">
+            <div style="font-size:44px;">🏠</div>
+            <div>
+              <div style="font-size:19px;font-weight:900;color:#fde047;margin-bottom:4px;">建立新房間（當房主 1P）</div>
+              <div style="font-size:12.5px;color:#cbd5e1;line-height:1.45;">自動產生一組 4 位數房號，把房號告訴旁邊的同學一起加入！</div>
+            </div>
+            <button type="button" class="btn-modal primary" id="btnCreateCoopRoom" style="width:100%;font-size:16px;">✨ 建立 4 碼連線房間</button>
+          </div>
+
+          <div class="coop-action-box join-box">
+            <div style="font-size:44px;">🔑</div>
+            <div>
+              <div style="font-size:19px;font-weight:900;color:#7dd3fc;margin-bottom:4px;">輸入 4 碼房號加入隊伍</div>
+              <div style="font-size:12.5px;color:#cbd5e1;line-height:1.45;">輸入房主平板上的 4 位數字，立即進入待機室選英雄！</div>
+            </div>
+            <input type="text" inputmode="numeric" maxlength="4" class="coop-code-input" id="inpCoopRoomCode" placeholder="輸入4碼房號" autocomplete="off" />
+            <button type="button" class="btn-modal secondary" id="btnJoinCoopRoom" style="width:100%;font-size:16px;background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;">🚀 加入房間</button>
+          </div>
+        </div>
+        <div id="coopEntryError" style="min-height:20px;margin-top:8px;text-align:center;font-size:13.5px;font-weight:900;color:#fb7185;"></div>
+      </div>
+
+      <!-- 步驟 2：即時選角待機室（2~4 人同步） -->
+      <div id="coopRoomView" style="display:none;flex-direction:column;gap:10px;">
+        <div class="coop-room-banner">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <span style="font-size:13px;font-weight:900;color:#cbd5e1;">房間號碼：</span>
+            <span class="coop-room-code-big" id="coopRoomCodeText">0000</span>
+            <button type="button" class="t-pill" id="btnCopyCoopCode" style="border-color:#fde047;color:#fde047;">📋 複製房號</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:13px;font-weight:900;color:#7dd3fc;">🗺️ 挑戰關卡：</span>
+            <select class="t-select" id="selCoopStage" style="padding:5px 10px;font-weight:900;"></select>
+            <span id="coopStageReadonly" style="display:none;font-size:14px;font-weight:900;color:#fde047;">🏫 1-1 操場</span>
+          </div>
+        </div>
+
+        <!-- 4 位隊員即時卡片 -->
+        <div class="coop-slots-grid" id="coopSlotsGrid"></div>
+
+        <!-- 待機室內即時換角列 -->
+        <div style="background:rgba(15,23,42,0.72);border:1.5px solid #334155;border-radius:14px;padding:8px 10px;">
+          <div style="font-size:12.5px;font-weight:900;color:#fde047;margin-bottom:6px;">🦸 選擇你的出戰英雄（點擊立即同步給全隊看）：</div>
+          <div class="coop-hero-strip" id="coopHeroStrip"></div>
+        </div>
+
+        <div class="coop-room-footer">
+          <button type="button" class="btn-modal secondary" id="btnLeaveCoopRoom" style="padding:8px 16px;font-size:14px;background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;">🚪 離開房間</button>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span id="coopRoomTip" style="font-size:12.5px;color:#86efac;font-weight:800;"></span>
+            <button type="button" class="btn-modal secondary" id="btnToggleCoopReady" style="display:none;padding:10px 22px;font-size:16px;background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;">✅ 我準備好了！</button>
+            <button type="button" class="btn-start" id="btnStartCoopMatch" style="display:none;padding:10px 26px;font-size:18px;">🚀 全隊出發！</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -7278,12 +7635,24 @@
       fwTimer: 0
     };
 
-    // 雙人鍵盤與搖桿輸入
+    // 4 人槽位配色與初始位置（支援單人、雙人同機、2~4 人平板連線組隊）
+    const PLAYER_SLOT_META = [
+      { label: '1P', color: '#0284c7', icon: '🔵', spawnX: 165 },
+      { label: '2P', color: '#db2777', icon: '🩷', spawnX: 125 },
+      { label: '3P', color: '#16a34a', icon: '🟢', spawnX: 85 },
+      { label: '4P', color: '#d97706', icon: '🟡', spawnX: 45 }
+    ];
+
+    // 4 人鍵盤與搖桿輸入槽位
     const playerKeys = [
+      { left: false, right: false, up: false, down: false },
+      { left: false, right: false, up: false, down: false },
       { left: false, right: false, up: false, down: false },
       { left: false, right: false, up: false, down: false }
     ];
     const joyInputs = [
+      { active: false, x: 0, y: 0, upTriggered: false },
+      { active: false, x: 0, y: 0, upTriggered: false },
       { active: false, x: 0, y: 0, upTriggered: false },
       { active: false, x: 0, y: 0, upTriggered: false }
     ];
@@ -7298,14 +7667,18 @@
       toastTimer = setTimeout(() => box.classList.remove('show'), duration);
     }
 
-    function createPlayer(slot = 0, heroIdx = 0) {
-      const hero = HEROES[heroIdx];
+    function createPlayer(slot = 0, heroIdx = 0, displayName = '') {
+      const meta = PLAYER_SLOT_META[slot] || PLAYER_SLOT_META[0];
+      const hero = HEROES[heroIdx] || HEROES[0];
       return {
         slot,
-        label: slot === 0 ? '1P' : '2P',
-        badgeColor: slot === 0 ? '#0284c7' : '#db2777',
+        label: meta.label,
+        displayName: displayName || '',
+        badgeColor: meta.color,
+        isRemote: false,
+        peerUid: '',
         hero,
-        x: slot === 0 ? 150 : 95,
+        x: meta.spawnX,
         y: GROUND_Y,
         vx: 0,
         vy: 0,
@@ -11307,9 +11680,18 @@
       currentStage = resolveStageFromPreset(preset);
 
       const prevPlayers = keepProgress ? players.slice() : [];
-      players = gameMode === 2
-        ? [createPlayer(0, selectedHeroIdx), createPlayer(1, selectedHeroIdx2)]
-        : [createPlayer(0, selectedHeroIdx)];
+      if (onlineCoop.inMatch && Array.isArray(onlineCoop.roster) && onlineCoop.roster.length > 0) {
+        players = onlineCoop.roster.map((m, idx) => {
+          const pl = createPlayer(idx, m.heroIdx || 0, m.name || `隊員${idx + 1}`);
+          pl.peerUid = m.uid || '';
+          pl.isRemote = (m.uid !== onlineCoop.myUid);
+          return pl;
+        });
+      } else {
+        players = gameMode === 2
+          ? [createPlayer(0, selectedHeroIdx), createPlayer(1, selectedHeroIdx2)]
+          : [createPlayer(0, selectedHeroIdx)];
+      }
 
       const initPow = Number(teacherSettings.startPower || 0);
       players.forEach((np, i) => {
@@ -18625,20 +19007,22 @@
           ctx.fillText(rescueTip, 0, -dims.h - 46 + bob);
         }
 
-        // 雙人模式頭頂 1P / 2P 辨識徽章（方便教室大屏一眼分辨）
-        if (gameMode === 2) {
+        // 雙人同機／2~4人連線組隊 頭頂辨識徽章與學生姓名牌
+        if (gameMode === 2 || onlineCoop.inMatch || players.length > 1) {
           const tagY = -dims.h - 24;
+          const tagTxt = p.displayName ? `${p.label} ${p.displayName}` : p.label;
+          ctx.font = '900 13px "Microsoft JhengHei", sans-serif';
+          const tw = Math.max(44, Math.ceil(ctx.measureText(tagTxt).width) + 18);
           ctx.fillStyle = p.badgeColor;
           ctx.strokeStyle = '#2a0a06';
           ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.roundRect(-22, tagY - 14, 44, 20, 8);
+          ctx.roundRect(-tw / 2, tagY - 14, tw, 22, 9);
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = '#ffffff';
-          ctx.font = '900 13px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(p.label, 0, tagY + 1);
+          ctx.fillText(tagTxt, 0, tagY + 2);
         }
 
         ctx.restore();
@@ -19576,6 +19960,8 @@
           showToast('🔒 神祕角色尚未解鎖！請先點選其他已解鎖英雄出發，通過第 12 關（3-4）即可解鎖！', 3400);
           return;
         }
+        onlineCoop.inMatch = false;
+        onlineCoop.roster = [];
         ensureSelectedHeroesUnlocked();
         unlockAudio();
         resetGame();
@@ -21618,6 +22004,475 @@
       });
     }
 
+
+    /* ================================================================
+       SECTION 11D: 第一階段 — Firebase Realtime Database 4 人連線組隊大廳
+       ================================================================ */
+    const FIREBASE_COOP_CONFIG = {
+      apiKey: "AIzaSyDHWf2S5VyXpuYmthyGfgj8ufM14fTkYS8",
+      authDomain: "sunflower-coop.firebaseapp.com",
+      databaseURL: "https://sunflower-coop-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "sunflower-coop",
+      storageBucket: "sunflower-coop.firebasestorage.app",
+      messagingSenderId: "143740345047",
+      appId: "1:143740345047:web:4c1771b7376222b866ee92",
+      measurementId: "G-574HKK7B4Q"
+    };
+
+    const onlineCoop = {
+      db: null,
+      ready: false,
+      active: false,
+      inMatch: false,
+      isHost: false,
+      roomCode: '',
+      myUid: 'u_' + Math.random().toString(36).slice(2, 10),
+      mySlot: 0,
+      roomRef: null,
+      memberRef: null,
+      roomData: null,
+      roster: [],
+      matchLaunched: false
+    };
+
+    function initFirebaseCoop() {
+      const statusEl = document.getElementById('coopConnStatus');
+      try {
+        if (typeof firebase === 'undefined' || !firebase.initializeApp || !firebase.database) {
+          if (statusEl) { statusEl.textContent = '🔴 未載入 Firebase SDK（離線）'; statusEl.style.color = '#fb7185'; }
+          return false;
+        }
+        if (!firebase.apps || !firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_COOP_CONFIG);
+        }
+        onlineCoop.db = firebase.database();
+        onlineCoop.ready = true;
+
+        // 監聽即時連線狀態
+        onlineCoop.db.ref('.info/connected').on('value', (snap) => {
+          const ok = snap.val() === true;
+          if (statusEl) {
+            statusEl.textContent = ok ? '🟢 Firebase 連線就緒' : '🟡 正在連線伺服器...';
+            statusEl.style.color = ok ? '#4ade80' : '#fde047';
+          }
+        });
+        return true;
+      } catch (err) {
+        if (statusEl) { statusEl.textContent = '🔴 Firebase 初始化失敗'; statusEl.style.color = '#fb7185'; }
+        return false;
+      }
+    }
+
+    function getLocalCoopProfile() {
+      const name = (currentStudent && currentStudent.name) ? currentStudent.name : '訪客冒險家';
+      const account = (currentStudent && currentStudent.account) ? currentStudent.account : 'guest';
+      return { name, account };
+    }
+
+    function openCoopLobbyModal() {
+      const prof = getLocalCoopProfile();
+      const idEl = document.getElementById('coopMyIdentity');
+      if (idEl) idEl.textContent = `${prof.name}${prof.account !== 'guest' ? ` (${prof.account})` : ''}`;
+      const errEl = document.getElementById('coopEntryError');
+      if (errEl) errEl.textContent = '';
+
+      if (!onlineCoop.ready) initFirebaseCoop();
+      renderCoopLobbyViews();
+      document.getElementById('coopLobbyModal').style.display = 'flex';
+      playSelectSfx();
+    }
+
+    function closeCoopLobbyModal() {
+      document.getElementById('coopLobbyModal').style.display = 'none';
+    }
+
+    function renderCoopLobbyViews() {
+      const entryView = document.getElementById('coopEntryView');
+      const roomView = document.getElementById('coopRoomView');
+      if (!entryView || !roomView) return;
+      if (onlineCoop.active && onlineCoop.roomCode) {
+        entryView.style.display = 'none';
+        roomView.style.display = 'flex';
+        renderCoopRoomUI();
+      } else {
+        entryView.style.display = 'block';
+        roomView.style.display = 'none';
+      }
+    }
+
+    async function createCoopRoom() {
+      const errEl = document.getElementById('coopEntryError');
+      if (!onlineCoop.ready || !onlineCoop.db) {
+        if (errEl) errEl.textContent = '❌ 尚未連線至 Firebase，請檢查網路狀態！';
+        return;
+      }
+      if (errEl) errEl.textContent = '⏳ 正在建立房間...';
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      const prof = getLocalCoopProfile();
+      const roomRef = onlineCoop.db.ref('rooms/' + code);
+
+      try {
+        const initStage = Math.max(1, Math.min(16, Number(currentStage || 1)));
+        await roomRef.set({
+          code,
+          hostUid: onlineCoop.myUid,
+          stage: initStage,
+          status: 'waiting',
+          createdAt: Date.now(),
+          members: {
+            [onlineCoop.myUid]: {
+              uid: onlineCoop.myUid,
+              slot: 0,
+              name: prof.name,
+              account: prof.account,
+              heroIdx: selectedHeroIdx,
+              ready: true,
+              isHost: true,
+              joinedAt: Date.now()
+            }
+          }
+        });
+        roomRef.onDisconnect().remove();
+
+        onlineCoop.active = true;
+        onlineCoop.isHost = true;
+        onlineCoop.roomCode = code;
+        onlineCoop.mySlot = 0;
+        onlineCoop.roomRef = roomRef;
+        onlineCoop.memberRef = roomRef.child('members/' + onlineCoop.myUid);
+        onlineCoop.matchLaunched = false;
+        if (errEl) errEl.textContent = '';
+
+        attachCoopRoomListener(roomRef);
+        playSfx('powerup');
+        showToast(`🏠 房間【${code}】建立成功！請隊友輸入房號加入！`, 2800);
+      } catch (e) {
+        if (errEl) errEl.textContent = '❌ 建立房間失敗（請確認 Firebase 規則已發布）：' + (e.message || e);
+      }
+    }
+
+    async function joinCoopRoom() {
+      const errEl = document.getElementById('coopEntryError');
+      const inp = document.getElementById('inpCoopRoomCode');
+      const code = inp ? String(inp.value || '').trim() : '';
+      if (!/^\d{4}$/.test(code)) {
+        if (errEl) errEl.textContent = '⚠️ 請輸入正確的 4 位數房號（例如 5201）！';
+        playSfx('wrong');
+        return;
+      }
+      if (!onlineCoop.ready || !onlineCoop.db) {
+        if (errEl) errEl.textContent = '❌ 尚未連線至 Firebase，請檢查網路狀態！';
+        return;
+      }
+      if (errEl) errEl.textContent = `⏳ 正在加入房間 ${code}...`;
+
+      try {
+        const roomRef = onlineCoop.db.ref('rooms/' + code);
+        const snap = await roomRef.once('value');
+        const data = snap.val();
+        if (!data) {
+          if (errEl) errEl.textContent = `❌ 找不到房號【${code}】，請確認房主是否已建立房間！`;
+          playSfx('wrong');
+          return;
+        }
+        if (data.status === 'playing') {
+          if (errEl) errEl.textContent = `⚠️ 房間【${code}】已經出發闖關囉，請等下一局或開新房間！`;
+          playSfx('wrong');
+          return;
+        }
+        const membersObj = data.members || {};
+        const usedSlots = new Set(Object.values(membersObj).map((m) => Number(m.slot)));
+        let freeSlot = -1;
+        for (let s = 0; s < 4; s++) {
+          if (!usedSlots.has(s)) { freeSlot = s; break; }
+        }
+        if (freeSlot === -1) {
+          if (errEl) errEl.textContent = `⚠️ 房間【${code}】已經滿員（4/4人）囉！`;
+          playSfx('wrong');
+          return;
+        }
+
+        const prof = getLocalCoopProfile();
+        const memberRef = roomRef.child('members/' + onlineCoop.myUid);
+        await memberRef.set({
+          uid: onlineCoop.myUid,
+          slot: freeSlot,
+          name: prof.name,
+          account: prof.account,
+          heroIdx: selectedHeroIdx,
+          ready: false,
+          isHost: false,
+          joinedAt: Date.now()
+        });
+        memberRef.onDisconnect().remove();
+
+        onlineCoop.active = true;
+        onlineCoop.isHost = false;
+        onlineCoop.roomCode = code;
+        onlineCoop.mySlot = freeSlot;
+        onlineCoop.roomRef = roomRef;
+        onlineCoop.memberRef = memberRef;
+        onlineCoop.matchLaunched = false;
+        if (errEl) errEl.textContent = '';
+
+        attachCoopRoomListener(roomRef);
+        playSfx('powerup');
+        showToast(`🎉 成功加入房間【${code}】，你是 ${PLAYER_SLOT_META[freeSlot].label}！`, 2600);
+      } catch (e) {
+        if (errEl) errEl.textContent = '❌ 加入房間失敗：' + (e.message || e);
+      }
+    }
+
+    function attachCoopRoomListener(roomRef) {
+      roomRef.off('value');
+      roomRef.on('value', (snap) => {
+        const data = snap.val();
+        if (!data) {
+          if (onlineCoop.active) {
+            leaveCoopRoom(true);
+            showToast('ℹ️ 房主已關閉房間，已返回組隊入口。', 2600);
+          }
+          return;
+        }
+        onlineCoop.roomData = data;
+        const membersArr = Object.values(data.members || {}).sort((a, b) => Number(a.slot) - Number(b.slot));
+        onlineCoop.roster = membersArr;
+
+        // 若房主已按下「全隊出發！」，所有平板同步進入該關卡
+        if (data.status === 'playing' && !onlineCoop.matchLaunched) {
+          onlineCoop.matchLaunched = true;
+          launchOnlineCoopMatch(data, membersArr);
+          return;
+        }
+        renderCoopLobbyViews();
+      });
+    }
+
+    async function leaveCoopRoom(silent = false) {
+      const ref = onlineCoop.roomRef;
+      const mRef = onlineCoop.memberRef;
+      const wasHost = onlineCoop.isHost;
+      if (ref) { try { ref.off('value'); } catch (e) {} }
+      onlineCoop.active = false;
+      onlineCoop.isHost = false;
+      onlineCoop.roomCode = '';
+      onlineCoop.roomRef = null;
+      onlineCoop.memberRef = null;
+      onlineCoop.roomData = null;
+      onlineCoop.matchLaunched = false;
+      if (!silent) {
+        try {
+          if (wasHost && ref) await ref.remove();
+          else if (mRef) await mRef.remove();
+        } catch (e) {}
+      }
+      renderCoopLobbyViews();
+    }
+
+    function renderCoopRoomUI() {
+      const data = onlineCoop.roomData;
+      if (!data) return;
+
+      const codeEl = document.getElementById('coopRoomCodeText');
+      if (codeEl) codeEl.textContent = data.code || onlineCoop.roomCode;
+
+      const stageNum = Math.max(1, Math.min(16, Number(data.stage || 1)));
+      const stMeta = STAGE_META[stageNum - 1] || STAGE_META[0];
+      const selStage = document.getElementById('selCoopStage');
+      const roStage = document.getElementById('coopStageReadonly');
+
+      if (selStage && roStage) {
+        if (onlineCoop.isHost) {
+          selStage.style.display = 'inline-block';
+          roStage.style.display = 'none';
+          const unlocked = currentStudent ? Math.max(1, Math.min(16, Number(currentStudent.unlockedStage || 1))) : 1;
+          if (!selStage.options.length) {
+            selStage.innerHTML = STAGE_META.map((m) => {
+              const lk = !teacherUnlocked && m.num > unlocked;
+              return `<option value="${m.num}" ${lk ? 'disabled' : ''}>${lk ? '🔒 ' : ''}${m.icon} ${m.code} ${m.name}</option>`;
+            }).join('');
+          }
+          selStage.value = String(stageNum);
+        } else {
+          selStage.style.display = 'none';
+          roStage.style.display = 'inline-block';
+          roStage.textContent = `${stMeta.icon} ${stMeta.code} ${stMeta.name}`;
+        }
+      }
+
+      // 渲染 4 個隊員位置卡片
+      const membersBySlot = {};
+      Object.values(data.members || {}).forEach((m) => { membersBySlot[Number(m.slot)] = m; });
+      const slotsGrid = document.getElementById('coopSlotsGrid');
+      if (slotsGrid) {
+        slotsGrid.innerHTML = PLAYER_SLOT_META.map((meta, idx) => {
+          const m = membersBySlot[idx];
+          if (!m) {
+            return `<div class="coop-slot-card">
+              <span class="coop-slot-badge" style="background:${meta.color};">${meta.icon} ${meta.label}</span>
+              <div style="font-size:28px;opacity:0.35;">➕</div>
+              <div style="font-size:12px;color:#64748b;font-weight:800;">等待隊友加入...</div>
+            </div>`;
+          }
+          const h = HEROES[Number(m.heroIdx || 0)] || HEROES[0];
+          const avImg = spriteCache.avatars[h.key];
+          const isMe = m.uid === onlineCoop.myUid;
+          const statusTxt = m.isHost ? '👑 房主就緒' : (m.ready ? '✅ 已準備' : '⏳ 選角中');
+          return `<div class="coop-slot-card occupied ${isMe ? 'is-me' : ''}" style="border-color:${meta.color};">
+            <span class="coop-slot-badge" style="background:${meta.color};">${meta.icon} ${meta.label}${isMe ? ' (我)' : ''}</span>
+            <div class="coop-slot-avatar">${avImg ? `<img src="${avImg.src}" alt="${h.name}">` : h.icon}</div>
+            <div class="coop-slot-stu">${escapeHtml(m.name || '同學')}</div>
+            <div class="coop-slot-hero">${h.icon} ${h.name}</div>
+            <span class="coop-slot-status ${m.isHost || m.ready ? 'ready' : ''}">${statusTxt}</span>
+          </div>`;
+        }).join('');
+      }
+
+      // 渲染待機室英雄快速切換列
+      const myMember = (data.members || {})[onlineCoop.myUid];
+      const myHeroIdx = myMember ? Number(myMember.heroIdx || 0) : selectedHeroIdx;
+      const heroStrip = document.getElementById('coopHeroStrip');
+      if (heroStrip) {
+        heroStrip.innerHTML = HEROES.map((h, idx) => {
+          const unlocked = isHeroUnlocked(h);
+          const avImg = spriteCache.avatars[h.key];
+          const isAct = unlocked && idx === myHeroIdx;
+          return `<button type="button" class="coop-hero-pick ${isAct ? 'active' : ''} ${unlocked ? '' : 'locked'}" data-hidx="${idx}">
+            ${unlocked ? (avImg ? `<img src="${avImg.src}" alt="${h.name}">` : `<div style="font-size:22px;">${h.icon}</div>`) : '<div style="font-size:22px;">🔒</div>'}
+            <span>${unlocked ? h.name : '未解鎖'}</span>
+          </button>`;
+        }).join('');
+
+        heroStrip.querySelectorAll('.coop-hero-pick').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.hidx || 0);
+            const h = HEROES[idx];
+            if (!isHeroUnlocked(h)) {
+              playSfx('wrong');
+              showToast(`🔒 ${h.unlockHint || '此英雄尚未解鎖！'}`, 2400);
+              return;
+            }
+            selectedHeroIdx = idx;
+            playSelectSfx();
+            if (onlineCoop.memberRef) {
+              onlineCoop.memberRef.update({ heroIdx: idx }).catch(() => {});
+            }
+          });
+        });
+      }
+
+      // 房主與隊員底部按鈕切換
+      const btnReady = document.getElementById('btnToggleCoopReady');
+      const btnStart = document.getElementById('btnStartCoopMatch');
+      const tipEl = document.getElementById('coopRoomTip');
+      const membersArr = Object.values(data.members || {});
+      const allReady = membersArr.every((m) => m.isHost || m.ready);
+
+      if (onlineCoop.isHost) {
+        if (btnReady) btnReady.style.display = 'none';
+        if (btnStart) {
+          btnStart.style.display = 'inline-block';
+          btnStart.textContent = `🚀 全隊出發！（目前 ${membersArr.length} 人）`;
+        }
+        if (tipEl) {
+          tipEl.style.color = allReady ? '#4ade80' : '#fde047';
+          tipEl.textContent = allReady
+            ? `✅ 全隊 ${membersArr.length} 人都準備好囉，隨時可以出發！`
+            : '⏳ 等待其他隊友按下「我準備好了」（房主也可直接出發）';
+        }
+      } else {
+        if (btnStart) btnStart.style.display = 'none';
+        if (btnReady) {
+          btnReady.style.display = 'inline-block';
+          const isReady = !!(myMember && myMember.ready);
+          btnReady.textContent = isReady ? '🔄 取消準備' : '✅ 我準備好了！';
+          btnReady.style.background = isReady
+            ? 'linear-gradient(180deg,#64748b,#475569)'
+            : 'linear-gradient(180deg,#4ade80,#16a34a)';
+        }
+        if (tipEl) {
+          tipEl.style.color = '#7dd3fc';
+          tipEl.textContent = '⏳ 等待房主按下「全隊出發！」...';
+        }
+      }
+    }
+
+    function launchOnlineCoopMatch(roomData, membersArr) {
+      const stageNum = Math.max(1, Math.min(16, Number(roomData.stage || 1)));
+      const stMeta = STAGE_META[stageNum - 1] || STAGE_META[0];
+      currentStage = stageNum;
+      teacherSettings.spawnPreset = stMeta.preset;
+      onlineCoop.inMatch = true;
+      onlineCoop.roster = membersArr;
+      gameMode = 1; // 各自平板獨立控制自己的角色，不啟用同機分屏 2P 觸控
+
+      closeCoopLobbyModal();
+      unlockAudio();
+      resetGame(false);
+      showToast(`🌐 連線組隊出發！【房號 ${roomData.code}】${membersArr.length} 位英雄同場集結（第一階段：大廳與 4 人生成就緒）！`, 4000);
+    }
+
+    function bindOnlineCoopEvents() {
+      const btnOpen1 = document.getElementById('btnOpenCoopLobby');
+      const btnOpen2 = document.getElementById('btnOpenCoopMode');
+      const btnClose = document.getElementById('btnCloseCoopLobby');
+      const btnCreate = document.getElementById('btnCreateCoopRoom');
+      const btnJoin = document.getElementById('btnJoinCoopRoom');
+      const inpCode = document.getElementById('inpCoopRoomCode');
+      const btnCopy = document.getElementById('btnCopyCoopCode');
+      const selStage = document.getElementById('selCoopStage');
+      const btnLeave = document.getElementById('btnLeaveCoopRoom');
+      const btnReady = document.getElementById('btnToggleCoopReady');
+      const btnStart = document.getElementById('btnStartCoopMatch');
+
+      if (btnOpen1) btnOpen1.addEventListener('click', openCoopLobbyModal);
+      if (btnOpen2) btnOpen2.addEventListener('click', openCoopLobbyModal);
+      if (btnClose) btnClose.addEventListener('click', closeCoopLobbyModal);
+      if (btnCreate) btnCreate.addEventListener('click', createCoopRoom);
+      if (btnJoin) btnJoin.addEventListener('click', joinCoopRoom);
+      if (inpCode) {
+        inpCode.addEventListener('keydown', (e) => {
+          e.stopPropagation();
+          if (e.key === 'Enter') joinCoopRoom();
+        });
+      }
+      if (btnCopy) {
+        btnCopy.addEventListener('click', () => {
+          const code = onlineCoop.roomCode;
+          if (!code) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(() => showToast(`📋 已複製房號：${code}`, 1800)).catch(() => showToast(`房號：${code}`, 1800));
+          } else {
+            showToast(`房號：${code}`, 1800);
+          }
+        });
+      }
+      if (selStage) {
+        selStage.addEventListener('change', () => {
+          if (!onlineCoop.isHost || !onlineCoop.roomRef) return;
+          const stNum = Number(selStage.value || 1);
+          onlineCoop.roomRef.update({ stage: stNum }).catch(() => {});
+          playSelectSfx();
+        });
+      }
+      if (btnLeave) btnLeave.addEventListener('click', () => leaveCoopRoom(false));
+      if (btnReady) {
+        btnReady.addEventListener('click', () => {
+          if (!onlineCoop.memberRef || !onlineCoop.roomData) return;
+          const me = (onlineCoop.roomData.members || {})[onlineCoop.myUid];
+          const nextReady = !(me && me.ready);
+          onlineCoop.memberRef.update({ ready: nextReady }).catch(() => {});
+          playSelectSfx();
+        });
+      }
+      if (btnStart) {
+        btnStart.addEventListener('click', () => {
+          if (!onlineCoop.isHost || !onlineCoop.roomRef) return;
+          onlineCoop.roomRef.update({ status: 'playing', startedAt: Date.now() }).catch(() => {});
+        });
+      }
+    }
+
     /* ================================================================
        SECTION 12: 主動畫迴圈與啟動入口
        ================================================================ */
@@ -21641,6 +22496,8 @@
       updateQuizBankUI();
       bindEvents();
       bindStudentAccountEvents();
+      initFirebaseCoop();
+      bindOnlineCoopEvents();
       ['btnFsStart', 'btnFsHud', 'btnRotateFullscreen'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('click', toggleFullscreenLandscape);
