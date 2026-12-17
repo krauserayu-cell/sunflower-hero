@@ -1795,17 +1795,48 @@
       color: #fde047;
     }
 
-    /* 密碼鎖彈窗 */
+    /* 密碼鎖彈窗（高層級，可覆蓋在全班檢討彈窗上方） */
     #teacherPinModal {
       position: fixed;
       inset: 0;
-      z-index: 96;
-      background: rgba(15, 23, 42, 0.88);
+      z-index: 120;
+      background: rgba(15, 23, 42, 0.9);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
+    }
+
+    #pinKeyboardInput {
+      width: 100%;
+      height: 54px;
+      background: #090d16;
+      border: 3px solid #facc15;
+      border-radius: 14px;
+      margin: 14px 0 8px;
+      padding: 0 14px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 10px;
+      color: #fde047;
+      font-family: inherit;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
+
+    #pinKeyboardInput::placeholder {
+      font-size: 15px;
+      letter-spacing: 1px;
+      color: #64748b;
+    }
+
+    #pinKeyboardInput:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.35), inset 0 2px 8px rgba(0, 0, 0, 0.65);
     }
 
     .pin-card {
@@ -4176,6 +4207,262 @@
       #heroGrid.lobby-hero-grid .hero-card { flex-direction: column; text-align: center; padding: 6px 4px; }
     }
 
+
+    /* ================================================================
+       全班錯題錯誤率排行 ＋ 教室大屏全班檢討與獎勵金幣彈窗
+       ================================================================ */
+    .wrong-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1.5px solid #475569;
+      border-radius: 12px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+
+    .wrong-item.clickable-wrong {
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+      border-left-width: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wrong-item.clickable-wrong:hover {
+      transform: translateY(-2px);
+      background: rgba(51, 65, 85, 0.92);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .wrong-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .err-rate-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(90deg, #dc2626, #ea580c);
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.45);
+    }
+
+    .err-rate-badge.mid { background: linear-gradient(90deg, #d97706, #ca8a04); }
+    .err-rate-badge.low { background: linear-gradient(90deg, #0284c7, #0369a1); }
+
+    .btn-review-open {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #fff;
+      border: 2px solid #0f172a;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12.5px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .wrong-stu-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+      font-size: 12px;
+      color: #fca5a5;
+    }
+
+    .wrong-stu-chip {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+      border-radius: 999px;
+      padding: 1px 9px;
+      font-weight: 800;
+    }
+
+    /* 教室大屏全班檢討彈窗 */
+    #classReviewModal {
+      position: fixed;
+      inset: 0;
+      z-index: 98;
+      background: rgba(7, 13, 29, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .review-card {
+      width: min(940px, 97vw);
+      max-height: 94dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      border: 4px solid #38bdf8;
+      border-radius: 26px;
+      padding: 18px 24px;
+      color: #f8fafc;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .review-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1.5px solid #334155;
+      border-radius: 14px;
+      padding: 8px 14px;
+    }
+
+    .review-q-box {
+      background: #fffbeb;
+      color: #1e293b;
+      border: 4px solid #facc15;
+      border-radius: 20px;
+      padding: 18px 22px;
+      text-align: center;
+    }
+
+    .review-q-text {
+      font-size: clamp(22px, 3.3vw, 34px);
+      font-weight: 900;
+      line-height: 1.45;
+      margin: 0 0 16px;
+      color: #0f172a;
+    }
+
+    .review-opts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .review-opts { grid-template-columns: 1fr; }
+    }
+
+    .review-opt-btn {
+      background: #ffffff;
+      border: 3.5px solid #1e293b;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #cbd5e1;
+      transition: transform 0.1s, background 0.15s;
+      font-family: inherit;
+    }
+
+    .review-opt-btn:hover { background: #fef9c3; transform: translateY(-2px); }
+    .review-opt-btn.opt-correct { background: #dcfce7 !important; border-color: #16a34a !important; box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.45) !important; }
+    .review-opt-btn.opt-wrong   { background: #fee2e2 !important; border-color: #dc2626 !important; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.4) !important; }
+
+    .review-feedback {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 900;
+      border: 3px solid #1e293b;
+    }
+
+    .review-feedback.ok  { display: block; background: #dcfce7; color: #166534; }
+    .review-feedback.bad { display: block; background: #fee2e2; color: #991b1b; }
+
+    /* 獎勵金幣面板 */
+    .review-reward-panel {
+      background: linear-gradient(135deg, rgba(66, 32, 6, 0.78) 0%, rgba(30, 41, 59, 0.92) 100%);
+      border: 2.5px solid #f59e0b;
+      border-radius: 18px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: box-shadow 0.25s, border-color 0.25s;
+    }
+
+    .review-reward-panel.highlight {
+      border-color: #4ade80;
+      box-shadow: 0 0 24px rgba(74, 222, 128, 0.45);
+    }
+
+    .reward-quick-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-award-coin {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #2a0a06;
+      border: 2.5px solid #2a0a06;
+      border-radius: 14px;
+      padding: 7px 14px;
+      font-size: 14px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #2a0a06;
+      transition: transform 0.1s;
+    }
+
+    .btn-award-coin:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .btn-award-coin:active { transform: translateY(2px); }
+    .btn-award-coin.awarded {
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      color: #fff;
+    }
+
+    .reward-any-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(250, 204, 21, 0.35);
+    }
+
+    .review-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
   </style>
 </head>
 <body>
@@ -4341,28 +4628,18 @@
     </div>
   </div>
 
-  <!-- 3B. 老師後台密碼驗證彈窗 -->
+  <!-- 3B. 老師密碼驗證彈窗（鍵盤直接輸入＋Enter 確認） -->
   <div id="teacherPinModal">
     <div class="pin-card">
-      <div style="font-size:36px;">🔐</div>
-      <h3 style="margin:6px 0 4px;color:#fde047;font-size:22px;">老師後台驗證</h3>
-      <div style="font-size:13px;color:#94a3b8;">請輸入老師專用密碼以開啟設定</div>
-      <div class="pin-display" id="pinDisplay">____</div>
-      <div class="pin-keypad" id="pinKeypad">
-        <button type="button" class="pin-key" data-digit="1">1</button>
-        <button type="button" class="pin-key" data-digit="2">2</button>
-        <button type="button" class="pin-key" data-digit="3">3</button>
-        <button type="button" class="pin-key" data-digit="4">4</button>
-        <button type="button" class="pin-key" data-digit="5">5</button>
-        <button type="button" class="pin-key" data-digit="6">6</button>
-        <button type="button" class="pin-key" data-digit="7">7</button>
-        <button type="button" class="pin-key" data-digit="8">8</button>
-        <button type="button" class="pin-key" data-digit="9">9</button>
-        <button type="button" class="pin-key fn-clear" id="btnPinClear">清除</button>
-        <button type="button" class="pin-key" data-digit="0">0</button>
-        <button type="button" class="pin-key fn-ok" id="btnPinSubmit">確認</button>
+      <div style="font-size:38px;">🔐</div>
+      <h3 id="pinModalTitle" style="margin:6px 0 4px;color:#fde047;font-size:22px;">老師密碼驗證</h3>
+      <div id="pinModalDesc" style="font-size:13px;color:#cbd5e1;line-height:1.45;">請用鍵盤輸入老師專用密碼並按 Enter</div>
+      <input type="password" inputmode="numeric" id="pinKeyboardInput" maxlength="8" placeholder="請用鍵盤輸入密碼" autocomplete="off" />
+      <div id="pinErrorMsg" style="min-height:18px;font-size:12.5px;font-weight:800;color:#fb7185;margin-bottom:10px;"></div>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="btn-modal secondary" id="btnPinCancel" style="flex:1;padding:10px;font-size:14px;">取消 (Esc)</button>
+        <button type="button" class="btn-modal primary" id="btnPinSubmit" style="flex:1.4;padding:10px;font-size:15px;">✅ 確認 (Enter)</button>
       </div>
-      <button type="button" class="btn-modal secondary" id="btnPinCancel" style="width:100%;padding:9px;font-size:14px;">取消返回</button>
     </div>
   </div>
 
@@ -4940,6 +5217,66 @@
       <div class="rec-footer">
         <button type="button" class="btn-modal primary" id="btnExportCsv" style="padding:8px 16px;font-size:14px;">📥 匯出 CSV 報表</button>
         <button type="button" class="btn-modal secondary" id="btnClearRec" style="padding:8px 16px;font-size:14px;background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;">🗑️ 清空本機紀錄</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6B-2. 教室大屏・全班錯題檢討與獎勵金幣彈窗 -->
+  <div id="classReviewModal">
+    <div class="review-card">
+      <div class="review-header">
+        <h2 style="margin:0;color:#fde047;font-size:22px;">📺 全班一起檢討・錯題大屏模式</h2>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="t-pill" id="btnToggleReviewNames" style="border-color:#f472b6;color:#fbcfe8;">👁️ 顯示／隱藏答錯名單</button>
+          <button type="button" class="t-pill" id="btnReviewRevealAns" style="border-color:#4ade80;color:#86efac;">💡 直接揭曉正解</button>
+          <button type="button" class="btn-modal secondary" id="btnCloseClassReview" style="padding:6px 14px;font-size:14px;">✖ 返回錯題榜</button>
+        </div>
+      </div>
+
+      <div class="review-meta-bar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="err-rate-badge" id="reviewErrBadge">錯誤率 0%</span>
+          <span style="font-size:13px;font-weight:800;color:#cbd5e1;" id="reviewCountMeta">第 1 / 1 題</span>
+        </div>
+        <div class="wrong-stu-chips" id="reviewWrongNamesWrap"></div>
+      </div>
+
+      <div class="review-q-box">
+        <div class="review-q-text" id="reviewQText">題目載入中...</div>
+        <div class="review-opts" id="reviewOptsWrap">
+          <button type="button" class="review-opt-btn" id="reviewOptA">
+            <span class="quiz-letter-badge badge-a">A</span>
+            <span class="quiz-divider"></span>
+            <span class="quiz-answer-text" id="reviewTextA">選項 A</span>
+          </button>
+          <button type="button" class="review-opt-btn" id="reviewOptB">
+            <span class="quiz-letter-badge badge-b">B</span>
+            <span class="quiz-divider"></span>
+            <span class="quiz-answer-text" id="reviewTextB">選項 B</span>
+          </button>
+        </div>
+        <div class="review-feedback" id="reviewFeedback"></div>
+      </div>
+
+      <div class="review-reward-panel" id="reviewRewardPanel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <strong style="color:#fde047;font-size:15.5px;">🪙 老師專用・答對加 10 金幣（同步寫入試算表錢包）</strong>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="t-pill" id="btnToggleRewardLock" style="border-color:#facc15;color:#fde047;">🔒 老師未解鎖（點此輸入密碼）</button>
+            <span id="reviewRewardStatus" style="font-size:12.5px;color:#86efac;font-weight:800;"></span>
+          </div>
+        </div>
+        <div class="reward-quick-list" id="reviewQuickAwardList"></div>
+        <div class="reward-any-row">
+          <span style="font-size:13px;font-weight:800;color:#e2e8f0;">🙌 或選擇全班任一位搶答同學：</span>
+          <select class="t-select" id="selReviewAwardStudent" style="min-width:190px;padding:6px 10px;"></select>
+          <button type="button" class="btn-award-coin" id="btnAwardSelectedStudent">🪙 幫他加 10 金幣</button>
+        </div>
+      </div>
+
+      <div class="review-nav-footer">
+        <button type="button" class="btn-modal secondary" id="btnReviewPrev" style="padding:8px 18px;font-size:14px;">⬅ 上一題</button>
+        <button type="button" class="btn-modal primary" id="btnReviewNext" style="padding:8px 18px;font-size:14px;">下一題 ➡</button>
       </div>
     </div>
   </div>
@@ -6657,7 +6994,8 @@
 
     function loadTeacherSettings() {
       const defaults = {
-        pin: '1234',
+        pin: '8888',
+        pinMigrated8888: true,
         spawnPreset: 's1_start', // s1_start | s1_mid | s1_boss | s2_start | s2_mid | s2_boss
         jumpGear: 'auto',         // auto | fire | none
         quizMode: 'all',          // all | math | chinese | custom | wrong
@@ -6674,7 +7012,12 @@
         const raw = localStorage.getItem(TEACHER_STORAGE_KEY);
         if (!raw) return defaults;
         const parsed = JSON.parse(raw);
-        return { ...defaults, ...parsed, customQuestions: Array.isArray(parsed.customQuestions) ? parsed.customQuestions : [] };
+        const merged = { ...defaults, ...parsed, customQuestions: Array.isArray(parsed.customQuestions) ? parsed.customQuestions : [] };
+        if (!parsed.pinMigrated8888 && (!parsed.pin || parsed.pin === '1234')) {
+          merged.pin = '8888';
+          merged.pinMigrated8888 = true;
+        }
+        return merged;
       } catch (e) {
         return defaults;
       }
@@ -17428,7 +17771,7 @@
       }
 
       const fx = FLAG_X - camX;
-      if (currentStage !== 4 && currentStage !== 8 && currentStage !== 12 && fx > -120 && fx < VIEW_W + 120) {
+      if (currentStage !== 4 && currentStage !== 8 && currentStage !== 12 && currentStage !== 16 && fx > -120 && fx < VIEW_W + 120) {
         ctx.fillStyle = '#e2e8f0';
         ctx.strokeStyle = '#334155';
         ctx.lineWidth = 3;
@@ -17464,7 +17807,7 @@
       }
 
       const cx = CASTLE_X - camX;
-      if (currentStage !== 4 && currentStage !== 8 && currentStage !== 12 && cx > -440 && cx < VIEW_W + 240) {
+      if (currentStage !== 4 && currentStage !== 8 && currentStage !== 12 && currentStage !== 16 && cx > -440 && cx < VIEW_W + 240) {
         if (!drawSchoolStage(cx - 25, 250)) {
           ctx.fillStyle = '#b91c1c';
           ctx.strokeStyle = '#2a0a06';
@@ -18704,62 +19047,77 @@
 
       if (gameState === 'castleEnd' && castleEnding.phase === 'tribute') {
         ctx.save();
+        // 精緻半透明星光慶祝橫幅（確保文字置中、高對比且絕不被邊緣裁切）
+        const boxW = 920;
+        const boxH = castleEnding.textStep >= 2 ? 210 : 112;
+        const boxX = (VIEW_W - boxW) / 2;
+        const boxY = 166;
+        const borderCol = currentStage === 16 ? '#c084fc' : (currentStage === 12 ? '#f472b6' : '#facc15');
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, 24);
+        ctx.fill();
+        ctx.stroke();
+
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ffffff';
         ctx.strokeStyle = '#000000';
         ctx.lineWidth = 6;
+        const maxTxtW = boxW - 72;
         if (currentStage === 16) {
           const heroLabel = players.map((p) => p.hero.name).join(' & ');
-          ctx.font = '900 46px "Courier New", "Microsoft JhengHei", monospace';
+          ctx.font = '900 42px "Courier New", "Microsoft JhengHei", monospace';
           const line1 = `THANK YOU ${heroLabel}!`;
-          ctx.strokeText(line1, VIEW_W / 2, 244);
-          ctx.fillText(line1, VIEW_W / 2, 244);
+          ctx.strokeText(line1, VIEW_W / 2, 234, maxTxtW);
+          ctx.fillText(line1, VIEW_W / 2, 234, maxTxtW);
 
           if (castleEnding.textStep >= 2) {
             ctx.fillStyle = '#e9d5ff';
             ctx.font = '900 30px "Microsoft JhengHei", sans-serif';
             const line2 = '🍄 你成功解救了蘑菇女孩－芳！';
-            ctx.strokeText(line2, VIEW_W / 2, 312);
-            ctx.fillText(line2, VIEW_W / 2, 312);
+            ctx.strokeText(line2, VIEW_W / 2, 298, maxTxtW);
+            ctx.fillText(line2, VIEW_W / 2, 298, maxTxtW);
 
             ctx.fillStyle = '#fde047';
-            ctx.font = '900 24px "Microsoft JhengHei", sans-serif';
+            ctx.font = '900 23px "Microsoft JhengHei", sans-serif';
             const line3 = '不過……新的大冒險還在下一個城堡裡等著你們！';
-            ctx.strokeText(line3, VIEW_W / 2, 358);
-            ctx.fillText(line3, VIEW_W / 2, 358);
+            ctx.strokeText(line3, VIEW_W / 2, 344, maxTxtW);
+            ctx.fillText(line3, VIEW_W / 2, 344, maxTxtW);
           }
         } else if (currentStage === 12) {
           const heroLabel = players.map((p) => p.hero.name).join(' & ');
-          ctx.font = '900 46px "Courier New", "Microsoft JhengHei", monospace';
+          ctx.font = '900 42px "Courier New", "Microsoft JhengHei", monospace';
           const line1 = `THANK YOU ${heroLabel}!`;
-          ctx.strokeText(line1, VIEW_W / 2, 248);
-          ctx.fillText(line1, VIEW_W / 2, 248);
+          ctx.strokeText(line1, VIEW_W / 2, 234, maxTxtW);
+          ctx.fillText(line1, VIEW_W / 2, 234, maxTxtW);
 
           if (castleEnding.textStep >= 2) {
             ctx.fillStyle = '#f9a8d4';
             ctx.font = '900 30px "Microsoft JhengHei", sans-serif';
-            const line2 = '🍄 你成功解救了蘑菇女孩！';
-            ctx.strokeText(line2, VIEW_W / 2, 316);
-            ctx.fillText(line2, VIEW_W / 2, 316);
+            const line2 = '🍄 你成功解救了蘑菇女孩－煊！';
+            ctx.strokeText(line2, VIEW_W / 2, 298, maxTxtW);
+            ctx.fillText(line2, VIEW_W / 2, 298, maxTxtW);
 
             ctx.fillStyle = '#fde047';
-            ctx.font = '900 24px "Microsoft JhengHei", sans-serif';
+            ctx.font = '900 23px "Microsoft JhengHei", sans-serif';
             const line3 = '不過……新的大冒險還在下一個城堡裡等著你們！';
-            ctx.strokeText(line3, VIEW_W / 2, 362);
-            ctx.fillText(line3, VIEW_W / 2, 362);
+            ctx.strokeText(line3, VIEW_W / 2, 344, maxTxtW);
+            ctx.fillText(line3, VIEW_W / 2, 344, maxTxtW);
           }
         } else {
-          ctx.font = '900 42px "Microsoft JhengHei", sans-serif';
+          ctx.font = '900 40px "Microsoft JhengHei", sans-serif';
           const line1 = 'THANK YOU 向日葵英雄！';
-          ctx.strokeText(line1, VIEW_W / 2, 230);
-          ctx.fillText(line1, VIEW_W / 2, 230);
+          ctx.strokeText(line1, VIEW_W / 2, 234, maxTxtW);
+          ctx.fillText(line1, VIEW_W / 2, 234, maxTxtW);
 
           if (castleEnding.textStep >= 2) {
             ctx.fillStyle = '#fde047';
-            ctx.font = '900 30px "Microsoft JhengHei", sans-serif';
+            ctx.font = '900 28px "Microsoft JhengHei", sans-serif';
             const line2 = '東勢國小全校平安！不過……寒假作業還在下一個城堡裡！😂';
-            ctx.strokeText(line2, VIEW_W / 2, 300);
-            ctx.fillText(line2, VIEW_W / 2, 300);
+            ctx.strokeText(line2, VIEW_W / 2, 304, maxTxtW);
+            ctx.fillText(line2, VIEW_W / 2, 304, maxTxtW);
           }
         }
         ctx.restore();
@@ -19434,11 +19792,11 @@
       bindActionBtn('btnSpP2', () => doUltimate(players[1]));
 
       // 排行榜與常錯題本事件綁定
-      document.getElementById('btnOpenRecStart').addEventListener('click', () => openRecModal('board'));
+      document.getElementById('btnOpenRecStart').addEventListener('click', () => openRecModal('wrong'));
       document.getElementById('btnOpenRecEnd').addEventListener('click', () => openRecModal('board'));
       document.getElementById('btnCloseRec').addEventListener('click', closeRecModal);
       document.getElementById('tabBoard').addEventListener('click', () => renderRecordModal('board'));
-      document.getElementById('tabWrong').addEventListener('click', () => renderRecordModal('wrong'));
+      document.getElementById('tabWrong').addEventListener('click', () => { renderRecordModal('wrong'); fetchCloudWrongStats(true); });
       document.getElementById('tabLogs').addEventListener('click', () => renderRecordModal('logs'));
       document.getElementById('btnSaveRec').addEventListener('click', saveCurrentChallengeRecord);
       document.getElementById('btnExportCsv').addEventListener('click', exportRecordsCsv);
@@ -19466,17 +19824,430 @@
     const CLOUD_SHEET_URL = DEFAULT_CLOUD_URL;
     let recActiveTab = 'board';
 
+    let cloudWrongStats = [];
+    let cloudWrongStudentsPool = [];
+    let cloudWrongLoading = false;
+    let mergedWrongListCache = [];
+    let activeReviewIdx = 0;
+    let reviewHideNames = false;
+    let activeReviewData = null;
+
     function loadRecords() {
       try {
         const raw = localStorage.getItem(REC_STORAGE_KEY);
-        if (!raw) return { entries: [], wrongMap: {} };
+        if (!raw) return { entries: [], wrongMap: {}, quizStatsMap: {} };
         const parsed = JSON.parse(raw);
         return {
           entries: Array.isArray(parsed.entries) ? parsed.entries : [],
-          wrongMap: parsed.wrongMap && typeof parsed.wrongMap === 'object' ? parsed.wrongMap : {}
+          wrongMap: parsed.wrongMap && typeof parsed.wrongMap === 'object' ? parsed.wrongMap : {},
+          quizStatsMap: parsed.quizStatsMap && typeof parsed.quizStatsMap === 'object' ? parsed.quizStatsMap : {}
         };
       } catch (e) {
-        return { entries: [], wrongMap: {} };
+        return { entries: [], wrongMap: {}, quizStatsMap: {} };
+      }
+    }
+
+    function recordQuizHistoryToLocalStats(quizHistory, stuName, stuAccount) {
+      if (!Array.isArray(quizHistory) || !quizHistory.length) return;
+      const store = loadRecords();
+      if (!store.quizStatsMap) store.quizStatsMap = {};
+      if (!store.wrongMap) store.wrongMap = {};
+      const cleanName = String(stuName || stuAccount || '訪客').trim();
+      const cleanAcc = (stuAccount && stuAccount !== 'guest') ? String(stuAccount).trim() : '';
+
+      for (const h of quizHistory) {
+        const qText = String(h.q || '').trim();
+        if (!qText) continue;
+        if (!store.quizStatsMap[qText]) {
+          store.quizStatsMap[qText] = {
+            q: qText,
+            a: String(h.correctAns || ''),
+            subject: String(h.subject || ''),
+            totalCount: 0,
+            wrongCount: 0,
+            wrongStudents: {},
+            pickedWrongs: {}
+          };
+        }
+        const st = store.quizStatsMap[qText];
+        st.totalCount = Number(st.totalCount || 0) + 1;
+        if (!st.a && h.correctAns) st.a = String(h.correctAns);
+        if (!st.subject && h.subject) st.subject = String(h.subject);
+
+        if (!h.isCorrect) {
+          st.wrongCount = Number(st.wrongCount || 0) + 1;
+          const sk = cleanAcc ? cleanAcc.toLowerCase() : ('name:' + cleanName);
+          if (!st.wrongStudents) st.wrongStudents = {};
+          if (!st.wrongStudents[sk]) {
+            st.wrongStudents[sk] = { account: cleanAcc, name: cleanName, count: 0 };
+          }
+          st.wrongStudents[sk].count++;
+          const picked = String(h.pickedAns || '').trim();
+          if (picked && picked !== st.a && !picked.includes('超時')) {
+            if (!st.pickedWrongs) st.pickedWrongs = {};
+            st.pickedWrongs[picked] = (st.pickedWrongs[picked] || 0) + 1;
+          }
+
+          if (!store.wrongMap[qText]) {
+            store.wrongMap[qText] = { q: qText, a: st.a, count: 0, students: [] };
+          }
+          store.wrongMap[qText].count++;
+          if (cleanName && !store.wrongMap[qText].students.includes(cleanName)) {
+            store.wrongMap[qText].students.push(cleanName);
+          }
+        }
+      }
+      saveRecordsStore(store);
+    }
+
+    function getMergedWrongStatsList() {
+      // 若雲端已有全班彙整資料，優先以雲端資料為主並補入本機尚未同步的紀錄
+      if (Array.isArray(cloudWrongStats) && cloudWrongStats.length > 0) {
+        mergedWrongListCache = cloudWrongStats.slice();
+        return mergedWrongListCache;
+      }
+      const store = loadRecords();
+      const map = {};
+
+      // 先讀新版 quizStatsMap（含總作答數與精準錯誤率）
+      Object.values(store.quizStatsMap || {}).forEach((st) => {
+        if (!st || !st.q || Number(st.wrongCount || 0) <= 0) return;
+        const total = Math.max(Number(st.totalCount || 0), Number(st.wrongCount || 0));
+        const wrong = Number(st.wrongCount || 0);
+        const wStus = Object.values(st.wrongStudents || {}).sort((a, b) => b.count - a.count);
+        const pWrongs = Object.keys(st.pickedWrongs || {}).sort((a, b) => (st.pickedWrongs[b] || 0) - (st.pickedWrongs[a] || 0));
+        map[st.q] = {
+          q: st.q,
+          a: st.a || '',
+          subject: st.subject || '',
+          totalCount: total,
+          wrongCount: wrong,
+          errorRate: total > 0 ? Math.round((wrong / total) * 100) : 100,
+          wrongStudents: wStus,
+          pickedWrongs: pWrongs
+        };
+      });
+
+      // 相容舊版 wrongMap
+      Object.values(store.wrongMap || {}).forEach((w) => {
+        if (!w || !w.q || map[w.q]) return;
+        const cnt = Math.max(1, Number(w.count || 1));
+        map[w.q] = {
+          q: w.q,
+          a: w.a || '',
+          subject: '',
+          totalCount: cnt,
+          wrongCount: cnt,
+          errorRate: 100,
+          wrongStudents: (w.students || []).map((nm) => ({ account: '', name: nm, count: 1 })),
+          pickedWrongs: []
+        };
+      });
+
+      const list = Object.values(map);
+      list.sort((a, b) => {
+        if (b.errorRate !== a.errorRate) return b.errorRate - a.errorRate;
+        if (b.wrongCount !== a.wrongCount) return b.wrongCount - a.wrongCount;
+        return b.totalCount - a.totalCount;
+      });
+      mergedWrongListCache = list;
+      return list;
+    }
+
+    async function fetchCloudWrongStats(silent = false) {
+      cloudWrongLoading = true;
+      if (recActiveTab === 'wrong' && document.getElementById('recModal').style.display === 'flex') {
+        renderRecordModal('wrong');
+      }
+      const res = await cloudStudentApi({ action: 'wrongStats' }, 8000);
+      cloudWrongLoading = false;
+      if (res && res.ok && Array.isArray(res.wrongStats)) {
+        cloudWrongStats = res.wrongStats;
+        if (Array.isArray(res.students)) {
+          cloudWrongStudentsPool = res.students;
+          classLeaderboard = normalizeAndSortLeaderboard(res.students);
+        }
+        if (!silent) showToast(`☁️ 已同步全班錯題排行榜（共 ${cloudWrongStats.length} 題）！`, 2200);
+      } else if (!silent) {
+        showToast('ℹ️ 目前顯示本機錯題紀錄（請部署新版 Code_AppsScript_v15.js 以啟用雲端全班錯誤率同步）', 3200);
+      }
+      if (recActiveTab === 'wrong' && document.getElementById('recModal').style.display === 'flex') {
+        renderRecordModal('wrong');
+      }
+    }
+
+    function getAllKnownStudentsForAward() {
+      const byKey = new Map();
+      const sources = [
+        ...(Array.isArray(cloudWrongStudentsPool) ? cloudWrongStudentsPool : []),
+        ...(Array.isArray(classLeaderboard) ? classLeaderboard : []),
+        ...Object.values(loadLocalStudentDb() || {})
+      ];
+      for (const s of sources) {
+        if (!s || (!s.account && !s.name)) continue;
+        if (s.account === 'guest') continue;
+        const key = (s.account ? String(s.account).toLowerCase() : ('name:' + String(s.name)));
+        if (!byKey.has(key)) {
+          byKey.set(key, {
+            account: String(s.account || ''),
+            name: String(s.name || s.account || ''),
+            seat: String(s.seat || ''),
+            bankCoins: Number(s.bankCoins || 0)
+          });
+        }
+      }
+      if (currentStudent && currentStudent.account && currentStudent.account !== 'guest') {
+        const ck = String(currentStudent.account).toLowerCase();
+        byKey.set(ck, {
+          account: currentStudent.account,
+          name: currentStudent.name,
+          seat: currentStudent.seat || '',
+          bankCoins: Number(currentStudent.bankCoins || 0)
+        });
+      }
+      return Array.from(byKey.values()).sort((a, b) => String(a.seat || a.account).localeCompare(String(b.seat || b.account), 'zh-Hant'));
+    }
+
+    function findWrongDistractorForQuestion(qText, correctAns, pickedWrongs) {
+      try {
+        const pool = getQuizPool('all');
+        const found = pool.find((it) => it && it.q === qText);
+        if (found && found.wrong && found.wrong !== correctAns) return found.wrong;
+      } catch (e) {}
+      if (Array.isArray(pickedWrongs) && pickedWrongs.length > 0 && pickedWrongs[0] !== correctAns) {
+        return pickedWrongs[0];
+      }
+      return '以上皆非（請同學說出正確想法）';
+    }
+
+    function openClassReviewModal(idx) {
+      const list = getMergedWrongStatsList();
+      if (!list.length) return;
+      activeReviewIdx = Math.max(0, Math.min(list.length - 1, idx));
+      renderClassReviewModal();
+      document.getElementById('classReviewModal').style.display = 'flex';
+    }
+
+    function closeClassReviewModal() {
+      document.getElementById('classReviewModal').style.display = 'none';
+    }
+
+    function renderClassReviewModal() {
+      const list = getMergedWrongStatsList();
+      const item = list[activeReviewIdx];
+      if (!item) return;
+
+      const distractor = findWrongDistractorForQuestion(item.q, item.a, item.pickedWrongs);
+      const swap = Math.random() < 0.5;
+      activeReviewData = {
+        item,
+        a: swap ? distractor : item.a,
+        b: swap ? item.a : distractor,
+        ansIdx: swap ? 1 : 0,
+        answered: false
+      };
+
+      const errBadge = document.getElementById('reviewErrBadge');
+      if (errBadge) {
+        errBadge.className = 'err-rate-badge ' + (item.errorRate >= 60 ? '' : (item.errorRate >= 35 ? 'mid' : 'low'));
+        errBadge.textContent = `🔥 錯誤率 ${item.errorRate}%（錯 ${item.wrongCount} / 共 ${item.totalCount} 次）`;
+      }
+      const cntMeta = document.getElementById('reviewCountMeta');
+      if (cntMeta) cntMeta.textContent = `第 ${activeReviewIdx + 1} / ${list.length} 題`;
+
+      const namesWrap = document.getElementById('reviewWrongNamesWrap');
+      if (namesWrap) {
+        if (reviewHideNames) {
+          namesWrap.innerHTML = '<span style="color:#94a3b8;">🙈 已隱藏答錯名單（點擊右上角可顯示）</span>';
+        } else {
+          const stus = item.wrongStudents || [];
+          namesWrap.innerHTML = stus.length
+            ? '<span style="font-weight:800;color:#fca5a5;">答錯同學：</span>' + stus.map((s) => `<span class="wrong-stu-chip">${escapeHtml(s.name)}${s.count > 1 ? ` ×${s.count}` : ''}</span>`).join('')
+            : '<span style="color:#94a3b8;">（尚無具名紀錄）</span>';
+        }
+      }
+
+      document.getElementById('reviewQText').textContent = item.q;
+      document.getElementById('reviewTextA').textContent = activeReviewData.a;
+      document.getElementById('reviewTextB').textContent = activeReviewData.b;
+
+      const optA = document.getElementById('reviewOptA');
+      const optB = document.getElementById('reviewOptB');
+      optA.className = 'review-opt-btn';
+      optB.className = 'review-opt-btn';
+      const fb = document.getElementById('reviewFeedback');
+      fb.className = 'review-feedback';
+      fb.textContent = '';
+
+      const rewardPanel = document.getElementById('reviewRewardPanel');
+      if (rewardPanel) rewardPanel.classList.remove('highlight');
+      const rewardStatus = document.getElementById('reviewRewardStatus');
+      if (rewardStatus) rewardStatus.textContent = '';
+
+      updateRewardLockUI();
+
+      // 優先列出「這題答錯的同學」快速 +10 金幣按鈕（需老師密碼驗證）
+      const quickList = document.getElementById('reviewQuickAwardList');
+      const stus = item.wrongStudents || [];
+      if (quickList) {
+        if (stus.length > 0) {
+          quickList.innerHTML = stus.map((s, si) => `
+            <button type="button" class="btn-award-coin" data-award-idx="${si}">
+              🪙 給 ${escapeHtml(s.name)} +10 金幣
+            </button>
+          `).join('');
+          quickList.querySelectorAll('.btn-award-coin').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const target = stus[Number(btn.dataset.awardIdx)];
+              if (!target) return;
+              requestTeacherAuth('🪙 此為老師專用加金幣功能，請用鍵盤輸入老師密碼解鎖：', async () => {
+                btn.disabled = true;
+                const ok = await awardReviewCoins(target.account, target.name, 10);
+                btn.disabled = false;
+                if (ok) {
+                  btn.classList.add('awarded');
+                  btn.textContent = `✅ 已給 ${target.name} +10 幣（可再點加碼）`;
+                }
+              });
+            });
+          });
+        } else {
+          quickList.innerHTML = '<span style="font-size:12.5px;color:#cbd5e1;">（請從下方班級名單選擇答對的同學加金幣！）</span>';
+        }
+      }
+
+      // 填入全班學生下拉選單
+      const sel = document.getElementById('selReviewAwardStudent');
+      if (sel) {
+        const allStu = getAllKnownStudentsForAward();
+        if (allStu.length > 0) {
+          sel.innerHTML = allStu.map((s) => {
+            const seatStr = s.seat ? `${s.seat}號 ` : '';
+            return `<option value="${escapeHtml(s.account)}||${escapeHtml(s.name)}">${escapeHtml(seatStr + s.name)}（💰${s.bankCoins}幣）</option>`;
+          }).join('');
+        } else {
+          sel.innerHTML = '<option value="">尚無班級學生名單（請先同步或登入）</option>';
+        }
+      }
+
+      document.getElementById('btnReviewPrev').disabled = activeReviewIdx <= 0;
+      document.getElementById('btnReviewNext').disabled = activeReviewIdx >= list.length - 1;
+    }
+
+    function resolveClassReviewChoice(choiceIdx) {
+      if (!activeReviewData) return;
+      const optA = document.getElementById('reviewOptA');
+      const optB = document.getElementById('reviewOptB');
+      const fb = document.getElementById('reviewFeedback');
+      const rewardPanel = document.getElementById('reviewRewardPanel');
+      optA.className = 'review-opt-btn';
+      optB.className = 'review-opt-btn';
+
+      const correctBtn = activeReviewData.ansIdx === 0 ? optA : optB;
+      const pickedBtn = choiceIdx === 0 ? optA : optB;
+      const isOk = choiceIdx === activeReviewData.ansIdx;
+
+      correctBtn.classList.add('opt-correct');
+      if (!isOk && choiceIdx !== -1) pickedBtn.classList.add('opt-wrong');
+
+      if (isOk) {
+        playSfx('powerup');
+        fb.className = 'review-feedback ok';
+        fb.textContent = `🎉 太棒了！全班答對！正確答案就是【${activeReviewData.item.a}】！快點下方按鈕幫答對的同學加 10 金幣吧！🪙`;
+        if (rewardPanel) rewardPanel.classList.add('highlight');
+      } else if (choiceIdx === -1) {
+        playSfx('coin');
+        fb.className = 'review-feedback ok';
+        fb.textContent = `💡 正確答案揭曉：【${activeReviewData.item.a}】！答對的同學可以請老師按下方加 10 金幣喔！`;
+        if (rewardPanel) rewardPanel.classList.add('highlight');
+      } else {
+        playSfx('wrong');
+        fb.className = 'review-feedback bad';
+        fb.textContent = `❌ 差一點點！正確答案是【${activeReviewData.item.a}】，再和全班一起討論一下為什麼吧！`;
+      }
+    }
+
+    function updateRewardLockUI() {
+      const btn = document.getElementById('btnToggleRewardLock');
+      if (!btn) return;
+      const hasPin = !!(teacherSettings.pin || '').trim();
+      if (!hasPin || teacherUnlocked) {
+        btn.style.borderColor = '#4ade80';
+        btn.style.color = '#86efac';
+        btn.textContent = hasPin ? '🔓 老師已解鎖（點此上鎖）' : '🔓 免密碼模式';
+      } else {
+        btn.style.borderColor = '#facc15';
+        btn.style.color = '#fde047';
+        btn.textContent = '🔒 老師未解鎖（點此輸入密碼）';
+      }
+    }
+
+    async function awardReviewCoins(account, name, delta = 10) {
+      const stEl = document.getElementById('reviewRewardStatus');
+      if (stEl) { stEl.style.color = '#fde047'; stEl.textContent = `⏳ 正在幫【${name || account}】加上 ${delta} 金幣...`; }
+      playSfx('coin');
+
+      // 1. 優先呼叫雲端 Apps Script 寫入「學生帳號」持有金幣
+      let cloudNewCoins = null;
+      const res = await cloudStudentApi({
+        action: 'awardCoins',
+        account: account || '',
+        name: name || '',
+        delta: delta,
+        reason: '全班錯題檢討答對獎勵'
+      }, 7500);
+
+      if (res && res.ok) {
+        cloudNewCoins = Number(res.bankCoins || 0);
+        if (Array.isArray(res.leaderboard)) {
+          classLeaderboard = normalizeAndSortLeaderboard(res.leaderboard);
+          cloudWrongStudentsPool = res.leaderboard;
+        }
+      }
+
+      // 2. 同步更新本機學生資料庫與目前登入的學生狀態
+      const db = loadLocalStudentDb();
+      const accKey = account ? String(account).toLowerCase() : '';
+      let finalCoins = cloudNewCoins;
+      if (accKey && db[accKey]) {
+        db[accKey].bankCoins = cloudNewCoins !== null ? cloudNewCoins : (Number(db[accKey].bankCoins || 0) + delta);
+        finalCoins = db[accKey].bankCoins;
+        saveLocalStudentDb(db);
+      } else if (name) {
+        const matched = Object.values(db).find((s) => s && s.name === name);
+        if (matched) {
+          matched.bankCoins = cloudNewCoins !== null ? cloudNewCoins : (Number(matched.bankCoins || 0) + delta);
+          finalCoins = matched.bankCoins;
+          saveLocalStudentDb(db);
+        }
+      }
+
+      if (currentStudent && ((accKey && String(currentStudent.account || '').toLowerCase() === accKey) || (name && currentStudent.name === name))) {
+        currentStudent.bankCoins = finalCoins !== null ? finalCoins : (Number(currentStudent.bankCoins || 0) + delta);
+        saveStudentSession(currentStudent);
+        renderStudentUI();
+      }
+
+      const coinHint = finalCoins !== null ? `（目前錢包：💰 ${finalCoins} 幣）` : '';
+      if (res && res.ok) {
+        if (stEl) { stEl.style.color = '#4ade80'; stEl.textContent = `✅ 已同步雲端！幫【${name || account}】+${delta} 金幣 ${coinHint}`; }
+        showToast(`🪙 已幫【${name || account}】加上 ${delta} 個金幣！${coinHint}`, 2800);
+        // 更新下拉選單顯示的最新金幣餘額
+        const sel = document.getElementById('selReviewAwardStudent');
+        if (sel) {
+          const prevVal = sel.value;
+          const allStu = getAllKnownStudentsForAward();
+          sel.innerHTML = allStu.map((s) => {
+            const seatStr = s.seat ? `${s.seat}號 ` : '';
+            return `<option value="${escapeHtml(s.account)}||${escapeHtml(s.name)}">${escapeHtml(seatStr + s.name)}（💰${s.bankCoins}幣）</option>`;
+          }).join('');
+          if (prevVal) sel.value = prevVal;
+        }
+        return true;
+      } else {
+        if (stEl) { stEl.style.color = '#fb923c'; stEl.textContent = `⚠️ 本機已幫【${name || account}】+${delta} 幣（雲端未連線，請確認已部署 Code_AppsScript_v15.js）`; }
+        showToast(`🪙 已於本機幫【${name || account}】+${delta} 金幣！（雲端同步需更新 Apps Script）`, 3200);
+        return true;
       }
     }
 
@@ -19605,18 +20376,47 @@
         body.innerHTML = `<div style="margin-bottom:8px;color:#86efac;font-size:13px;">排序：通關優先 → 答對率 → 得分 → 秒數（共 ${store.entries.length} 筆）</div>
           <table class="rec-table"><thead><tr><th>名次</th><th>學生</th><th>答對率</th><th>耗時</th><th>得分</th></tr></thead><tbody>${rows}</tbody></table>`;
       } else if (recActiveTab === 'wrong') {
-        const list = Object.values(store.wrongMap || {}).sort((a, b) => b.count - a.count);
+        const list = getMergedWrongStatsList();
+        const syncStatusTxt = cloudWrongLoading
+          ? '⏳ 正在讀取雲端全班錯題統計...'
+          : (cloudWrongStats.length > 0 ? `☁️ 已連線雲端全班統計（共 ${list.length} 題，依錯誤率由高到低排序）` : `💻 本機錯題統計（共 ${list.length} 題，依錯誤率由高到低排序）`);
+        const toolbarHtml = `
+          <div class="wrong-toolbar">
+            <span>${syncStatusTxt}</span>
+            <button type="button" class="t-pill" id="btnSyncCloudWrong" style="border-color:#38bdf8;color:#7dd3fc;">🔄 同步雲端全班錯題</button>
+          </div>
+        `;
         if (!list.length) {
-          body.innerHTML = '<div style="padding:24px;text-align:center;color:#86efac;">太棒了！目前沒有錯題紀錄 🎉</div>';
+          body.innerHTML = toolbarHtml + '<div style="padding:24px;text-align:center;color:#86efac;">太棒了！目前沒有錯題紀錄 🎉</div>';
+          const btnSync = document.getElementById('btnSyncCloudWrong');
+          if (btnSync) btnSync.addEventListener('click', () => fetchCloudWrongStats(false));
           return;
         }
-        body.innerHTML = list.map((w, i) => `
-          <div class="wrong-item">
-            <div class="wq">#${i + 1} 錯 ${w.count} 次｜${w.q}</div>
-            <div class="wa">✔ 正確答案：${w.a}</div>
-            <div class="wn">錯過的學生：${(w.students || []).join('、') || '未填名'}</div>
-          </div>
-        `).join('');
+        body.innerHTML = toolbarHtml + list.map((w, i) => {
+          const badgeCls = w.errorRate >= 60 ? '' : (w.errorRate >= 35 ? 'mid' : 'low');
+          const stuChips = (w.wrongStudents || []).map((s) =>
+            `<span class="wrong-stu-chip">${escapeHtml(s.name)}${s.count > 1 ? ` ×${s.count}` : ''}</span>`
+          ).join('') || '<span style="color:#94a3b8;">未具名</span>';
+          return `
+            <div class="wrong-item clickable-wrong" data-wrong-idx="${i}" title="點擊開啟全班大屏檢討與加金幣">
+              <div class="wrong-top-row">
+                <span class="err-rate-badge ${badgeCls}">#${i + 1} 錯誤率 ${w.errorRate}%（錯 ${w.wrongCount} / 共 ${w.totalCount} 次）</span>
+                <button type="button" class="btn-review-open">📺 點擊全班檢討</button>
+              </div>
+              <div class="wq" style="font-size:16px;">${escapeHtml(w.q)}</div>
+              <div class="wa">✔ 正確答案：${escapeHtml(w.a)}</div>
+              <div class="wrong-stu-chips"><span>答錯同學：</span>${stuChips}</div>
+            </div>
+          `;
+        }).join('');
+
+        const btnSync = document.getElementById('btnSyncCloudWrong');
+        if (btnSync) btnSync.addEventListener('click', () => fetchCloudWrongStats(false));
+        body.querySelectorAll('.clickable-wrong').forEach((card) => {
+          card.addEventListener('click', () => {
+            openClassReviewModal(Number(card.dataset.wrongIdx || 0));
+          });
+        });
       } else {
         if (!store.entries.length) {
           body.innerHTML = '<div style="padding:24px;text-align:center;color:#94a3b8;">目前尚無歷史紀錄明細。</div>';
@@ -19661,8 +20461,10 @@
     }
 
     function openRecModal(tabName) {
-      renderRecordModal(tabName || recActiveTab);
+      const targetTab = tabName || recActiveTab;
+      renderRecordModal(targetTab);
       document.getElementById('recModal').style.display = 'flex';
+      if (targetTab === 'wrong') fetchCloudWrongStats(true);
     }
 
     function closeRecModal() {
@@ -19752,24 +20554,34 @@
       document.getElementById('teacherModal').style.display = 'flex';
     }
 
+    let pendingTeacherAuthCallback = null;
+
+    function requestTeacherAuth(descText, onSuccess) {
+      const requiredPin = (teacherSettings.pin || '').trim();
+      if (!requiredPin || teacherUnlocked) {
+        teacherUnlocked = true;
+        updateRewardLockUI();
+        if (typeof onSuccess === 'function') onSuccess();
+        return;
+      }
+      pendingTeacherAuthCallback = typeof onSuccess === 'function' ? onSuccess : null;
+      const descEl = document.getElementById('pinModalDesc');
+      if (descEl) descEl.textContent = descText || '請用鍵盤輸入老師專用密碼並按 Enter';
+      const errEl = document.getElementById('pinErrorMsg');
+      if (errEl) errEl.textContent = '';
+      const inp = document.getElementById('pinKeyboardInput');
+      if (inp) inp.value = '';
+      document.getElementById('teacherPinModal').style.display = 'flex';
+      if (inp) setTimeout(() => inp.focus(), 40);
+    }
+
     function requestOpenTeacherBackend(defaultTab = 'jump') {
-      const switchTab = () => {
+      const openTab = () => {
         document.querySelectorAll('.t-tab').forEach((t) => t.classList.toggle('active', t.dataset.ttab === defaultTab));
         document.querySelectorAll('.t-pane').forEach((p) => p.classList.toggle('active', p.id === 'tPane_' + defaultTab));
         openTeacherModalDirect();
       };
-
-      const requiredPin = (teacherSettings.pin || '').trim();
-      if (!requiredPin || teacherUnlocked) {
-        teacherUnlocked = true;
-        switchTab();
-        return;
-      }
-
-      pinEntryBuffer = '';
-      document.getElementById('pinDisplay').textContent = '____';
-      document.getElementById('teacherPinModal').dataset.targetTab = defaultTab;
-      document.getElementById('teacherPinModal').style.display = 'flex';
+      requestTeacherAuth('⚙️ 請用鍵盤輸入老師專用密碼以開啟後台設定：', openTab);
     }
 
     function bindTeacherBackendEvents() {
@@ -19777,50 +20589,47 @@
       const btnTeacher2 = document.getElementById('btnOpenTeacher2');
       if (btnTeacher2) btnTeacher2.addEventListener('click', () => requestOpenTeacherBackend('quiz'));
 
-      // PIN 密碼數字鍵盤
-      function refreshPinDisplay() {
-        const disp = document.getElementById('pinDisplay');
-        if (!disp) return;
-        disp.textContent = pinEntryBuffer.length
-          ? '●'.repeat(pinEntryBuffer.length).padEnd(4, '_')
-          : '____';
-      }
-
+      // 鍵盤密碼驗證
       function verifyPin() {
+        const inp = document.getElementById('pinKeyboardInput');
+        const errEl = document.getElementById('pinErrorMsg');
+        const entered = inp ? String(inp.value || '').trim() : '';
         const requiredPin = (teacherSettings.pin || '').trim();
-        if (pinEntryBuffer === requiredPin) {
+        if (entered === requiredPin) {
           teacherUnlocked = true;
           document.getElementById('teacherPinModal').style.display = 'none';
-          const tab = document.getElementById('teacherPinModal').dataset.targetTab || 'jump';
-          document.querySelectorAll('.t-tab').forEach((t) => t.classList.toggle('active', t.dataset.ttab === tab));
-          document.querySelectorAll('.t-pane').forEach((p) => p.classList.toggle('active', p.id === 'tPane_' + tab));
-          openTeacherModalDirect();
+          if (errEl) errEl.textContent = '';
           playSfx('powerup');
+          updateRewardLockUI();
+          const cb = pendingTeacherAuthCallback;
+          pendingTeacherAuthCallback = null;
+          if (typeof cb === 'function') cb();
         } else {
           playSfx('wrong');
-          pinEntryBuffer = '';
-          refreshPinDisplay();
+          if (errEl) errEl.textContent = '❌ 密碼錯誤，請重新用鍵盤輸入！';
+          if (inp) { inp.value = ''; inp.focus(); }
           showToast('❌ 老師密碼錯誤，請重新輸入！', 1800);
         }
       }
 
-      document.querySelectorAll('#pinKeypad [data-digit]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (pinEntryBuffer.length >= 8) return;
-          pinEntryBuffer += btn.dataset.digit;
-          refreshPinDisplay();
-          if (pinEntryBuffer.length === (teacherSettings.pin || '').trim().length) {
-            setTimeout(verifyPin, 120);
+      const pinInp = document.getElementById('pinKeyboardInput');
+      if (pinInp) {
+        pinInp.addEventListener('keydown', (e) => {
+          e.stopPropagation();
+          if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            verifyPin();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            pendingTeacherAuthCallback = null;
+            document.getElementById('teacherPinModal').style.display = 'none';
           }
         });
-      });
+      }
 
-      document.getElementById('btnPinClear').addEventListener('click', () => {
-        pinEntryBuffer = '';
-        refreshPinDisplay();
-      });
       document.getElementById('btnPinSubmit').addEventListener('click', verifyPin);
       document.getElementById('btnPinCancel').addEventListener('click', () => {
+        pendingTeacherAuthCallback = null;
         document.getElementById('teacherPinModal').style.display = 'none';
       });
 
@@ -20501,6 +21310,7 @@
       currentStudent.lastPlayedAt = nowStr;
       currentStudent.tier = calcStudentTier(currentStudent.totalStars, currentStudent.unlockedStage, currentStudent.stageStars, currentStudent.accuracy);
       saveStudentSession(currentStudent);
+      recordQuizHistoryToLocalStats(summary.quizHistory || [], currentStudent.name, currentStudent.account);
 
       if (currentStudent.account && currentStudent.account !== 'guest') {
         const stEl = document.getElementById('saveStatus');
@@ -20684,6 +21494,54 @@
       const btnGuest = document.getElementById('btnStuGuestMode');
       const btnSwitch = document.getElementById('btnSwitchStudent');
       const btnShop = document.getElementById('btnOpenShop');
+      const btnCloseReview = document.getElementById('btnCloseClassReview');
+      if (btnCloseReview) btnCloseReview.addEventListener('click', closeClassReviewModal);
+      const btnRevPrev = document.getElementById('btnReviewPrev');
+      if (btnRevPrev) btnRevPrev.addEventListener('click', () => { if (activeReviewIdx > 0) { activeReviewIdx--; renderClassReviewModal(); } });
+      const btnRevNext = document.getElementById('btnReviewNext');
+      if (btnRevNext) btnRevNext.addEventListener('click', () => { const l = getMergedWrongStatsList(); if (activeReviewIdx < l.length - 1) { activeReviewIdx++; renderClassReviewModal(); } });
+      const btnRevA = document.getElementById('reviewOptA');
+      if (btnRevA) btnRevA.addEventListener('click', () => resolveClassReviewChoice(0));
+      const btnRevB = document.getElementById('reviewOptB');
+      if (btnRevB) btnRevB.addEventListener('click', () => resolveClassReviewChoice(1));
+      const btnRevReveal = document.getElementById('btnReviewRevealAns');
+      if (btnRevReveal) btnRevReveal.addEventListener('click', () => resolveClassReviewChoice(-1));
+      const btnToggleNames = document.getElementById('btnToggleReviewNames');
+      if (btnToggleNames) btnToggleNames.addEventListener('click', () => { reviewHideNames = !reviewHideNames; renderClassReviewModal(); });
+      const btnToggleRewardLock = document.getElementById('btnToggleRewardLock');
+      if (btnToggleRewardLock) {
+        btnToggleRewardLock.addEventListener('click', () => {
+          const hasPin = !!(teacherSettings.pin || '').trim();
+          if (!hasPin) { showToast('ℹ️ 目前老師後台未設定密碼', 2000); return; }
+          if (teacherUnlocked) {
+            teacherUnlocked = false;
+            updateRewardLockUI();
+            renderStudentStageBar(false);
+            renderHeroCards();
+            showToast('🔒 已重新鎖定老師權限！學生無法自行加金幣。', 2200);
+          } else {
+            requestTeacherAuth('🔐 請用鍵盤輸入老師密碼以解鎖「加金幣」功能：', () => {
+              updateRewardLockUI();
+              showToast('🔓 老師權限已解鎖！現在可以直接幫答對的同學加金幣囉！', 2200);
+            });
+          }
+        });
+      }
+
+      const btnAwardSel = document.getElementById('btnAwardSelectedStudent');
+      if (btnAwardSel) {
+        btnAwardSel.addEventListener('click', () => {
+          const sel = document.getElementById('selReviewAwardStudent');
+          if (!sel || !sel.value) { showToast('請先選擇要加金幣的學生喔！', 2200); return; }
+          const [acc, nm] = sel.value.split('||');
+          requestTeacherAuth('🪙 此為老師專用加金幣功能，請用鍵盤輸入老師密碼解鎖：', async () => {
+            btnAwardSel.disabled = true;
+            await awardReviewCoins(acc, nm, 10);
+            btnAwardSel.disabled = false;
+          });
+        });
+      }
+
       const btnCloseShop = document.getElementById('btnCloseShop');
       const walletChip = document.getElementById('stuWalletChip');
       if (btnShop) btnShop.addEventListener('click', openShopModal);
