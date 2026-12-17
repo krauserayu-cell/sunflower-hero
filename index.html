@@ -3517,6 +3517,665 @@
       }
     }
 
+
+    /* ================================================================
+       全新清爽選單大廳（Clean Lobby UI Redesign — 零擁擠・高焦點・全裝置自適應）
+       ================================================================ */
+    #startOverlay {
+      background:
+        radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.22) 0%, transparent 48%),
+        radial-gradient(circle at 82% 75%, rgba(250, 204, 21, 0.16) 0%, transparent 48%),
+        linear-gradient(160deg, #070d1d 0%, #0f172a 55%, #16213e 100%) !important;
+    }
+
+    .lobby-shell {
+      width: 100%;
+      max-width: 1320px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(18px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(18px, env(safe-area-inset-left));
+      color: #f8fafc;
+      overflow: hidden;
+    }
+
+    /* 1. 頂部導覽列 */
+    .lobby-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .lobby-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .lobby-brand-icon {
+      font-size: 32px;
+      line-height: 1;
+      filter: drop-shadow(0 3px 8px rgba(250, 204, 21, 0.55));
+    }
+
+    .lobby-brand-text h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.3vw, 27px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(180deg, #ffffff 0%, #fde047 65%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+
+    .lobby-brand-sub {
+      font-size: 11.5px;
+      color: #94a3b8;
+      font-weight: 700;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lobby-nav-btns {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .lobby-tool-btn {
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 13px;
+      font-weight: 900;
+      font-family: inherit;
+      color: #f8fafc;
+      background: rgba(30, 41, 59, 0.85);
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+      white-space: nowrap;
+    }
+
+    .lobby-tool-btn:hover {
+      transform: translateY(-1px);
+      border-color: #fde047;
+    }
+
+    .lobby-tool-btn.tool-shop    { background: linear-gradient(180deg, #9333ea, #6b21a8); border-color: rgba(216, 180, 254, 0.45); }
+    .lobby-tool-btn.tool-rank    { background: linear-gradient(180deg, #f59e0b, #b45309); border-color: rgba(253, 224, 71, 0.5); }
+    .lobby-tool-btn.tool-rec     { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: rgba(125, 211, 252, 0.45); }
+    .lobby-tool-btn.tool-fs      { background: linear-gradient(180deg, #16a34a, #15803d); border-color: rgba(134, 239, 172, 0.45); }
+    .lobby-tool-btn.tool-teacher { background: rgba(51, 65, 85, 0.9); border-color: rgba(250, 204, 21, 0.5); color: #fde047; }
+
+    /* 2. 學生資訊橫條 */
+    .lobby-student-bar {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.78) !important;
+      border: 1.5px solid rgba(148, 163, 184, 0.28) !important;
+      border-radius: 16px !important;
+      padding: 7px 14px !important;
+      margin-bottom: 0 !important;
+      flex-shrink: 0;
+      flex-wrap: nowrap !important;
+      overflow-x: auto;
+    }
+
+    .lobby-stu-left, .lobby-stu-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .lobby-stu-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fde047;
+      white-space: nowrap;
+    }
+
+    .lobby-switch-btn {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1.5px solid rgba(56, 189, 248, 0.5);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .lobby-switch-btn:hover { background: rgba(56, 189, 248, 0.28); }
+
+    .lobby-stat-pill {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .lobby-stat-pill b { color: #fde047; font-weight: 900; }
+    .lobby-stat-pill.clickable { cursor: pointer; border-color: rgba(250, 204, 21, 0.45); }
+    .lobby-stat-pill.clickable:hover { background: rgba(250, 204, 21, 0.18); }
+
+    /* 3. 主視覺雙欄大廳 */
+    .lobby-main {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(260px, 37%) minmax(0, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    /* 左欄：英雄舞台 */
+    .lobby-hero-stage {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.72) 0%, rgba(15, 23, 42, 0.88) 100%);
+      border: 2px solid rgba(250, 204, 21, 0.35);
+      border-radius: 22px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .lobby-showcase-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .lobby-hero-visual {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .lobby-hero-aura {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      filter: blur(46px);
+      opacity: 0.38;
+      pointer-events: none;
+    }
+
+    .lobby-hero-img {
+      position: relative;
+      z-index: 2;
+      max-height: 100%;
+      max-width: 82%;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.75));
+      animation: heroFloat 2.8s ease-in-out infinite alternate;
+    }
+
+    .lobby-hero-visual.dual .lobby-hero-img {
+      max-width: 44%;
+      max-height: 92%;
+    }
+
+    .lobby-hero-info-card {
+      width: 100%;
+      background: rgba(9, 13, 22, 0.62);
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px;
+      padding: 10px 12px;
+      flex-shrink: 0;
+    }
+
+    .lobby-hero-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+
+    .lobby-hero-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fde047;
+    }
+
+    .lobby-hero-role {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #7dd3fc;
+    }
+
+    .lobby-mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 10px;
+      margin-bottom: 7px;
+    }
+
+    .lobby-mini-stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .lobby-mini-bar {
+      flex: 1;
+      height: 7px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .lobby-mini-bar > div {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .lobby-hero-ult {
+      font-size: 12px;
+      color: #f1f5f9;
+      background: rgba(250, 204, 21, 0.1);
+      border-left: 3px solid #facc15;
+      border-radius: 6px;
+      padding: 5px 8px;
+      line-height: 1.35;
+    }
+
+    .lobby-hero-ult b { color: #fde047; }
+
+    .lobby-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .lobby-mode-bar .mode-btn {
+      padding: 5px 12px !important;
+      font-size: 12.5px !important;
+      border-radius: 10px;
+    }
+
+    .lobby-rand-btn {
+      border-color: rgba(250, 204, 21, 0.6) !important;
+      color: #fde047 !important;
+    }
+
+    /* 右欄：清晰分頁控制區 */
+    .lobby-control-panel {
+      background: linear-gradient(180deg, rgba(22, 31, 52, 0.86) 0%, rgba(12, 18, 34, 0.94) 100%);
+      border: 2px solid rgba(148, 163, 184, 0.28);
+      border-radius: 22px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .lobby-panel-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(9, 13, 22, 0.6);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(148, 163, 184, 0.2);
+      flex-shrink: 0;
+    }
+
+    .lobby-tab-btn {
+      background: transparent;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 14.5px;
+      font-weight: 900;
+      font-family: inherit;
+      color: #94a3b8;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .lobby-tab-btn:hover { color: #f8fafc; }
+
+    .lobby-tab-btn.active {
+      background: linear-gradient(180deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border-color: rgba(125, 211, 252, 0.65);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+
+    .lobby-tab-badge {
+      background: rgba(15, 23, 42, 0.65);
+      color: #fde047;
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 11.5px;
+      font-weight: 900;
+    }
+
+    .lobby-tab-pane {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .lobby-tab-pane.active {
+      display: flex;
+    }
+
+    /* 章節分頁列（第 1～4 章） */
+    .chapter-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .chapter-tab-btn {
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 7px 6px;
+      color: #cbd5e1;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.14s ease;
+    }
+
+    .chapter-tab-btn:hover { border-color: #94a3b8; }
+
+    .chapter-tab-btn.active {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      border-color: #fef08a;
+      color: #2a0a06;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+
+    .chapter-tab-btn.locked-ch { opacity: 0.6; }
+    .chapter-tab-title { font-size: 13px; font-weight: 900; white-space: nowrap; }
+    .chapter-tab-sub { font-size: 11px; font-weight: 800; opacity: 0.88; white-space: nowrap; }
+
+    /* 每章 4 張寬敞大方的關卡卡片（2×2 網格） */
+    #studentStageBar.chapter-stage-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      margin-bottom: 0 !important;
+      align-content: stretch;
+    }
+
+    .stage-card-btn {
+      position: relative;
+      border: 2.5px solid #475569;
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
+      color: #f8fafc;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: transform 0.12s, border-color 0.14s, box-shadow 0.14s;
+      overflow: hidden;
+    }
+
+    .stage-card-btn:hover:not(.locked) {
+      transform: translateY(-2px);
+      border-color: #fde047;
+    }
+
+    .stage-card-btn.active {
+      border-color: #38bdf8;
+      background: linear-gradient(135deg, #0c4a6e 0%, #1e3a8a 100%);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35), 0 8px 20px rgba(2, 132, 199, 0.35);
+    }
+
+    .stage-card-btn.locked {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: rgba(15, 23, 42, 0.72);
+      border-color: #334155;
+    }
+
+    .stage-card-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .stage-card-code {
+      font-size: 16px;
+      font-weight: 900;
+      color: #fde047;
+      white-space: nowrap;
+    }
+
+    .stage-card-stars {
+      font-size: 15px;
+      letter-spacing: 2px;
+      color: #facc15;
+    }
+
+    .stage-card-status {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #93c5fd;
+    }
+
+    .stage-card-btn.locked .stage-card-status { color: #94a3b8; }
+
+    .stage-card-icon {
+      font-size: 40px;
+      line-height: 1;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+    }
+
+    /* 英雄選擇網格（3×3 寬敞好點） */
+    #heroGrid.lobby-hero-grid {
+      flex: 1;
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 9px !important;
+      align-content: start;
+      padding: 2px;
+    }
+
+    #heroGrid.lobby-hero-grid .hero-card {
+      flex-direction: row;
+      justify-content: flex-start;
+      padding: 8px 10px;
+      gap: 10px;
+      text-align: left;
+      border-radius: 14px;
+    }
+
+    #heroGrid.lobby-hero-grid .hero-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+    }
+
+    #heroGrid.lobby-hero-grid .hero-name {
+      font-size: 14px;
+      width: auto;
+    }
+
+    .hero-card-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 固定底部開戰列 */
+    .lobby-launch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1.5px solid rgba(148, 163, 184, 0.22);
+      flex-shrink: 0;
+    }
+
+    .lobby-selection-summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #e2e8f0;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .lobby-selection-summary .sum-stage { color: #7dd3fc; }
+    .lobby-selection-summary .sum-hero  { color: #fde047; }
+    .lobby-selection-summary .sum-dot   { color: #64748b; }
+
+    .lobby-start-cta {
+      padding: 11px 30px !important;
+      font-size: 19px !important;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      animation: ctaPulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes ctaPulse {
+      0%, 100% { box-shadow: 0 4px 0 #2a0a06, 0 0 16px rgba(250, 204, 21, 0.5); }
+      50%      { box-shadow: 0 4px 0 #2a0a06, 0 0 28px rgba(250, 204, 21, 0.9); }
+    }
+
+    /* 手機橫向（矮螢幕 <= 540px）極致清爽緊湊自適應 */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .lobby-shell {
+        gap: 6px;
+        padding:
+          max(6px, env(safe-area-inset-top))
+          max(12px, env(safe-area-inset-right))
+          max(6px, env(safe-area-inset-bottom))
+          max(12px, env(safe-area-inset-left));
+      }
+      .lobby-brand-icon { font-size: 22px; }
+      .lobby-brand-text h1 { font-size: 16px; }
+      .lobby-brand-sub { display: none; }
+      .lobby-tool-btn { padding: 4px 9px; font-size: 11px; }
+      .lobby-student-bar { padding: 4px 10px !important; border-radius: 10px !important; }
+      .lobby-stu-name { font-size: 12px; }
+      .lobby-stat-pill { font-size: 10.5px; padding: 2px 7px; }
+      .hide-compact { display: none !important; }
+      .lobby-main { grid-template-columns: minmax(210px, 35%) minmax(0, 1fr); gap: 8px; }
+      .lobby-hero-stage { padding: 8px 10px; border-radius: 16px; gap: 5px; }
+      .lobby-hero-info-card { padding: 6px 8px; }
+      .lobby-hero-title { font-size: 14px; }
+      .lobby-hero-role { font-size: 10px; }
+      .lobby-mini-stats { gap: 3px 6px; margin-bottom: 4px; }
+      .lobby-mini-stat { font-size: 10px; }
+      .lobby-hero-ult { font-size: 10px; padding: 3px 6px; }
+      .lobby-mode-bar .mode-btn { padding: 3px 8px !important; font-size: 10.5px !important; }
+      .lobby-control-panel { padding: 8px 10px; border-radius: 16px; gap: 6px; }
+      .lobby-panel-tabs { padding: 3px; }
+      .lobby-tab-btn { padding: 5px 8px; font-size: 12px; }
+      .chapter-tab-btn { padding: 4px 4px; border-radius: 9px; }
+      .chapter-tab-title { font-size: 11px; }
+      .chapter-tab-sub { font-size: 9.5px; }
+      #studentStageBar.chapter-stage-grid { gap: 6px !important; }
+      .stage-card-btn { padding: 6px 10px; border-radius: 12px; }
+      .stage-card-code { font-size: 13px; }
+      .stage-card-stars { font-size: 12px; }
+      .stage-card-status { font-size: 10px; }
+      .stage-card-icon { font-size: 26px; }
+      #heroGrid.lobby-hero-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 5px !important; }
+      #heroGrid.lobby-hero-grid .hero-card { padding: 4px 6px; gap: 6px; }
+      #heroGrid.lobby-hero-grid .hero-avatar { width: 32px; height: 32px; font-size: 16px; }
+      #heroGrid.lobby-hero-grid .hero-name { font-size: 11px; }
+      .hero-card-sub { display: none; }
+      .lobby-launch-bar { padding-top: 6px; }
+      .lobby-selection-summary { font-size: 12px; }
+      .lobby-start-cta { padding: 6px 20px !important; font-size: 14px !important; }
+    }
+
+    /* 手機直式降級排版（可捲動不擠壓） */
+    @media (orientation: portrait) and (max-width: 820px) {
+      .lobby-shell { overflow-y: auto; height: auto; min-height: 100dvh; }
+      .lobby-header { flex-wrap: wrap; }
+      .hide-compact { display: none !important; }
+      .lobby-main { grid-template-columns: 1fr; }
+      .lobby-hero-stage { min-height: 220px; }
+      .lobby-hero-img { max-height: 140px; }
+      #heroGrid.lobby-hero-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+      #heroGrid.lobby-hero-grid .hero-card { flex-direction: column; text-align: center; padding: 6px 4px; }
+    }
+
   </style>
 </head>
 <body>
@@ -3594,68 +4253,91 @@
     </div>
   </div>
 
-  <!-- 3. 選角開始畫面（KOF XV 格鬥舞台全幅立繪版） -->
+  <!-- 3. 選角開始畫面（清爽大廳雙欄分頁重設計版） -->
   <div id="startOverlay">
-    <div class="arena-stage">
-      <!-- 頂部聚光燈標題與後台/排行榜入口 -->
-      <div class="arena-top-bar">
-        <div class="school-tag" style="margin-bottom:0;">🌻 東勢國小・五年乙班向日葵戰隊</div>
-        <div class="arena-title-center">
-          <h1>奔跑吧！向日葵英雄：校園大冒險</h1>
-          <div class="arena-sub-pills">
-            <span class="arena-mini-chip">🌍 關卡：<b id="chipStage">🏫 第1關：起點</b></span>
-            <span class="arena-mini-chip">📚 題庫：<b id="chipQuiz">🎲 綜合</b></span>
-            <span class="arena-mini-chip">⏱️ 限時：<b id="chipTime">300 秒</b></span>
-            <span class="arena-mini-chip">🌱 初始：<b id="chipPower">小小形態</b></span>
-            <span class="arena-mini-chip" id="quizBankStatus" style="color:#86efac;">題庫就緒</span>
+    <div class="lobby-shell">
+      <!-- 頂部極簡導覽列 -->
+      <header class="lobby-header">
+        <div class="lobby-brand">
+          <span class="lobby-brand-icon">🌻</span>
+          <div class="lobby-brand-text">
+            <h1>奔跑吧！向日葵英雄</h1>
+            <div class="lobby-brand-sub">東勢國小五年乙班・<span id="quizBankStatus">題庫就緒</span></div>
           </div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <button type="button" class="btn-pink" id="btnOpenShop" style="padding:6px 13px;font-size:13px;background:linear-gradient(180deg,#a855f7 0%,#7e22ce 100%);">🛍️ 道具商城</button>
-          <button type="button" class="btn-pink" id="btnOpenClassRank" style="padding:6px 13px;font-size:13px;background:linear-gradient(180deg,#f59e0b 0%,#d97706 100%);">🏅 班級排位榜</button>
-          <button type="button" class="btn-pink" id="btnOpenRecStart" style="padding:6px 13px;font-size:13px;background:linear-gradient(180deg,#38bdf8 0%,#0284c7 100%);">📋 錯題本</button>
-          <button type="button" class="btn-pink" id="btnFsStart" style="padding:6px 12px;font-size:13px;background:linear-gradient(180deg,#22c55e 0%,#15803d 100%);">⛶ 全螢幕橫玩</button>
-          <button type="button" class="btn-teacher-entry" id="btnOpenTeacher">⚙️ 老師後台</button>
+        <nav class="lobby-nav-btns">
+          <button type="button" class="lobby-tool-btn tool-shop" id="btnOpenShop">🛍️ 商城</button>
+          <button type="button" class="lobby-tool-btn tool-rank" id="btnOpenClassRank">🏅 排位榜</button>
+          <button type="button" class="lobby-tool-btn tool-rec" id="btnOpenRecStart">📋 錯題本</button>
+          <button type="button" class="lobby-tool-btn tool-fs" id="btnFsStart">⛶ 全螢幕</button>
+          <button type="button" class="lobby-tool-btn tool-teacher" id="btnOpenTeacher">⚙️ 後台</button>
+        </nav>
+      </header>
+
+      <!-- 獨立學生資料橫條（單行俐落不換行） -->
+      <div class="lobby-student-bar" id="studentInfoStrip">
+        <div class="lobby-stu-left">
+          <span class="lobby-stu-name" id="stuWelcomeName">🎒 尚未登入</span>
+          <span class="stu-tier-pill" id="stuTierBadge">🌱 向日葵見習生</span>
+          <button type="button" class="lobby-switch-btn" id="btnSwitchStudent">🔄 切換帳號</button>
         </div>
+        <div class="lobby-stu-stats">
+          <span class="lobby-stat-pill">🎯 <b id="stuAccuracy">0%</b></span>
+          <span class="lobby-stat-pill">⭐ <b id="stuTotalStars">0</b>/80</span>
+          <span class="lobby-stat-pill clickable" id="stuWalletChip" title="點擊開啟道具商城">💰 <b id="stuBankCoins">0</b> 幣<span id="stuEquippedCount" style="color:#4ade80;margin-left:3px;"></span></span>
+          <span class="lobby-stat-pill hide-compact">⏱️ <b id="stuTotalTime">0分0秒</b></span>
+          <span class="lobby-stat-pill hide-compact">🕒 <b id="stuLastPlay">尚未遊玩</b></span>
+          <div id="miniRankTicker" class="hide-compact" title="點擊查看完整班級排位排行榜"></div>
+        </div>
+        <!-- 保留給老師後台狀態同步的隱藏容器 -->
+        <div style="display:none;"><b id="chipStage"></b><b id="chipQuiz"></b><b id="chipTime"></b><b id="chipPower"></b></div>
       </div>
 
-      <!-- 全幅背景角色立繪＋能力值雷達條＋大招＋台詞展示層 -->
-      <div class="showcase-layer" id="showcaseLayer"></div>
+      <!-- 主視覺雙欄大廳：左欄英雄舞台 ＋ 右欄清晰分頁控制區 -->
+      <main class="lobby-main">
+        <!-- 左欄：英雄全身立繪舞台與模式切換 -->
+        <section class="lobby-hero-stage">
+          <div class="lobby-showcase-wrap" id="showcaseLayer"></div>
+          <div class="lobby-mode-bar">
+            <button type="button" class="mode-btn active" id="btnMode1P">👤 單人</button>
+            <button type="button" class="mode-btn" id="btnMode2P">👥 雙人合作</button>
+            <button type="button" class="mode-btn lobby-rand-btn" id="btnRandomHero">🎲 隨機</button>
+            <div class="pick-slot-group" id="pickSlotGroup">
+              <button type="button" class="pick-slot-btn active-p1" id="btnPickP1">🔵 1P：小睿睿</button>
+              <button type="button" class="pick-slot-btn" id="btnPickP2">🩷 2P：小晴</button>
+            </div>
+          </div>
+        </section>
 
-      <!-- 底部中央選角格與模式/開戰列 -->
-      <div class="arena-bottom-dock">
-        <!-- 學生專屬資訊列＋即時前 3 名排位條 -->
-        <div id="studentInfoStrip">
-          <div class="stu-id-group">
-            <span style="font-weight:900;color:#fde047;" id="stuWelcomeName">🎒 尚未登入</span>
-            <span class="stu-tier-pill" id="stuTierBadge">🌱 向日葵見習生</span>
-            <span class="stu-meta-txt">🎯 正確率：<b id="stuAccuracy">0%</b></span>
-            <span class="stu-meta-txt">⭐ <b id="stuTotalStars">0</b>/80</span>
-            <span class="stu-meta-txt" id="stuWalletChip" style="cursor:pointer;" title="點擊開啟道具商城">💰 <b id="stuBankCoins">0</b> 幣<span id="stuEquippedCount" style="color:#4ade80;margin-left:3px;"></span></span>
-            <span class="stu-meta-txt">⏱️ 累計：<b id="stuTotalTime">0分0秒</b></span>
-            <span class="stu-meta-txt">🕒 上次：<b id="stuLastPlay">尚未遊玩</b></span>
+        <!-- 右欄：清晰雙分頁（選擇關卡 / 選擇英雄）＋ 固定開戰按鈕列 -->
+        <section class="lobby-control-panel">
+          <div class="lobby-panel-tabs">
+            <button type="button" class="lobby-tab-btn active" id="btnLobbyTabStage" data-ltab="stage">🗺️ 選擇關卡 <span class="lobby-tab-badge" id="tabStageBadge">1-1</span></button>
+            <button type="button" class="lobby-tab-btn" id="btnLobbyTabHero" data-ltab="hero">🦸 選擇英雄 <span class="lobby-tab-badge" id="tabHeroBadge">小睿睿</span></button>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <div id="miniRankTicker" title="點擊查看完整班級排位排行榜"></div>
-            <button type="button" class="t-pill" id="btnSwitchStudent" style="padding:2px 10px;font-size:11.5px;border-color:#38bdf8;color:#7dd3fc;">🔄 登入／切換</button>
+
+          <!-- 分頁 1：章節式關卡選擇（4 章 × 4 張大卡片，徹底告別擁擠） -->
+          <div class="lobby-tab-pane active" id="lobbyPaneStage">
+            <div class="chapter-tabs" id="chapterTabs"></div>
+            <div class="chapter-stage-grid" id="studentStageBar"></div>
           </div>
-        </div>
-        <!-- 6 關卡跳關與星等進度列（過關自動解鎖下一關） -->
-        <div id="studentStageBar"></div>
-        <div class="dock-controls-row">
-          <div class="mode-btn-group">
-            <button type="button" class="mode-btn active" id="btnMode1P" style="padding:5px 13px;font-size:13px;">👤 單人冒險</button>
-            <button type="button" class="mode-btn" id="btnMode2P" style="padding:5px 13px;font-size:13px;">👥 雙人合作（教室大屏）</button>
-            <button type="button" class="mode-btn" id="btnRandomHero" style="padding:5px 12px;font-size:13px;border-color:#facc15;color:#fde047;">🎲 隨機選角</button>
+
+          <!-- 分頁 2：英雄頭像選擇網格 -->
+          <div class="lobby-tab-pane" id="lobbyPaneHero">
+            <div class="lobby-hero-grid" id="heroGrid"></div>
           </div>
-          <div class="pick-slot-group" id="pickSlotGroup">
-            <button type="button" class="pick-slot-btn active-p1" id="btnPickP1">🔵 1P：小睿睿</button>
-            <button type="button" class="pick-slot-btn" id="btnPickP2">🩷 2P：小晴</button>
+
+          <!-- 固定在底部的出戰確認與大按鈕 -->
+          <div class="lobby-launch-bar">
+            <div class="lobby-selection-summary" id="lobbySelectionSummary">
+              <span class="sum-stage">🏫 1-1 操場</span>
+              <span class="sum-dot">•</span>
+              <span class="sum-hero">🦸 小睿睿</span>
+            </div>
+            <button class="btn-start lobby-start-cta" id="btnStartGame">🚀 開始冒險！</button>
           </div>
-          <button class="btn-start" id="btnStartGame" style="padding:8px 26px;font-size:18px;">🚀 開始冒險！</button>
-        </div>
-        <div id="heroGrid"></div>
-      </div>
+        </section>
+      </main>
     </div>
   </div>
 
@@ -4058,6 +4740,7 @@
             <option value="hero7">7. 蔡捷捷 (hero7)</option>
             <option value="hero8">8. 榕妹妹 (hero8)</option>
             <option value="hero9">9. 煊・蘑菇女孩 (hero9)</option>
+            <option value="hero10">10. 芳・蘑菇女孩 (hero10)</option>
             <option value="bigmonster1">👹 魔鬼教頭 (bigmonster1)</option>
             <option value="bro1">🔨 鐵鎚兄弟 (bro1)</option>
             <option value="small5">🐢 紅殼烏龜 (small5)</option>
@@ -4531,6 +5214,18 @@
         quote: '「粉紅蘑菇能量全開！看我的——煊光蘑菇大爆發！✨🍄」',
         unlockStage: 12,
         unlockHint: '通過第 12 關（3-4）解救蘑菇女孩「煊」即可解鎖！'
+      },
+      {
+        key: 'hero10', name: '芳', roleTitle: '紫韻魔法型・幻境少女',
+        skill: '紫星蘑菇彈', ultName: '紫韻星辰・蘑菇幻境爆發',
+        talent: '三段輕盈高跳＋大招釋放紫星蘑菇流星並震暈敵人',
+        ultDesc: '召喚紫韻星辰蘑菇幻境爆發，發射 6 枚紫金星光蘑菇彈幕橫掃全場、震暈敵人 3 秒並為全隊補護盾＋展開 8.5 秒幻境無敵！',
+        speed: 372, jumpVy: -708, doubleJumpVy: -648, maxJumps: 3, ultDuration: 8.5,
+        stats: { speed: 90, jump: 96, power: 94, ult: 99 },
+        avatar: 'img/hero10.png', fullBody: 'img/hero10_full.png', icon: '🔮', color: '#c084fc',
+        quote: '「星光蘑菇聽我號令！閃耀吧，紫韻奇蹟大爆發！🔮🍄」',
+        unlockStage: 16,
+        unlockHint: '通過第 16 關（4-4）解救蘑菇女孩「芳」即可解鎖！'
       }
     ];
 
@@ -4756,6 +5451,7 @@
       coin: null,
       shell: null,
       hero9Full: null,
+      hero10Full: null,
       clouds: [],
       avatars: {},
       stand: {},
@@ -5660,6 +6356,12 @@
         updateProgress('載入 3-4 蘑菇女孩...');
       });
 
+      tasks.push(async () => {
+        const img = await loadImagePaths(['/img/hero10_full.png', 'img/hero10_full.png']);
+        if (img) spriteCache.hero10Full = analyzeSpriteSheet(img, 1);
+        updateProgress('載入 4-4 蘑菇女孩－芳...');
+      });
+
       ['cloud_1.png', 'cloud_2.png'].forEach((cname, cIdx) => {
         tasks.push(async () => {
           const img = await loadImagePaths([
@@ -6075,6 +6777,7 @@
 
     function isHeroUnlocked(h) {
       if (!h || !h.unlockStage) return true;
+      if (teacherUnlocked) return true;
       const stKey = String(h.unlockStage);
       return !!(currentStudent && currentStudent.stageStars && Number(currentStudent.stageStars[stKey] || 0) > 0);
     }
@@ -7345,24 +8048,25 @@
           p.runTime += dt * 9.5;
           p.facing = 1;
         }
-        const stopX = currentStage === 12 ? 8760 : 8710;
+        const stopX = (currentStage === 12 || currentStage === 16) ? 8760 : 8710;
         if (players[0].x >= stopX) {
           for (const p of players) p.vx = 0;
           castleEnding.phase = 'tribute';
-          castleEnding.timer = currentStage === 12 ? 4.8 : 3.6;
+          castleEnding.timer = (currentStage === 12 || currentStage === 16) ? 4.8 : 3.6;
           playSfx('win');
         }
       } else if (castleEnding.phase === 'tribute') {
         castleEnding.timer -= dt;
-        castleEnding.textStep = currentStage === 12
+        castleEnding.textStep = (currentStage === 12 || currentStage === 16)
           ? (castleEnding.timer < 3.0 ? 2 : 1)
           : (castleEnding.timer < 2.2 ? 2 : 1);
         if (Math.random() < 0.08) {
-          spawnParticles(8520 + Math.random() * 480, 160 + Math.random() * 140, currentStage === 12 ? '#f472b6' : '#fde047', 12, true);
+          const pCol = currentStage === 16 ? '#c084fc' : (currentStage === 12 ? '#f472b6' : '#fde047');
+          spawnParticles(8520 + Math.random() * 480, 160 + Math.random() * 140, pCol, 12, true);
         }
         if (castleEnding.timer <= 0) {
           const heroNames = players.map((p) => p.hero.name).join(' 與 ');
-          showEndModal(true, currentStage === 16 ? `${heroNames} 識破 4-4 無限迴廊與假斧頭幻影，斬斷熔岩吊橋徹底擊敗迷宮幻術師魔鬼教頭！` : (currentStage === 12 ? `${heroNames} 擊敗 3-4 烈焰大帝魔鬼教頭，在城堡深處成功解救了蘑菇女孩，完成全 12 關大制霸！` : (currentStage === 8 ? `${heroNames} 解除 3 道魔法封印並斬斷烈焰吊橋，擊敗 2-4 烈焰暴君魔鬼教頭！` : `${heroNames} 斬斷熔岩吊橋鎖鏈，徹底擊敗終極・熔岩魔鬼教頭！`)));
+          showEndModal(true, currentStage === 16 ? `${heroNames} 識破 4-4 無限迴廊與假斧頭幻影，擊敗迷宮幻術師魔鬼教頭，並在城堡深處成功解救了蘑菇女孩－芳！` : (currentStage === 12 ? `${heroNames} 擊敗 3-4 烈焰大帝魔鬼教頭，在城堡深處成功解救了蘑菇女孩，完成全 12 關大制霸！` : (currentStage === 8 ? `${heroNames} 解除 3 道魔法封印並斬斷烈焰吊橋，擊敗 2-4 烈焰暴君魔鬼教頭！` : `${heroNames} 斬斷熔岩吊橋鎖鏈，徹底擊敗終極・熔岩魔鬼教頭！`)));
         }
       }
     }
@@ -12294,6 +12998,32 @@
                 addFloatText(pl.x, pl.y - 95, '✨🍄 煊光守護！', '#f472b6');
               }
               showToast('🍄 煊發動【煊光蘑菇大爆發】！星光蘑菇能量波橫掃全場並展開 8.5 秒閃耀無敵！');
+            } else if (hk === 'hero10') {
+              // 芳（蘑菇女孩）：紫韻星辰・蘑菇幻境爆發（6 枚紫金星光蘑菇彈幕＋震暈敵人 3 秒＋全隊補護盾）
+              const d10 = getPlayerDims(actor);
+              shockwaves.push({ x: actor.x, y: actor.y - d10.h * 0.5, r: 24, maxR: 380, alpha: 1, color: '#c084fc' });
+              spawnParticles(actor.x, actor.y - d10.h * 0.5, '#e879f9', 30, true);
+              for (let k = 0; k < 6; k++) {
+                projectiles.push({
+                  kind: 'laser', pierce: true, hitIds: new Set(), owner: actor,
+                  x: actor.x + actor.facing * (42 + k * 28),
+                  y: actor.y - d10.h * 0.45 - (k - 2.5) * 28,
+                  vx: actor.facing * (720 + k * 26),
+                  vy: (k - 2.5) * 40,
+                  r: 16, color: '#c084fc', bounces: 99, life: 1.9
+                });
+              }
+              for (const e of enemies) {
+                if (!e.dead && !e.dying && Math.abs(e.x - actor.x) < 480) {
+                  e.stunTimer = Math.max(e.stunTimer || 0, 3.0);
+                  damageEnemy(e, e.def.tier === 'boss' ? 5 : 4, '🔮 紫韻星辰・蘑菇幻境爆發！', actor);
+                }
+              }
+              for (const pl of getAlivePlayers()) {
+                pl.hasShield = true;
+                addFloatText(pl.x, pl.y - 95, '🔮🍄 紫韻幻境守護！', '#e9d5ff');
+              }
+              showToast('🔮 芳發動【紫韻星辰・蘑菇幻境爆發】！星光蘑菇彈幕橫掃並震暈敵人，展開 8.5 秒幻境無敵！');
             } else if (hk === 'hero5') {
               showToast('🌀 佑佑變身超音速戰鬥陀螺！510 極速狂飆撞碎紅磚！');
             } else if (hk === 'hero4') {
@@ -16277,8 +17007,46 @@
           }
         }
 
-        // 4) 終點石室裡迎接英雄的夥伴（第 12 關 3-4 專屬：解救蘑菇女孩 /img/hero9_full.png！）
-        if (currentStage === 12) {
+        // 4) 終點石室裡迎接英雄的夥伴（第 12 關 3-4：蘑菇女孩-煊 / 第 16 關 4-4：蘑菇女孩-芳 /img/hero10_full.png！）
+        if (currentStage === 16) {
+          const fangX = 8940 - camX;
+          if (fangX > -160 && fangX < VIEW_W + 160) {
+            ctx.save();
+            const happyHop = (gameState === 'castleEnd' && castleEnding.phase === 'tribute')
+              ? Math.abs(Math.sin(nowSec * 6.5)) * 14
+              : Math.sin(nowSec * 2.8) * 3;
+            const sh = spriteCache.hero10Full;
+            if (sh && sh.frames && sh.frames[0]) {
+              const fr = sh.frames[0];
+              const drawH = 148;
+              const drawW = drawH * (fr.sw / Math.max(1, fr.sh));
+              // 馬卡龍粉紫柔和救援光暈
+              const haloGrad = ctx.createRadialGradient(fangX, GROUND_Y - drawH * 0.5 - happyHop, 12, fangX, GROUND_Y - drawH * 0.5 - happyHop, 98);
+              haloGrad.addColorStop(0, 'rgba(216, 180, 254, 0.42)');
+              haloGrad.addColorStop(0.55, 'rgba(244, 114, 182, 0.2)');
+              haloGrad.addColorStop(1, 'rgba(192, 132, 252, 0)');
+              ctx.fillStyle = haloGrad;
+              ctx.beginPath();
+              ctx.arc(fangX, GROUND_Y - drawH * 0.5 - happyHop, 98, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.drawImage(sh.img, fr.sx, fr.sy, fr.sw, fr.sh, fangX - drawW / 2, GROUND_Y - drawH - happyHop + 4, drawW, drawH);
+            } else {
+              ctx.font = '76px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('🍄', fangX, GROUND_Y - 12 - happyHop);
+            }
+            if (gameState !== 'castleEnd' || castleEnding.phase !== 'tribute') {
+              ctx.fillStyle = '#e9d5ff';
+              ctx.strokeStyle = '#3b0764';
+              ctx.lineWidth = 4;
+              ctx.font = '900 18px "Microsoft JhengHei", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.strokeText('🍄 救命呀！快來救蘑菇女孩－芳！', fangX, GROUND_Y - 162 - happyHop);
+              ctx.fillText('🍄 救命呀！快來救蘑菇女孩－芳！', fangX, GROUND_Y - 162 - happyHop);
+            }
+            ctx.restore();
+          }
+        } else if (currentStage === 12) {
           const girlX = 8940 - camX;
           if (girlX > -160 && girlX < VIEW_W + 160) {
             ctx.save();
@@ -17940,7 +18708,27 @@
         ctx.fillStyle = '#ffffff';
         ctx.strokeStyle = '#000000';
         ctx.lineWidth = 6;
-        if (currentStage === 12) {
+        if (currentStage === 16) {
+          const heroLabel = players.map((p) => p.hero.name).join(' & ');
+          ctx.font = '900 46px "Courier New", "Microsoft JhengHei", monospace';
+          const line1 = `THANK YOU ${heroLabel}!`;
+          ctx.strokeText(line1, VIEW_W / 2, 244);
+          ctx.fillText(line1, VIEW_W / 2, 244);
+
+          if (castleEnding.textStep >= 2) {
+            ctx.fillStyle = '#e9d5ff';
+            ctx.font = '900 30px "Microsoft JhengHei", sans-serif';
+            const line2 = '🍄 你成功解救了蘑菇女孩－芳！';
+            ctx.strokeText(line2, VIEW_W / 2, 312);
+            ctx.fillText(line2, VIEW_W / 2, 312);
+
+            ctx.fillStyle = '#fde047';
+            ctx.font = '900 24px "Microsoft JhengHei", sans-serif';
+            const line3 = '不過……新的大冒險還在下一個城堡裡等著你們！';
+            ctx.strokeText(line3, VIEW_W / 2, 358);
+            ctx.fillText(line3, VIEW_W / 2, 358);
+          }
+        } else if (currentStage === 12) {
           const heroLabel = players.map((p) => p.hero.name).join(' & ');
           ctx.font = '900 46px "Courier New", "Microsoft JhengHei", monospace';
           const line1 = `THANK YOU ${heroLabel}!`;
@@ -18173,31 +18961,100 @@
       `;
     }
 
+    function buildLobbyHeroCardHTML(h, isP2 = false) {
+      if (!isHeroUnlocked(h)) {
+        return `
+          <div class="lobby-hero-visual">
+            <div class="lobby-hero-aura" style="background:#a855f7;"></div>
+            <div class="mystery-silhouette" style="width:136px;height:136px;">
+              <div style="font-size:46px;">❓</div>
+              <div style="font-size:12px;font-weight:900;color:#e9d5ff;">神祕角色</div>
+            </div>
+          </div>
+          <div class="lobby-hero-info-card" style="border-color:rgba(168,85,247,0.55);">
+            <div class="lobby-hero-head">
+              <span class="lobby-hero-title" style="color:#e9d5ff;">🔒 神祕角色</span>
+              <span class="lobby-hero-role" style="color:#f472b6;">尚未解鎖</span>
+            </div>
+            <div class="lobby-hero-ult" style="border-left-color:#a855f7;background:rgba(168,85,247,0.16);">
+              <b>🔓 解鎖條件：</b>${h.unlockHint || '通過第 12 關（3-4）即可解鎖！'}
+            </div>
+          </div>
+        `;
+      }
+      const st = h.stats || { speed: 80, jump: 80, power: 80, ult: 85 };
+      const standImg = (spriteCache.fullBody && spriteCache.fullBody[h.key]) || spriteCache.avatars[h.key];
+      const barCol = isP2 ? 'linear-gradient(90deg,#f472b6,#fde047)' : 'linear-gradient(90deg,#38bdf8,#fde047)';
+      const artHtml = standImg
+        ? `<img class="lobby-hero-img" src="${standImg.src}" alt="${h.name}">`
+        : `<div style="font-size:110px;line-height:1;">${h.icon}</div>`;
+      return `
+        <div class="lobby-hero-visual">
+          <div class="lobby-hero-aura" style="background:${h.color};"></div>
+          ${artHtml}
+        </div>
+        <div class="lobby-hero-info-card">
+          <div class="lobby-hero-head">
+            <span class="lobby-hero-title">${h.icon} ${h.name}</span>
+            <span class="lobby-hero-role">${h.roleTitle || h.skill}</span>
+          </div>
+          <div class="lobby-mini-stats">
+            <div class="lobby-mini-stat"><span>⚡速度</span><div class="lobby-mini-bar"><div style="width:${st.speed}%;background:${barCol};"></div></div></div>
+            <div class="lobby-mini-stat"><span>🦘跳躍</span><div class="lobby-mini-bar"><div style="width:${st.jump}%;background:${barCol};"></div></div></div>
+            <div class="lobby-mini-stat"><span>💥威力</span><div class="lobby-mini-bar"><div style="width:${st.power}%;background:${barCol};"></div></div></div>
+            <div class="lobby-mini-stat"><span>🌟絕招</span><div class="lobby-mini-bar"><div style="width:${st.ult}%;background:${barCol};"></div></div></div>
+          </div>
+          <div class="lobby-hero-ult"><b>🔥 ${h.ultName}：</b>${h.talent || h.ultDesc}</div>
+        </div>
+      `;
+    }
+
+    function updateLobbySummary() {
+      const stMeta = STAGE_META[Math.max(0, Math.min(STAGE_META.length - 1, currentStage - 1))] || STAGE_META[0];
+      const h1 = HEROES[selectedHeroIdx] || HEROES[0];
+      const h2 = HEROES[selectedHeroIdx2] || HEROES[1];
+      const tabSt = document.getElementById('tabStageBadge');
+      const tabHr = document.getElementById('tabHeroBadge');
+      const sumEl = document.getElementById('lobbySelectionSummary');
+      if (tabSt) tabSt.textContent = stMeta.code;
+      if (tabHr) tabHr.textContent = gameMode === 2 ? `${h1.name}＋${h2.name}` : h1.name;
+      if (sumEl) {
+        const heroTxt = gameMode === 2 ? `🔵 ${h1.name} ＋ 🩷 ${h2.name}` : `${h1.icon} ${h1.name}`;
+        sumEl.innerHTML = `<span class="sum-stage">${stMeta.icon} ${stMeta.code} ${stMeta.name}</span><span class="sum-dot">•</span><span class="sum-hero">${heroTxt}</span>`;
+      }
+    }
+
     function renderHeroShowcase() {
       const layer = document.getElementById('showcaseLayer');
       if (!layer) return;
+      updateLobbySummary();
       if (previewLockedHeroIdx !== null && HEROES[previewLockedHeroIdx] && !isHeroUnlocked(HEROES[previewLockedHeroIdx])) {
-        const lockedHero = HEROES[previewLockedHeroIdx];
-        layer.className = 'showcase-layer mode-1p';
-        layer.innerHTML =
-          buildPortraitSlotHTML(lockedHero, false, '🔒 神祕角色') +
-          `<div class="center-stats-stack">${buildStatPanelHTML(lockedHero, false, '')}</div>`;
+        layer.innerHTML = buildLobbyHeroCardHTML(HEROES[previewLockedHeroIdx], false);
         return;
       }
       if (gameMode === 2) {
         const h1 = HEROES[selectedHeroIdx] || HEROES[0];
         const h2 = HEROES[selectedHeroIdx2] || HEROES[1];
-        layer.className = 'showcase-layer mode-2p';
-        layer.innerHTML =
-          buildPortraitSlotHTML(h1, false, '🔵 1P 英雄') +
-          `<div class="center-stats-stack dual-col">${buildStatPanelHTML(h1, false, '1P')}${buildStatPanelHTML(h2, true, '2P')}</div>` +
-          buildPortraitSlotHTML(h2, true, '🩷 2P 英雄');
+        const img1 = (spriteCache.fullBody && spriteCache.fullBody[h1.key]) || spriteCache.avatars[h1.key];
+        const img2 = (spriteCache.fullBody && spriteCache.fullBody[h2.key]) || spriteCache.avatars[h2.key];
+        layer.innerHTML = `
+          <div class="lobby-hero-visual dual">
+            <div class="lobby-hero-aura" style="background:linear-gradient(90deg,${h1.color},${h2.color});"></div>
+            ${img1 ? `<img class="lobby-hero-img" src="${img1.src}" alt="${h1.name}">` : `<div style="font-size:86px;">${h1.icon}</div>`}
+            ${img2 ? `<img class="lobby-hero-img" src="${img2.src}" alt="${h2.name}" style="transform:scaleX(-1);">` : `<div style="font-size:86px;">${h2.icon}</div>`}
+          </div>
+          <div class="lobby-hero-info-card">
+            <div class="lobby-hero-head">
+              <span class="lobby-hero-title">🔵 ${h1.name} × 🩷 ${h2.name}</span>
+              <span class="lobby-hero-role">雙人協力出擊</span>
+            </div>
+            <div class="lobby-hero-ult" style="margin-bottom:5px;"><b>🔵 1P：</b>${h1.ultName}（${h1.talent}）</div>
+            <div class="lobby-hero-ult" style="border-left-color:#f472b6;background:rgba(244,114,182,0.12);"><b>🩷 2P：</b>${h2.ultName}（${h2.talent}）</div>
+          </div>
+        `;
       } else {
         const h1 = HEROES[selectedHeroIdx] || HEROES[0];
-        layer.className = 'showcase-layer mode-1p';
-        layer.innerHTML =
-          buildPortraitSlotHTML(h1, false, '🌻 出戰英雄') +
-          `<div class="center-stats-stack">${buildStatPanelHTML(h1, false, '')}</div>`;
+        layer.innerHTML = buildLobbyHeroCardHTML(h1, false);
       }
     }
 
@@ -19421,31 +20278,75 @@
       }).join('');
     }
 
-    function renderStudentStageBar() {
+    let selectedLobbyChapter = 1;
+    const CHAPTER_META = [
+      { id: 1, title: '第一章', range: [1, 4] },
+      { id: 2, title: '第二章', range: [5, 8] },
+      { id: 3, title: '第三章', range: [9, 12] },
+      { id: 4, title: '第四章', range: [13, 16] }
+    ];
+
+    function renderStudentStageBar(syncChapterToStage = false) {
       const bar = document.getElementById('studentStageBar');
+      const chTabs = document.getElementById('chapterTabs');
       if (!bar) return;
       const unlocked = currentStudent ? Math.max(1, Math.min(16, Number(currentStudent.unlockedStage || 1))) : 1;
       const starsObj = (currentStudent && currentStudent.stageStars) ? currentStudent.stageStars : {};
 
-      bar.innerHTML = STAGE_META.map((m) => {
+      if (syncChapterToStage) {
+        selectedLobbyChapter = Math.max(1, Math.min(4, Math.ceil(currentStage / 4)));
+      }
+
+      if (chTabs) {
+        chTabs.innerHTML = CHAPTER_META.map((ch) => {
+          const [sMin, sMax] = ch.range;
+          const chLocked = !teacherUnlocked && sMin > unlocked;
+          let chStars = 0;
+          for (let n = sMin; n <= sMax; n++) chStars += Math.max(0, Math.min(5, Number(starsObj[String(n)] || 0)));
+          const isChActive = selectedLobbyChapter === ch.id;
+          return `<button type="button" class="chapter-tab-btn ${isChActive ? 'active' : ''} ${chLocked ? 'locked-ch' : ''}" data-chapter="${ch.id}">
+            <span class="chapter-tab-title">${chLocked ? '🔒 ' : ''}${ch.title}</span>
+            <span class="chapter-tab-sub">${ch.id}-1~${ch.id}-4 ・ ⭐${chStars}/20</span>
+          </button>`;
+        }).join('');
+
+        chTabs.querySelectorAll('.chapter-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedLobbyChapter = Number(btn.dataset.chapter || 1);
+            playSelectSfx();
+            renderStudentStageBar(false);
+          });
+        });
+      }
+
+      const curCh = CHAPTER_META[selectedLobbyChapter - 1] || CHAPTER_META[0];
+      const [sMin, sMax] = curCh.range;
+      const list = STAGE_META.filter((m) => m.num >= sMin && m.num <= sMax);
+
+      bar.innerHTML = list.map((m) => {
         const isLocked = !teacherUnlocked && m.num > unlocked;
         const isActive = currentStage === m.num;
         const stCount = Math.max(0, Math.min(5, Number(starsObj[String(m.num)] || 0)));
-        const starsTxt = isLocked
-          ? '🔒 未解鎖'
-          : (stCount > 0 ? ('★'.repeat(stCount) + '☆'.repeat(5 - stCount)) : '▶ 可挑戰');
-        return `<button type="button" class="stage-pill-btn ${isActive ? 'active' : ''} ${isLocked ? 'locked' : ''}" data-stage-num="${m.num}">
-          <span class="stage-pill-name">${m.icon} ${m.code} ${m.name}</span>
-          <span class="stage-pill-stars">${starsTxt}</span>
+        const starsHtml = isLocked ? '☆☆☆☆☆' : ('★'.repeat(stCount) + '☆'.repeat(5 - stCount));
+        const statusTxt = isLocked
+          ? '🔒 通關前一關解鎖'
+          : (isActive ? '✅ 目前已選擇' : (stCount > 0 ? '▶ 再次挑戰衝五星' : '▶ 點擊選擇挑戰'));
+        return `<button type="button" class="stage-card-btn ${isActive ? 'active' : ''} ${isLocked ? 'locked' : ''}" data-stage-num="${m.num}">
+          <div class="stage-card-left">
+            <span class="stage-card-code">${m.code} ${m.name}</span>
+            <span class="stage-card-stars">${starsHtml}</span>
+            <span class="stage-card-status">${statusTxt}</span>
+          </div>
+          <span class="stage-card-icon">${m.icon}</span>
         </button>`;
       }).join('');
 
-      bar.querySelectorAll('.stage-pill-btn').forEach((btn) => {
+      bar.querySelectorAll('.stage-card-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const num = Number(btn.dataset.stageNum || 1);
           const curUnlocked = currentStudent ? Math.max(1, Math.min(16, Number(currentStudent.unlockedStage || 1))) : 1;
           if (!teacherUnlocked && num > curUnlocked) {
-            showToast(`🔒 請先通關第 ${num - 1} 關，就能自動解鎖【${STAGE_META[num - 1].code} ${STAGE_META[num - 1].name}】跳關功能！`, 2600);
+            showToast(`🔒 請先通關第 ${num - 1} 關，就能自動解鎖【${STAGE_META[num - 1].code} ${STAGE_META[num - 1].name}】！`, 2600);
             playSfx('wrong');
             return;
           }
@@ -19453,10 +20354,12 @@
           teacherSettings.spawnPreset = STAGE_META[num - 1].preset;
           saveTeacherSettings();
           playSelectSfx();
-          renderStudentStageBar();
+          renderStudentStageBar(false);
+          updateLobbySummary();
           showToast(`🚀 已選擇【${STAGE_META[num - 1].icon} ${STAGE_META[num - 1].code} ${STAGE_META[num - 1].name}】！`, 1800);
         });
       });
+      updateLobbySummary();
     }
 
     function renderStudentUI() {
@@ -19787,6 +20690,19 @@
       if (walletChip) walletChip.addEventListener('click', openShopModal);
       if (btnCloseShop) btnCloseShop.addEventListener('click', () => {
         document.getElementById('shopModal').style.display = 'none';
+      });
+
+      const lobbyTabs = document.querySelectorAll('.lobby-tab-btn');
+      lobbyTabs.forEach((tBtn) => {
+        tBtn.addEventListener('click', () => {
+          const target = tBtn.dataset.ltab;
+          lobbyTabs.forEach((b) => b.classList.toggle('active', b === tBtn));
+          const pStage = document.getElementById('lobbyPaneStage');
+          const pHero = document.getElementById('lobbyPaneHero');
+          if (pStage) pStage.classList.toggle('active', target === 'stage');
+          if (pHero) pHero.classList.toggle('active', target === 'hero');
+          playSelectSfx();
+        });
       });
 
       const btnRank = document.getElementById('btnOpenClassRank');
