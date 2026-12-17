@@ -1004,13 +1004,13 @@
 
     #heroGrid {
       display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 7px;
     }
 
     @media (max-width: 820px) {
       #heroGrid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
       }
       .showcase-art-wrap { height: 55%; bottom: 220px; }
       .showcase-hud-panel { width: 47vw; padding: 8px 10px; }
@@ -1099,6 +1099,47 @@
       right: 4px;
       display: flex;
       gap: 3px;
+    }
+
+    .hero-card.locked-hero {
+      background: linear-gradient(180deg, #1e1b4b 0%, #090d16 100%);
+      border: 2.5px dashed #a855f7;
+      opacity: 0.88;
+    }
+
+    .hero-card.locked-hero.previewing {
+      border-style: solid;
+      border-color: #f472b6;
+      box-shadow: 0 0 16px rgba(244, 114, 182, 0.7);
+      opacity: 1;
+      transform: translateY(-4px) scale(1.04);
+    }
+
+    .hero-card.locked-hero .hero-avatar {
+      background: radial-gradient(circle, #312e81 0%, #090d16 100%) !important;
+      color: #fde047;
+      font-weight: 900;
+      font-size: 24px;
+      text-shadow: 0 0 10px rgba(244, 114, 182, 0.9);
+    }
+
+    .hero-card.locked-hero .hero-name {
+      color: #e9d5ff;
+    }
+
+    .mystery-silhouette {
+      width: 190px;
+      height: 190px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 50% 42%, rgba(168, 85, 247, 0.35) 0%, rgba(15, 23, 42, 0.92) 72%);
+      border: 4px dashed rgba(244, 114, 182, 0.8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 0 36px rgba(168, 85, 247, 0.5), inset 0 0 24px rgba(0, 0, 0, 0.8);
+      z-index: 2;
     }
 
     /* ================= 虛擬觸控介面（左下香菇頭＋右下按鈕） ================= */
@@ -2407,7 +2448,7 @@
       }
 
       #heroGrid {
-        grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
         gap: 4px;
       }
 
@@ -2662,7 +2703,7 @@
       }
 
       #heroGrid {
-        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
       }
     }
 
@@ -2780,7 +2821,7 @@
 
     #studentStageBar {
       display: grid;
-      grid-template-columns: repeat(11, minmax(0, 1fr));
+      grid-template-columns: repeat(12, minmax(0, 1fr));
       gap: 6px;
       margin-bottom: 7px;
     }
@@ -3191,7 +3232,7 @@
           <div class="stu-id-group">
             <span style="font-weight:900;color:#fde047;" id="stuWelcomeName">🎒 尚未登入</span>
             <span class="stu-tier-pill" id="stuTierBadge">🌱 向日葵見習生</span>
-            <span class="stu-meta-txt">⭐ <b id="stuTotalStars">0</b>/55</span>
+            <span class="stu-meta-txt">⭐ <b id="stuTotalStars">0</b>/60</span>
             <span class="stu-meta-txt">⏱️ 累計：<b id="stuTotalTime">0分0秒</b></span>
             <span class="stu-meta-txt">🕒 上次：<b id="stuLastPlay">尚未遊玩</b></span>
           </div>
@@ -3395,6 +3436,18 @@
             <div class="j-title">⚖️ 第 11 關（3-3）・天平砝碼反擊戰</div>
             <div class="j-desc">直達 3-3 巨型天平競技場！答題砸下 100 分黃金砝碼彈飛魔鬼教頭，配紅龜殼重擊！</div>
           </button>
+          <button type="button" class="jump-card" data-preset="w3_4_start">
+            <div class="j-title">🔥 第 12 關（3-4）雙火棒熔岩堡起點</div>
+            <div class="j-desc">致敬 World 3-4！四連火棒石柱、三連問號磚、上下對稱雙火棒門廊、五連跳石柱與 U 型躲火槽！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w3_4_mid">
+            <div class="j-title">🚩 第 12 關（3-4）雙火棒門廊中段</div>
+            <div class="j-desc">直接傳送至 3-4 雙火棒門廊後存檔點（x=4020），挑戰五連熔岩跳石柱與 U 型躲火槽！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w3_4_boss">
+            <div class="j-title">❄️ 第 12 關（3-4）・冰霜滅火斬斧戰</div>
+            <div class="j-desc">直達 3-4 最終熔岩吊橋！踩移動浮台頂冰霜滅火磚熄滅雙護衛火棒、冰凍魔王並融化斧頭火牆！</div>
+          </button>
         </div>
 
         <div class="t-option-row">
@@ -3557,6 +3610,7 @@
             <option value="hero6">6. 神筆小馨馨 (hero6)</option>
             <option value="hero7">7. 蔡捷捷 (hero7)</option>
             <option value="hero8">8. 榕妹妹 (hero8)</option>
+            <option value="hero9">9. 煊・蘑菇女孩 (hero9)</option>
             <option value="bigmonster1">👹 魔鬼教頭 (bigmonster1)</option>
             <option value="bro1">🔨 鐵鎚兄弟 (bro1)</option>
             <option value="small5">🐢 紅殼烏龜 (small5)</option>
@@ -3968,6 +4022,18 @@
         stats: { speed: 78, jump: 92, power: 80, ult: 96 },
         avatar: 'img/hero8.png', fullBody: 'img/hero8_full.png', icon: '🐻', color: '#f43f5e',
         quote: '「萌熊舞力全開！大家一起跳起來吧！🐻💗」'
+      },
+      {
+        key: 'hero9', name: '煊', roleTitle: '星光蘑菇型・秘境守護者',
+        skill: '粉紅蘑菇衝擊', ultName: '煊光蘑菇大爆發',
+        talent: '輕盈高跳＋大招釋放星光蘑菇彈幕並全隊補護盾',
+        ultDesc: '釋放 6 枚星光蘑菇能量波橫掃全場敵人（對魔王重擊），並為全隊補上護盾＋展開 8.5 秒閃耀無敵！',
+        speed: 368, jumpVy: -705, doubleJumpVy: -645, maxJumps: 2, ultDuration: 8.5,
+        stats: { speed: 88, jump: 94, power: 92, ult: 98 },
+        avatar: 'img/hero9.png', fullBody: 'img/hero9_full.png', icon: '🍄', color: '#f472b6',
+        quote: '「粉紅蘑菇能量全開！看我的——煊光蘑菇大爆發！✨🍄」',
+        unlockStage: 12,
+        unlockHint: '通過第 12 關（3-4）解救蘑菇女孩「煊」即可解鎖！'
       }
     ];
 
@@ -3995,7 +4061,8 @@
       shadowClone: { name: '影分身・魔鬼教頭', tier: 'mid', hp: 99, w: 132, h: 154, speed: 90, score: 300, sheetKey: 'bigmonster1', color: '#a855f7', kind: 'shadowClone' },
       w3_1boss1:   { name: '3-1 鐵鎚魔鬼教頭・影分身大師', tier: 'boss', hp: 30, w: 148, h: 172, speed: 155, score: 11000, sheetKey: 'bigmonster1', color: '#7e22ce', kind: 'boss' },
       w3_2boss1:   { name: '3-2 鐵甲戰車・魔鬼教頭', tier: 'boss', hp: 32, w: 154, h: 176, speed: 165, score: 12000, sheetKey: 'bigmonster1', color: '#f59e0b', kind: 'boss' },
-      w3_3boss1:   { name: '3-3 天平裁判・魔鬼教頭', tier: 'boss', hp: 32, w: 152, h: 174, speed: 158, score: 13000, sheetKey: 'bigmonster1', color: '#eab308', kind: 'boss' }
+      w3_3boss1:   { name: '3-3 天平裁判・魔鬼教頭', tier: 'boss', hp: 32, w: 152, h: 174, speed: 158, score: 13000, sheetKey: 'bigmonster1', color: '#eab308', kind: 'boss' },
+      w3_4boss1:   { name: '3-4 烈焰大帝・雙火棒魔鬼教頭', tier: 'boss', hp: 38, w: 162, h: 188, speed: 160, score: 15000, sheetKey: 'bigmonster1', color: '#dc2626', kind: 'boss' }
     };
 
     const DEFAULT_QUESTIONS = [
@@ -4183,6 +4250,7 @@
       eatflower: null,
       coin: null,
       shell: null,
+      hero9Full: null,
       clouds: [],
       avatars: {},
       stand: {},
@@ -4522,9 +4590,10 @@
     let menuAudio = null, menuLoaded = false;
     let selectAudio = null, selectLoaded = false;
     let bgmAudio = null, bgmLoaded = false;
-    const stageBgmAudios = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null, 7: null, 8: null, 9: null, 10: null, 11: null };
+    const stageBgmAudios = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null, 7: null, 8: null, 9: null, 10: null, 11: null, 12: null };
     function resolveStageFromPreset(preset) {
       if (!preset) return 1;
+      if (preset.startsWith('w3_4') || preset.startsWith('s12')) return 12;
       if (preset.startsWith('w3_3') || preset.startsWith('s11')) return 11;
       if (preset.startsWith('w3_2') || preset.startsWith('s10')) return 10;
       if (preset.startsWith('w3_1') || preset.startsWith('s9')) return 9;
@@ -5021,6 +5090,12 @@
         updateProgress('載入烏龜殼...');
       });
 
+      tasks.push(async () => {
+        const img = await loadImagePaths(['img/hero9_full.png', '/img/hero9_full.png']);
+        if (img) spriteCache.hero9Full = analyzeSpriteSheet(img, 1);
+        updateProgress('載入 3-4 蘑菇女孩...');
+      });
+
       ['cloud_1.png', 'cloud_2.png'].forEach((cname, cIdx) => {
         tasks.push(async () => {
           const img = await loadImagePaths([
@@ -5197,6 +5272,11 @@
         if (a) { stageBgmAudios[11] = a; }
         updateProgress('載入 3-3 天平樹梢背景音樂...');
       });
+      tasks.push(async () => {
+        const a = await preloadAudioFile(['mp3/3-4.mp3'], true);
+        if (a) { stageBgmAudios[12] = a; }
+        updateProgress('載入 3-4 雙火棒熔岩堡背景音樂...');
+      });
 
       tasks.push(async () => {
         const a = await preloadAudioFile(['mp3/bg.mp3'], true);
@@ -5331,7 +5411,10 @@
         w3_2_boss: '🐢 第10關（3-2）：龜殼保齡球衝鋒戰',
         w3_3_start: '⚖️ 第11關（3-3）：天平樹梢起點',
         w3_3_mid: '🚩 第11關（3-3）：天平樹梢中段',
-        w3_3_boss: '⚖️ 第11關（3-3）：天平砝碼反擊戰'
+        w3_3_boss: '⚖️ 第11關（3-3）：天平砝碼反擊戰',
+        w3_4_start: '🔥 第12關（3-4）：雙火棒熔岩堡起點',
+        w3_4_mid: '🚩 第12關（3-4）：雙火棒門廊中段',
+        w3_4_boss: '❄️ 第12關（3-4）：冰霜滅火斬斧戰'
       };
       const quizNames = {
         all: '🎲 綜合（數學＋國語）',
@@ -5359,6 +5442,21 @@
     let selectedHeroIdx = 0; // P1
     let selectedHeroIdx2 = 1; // P2
     let activePickSlot = 0; // 0: 選擇 1P, 1: 選擇 2P
+    let previewLockedHeroIdx = null; // 點選未解鎖神祕角色時僅供預覽「？」面板
+
+    function isHeroUnlocked(h) {
+      if (!h || !h.unlockStage) return true;
+      const stKey = String(h.unlockStage);
+      return !!(currentStudent && currentStudent.stageStars && Number(currentStudent.stageStars[stKey] || 0) > 0);
+    }
+
+    function ensureSelectedHeroesUnlocked() {
+      if (!isHeroUnlocked(HEROES[selectedHeroIdx])) selectedHeroIdx = 0;
+      if (!isHeroUnlocked(HEROES[selectedHeroIdx2])) selectedHeroIdx2 = (selectedHeroIdx === 1 ? 0 : 1);
+      if (previewLockedHeroIdx !== null && isHeroUnlocked(HEROES[previewLockedHeroIdx])) {
+        previewLockedHeroIdx = null;
+      }
+    }
     let gameState = 'menu'; // menu | playing | paused | cutin | bossIntro | bossCutin | quiz | flag | gameover | win
     let players = [];
     let player = null; // 相容參照 players[0]
@@ -5412,6 +5510,9 @@
     let w3_3BossSide = 1; // 0: left pan, 1: right pan
     let w3_3TrialTriggers = [];
     let w3_3RedKoopaTimer = 0;
+    let w3_4FireWallLocks = 0;
+    let w3_4FrostBlocks = [];
+    let w3_4FrostTimer = 0;
     let ceilingBlocks = [];
     let piranhaPlants = [];
     let elevators = [];
@@ -5618,6 +5719,9 @@
       w3_3BossSide = 1;
       w3_3TrialTriggers = [];
       w3_3RedKoopaTimer = 0;
+      w3_4FireWallLocks = 0;
+      w3_4FrostBlocks = [];
+      w3_4FrostTimer = 0;
       if (currentStage === 3) {
         buildLevelStage3();
         return;
@@ -5652,6 +5756,10 @@
       }
       if (currentStage === 11) {
         buildLevelStage3_3();
+        return;
+      }
+      if (currentStage === 12) {
+        buildLevelStage3_4();
         return;
       }
       inUndergroundSection = false;
@@ -6532,21 +6640,24 @@
           p.runTime += dt * 9.5;
           p.facing = 1;
         }
-        if (players[0].x >= 8710) {
+        const stopX = currentStage === 12 ? 8760 : 8710;
+        if (players[0].x >= stopX) {
           for (const p of players) p.vx = 0;
           castleEnding.phase = 'tribute';
-          castleEnding.timer = 3.6;
+          castleEnding.timer = currentStage === 12 ? 4.8 : 3.6;
           playSfx('win');
         }
       } else if (castleEnding.phase === 'tribute') {
         castleEnding.timer -= dt;
-        castleEnding.textStep = castleEnding.timer < 2.2 ? 2 : 1;
+        castleEnding.textStep = currentStage === 12
+          ? (castleEnding.timer < 3.0 ? 2 : 1)
+          : (castleEnding.timer < 2.2 ? 2 : 1);
         if (Math.random() < 0.08) {
-          spawnParticles(8520 + Math.random() * 480, 160 + Math.random() * 140, '#fde047', 12, true);
+          spawnParticles(8520 + Math.random() * 480, 160 + Math.random() * 140, currentStage === 12 ? '#f472b6' : '#fde047', 12, true);
         }
         if (castleEnding.timer <= 0) {
           const heroNames = players.map((p) => p.hero.name).join(' 與 ');
-          showEndModal(true, currentStage === 8 ? `${heroNames} 解除 3 道魔法封印並斬斷烈焰吊橋，擊敗 2-4 烈焰暴君魔鬼教頭，完成全 8 關制霸！` : `${heroNames} 斬斷熔岩吊橋鎖鏈，徹底擊敗終極・熔岩魔鬼教頭，成功完成 1-1 ～ 1-4 全制霸！`);
+          showEndModal(true, currentStage === 12 ? `${heroNames} 擊敗 3-4 烈焰大帝魔鬼教頭，在城堡深處成功解救了蘑菇女孩，完成全 12 關大制霸！` : (currentStage === 8 ? `${heroNames} 解除 3 道魔法封印並斬斷烈焰吊橋，擊敗 2-4 烈焰暴君魔鬼教頭！` : `${heroNames} 斬斷熔岩吊橋鎖鏈，徹底擊敗終極・熔岩魔鬼教頭！`));
         }
       }
     }
@@ -8299,11 +8410,212 @@
       floatTexts = [];
     }
 
+
+    /* ================================================================
+       SECTION 6L: 第 12 關「經典 World 3-4（雙火棒熔岩堡＋冰霜滅火斬斧戰）」
+       ================================================================ */
+    function activateNextW34Frost(excludeIdx = -1) {
+      if (!w3_4FrostBlocks.length) return;
+      const choices = w3_4FrostBlocks.map((_, i) => i).filter((i) => i !== excludeIdx);
+      const nextIdx = choices.length ? choices[Math.floor(Math.random() * choices.length)] : 0;
+      w3_4FrostBlocks.forEach((b, i) => {
+        b.frostActive = (i === nextIdx);
+        b.used = !b.frostActive;
+      });
+    }
+
+    function triggerW34FrostExtinguish(blk, actor = players[0]) {
+      const bx = blk ? (blk.x + blk.w / 2) : (actor ? actor.x : 7930);
+      const by = blk ? blk.y : 310;
+      w3_4FrostTimer = 5.2;
+      if (w3_4FireWallLocks > 0) w3_4FireWallLocks--;
+      score += 400;
+      if (actor) actor.energy = Math.min(100, actor.energy + 28);
+      playSfx('ult');
+      shakeTime = 0.45;
+      flashAlpha = 0.65;
+      spawnParticles(bx, by - 12, '#7dd3fc', 30, true);
+      shockwaves.push({ x: bx, y: by, r: 20, maxR: 340, alpha: 1, color: '#38bdf8' });
+
+      if (bossRef && !bossRef.dead && !bossRef.dying) {
+        bossRef.stunTimer = Math.max(bossRef.stunTimer || 0, 3.0);
+        bossRef.frozenTimer = 3.0;
+        damageEnemy(bossRef, 6, '❄️ 寒冰滅火破甲 -6！', actor);
+      }
+
+      if (w3_4FireWallLocks <= 0) {
+        if (castleAxe) {
+          spawnParticles(castleAxe.x + 22, castleAxe.y + 24, '#38bdf8', 32, true);
+          shockwaves.push({ x: castleAxe.x + 22, y: castleAxe.y + 24, r: 18, maxR: 240, alpha: 1, color: '#fde047' });
+        }
+        addFloatText(bx, by - 26, '🔓 烈焰結界全數熄滅！快趁魔王結冰衝去斬斷金色斧頭！', '#fde047');
+        showToast('❄️ 太神啦！全場火棒熄滅 5 秒、魔王結冰，右側金色斧頭結界已解開！快去斬斷它！', 3800);
+      } else {
+        addFloatText(bx, by - 26, `❄️ 冰霜滅火成功！火棒熄滅 5 秒（斧頭火牆剩 ${w3_4FireWallLocks} 層）`, '#7dd3fc');
+        showToast(`❄️ 冰霜雨降臨！護衛火棒熄滅 5 秒、魔王結冰 -6！再答對 ${w3_4FireWallLocks} 次即可解開斧頭火牆！`, 3400);
+      }
+      activateNextW34Frost(blk ? blk.frostIdx : -1);
+    }
+
+    function buildLevelStage3_4() {
+      inUndergroundSection = false;
+      inUnderwaterSection = false;
+      w2_2Corals = [];
+      waterBubbles = [];
+      midBossQuizQueue = [];
+      bossUltQuizState = { active: false, target: 3, streak: 0 };
+      castlePreFireTimer = 1.6;
+      w3_4FireWallLocks = 2;
+      w3_4FrostTimer = 0;
+      w3_4FrostBlocks = [];
+
+      // 1. 還原影片 World 3-4 經典熔岩深淵分佈：
+      //    00:05~00:09 四連火棒石柱深淵 → 00:11 三連問號磚旁窄熔岩 → 00:28~00:42 五連熔岩跳石柱 → 00:48 最終熔岩吊橋！
+      pits = [
+        { x1: 680,  x2: 830 },
+        { x1: 990,  x2: 1140 },
+        { x1: 1300, x2: 1450 },
+        { x1: 1610, x2: 1760 },
+        { x1: 2260, x2: 2400 },
+        { x1: 4220, x2: 4380 },
+        { x1: 4540, x2: 4720 },
+        { x1: 4880, x2: 5060 },
+        { x1: 5220, x2: 5400 },
+        { x1: 5560, x2: 5740 },
+        { x1: 7520, x2: 8340 }
+      ];
+
+      pipes = [];
+      piranhaPlants = [];
+
+      // 2. 城堡灰石天花板（還原 3-4 開場高頂、雙火棒門廊壓迫感頂部、U型槽低頂、魔王房與終點解救石室）
+      ceilingBlocks = [];
+      for (let cx = 0; cx < 9640; cx += BLOCK_SIZE) {
+        let ceilRows = 2;
+        if (cx >= 2560 && cx <= 3760) ceilRows = 3;
+        else if (cx >= 6100 && cx <= 7400) ceilRows = 3;
+        for (let r = 0; r < ceilRows; r++) {
+          ceilingBlocks.push({ x: cx, y: r * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE, castleStone: true });
+        }
+      }
+
+      // 3. 經典灰石階梯與 U 型躲火凹槽（還原影片 00:02 開場下樓梯 ＋ 00:43 經典 U 型安全躲火槽！）
+      stairs = [
+        { x: 40,   y: GROUND_Y - BLOCK_SIZE * 2, w: BLOCK_SIZE * 3, h: BLOCK_SIZE * 2, castleStone: true },
+        { x: 184,  y: GROUND_Y - BLOCK_SIZE,     w: BLOCK_SIZE * 2, h: BLOCK_SIZE,     castleStone: true },
+        { x: 1920, y: GROUND_Y - BLOCK_SIZE,     w: BLOCK_SIZE * 2, h: BLOCK_SIZE,     castleStone: true },
+        { x: 6180, y: GROUND_Y - BLOCK_SIZE * 2, w: BLOCK_SIZE * 3, h: BLOCK_SIZE * 2, castleStone: true },
+        { x: 6468, y: GROUND_Y - BLOCK_SIZE * 2, w: BLOCK_SIZE * 3, h: BLOCK_SIZE * 2, castleStone: true }
+      ];
+
+      platforms = [
+        { x: 7580, y: 422, cols: 3, w: 3 * BLOCK_SIZE, h: 28, castlePlatform: true }
+      ];
+
+      // 4. 00:49 最終熔岩吊橋上方的經典「橫向移動橙色踏板」！
+      movingPlatforms = [
+        { baseX: 7980, baseY: 416, x: 7980, y: 416, prevX: 7980, prevY: 416, dx: 0, dy: 0, w: 112, h: 18, axis: 'x', range: 110, speed: 1.6, phase: 0, classic13: true }
+      ];
+
+      // 5. 問號方塊：00:10 招牌「三連問號磚（? ? ?）」＋ 競技場 3 座「❄️ 冰霜滅火問號磚」！
+      const fr1 = { x: 7630, y: 282, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossFrostSwitch: true, frostIdx: 0, frostActive: false, used: true,  broken: false, bumpY: 0 };
+      const fr2 = { x: 7930, y: 278, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossFrostSwitch: true, frostIdx: 1, frostActive: true,  used: false, broken: false, bumpY: 0 };
+      const fr3 = { x: 8176, y: 282, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossFrostSwitch: true, frostIdx: 2, frostActive: false, used: true,  broken: false, bumpY: 0 };
+      w3_4FrostBlocks = [fr1, fr2, fr3];
+
+      blocks = [
+        { x: 2060, y: 416, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        { x: 2108, y: 416, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        { x: 2156, y: 416, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        { x: 7060, y: 400, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        fr1, fr2, fr3
+      ];
+
+      // 6. 還原影片 3-4 最具代表性的「四連石柱火棒 ＋ 3 組上下對稱雙火棒門廊 ＋ 競技場雙護衛火棒」！
+      fireBars = [
+        { cx: 910,  cy: GROUND_Y - 24, count: 6, spacing: 24, angle: 0.4, speed: 1.55,  mounted: 'floor' },
+        { cx: 1220, cy: GROUND_Y - 24, count: 6, spacing: 24, angle: 1.8, speed: -1.6,  mounted: 'floor' },
+        { cx: 1530, cy: GROUND_Y - 24, count: 6, spacing: 24, angle: 3.1, speed: 1.65,  mounted: 'floor' },
+        { cx: 1840, cy: GROUND_Y - 24, count: 6, spacing: 24, angle: 0.9, speed: -1.6,  mounted: 'floor' },
+        { cx: 2680, cy: 170,           count: 6, spacing: 23, angle: 0.2, speed: 1.6,   mounted: 'ceiling' },
+        { cx: 2680, cy: GROUND_Y - 24, count: 6, spacing: 23, angle: 3.3, speed: -1.6,  mounted: 'floor' },
+        { cx: 3120, cy: 170,           count: 6, spacing: 23, angle: 1.7, speed: -1.65, mounted: 'ceiling' },
+        { cx: 3120, cy: GROUND_Y - 24, count: 6, spacing: 23, angle: 4.8, speed: 1.65,  mounted: 'floor' },
+        { cx: 3560, cy: 170,           count: 6, spacing: 23, angle: 0.8, speed: 1.7,   mounted: 'ceiling' },
+        { cx: 3560, cy: GROUND_Y - 24, count: 6, spacing: 23, angle: 3.9, speed: -1.7,  mounted: 'floor' },
+        { cx: 7660, cy: GROUND_Y - 24, count: 5, spacing: 23, angle: 0.5, speed: 1.55,  mounted: 'floor',   arenaGuard: true },
+        { cx: 8220, cy: 170,           count: 5, spacing: 23, angle: 2.6, speed: -1.55, mounted: 'ceiling', arenaGuard: true }
+      ];
+
+      // 7. 經典 Podoboo 垂直跳躍熔岩火球
+      lavaJumpers = [
+        { x: 1065, y: VIEW_H + 30, vy: 0, wait: 0.5, launchVy: -940, active: false },
+        { x: 1685, y: VIEW_H + 30, vy: 0, wait: 1.4, launchVy: -940, active: false },
+        { x: 4300, y: VIEW_H + 30, vy: 0, wait: 0.4, launchVy: -930, active: false },
+        { x: 4630, y: VIEW_H + 30, vy: 0, wait: 1.1, launchVy: -940, active: false },
+        { x: 4970, y: VIEW_H + 30, vy: 0, wait: 1.8, launchVy: -930, active: false },
+        { x: 5310, y: VIEW_H + 30, vy: 0, wait: 0.7, launchVy: -940, active: false },
+        { x: 5650, y: VIEW_H + 30, vy: 0, wait: 1.5, launchVy: -930, active: false },
+        { x: 7860, y: VIEW_H + 30, vy: 0, wait: 1.1, launchVy: -950, active: false, arenaOnly: true }
+      ];
+
+      castleBridge = {
+        x: 7520, y: GROUND_Y, w: 780, h: 26,
+        segments: 13, collapsing: false, collapsedCount: 0, collapseTimer: 0, intact: true
+      };
+      castleAxe = {
+        x: 8308, y: GROUND_Y - 58, w: 44, h: 52, triggered: false
+      };
+
+      springs = [
+        { x: 7540, y: GROUND_Y, w: 50, h: 34, compress: 0 }
+      ];
+
+      checkpoints = [
+        { x: 4020, y: GROUND_Y, activated: false, label: '3-4 雙火棒門廊中段存檔點' },
+        { x: 7340, y: GROUND_Y, activated: false, label: '3-4 冰霜滅火斬斧戰存檔點' }
+      ];
+      activeCheckpoint = null;
+
+      coins = [];
+      function addCoinRow34(x0, y, cnt, dx = 42) {
+        for (let i = 0; i < cnt; i++) {
+          coins.push({ x: x0 + i * dx, y, r: 16, collected: false, bob: i * 0.5 });
+        }
+      }
+      addCoinRow34(3660, 356, 3);
+      addCoinRow34(5880, GROUND_Y - 46, 3);
+      addCoinRow34(6350, GROUND_Y - 46, 3);
+
+      enemies = [];
+      const bDef = ENEMY_DEFS.w3_4boss1;
+      bossRef = {
+        id: Math.random().toString(36).slice(2),
+        typeKey: 'w3_4boss1', def: bDef,
+        x: 8060, y: GROUND_Y,
+        vx: -bDef.speed, vy: 0,
+        w: bDef.w, h: bDef.h,
+        hp: bDef.hp, maxHp: bDef.hp,
+        facing: -1, dead: false, dying: false, koTimer: 0, squashTimer: 0, hitFlash: 0,
+        animTime: 0, baseY: GROUND_Y,
+        shellState: null, shellSpin: 0,
+        bossJumpTimer: 1.4, dodgeCooldown: 0, attackCooldown: 1.35, counterPending: false
+      };
+      enemies.push(bossRef);
+
+      powerups = [];
+      projectiles = [];
+      bossAttacks = [];
+      shockwaves = [];
+      particles = [];
+      floatTexts = [];
+    }
+
     function resetGame(keepProgress = false) {
       stopGameOverMusic();
       stopSuccessMusic();
       const preset = keepProgress
-        ? (currentStage === 11 ? 'w3_3_start' : (currentStage === 10 ? 'w3_2_start' : (currentStage === 9 ? 'w3_1_start' : (currentStage === 8 ? 'w2_4_start' : (currentStage === 7 ? 'w2_3_start' : (currentStage === 6 ? 'w2_2_start' : (currentStage === 5 ? 'w2_1_start' : (currentStage === 4 ? 's4_start' : (currentStage === 3 ? 's3_start' : 's2_start')))))))))
+        ? (currentStage === 12 ? 'w3_4_start' : (currentStage === 11 ? 'w3_3_start' : (currentStage === 10 ? 'w3_2_start' : (currentStage === 9 ? 'w3_1_start' : (currentStage === 8 ? 'w2_4_start' : (currentStage === 7 ? 'w2_3_start' : (currentStage === 6 ? 'w2_2_start' : (currentStage === 5 ? 'w2_1_start' : (currentStage === 4 ? 's4_start' : (currentStage === 3 ? 's3_start' : 's2_start'))))))))))
         : (teacherSettings.spawnPreset || 's1_start');
       currentStage = resolveStageFromPreset(preset);
 
@@ -8388,7 +8700,7 @@
 
       // 執行老師後台跳關傳送點
       let jumpToast = '';
-      if (preset === 's1_mid' || preset === 's2_mid' || preset === 's3_mid' || preset === 's4_mid' || preset === 'w2_1_mid' || preset === 'w2_2_mid' || preset === 'w2_3_mid' || preset === 'w2_4_mid' || preset === 'w3_1_mid' || preset === 'w3_2_mid' || preset === 'w3_3_mid') {
+      if (preset === 's1_mid' || preset === 's2_mid' || preset === 's3_mid' || preset === 's4_mid' || preset === 'w2_1_mid' || preset === 'w2_2_mid' || preset === 'w2_3_mid' || preset === 'w2_4_mid' || preset === 'w3_1_mid' || preset === 'w3_2_mid' || preset === 'w3_3_mid' || preset === 'w3_4_mid') {
         const cp = checkpoints[0];
         if (cp) {
           cp.activated = true;
@@ -8397,7 +8709,7 @@
           camX = Math.max(0, cp.x - VIEW_W * 0.35);
           jumpToast = `🚩 已跳關至「${cp.label}」！`;
         }
-      } else if (preset === 's1_boss' || preset === 's2_boss' || preset === 's3_boss' || preset === 's4_boss' || preset === 'w2_1_boss' || preset === 'w2_2_boss' || preset === 'w2_3_boss' || preset === 'w2_4_boss' || preset === 'w3_1_boss' || preset === 'w3_2_boss' || preset === 'w3_3_boss') {
+      } else if (preset === 's1_boss' || preset === 's2_boss' || preset === 's3_boss' || preset === 's4_boss' || preset === 'w2_1_boss' || preset === 'w2_2_boss' || preset === 'w2_3_boss' || preset === 'w2_4_boss' || preset === 'w3_1_boss' || preset === 'w3_2_boss' || preset === 'w3_3_boss' || preset === 'w3_4_boss') {
         if (currentStage === 2) {
           inUndergroundSection = false;
           if (exitPipe) exitPipe.entered = true;
@@ -8413,7 +8725,9 @@
         }
         players.forEach((p, idx) => { p.x = 7490 - idx * 46; p.y = GROUND_Y; });
         camX = BOSS_ARENA_CAM_X;
-        if (currentStage === 11) {
+        if (currentStage === 12) {
+          jumpToast = '❄️ 已跳關至第 12 關（3-4）「冰霜滅火斬斧戰」！踩移動浮台頂冰霜磚答題熄滅雙火棒並解開斧頭火牆！';
+        } else if (currentStage === 11) {
           jumpToast = '⚖️ 已跳關至第 11 關（3-3）「天平砝碼反擊戰」！跳上被抬高的天平盤頂發光磚答題彈飛魔王！';
         } else if (currentStage === 10) {
           jumpToast = '🐢 已跳關至第 10 關（3-2）「龜殼保齡球衝鋒戰」！踩空降綠龜踢殼破甲，或頂星光磚變無敵星撞爆他！';
@@ -8436,6 +8750,8 @@
         } else {
           jumpToast = '👹 已跳關至第 1 關「魔鬼教頭」決戰現場！';
         }
+      } else if (currentStage === 12) {
+        players.forEach((p, idx) => { p.x = 100 + idx * 42; p.y = GROUND_Y - BLOCK_SIZE * 2; });
       } else if (currentStage === 11) {
         players.forEach((p, idx) => { p.x = 175 - idx * 42; p.y = GROUND_Y; });
       } else if (currentStage === 10) {
@@ -8457,7 +8773,7 @@
       }
 
       // 跳關支援裝備配發
-      if (preset !== 's1_start' && preset !== 's2_start' && preset !== 's3_start' && preset !== 's4_start' && preset !== 'w2_1_start' && preset !== 'w2_2_start' && preset !== 'w2_3_start' && preset !== 'w2_4_start' && preset !== 'w3_1_start' && preset !== 'w3_2_start' && preset !== 'w3_3_start' && teacherSettings.jumpGear !== 'none') {
+      if (preset !== 's1_start' && preset !== 's2_start' && preset !== 's3_start' && preset !== 's4_start' && preset !== 'w2_1_start' && preset !== 'w2_2_start' && preset !== 'w2_3_start' && preset !== 'w2_4_start' && preset !== 'w3_1_start' && preset !== 'w3_2_start' && preset !== 'w3_3_start' && preset !== 'w3_4_start' && teacherSettings.jumpGear !== 'none') {
         players.forEach((p) => {
           if (teacherSettings.jumpGear === 'fire') {
             p.powerState = 2;
@@ -8491,14 +8807,17 @@
 
       const stTag = document.getElementById('hudStageTag');
       if (stTag) {
-        stTag.textContent = currentStage === 11 ? '⚖️ 3-3關' : (currentStage === 10 ? '⚡ 3-2關' : (currentStage === 9 ? '🌙 3-1關' : (currentStage === 8 ? '🔥 2-4關' : (currentStage === 7 ? '🐟 2-3關' : (currentStage === 6 ? '🌊 2-2關' : (currentStage === 5 ? '🌱 2-1關' : (currentStage === 4 ? '🏰 第4關' : (currentStage === 3 ? '🌲 第3關' : (currentStage === 2 ? '🚇 第2關' : '🏫 第1關')))))))));
-        stTag.style.color = currentStage === 11 ? '#fde047' : (currentStage === 10 ? '#facc15' : (currentStage === 9 ? '#c084fc' : (currentStage === 8 ? '#fb7185' : (currentStage === 7 ? '#facc15' : (currentStage === 6 ? '#38bdf8' : (currentStage === 5 ? '#86efac' : (currentStage === 4 ? '#fb7185' : (currentStage === 3 ? '#4ade80' : (currentStage === 2 ? '#38bdf8' : '#fde047')))))))));
+        stTag.textContent = currentStage === 12 ? '🔥 3-4關' : (currentStage === 11 ? '⚖️ 3-3關' : (currentStage === 10 ? '⚡ 3-2關' : (currentStage === 9 ? '🌙 3-1關' : (currentStage === 8 ? '🔥 2-4關' : (currentStage === 7 ? '🐟 2-3關' : (currentStage === 6 ? '🌊 2-2關' : (currentStage === 5 ? '🌱 2-1關' : (currentStage === 4 ? '🏰 第4關' : (currentStage === 3 ? '🌲 第3關' : (currentStage === 2 ? '🚇 第2關' : '🏫 第1關'))))))))));
+        stTag.style.color = currentStage === 12 ? '#38bdf8' : (currentStage === 11 ? '#fde047' : (currentStage === 10 ? '#facc15' : (currentStage === 9 ? '#c084fc' : (currentStage === 8 ? '#fb7185' : (currentStage === 7 ? '#facc15' : (currentStage === 6 ? '#38bdf8' : (currentStage === 5 ? '#86efac' : (currentStage === 4 ? '#fb7185' : (currentStage === 3 ? '#4ade80' : (currentStage === 2 ? '#38bdf8' : '#fde047'))))))))));
       }
       updateHud();
       playBgm(true);
       if (jumpToast) {
         playSfx('checkpoint');
         showToast(jumpToast, 3200);
+      } else if (currentStage === 12) {
+        playSfx('bossWarn');
+        showToast('🔥 踏入第 12 關（3-4）「雙火棒熔岩堡」！小心上下對稱雙火棒與 U 型躲火槽，終點迎戰【冰霜滅火斬斧戰】！', 4400);
       } else if (currentStage === 11) {
         playSfx('checkpoint');
         showToast('⚖️ 登上第 11 關（3-3）「高空天平樹梢」！紅殼烏龜智慧巡邏，小心天平滑輪梯，終點迎戰【天平砝碼反擊戰】！', 4400);
@@ -8699,6 +9018,8 @@
           grantW32BossStar(blockRef, actor || players[0]);
         } else if (source === 'bossWeightQuiz') {
           dropW33GoldenWeight(blockRef, actor || players[0]);
+        } else if (source === 'bossFrostSwitch') {
+          triggerW34FrostExtinguish(blockRef, actor || players[0]);
         } else {
           if (blockRef) blockRef.used = true;
           playSfx('powerup');
@@ -8736,6 +9057,9 @@
       } else if (source === 'bossWeightQuiz') {
         badge.style.background = '#d97706';
         badge.textContent = '⚖️ 100分黃金砝碼機關！答對立刻砸下滿分砝碼，將魔鬼教頭彈飛重摔（-6血＋暈眩）！';
+      } else if (source === 'bossFrostSwitch') {
+        badge.style.background = '#0284c7';
+        badge.textContent = `❄️ 冰霜滅火開關（斧頭火牆剩 ${w3_4FireWallLocks} 層）！答對熄滅全場護衛火棒 5 秒＋冰凍魔王 -6！`;
       } else if (source === 'midBossReward') {
         badge.style.background = '#16a34a';
         const mName = (blockRef && blockRef.def && blockRef.def.name) || '10血中怪';
@@ -8895,6 +9219,26 @@
                 bossAttacks.push({ kind: 'chalk', x: BOSS_ARENA_MIN_X + 90 + k * 140, y: 140, vx: (k % 2 === 0 ? 1 : -1) * 95, vy: 80, r: 15, life: 3.2 });
               }
             }
+          }
+          updateHud();
+          return;
+        }
+
+        if (quiz.source === 'bossFrostSwitch') {
+          const blkF = quiz.blockRef;
+          const actorF = quiz.actor || players[0];
+          if (isCorrect) {
+            triggerW34FrostExtinguish(blkF, actorF);
+          } else {
+            if (bossRef && !bossRef.dead) {
+              addFloatText(bossRef.x, bossRef.y - bossRef.h - 26, '🔥 滅火失敗！三段烈焰連發——！', '#fb7185');
+            }
+            [GROUND_Y - 36, GROUND_Y - 96, GROUND_Y - 156].forEach((fy, idx) => {
+              bossAttacks.push({ kind: 'castleFire', x: BOSS_ARENA_MAX_X - 40, y: fy, vx: -360 - idx * 25, vy: 0, r: 16, life: 2.8 });
+            });
+            playSfx('bossWarn');
+            activateNextW34Frost(blkF ? blkF.frostIdx : -1);
+            showToast(`🔥 答錯了（正解：${correctText}）！小心三段烈焰，快尋找下一個發光冰霜磚！`, 3000);
           }
           updateHud();
           return;
@@ -9444,6 +9788,9 @@
         } else if (isWin && currentStage === 10) {
           nextBtn.style.display = 'inline-block';
           nextBtn.textContent = '⚖️ 進入第 11 關（3-3）：高空天平樹梢';
+        } else if (isWin && currentStage === 11) {
+          nextBtn.style.display = 'inline-block';
+          nextBtn.textContent = '🔥 進入第 12 關（3-4）：雙火棒熔岩堡';
         } else {
           nextBtn.style.display = 'none';
         }
@@ -9479,14 +9826,17 @@
         document.getElementById('endTitle').textContent = '🎉 第 10 關（3-2）星夜狂奔大捷！';
         document.getElementById('endDesc').textContent = descText + ' 準備踏上 World 3-3 高空天平樹梢，迎戰智慧紅烏龜與天平裁判魔鬼教頭！';
       } else if (isWin && currentStage === 11) {
-        document.getElementById('endTitle').textContent = '👑 3-3 天平樹梢制霸・全 11 關向日葵傳說王者！';
+        document.getElementById('endTitle').textContent = '🎉 第 11 關（3-3）天平樹梢大捷！';
+        document.getElementById('endDesc').textContent = descText + ' 最終魔王城堡 3-4 就在眼前！準備迎接雙火棒門廊與冰霜滅火斬斧戰！';
+      } else if (isWin && currentStage === 12) {
+        document.getElementById('endTitle').textContent = '👑 3-4 雙火棒熔岩堡制霸・全 12 關向日葵傳說王者！';
       }
 
       document.getElementById('endModal').style.display = 'flex';
     }
 
     function startStage2() {
-      currentStage = currentStage === 10 ? 11 : (currentStage === 9 ? 10 : (currentStage === 8 ? 9 : (currentStage === 7 ? 8 : (currentStage === 6 ? 7 : (currentStage === 5 ? 6 : (currentStage === 4 ? 5 : (currentStage === 3 ? 4 : (currentStage === 2 ? 3 : 2))))))));
+      currentStage = currentStage === 11 ? 12 : (currentStage === 10 ? 11 : (currentStage === 9 ? 10 : (currentStage === 8 ? 9 : (currentStage === 7 ? 8 : (currentStage === 6 ? 7 : (currentStage === 5 ? 6 : (currentStage === 4 ? 5 : (currentStage === 3 ? 4 : (currentStage === 2 ? 3 : 2)))))))));
       renderStageSelectorUI();
       resetGame(true);
     }
@@ -9603,7 +9953,10 @@
             w2_4AxeLocks = 0;
             activateNextW24Seal(-1);
           }
-          showToast((currentStage === 4 || currentStage === 8)
+          if (currentStage === 12) {
+            w3_4FireWallLocks = 0;
+          }
+          showToast((currentStage === 4 || currentStage === 8 || currentStage === 12)
             ? '🎉 熔岩魔鬼教頭倒下了！封印全數碎裂，快衝向右側斬斷金色斧頭通關吧！'
             : '🎉 成功打敗魔鬼教頭！結界解除，快衝向階梯拉下國旗吧！');
         }
@@ -9638,7 +9991,7 @@
           }
 
           // 魔鬼教頭進入暴走二階段（第1關 <=5 格；第2關 <=12 格）
-          const phase2Threshold = (currentStage === 4 || currentStage === 8) ? 18 : (currentStage >= 2 ? 12 : 5);
+          const phase2Threshold = (currentStage === 4 || currentStage === 8 || currentStage === 12) ? 18 : (currentStage >= 2 ? 12 : 5);
           if (!bossPhase2 && e.hp <= phase2Threshold) {
             bossPhase2 = true;
             bossSummonCd = 3.2;
@@ -9690,6 +10043,17 @@
           addFloatText(blk.x + blk.w / 2, blk.y - 16, '✨ 隱藏金幣磚！+3 金幣 & +250', '#fde047');
           updateHud();
         }
+        return;
+      }
+
+      if (blk.bossFrostSwitch) {
+        if (!blk.frostActive) {
+          playSfx('stomp');
+          addFloatText(blk.x + blk.w / 2, blk.y - 14, '❄️ 請頂正在發光的冰霜滅火磚！', '#7dd3fc');
+          return;
+        }
+        playSfx('coin');
+        openQuiz('bossFrostSwitch', blk, actor);
         return;
       }
 
@@ -9879,6 +10243,29 @@
                 addFloatText(pl.x, pl.y - 95, '🐻 聖盾守護＋無敵！', '#38bdf8');
               }
               showToast('🐻 榕妹妹熊抱舞力全開！全隊補滿護盾並無敵 4 秒！');
+            } else if (hk === 'hero9') {
+              // 煊（蘑菇女孩）：煊光蘑菇大爆發（6 枚星光蘑菇能量波橫掃全場＋全隊補護盾）
+              const d9 = getPlayerDims(actor);
+              for (let k = 0; k < 6; k++) {
+                projectiles.push({
+                  kind: 'laser', pierce: true, hitIds: new Set(), owner: actor,
+                  x: actor.x + actor.facing * (40 + k * 28),
+                  y: actor.y - d9.h * 0.45 - (k - 2.5) * 26,
+                  vx: actor.facing * (700 + k * 24),
+                  vy: (k - 2.5) * 38,
+                  r: 15, color: '#f472b6', bounces: 99, life: 1.8
+                });
+              }
+              for (const e of enemies) {
+                if (!e.dead && !e.dying && Math.abs(e.x - actor.x) < 460) {
+                  damageEnemy(e, e.def.tier === 'boss' ? 4 : 4, '🍄 煊光蘑菇大爆發！', actor);
+                }
+              }
+              for (const pl of getAlivePlayers()) {
+                pl.hasShield = true;
+                addFloatText(pl.x, pl.y - 95, '✨🍄 煊光守護！', '#f472b6');
+              }
+              showToast('🍄 煊發動【煊光蘑菇大爆發】！星光蘑菇能量波橫掃全場並展開 8.5 秒閃耀無敵！');
             } else if (hk === 'hero5') {
               showToast('🌀 佑佑變身超音速戰鬥陀螺！510 極速狂飆撞碎紅磚！');
             } else if (hk === 'hero4') {
@@ -10265,7 +10652,7 @@
         if (p.y > VIEW_H + 80) {
           const fallMsg = currentStage === 6
             ? `${p.hero.name} 被深海漩渦捲進海底深淵了！`
-            : ((currentStage === 4 || currentStage === 8)
+            : ((currentStage === 4 || currentStage === 8 || currentStage === 12)
               ? `${p.hero.name} 掉進滾燙熔岩池了！`
               : ((currentStage === 3 || currentStage === 11)
                 ? `${p.hero.name} 掉進高空深谷了！`
@@ -10704,10 +11091,12 @@
         }
       }
 
-      // 第 4 關 & 第 8 關（2-4）：更新城堡旋轉火棒並判定燙傷
-      if ((currentStage === 4 || currentStage === 8) && fireBars.length > 0) {
+      // 第 4 關、第 8 關（2-4）& 第 12 關（3-4）：更新城堡旋轉火棒並判定燙傷
+      if (w3_4FrostTimer > 0) w3_4FrostTimer = Math.max(0, w3_4FrostTimer - dt);
+      if ((currentStage === 4 || currentStage === 8 || currentStage === 12) && fireBars.length > 0) {
         const aliveForFire = getAlivePlayers();
         for (const fb of fireBars) {
+          if (fb.arenaGuard && w3_4FrostTimer > 0) continue; // 冰霜滅火期間護衛火棒熄滅凍結！
           fb.angle += fb.speed * dt;
           for (const p of aliveForFire) {
             const pDims = getPlayerDims(p);
@@ -10725,13 +11114,14 @@
         }
       }
 
-      // 第 8 關（2-4）：更新 Podoboo 垂直跳躍熔岩火球（答對金鑰題時凍結 4.5 秒！）
-      if (currentStage === 8 && lavaJumpers.length > 0) {
+      // 第 8 關（2-4）& 第 12 關（3-4）：更新 Podoboo 垂直跳躍熔岩火球（答對解鎖／冰霜題時凍結！）
+      if ((currentStage === 8 || currentStage === 12) && lavaJumpers.length > 0) {
         if (w2_4FreezeTimer > 0) w2_4FreezeTimer = Math.max(0, w2_4FreezeTimer - dt);
+        const lavaFrozen = (w2_4FreezeTimer > 0 || w3_4FrostTimer > 0);
         const aliveForLava = getAlivePlayers();
         for (const lj of lavaJumpers) {
           if (lj.arenaOnly && !bossArenaLocked) continue;
-          if (w2_4FreezeTimer > 0) {
+          if (lavaFrozen) {
             if (lj.active) {
               lj.y = Math.min(VIEW_H + 40, lj.y + 520 * dt);
               if (lj.y >= VIEW_H + 35) lj.active = false;
@@ -10764,7 +11154,7 @@
       }
 
       // 第 4 關 & 第 8 關後半段（x > 4500）：致敬城堡畫面外飛來的預告火球
-      if ((currentStage === 4 || currentStage === 8) && !bossArenaLocked && !castleEnding.active) {
+      if ((currentStage === 4 || currentStage === 8 || currentStage === 12) && !bossArenaLocked && !castleEnding.active) {
         const leadHero = getAlivePlayers()[0];
         if (leadHero && leadHero.x > 4600 && leadHero.x < 7350) {
           castlePreFireTimer -= dt;
@@ -10997,7 +11387,7 @@
       }
 
       // 第 4 關 & 第 8 關：玩家觸碰熔岩橋右側的「金色斬斷斧頭」斬斷鎖鏈崩橋通關（2-4 需先解鎖 3 道封印！）
-      if ((currentStage === 4 || currentStage === 8) && castleAxe && !castleAxe.triggered) {
+      if ((currentStage === 4 || currentStage === 8 || currentStage === 12) && castleAxe && !castleAxe.triggered) {
         const axeHitPlayer = getAlivePlayers().find((p) => {
           const pDims = getPlayerDims(p);
           return Math.abs(p.x - (castleAxe.x + castleAxe.w / 2)) < pDims.w * 0.5 + 24 &&
@@ -11011,6 +11401,13 @@
             playSfx('shell');
             addFloatText(castleAxe.x, castleAxe.y - 26, `🔒 還剩 ${w2_4AxeLocks} 道封印！快頂發光金鑰磚！`, '#fb7185');
             showToast(`🔒 斬斧還有 ${w2_4AxeLocks} 道封印鎖鏈！請利用移動浮台頂發光的金鑰磚答題解鎖！`, 2600);
+          } else if (currentStage === 12 && w3_4FireWallLocks > 0) {
+            axeHitPlayer.x = castleAxe.x - 34;
+            axeHitPlayer.vx = -220;
+            axeHitPlayer.vy = -260;
+            playSfx('fireball');
+            addFloatText(castleAxe.x, castleAxe.y - 26, `🔥 烈焰結界剩 ${w3_4FireWallLocks} 層！快頂 ❄️ 冰霜磚滅火！`, '#7dd3fc');
+            showToast(`🔥 斬斧被烈焰結界包圍（剩 ${w3_4FireWallLocks} 層）！請踩移動浮台頂發光冰霜磚答題滅火！`, 2600);
           } else {
             startCastleAxeEnding(axeHitPlayer);
             return;
@@ -11053,7 +11450,7 @@
         }
       }
 
-      const flagWinner = (currentStage === 4 || currentStage === 8) ? null : aliveList.find((p) => p.x >= FLAG_X - 18);
+      const flagWinner = (currentStage === 4 || currentStage === 8 || currentStage === 12) ? null : aliveList.find((p) => p.x >= FLAG_X - 18);
       if (!bossArenaLocked && flagWinner && !flagAnim.active) {
         startFlagSequence(flagWinner);
       }
@@ -11343,7 +11740,7 @@
                   bossAttacks.push({ kind: 'hammer', x: e.x + aimDir * 36, y: e.y - e.h * 0.72, vx: aimDir * 340, vy: -640, r: 17, rot: 0, life: 3.0 });
                 }
                 addFloatText(e.x, e.y - e.h - 28, bossPhase2 ? '🔨 暴走雙連鐵鎚！' : '🔨 星夜旋轉鐵鎚！', '#e879f9');
-              } else if ((currentStage === 4 || currentStage === 8) && Math.random() < 0.48) {
+              } else if ((currentStage === 4 || currentStage === 8 || currentStage === 12) && Math.random() < 0.52) {
                 // 第 4 關終極熔岩魔鬼教頭專屬招式：熔岩烈焰吐息！
                 bossAttacks.push({ kind: 'castleFire', x: e.x + aimDir * 56, y: e.y - e.h * 0.42, vx: aimDir * (bossPhase2 ? 430 : 360), vy: 0, r: 17, life: 2.8 });
                 if (bossPhase2) {
@@ -12303,8 +12700,8 @@
         }
         return;
       }
-      if (currentStage === 4 || currentStage === 8) {
-        // 還原 NES World 1-4 / 2-4 經典漆黑魔王城堡內部與底部熔岩紅光
+      if (currentStage === 4 || currentStage === 8 || currentStage === 12) {
+        // 還原 NES World 1-4 / 2-4 / 3-4 經典漆黑魔王城堡內部與底部熔岩紅光
         const cGrad = ctx.createLinearGradient(0, 0, 0, VIEW_H);
         cGrad.addColorStop(0, '#040409');
         cGrad.addColorStop(0.75, '#0b0812');
@@ -12538,8 +12935,8 @@
             ctx.lineTo(sx + sw, gy);
             ctx.stroke();
           }
-        } else if (currentStage === 4 || currentStage === 8) {
-          // 還原 NES World 1-4 / 2-4 經典灰石城堡磚地
+        } else if (currentStage === 4 || currentStage === 8 || currentStage === 12) {
+          // 還原 NES World 1-4 / 2-4 / 3-4 經典灰石城堡磚地
           ctx.fillStyle = '#94a3b8';
           ctx.fillRect(sx, GROUND_Y, sw, VIEW_H - GROUND_Y);
           ctx.fillStyle = '#cbd5e1';
@@ -12639,8 +13036,8 @@
           ctx.fill();
           continue;
         }
-        if (currentStage === 4 || currentStage === 8) {
-          // 還原 NES World 1-4 / 2-4 滾燙冒泡紅橘熔岩池！
+        if (currentStage === 4 || currentStage === 8 || currentStage === 12) {
+          // 還原 NES World 1-4 / 2-4 / 3-4 滾燙冒泡紅橘熔岩池！
           const lavaTop = GROUND_Y + 34;
           const lGrad = ctx.createLinearGradient(0, lavaTop, 0, VIEW_H);
           lGrad.addColorStop(0, '#f97316');
@@ -12951,6 +13348,22 @@
           ctx.fillText('⚖️ 頂我放黃金砝碼！', sx + blk.w / 2, tagY);
           ctx.restore();
         }
+        if (blk.bossFrostSwitch && blk.frostActive && bossArenaLocked) {
+          ctx.save();
+          const pulse = 0.65 + Math.sin(nowSec * 11) * 0.35;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${pulse})`;
+          ctx.lineWidth = 5;
+          ctx.strokeRect(sx - 4, sy - 4, blk.w + 8, blk.h + 8);
+          ctx.fillStyle = '#7dd3fc';
+          ctx.strokeStyle = '#0c4a6e';
+          ctx.lineWidth = 4;
+          ctx.font = '900 16px "Microsoft JhengHei", sans-serif';
+          ctx.textAlign = 'center';
+          const tagY = sy - 14 + Math.sin(nowSec * 8) * 5;
+          ctx.strokeText('❄️ 頂我冰霜滅火！', sx + blk.w / 2, tagY);
+          ctx.fillText('❄️ 頂我冰霜滅火！', sx + blk.w / 2, tagY);
+          ctx.restore();
+        }
       }
 
       // 動態移動平台
@@ -13255,7 +13668,7 @@
       }
 
       // 第 4 關 & 第 8 關（2-4）：熔岩吊橋、鎖鏈、金色斬斷斧頭、旋轉火棒、Podoboo 跳躍火球與終點石室
-      if (currentStage === 4 || currentStage === 8) {
+      if (currentStage === 4 || currentStage === 8 || currentStage === 12) {
         // 1) 熔岩吊橋（逐節崩塌特效）
         if (castleBridge && castleBridge.collapsedCount < castleBridge.segments) {
           const segW = castleBridge.w / castleBridge.segments;
@@ -13320,6 +13733,21 @@
             ctx.lineTo(4, -2);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
+            // 第 12 關（3-4）烈焰結界視覺：尚未滅火時繪製旋轉烈焰護環與剩餘層數
+            if (currentStage === 12 && w3_4FireWallLocks > 0) {
+              ctx.strokeStyle = '#f97316';
+              ctx.lineWidth = 5;
+              ctx.beginPath();
+              ctx.arc(0, 0, 32 + Math.sin(nowSec * 12) * 3, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.fillStyle = '#fde047';
+              ctx.strokeStyle = '#7f1d1d';
+              ctx.lineWidth = 3.5;
+              ctx.font = '900 13px "Microsoft JhengHei", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.strokeText(`🔥 火牆×${w3_4FireWallLocks}`, 0, -40);
+              ctx.fillText(`🔥 火牆×${w3_4FireWallLocks}`, 0, -40);
+            }
             // 第 8 關（2-4）三鎖封印視覺：尚未解鎖時繪製交叉紅金封條與剩餘鎖數
             if (currentStage === 8 && w2_4AxeLocks > 0) {
               ctx.strokeStyle = '#ef4444';
@@ -13357,12 +13785,14 @@
           ctx.fillStyle = '#b45309';
           ctx.fillRect(pcx - 16, fb.cy - 16, 32, 32);
 
-          // 旋轉火球鏈
+          // 旋轉火球鏈（3-4 冰霜滅火期間顯示已熄滅的淡藍冰晶！）
+          const isExtinguished = !!(fb.arenaGuard && w3_4FrostTimer > 0);
           for (let k = 0; k <= fb.count; k++) {
             const fx = pcx + Math.cos(fb.angle) * (k * fb.spacing);
             const fy = fb.cy + Math.sin(fb.angle) * (k * fb.spacing);
             ctx.save();
-            ctx.fillStyle = (Math.floor(nowSec * 14 + k) % 2 === 0) ? '#f97316' : '#ef4444';
+            if (isExtinguished) ctx.globalAlpha = 0.35;
+            ctx.fillStyle = isExtinguished ? '#7dd3fc' : ((Math.floor(nowSec * 14 + k) % 2 === 0) ? '#f97316' : '#ef4444');
             ctx.strokeStyle = '#7f1d1d';
             ctx.lineWidth = 2;
             ctx.beginPath();
@@ -13376,17 +13806,56 @@
           }
         }
 
-        // 4) 終點石室裡迎接英雄的向日葵夥伴（致敬 1-4 奇諾比奧房間）
-        const toadX = 8820 - camX;
-        if (toadX > -120 && toadX < VIEW_W + 120) {
-          ctx.save();
-          ctx.font = '72px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('🌻', toadX, GROUND_Y - 12);
-          ctx.fillStyle = '#fde047';
-          ctx.font = '900 18px "Microsoft JhengHei", sans-serif';
-          ctx.fillText('向日葵班全體歡呼！', toadX, GROUND_Y - 94);
-          ctx.restore();
+        // 4) 終點石室裡迎接英雄的夥伴（第 12 關 3-4 專屬：解救蘑菇女孩 /img/hero9_full.png！）
+        if (currentStage === 12) {
+          const girlX = 8940 - camX;
+          if (girlX > -160 && girlX < VIEW_W + 160) {
+            ctx.save();
+            const happyHop = (gameState === 'castleEnd' && castleEnding.phase === 'tribute')
+              ? Math.abs(Math.sin(nowSec * 6.5)) * 14
+              : Math.sin(nowSec * 2.8) * 3;
+            const sh = spriteCache.hero9Full;
+            if (sh && sh.frames && sh.frames[0]) {
+              const fr = sh.frames[0];
+              const drawH = 148;
+              const drawW = drawH * (fr.sw / Math.max(1, fr.sh));
+              // 柔和粉金救援光暈
+              const haloGrad = ctx.createRadialGradient(girlX, GROUND_Y - drawH * 0.5 - happyHop, 12, girlX, GROUND_Y - drawH * 0.5 - happyHop, 95);
+              haloGrad.addColorStop(0, 'rgba(244, 114, 182, 0.35)');
+              haloGrad.addColorStop(1, 'rgba(244, 114, 182, 0)');
+              ctx.fillStyle = haloGrad;
+              ctx.beginPath();
+              ctx.arc(girlX, GROUND_Y - drawH * 0.5 - happyHop, 95, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.drawImage(sh.img, fr.sx, fr.sy, fr.sw, fr.sh, girlX - drawW / 2, GROUND_Y - drawH - happyHop + 4, drawW, drawH);
+            } else {
+              ctx.font = '76px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('🍄', girlX, GROUND_Y - 12 - happyHop);
+            }
+            if (gameState !== 'castleEnd' || castleEnding.phase !== 'tribute') {
+              ctx.fillStyle = '#f9a8d4';
+              ctx.strokeStyle = '#000000';
+              ctx.lineWidth = 4;
+              ctx.font = '900 18px "Microsoft JhengHei", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.strokeText('🍄 救命呀！快來救蘑菇女孩！', girlX, GROUND_Y - 162 - happyHop);
+              ctx.fillText('🍄 救命呀！快來救蘑菇女孩！', girlX, GROUND_Y - 162 - happyHop);
+            }
+            ctx.restore();
+          }
+        } else {
+          const toadX = 8820 - camX;
+          if (toadX > -120 && toadX < VIEW_W + 120) {
+            ctx.save();
+            ctx.font = '72px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🌻', toadX, GROUND_Y - 12);
+            ctx.fillStyle = '#fde047';
+            ctx.font = '900 18px "Microsoft JhengHei", sans-serif';
+            ctx.fillText('向日葵班全體歡呼！', toadX, GROUND_Y - 94);
+            ctx.restore();
+          }
         }
       }
       if (secretRoofWarp && !secretRoofWarp.triggered) {
@@ -13661,8 +14130,8 @@
         }
       }
 
-      // 第 8 關（2-4）：繪製 Podoboo 垂直跳躍熔岩火球
-      if (currentStage === 8 && lavaJumpers.length > 0) {
+      // 第 8 關（2-4）& 第 12 關（3-4）：繪製 Podoboo 垂直跳躍熔岩火球
+      if ((currentStage === 8 || currentStage === 12) && lavaJumpers.length > 0) {
         for (const lj of lavaJumpers) {
           if (!lj.active) continue;
           const lsx = lj.x - camX;
@@ -13697,7 +14166,7 @@
       }
 
       const fx = FLAG_X - camX;
-      if (currentStage !== 4 && currentStage !== 8 && fx > -120 && fx < VIEW_W + 120) {
+      if (currentStage !== 4 && currentStage !== 8 && currentStage !== 12 && fx > -120 && fx < VIEW_W + 120) {
         ctx.fillStyle = '#e2e8f0';
         ctx.strokeStyle = '#334155';
         ctx.lineWidth = 3;
@@ -13733,7 +14202,7 @@
       }
 
       const cx = CASTLE_X - camX;
-      if (currentStage !== 4 && currentStage !== 8 && cx > -440 && cx < VIEW_W + 240) {
+      if (currentStage !== 4 && currentStage !== 8 && currentStage !== 12 && cx > -440 && cx < VIEW_W + 240) {
         if (!drawSchoolStage(cx - 25, 250)) {
           ctx.fillStyle = '#b91c1c';
           ctx.strokeStyle = '#2a0a06';
@@ -14668,17 +15137,39 @@
         ctx.fillStyle = '#ffffff';
         ctx.strokeStyle = '#000000';
         ctx.lineWidth = 6;
-        ctx.font = '900 42px "Microsoft JhengHei", sans-serif';
-        const line1 = 'THANK YOU 向日葵英雄！';
-        ctx.strokeText(line1, VIEW_W / 2, 230);
-        ctx.fillText(line1, VIEW_W / 2, 230);
+        if (currentStage === 12) {
+          const heroLabel = players.map((p) => p.hero.name).join(' & ');
+          ctx.font = '900 46px "Courier New", "Microsoft JhengHei", monospace';
+          const line1 = `THANK YOU ${heroLabel}!`;
+          ctx.strokeText(line1, VIEW_W / 2, 248);
+          ctx.fillText(line1, VIEW_W / 2, 248);
 
-        if (castleEnding.textStep >= 2) {
-          ctx.fillStyle = '#fde047';
-          ctx.font = '900 30px "Microsoft JhengHei", sans-serif';
-          const line2 = '東勢國小全校平安！不過……寒假作業還在下一個城堡裡！😂';
-          ctx.strokeText(line2, VIEW_W / 2, 300);
-          ctx.fillText(line2, VIEW_W / 2, 300);
+          if (castleEnding.textStep >= 2) {
+            ctx.fillStyle = '#f9a8d4';
+            ctx.font = '900 30px "Microsoft JhengHei", sans-serif';
+            const line2 = '🍄 你成功解救了蘑菇女孩！';
+            ctx.strokeText(line2, VIEW_W / 2, 316);
+            ctx.fillText(line2, VIEW_W / 2, 316);
+
+            ctx.fillStyle = '#fde047';
+            ctx.font = '900 24px "Microsoft JhengHei", sans-serif';
+            const line3 = '不過……新的大冒險還在下一個城堡裡等著你們！';
+            ctx.strokeText(line3, VIEW_W / 2, 362);
+            ctx.fillText(line3, VIEW_W / 2, 362);
+          }
+        } else {
+          ctx.font = '900 42px "Microsoft JhengHei", sans-serif';
+          const line1 = 'THANK YOU 向日葵英雄！';
+          ctx.strokeText(line1, VIEW_W / 2, 230);
+          ctx.fillText(line1, VIEW_W / 2, 230);
+
+          if (castleEnding.textStep >= 2) {
+            ctx.fillStyle = '#fde047';
+            ctx.font = '900 30px "Microsoft JhengHei", sans-serif';
+            const line2 = '東勢國小全校平安！不過……寒假作業還在下一個城堡裡！😂';
+            ctx.strokeText(line2, VIEW_W / 2, 300);
+            ctx.fillText(line2, VIEW_W / 2, 300);
+          }
         }
         ctx.restore();
       }
@@ -14721,7 +15212,7 @@
        SECTION 11: 選角介面與輸入事件綁定
        ================================================================ */
     function renderStageSelectorUI() {
-      const presetMap = { 1: 's1_start', 2: 's2_start', 3: 's3_start', 4: 's4_start', 5: 'w2_1_start', 6: 'w2_2_start', 7: 'w2_3_start', 8: 'w2_4_start', 9: 'w3_1_start', 10: 'w3_2_start', 11: 'w3_3_start' };
+      const presetMap = { 1: 's1_start', 2: 's2_start', 3: 's3_start', 4: 's4_start', 5: 'w2_1_start', 6: 'w2_2_start', 7: 'w2_3_start', 8: 'w2_4_start', 9: 'w3_1_start', 10: 'w3_2_start', 11: 'w3_3_start', 12: 'w3_4_start' };
       teacherSettings.spawnPreset = presetMap[currentStage] || 's1_start';
       saveTeacherSettings();
     }
@@ -14745,6 +15236,21 @@
     }
 
     function buildPortraitSlotHTML(h, isP2, slotLabel) {
+      if (!isHeroUnlocked(h)) {
+        return `
+          <div class="hero-portrait-slot ${isP2 ? 'p2-slot' : ''}">
+            <div class="showcase-aura" style="background:#a855f7;"></div>
+            <div class="mystery-silhouette">
+              <div style="font-size:66px;line-height:1;">🔒</div>
+              <div style="font-size:44px;font-weight:900;color:#fde047;line-height:1;">？</div>
+            </div>
+            <div class="portrait-name-plate" style="border-color:#a855f7;">
+              <div class="p-badge-line" style="color:#e9d5ff;">🔒 尚未解鎖</div>
+              <div class="p-big-name" style="color:#e9d5ff;">神祕角色</div>
+            </div>
+          </div>
+        `;
+      }
       const standImg = (spriteCache.fullBody && spriteCache.fullBody[h.key])
         || (spriteCache.stands && spriteCache.stands[h.key])
         || spriteCache.avatars[h.key];
@@ -14764,6 +15270,46 @@
     }
 
     function buildStatPanelHTML(h, isP2, slotLabel) {
+      if (!isHeroUnlocked(h)) {
+        const lockBar = 'linear-gradient(90deg,#6b21a8,#a855f7)';
+        return `
+          <div class="showcase-hud-panel ${isP2 ? 'p2-panel' : ''}" style="border-color:#a855f7;">
+            <div>
+              <div class="panel-top-header">
+                <span class="panel-hero-title" style="color:#e9d5ff;">🔒 神祕角色（？）</span>
+                <span class="panel-hero-role" style="color:#f472b6;">能力值尚未揭曉</span>
+              </div>
+              <div class="stat-bars-list">
+                <div class="s-bar-row">
+                  <span class="s-bar-lbl">⚡ 移動速度</span>
+                  <div class="s-bar-track"><div class="s-bar-fill" style="width:16%;background:${lockBar};"></div></div>
+                  <span class="s-bar-val">?</span>
+                </div>
+                <div class="s-bar-row">
+                  <span class="s-bar-lbl">🦘 跳躍制空</span>
+                  <div class="s-bar-track"><div class="s-bar-fill" style="width:16%;background:${lockBar};"></div></div>
+                  <span class="s-bar-val">?</span>
+                </div>
+                <div class="s-bar-row">
+                  <span class="s-bar-lbl">💥 攻擊威力</span>
+                  <div class="s-bar-track"><div class="s-bar-fill" style="width:16%;background:${lockBar};"></div></div>
+                  <span class="s-bar-val">?</span>
+                </div>
+                <div class="s-bar-row">
+                  <span class="s-bar-lbl">🌟 絕招爆發</span>
+                  <div class="s-bar-track"><div class="s-bar-fill" style="width:16%;background:${lockBar};"></div></div>
+                  <span class="s-bar-val">?</span>
+                </div>
+              </div>
+              <div class="showcase-ult-box" style="background:rgba(168,85,247,0.18);border-left-color:#a855f7;">
+                <div class="showcase-ult-name" style="color:#e9d5ff;">🔒 隱藏大招：？？？</div>
+                <div class="showcase-ult-desc">${h.unlockHint || '通過第 12 關（3-4）解救神祕角色即可解鎖！'}</div>
+              </div>
+            </div>
+            <div class="showcase-quote" style="color:#f9a8d4;">「？？？（等待英雄前來城堡深處解救…）」</div>
+          </div>
+        `;
+      }
       const st = h.stats || { speed: 80, jump: 80, power: 80, ult: 85 };
       const barCol = isP2 ? 'linear-gradient(90deg,#f472b6,#fde047)' : 'linear-gradient(90deg,#38bdf8,#fde047)';
       return `
@@ -14808,6 +15354,14 @@
     function renderHeroShowcase() {
       const layer = document.getElementById('showcaseLayer');
       if (!layer) return;
+      if (previewLockedHeroIdx !== null && HEROES[previewLockedHeroIdx] && !isHeroUnlocked(HEROES[previewLockedHeroIdx])) {
+        const lockedHero = HEROES[previewLockedHeroIdx];
+        layer.className = 'showcase-layer mode-1p';
+        layer.innerHTML =
+          buildPortraitSlotHTML(lockedHero, false, '🔒 神祕角色') +
+          `<div class="center-stats-stack">${buildStatPanelHTML(lockedHero, false, '')}</div>`;
+        return;
+      }
       if (gameMode === 2) {
         const h1 = HEROES[selectedHeroIdx] || HEROES[0];
         const h2 = HEROES[selectedHeroIdx2] || HEROES[1];
@@ -14826,14 +15380,35 @@
     }
 
     function renderHeroCards() {
+      ensureSelectedHeroesUnlocked();
       const grid = document.getElementById('heroGrid');
       if (!grid) return;
       grid.innerHTML = '';
       HEROES.forEach((h, idx) => {
+        const unlocked = isHeroUnlocked(h);
         const card = document.createElement('button');
         card.type = 'button';
-        const isP1 = idx === selectedHeroIdx;
-        const isP2 = gameMode === 2 && idx === selectedHeroIdx2;
+
+        if (!unlocked) {
+          card.className = 'hero-card locked-hero' + (previewLockedHeroIdx === idx ? ' previewing' : '');
+          card.innerHTML = `
+            <div class="hero-pick-badges"><span class="p-tag" style="background:#7e22ce;">🔒</span></div>
+            <div class="hero-avatar">❓</div>
+            <div class="hero-name">神祕角色</div>
+          `;
+          card.addEventListener('click', () => {
+            previewLockedHeroIdx = idx;
+            playSfx('wrong');
+            showToast(`🔒 ${h.unlockHint || '通過第 12 關（3-4）解救蘑菇女孩「煊」後即可解鎖！'}`, 3200);
+            renderHeroCards();
+            unlockAudio();
+          });
+          grid.appendChild(card);
+          return;
+        }
+
+        const isP1 = idx === selectedHeroIdx && previewLockedHeroIdx === null;
+        const isP2 = gameMode === 2 && idx === selectedHeroIdx2 && previewLockedHeroIdx === null;
         let cls = 'hero-card';
         if (gameMode === 1 && isP1) cls += ' selected';
         else if (isP1 && isP2) cls += ' selected-both';
@@ -14856,6 +15431,7 @@
           <div class="hero-name">${h.name}</div>
         `;
         card.addEventListener('click', () => {
+          previewLockedHeroIdx = null;
           if (gameMode === 1) {
             selectedHeroIdx = idx;
           } else if (activePickSlot === 0) {
@@ -14914,13 +15490,16 @@
         renderHeroCards();
       });
       document.getElementById('btnRandomHero').addEventListener('click', () => {
-        selectedHeroIdx = Math.floor(Math.random() * HEROES.length);
-        if (gameMode === 2) {
-          let r2 = Math.floor(Math.random() * HEROES.length);
-          if (r2 === selectedHeroIdx) r2 = (r2 + 1) % HEROES.length;
-          selectedHeroIdx2 = r2;
+        previewLockedHeroIdx = null;
+        const pool = HEROES.map((_, i) => i).filter((i) => isHeroUnlocked(HEROES[i]));
+        if (pool.length === 0) return;
+        selectedHeroIdx = pool[Math.floor(Math.random() * pool.length)];
+        if (gameMode === 2 && pool.length > 1) {
+          const others = pool.filter((i) => i !== selectedHeroIdx);
+          selectedHeroIdx2 = others[Math.floor(Math.random() * others.length)];
         }
         playSelectSfx();
+        updateModeSelectorUI();
         renderHeroCards();
         unlockAudio();
       });
@@ -14955,6 +15534,12 @@
       bindTeacherBackendEvents();
 
       document.getElementById('btnStartGame').addEventListener('click', () => {
+        if (previewLockedHeroIdx !== null && HEROES[previewLockedHeroIdx] && !isHeroUnlocked(HEROES[previewLockedHeroIdx])) {
+          playSfx('wrong');
+          showToast('🔒 神祕角色尚未解鎖！請先點選其他已解鎖英雄出發，通過第 12 關（3-4）即可解鎖！', 3400);
+          return;
+        }
+        ensureSelectedHeroesUnlocked();
         unlockAudio();
         resetGame();
       });
@@ -15749,7 +16334,8 @@
       { num: 8, code: '2-4', name: '烈焰堡', preset: 'w2_4_start', icon: '🔥' },
       { num: 9, code: '3-1', name: '星夜林', preset: 'w3_1_start', icon: '🌙' },
       { num: 10, code: '3-2', name: '星夜奔', preset: 'w3_2_start', icon: '⚡' },
-      { num: 11, code: '3-3', name: '天平樹', preset: 'w3_3_start', icon: '⚖️' }
+      { num: 11, code: '3-3', name: '天平樹', preset: 'w3_3_start', icon: '⚖️' },
+      { num: 12, code: '3-4', name: '火棒堡', preset: 'w3_4_start', icon: '🔥' }
     ];
 
     let currentStudent = null;
@@ -15767,15 +16353,15 @@
     function sumStudentStars(starsObj) {
       let sum = 0;
       if (!starsObj || typeof starsObj !== 'object') return 0;
-      for (let i = 1; i <= 11; i++) {
+      for (let i = 1; i <= 12; i++) {
         sum += Math.max(0, Math.min(5, Number(starsObj[String(i)] || 0)));
       }
       return sum;
     }
 
     function calcStudentTier(totalStars, unlockedStage, starsObj) {
-      const clearedAll = starsObj && Number(starsObj['11'] || 0) > 0;
-      if (totalStars >= 44 || clearedAll) return '👑 向日葵傳說王者';
+      const clearedAll = starsObj && Number(starsObj['12'] || 0) > 0;
+      if (totalStars >= 48 || clearedAll) return '👑 向日葵傳說王者';
       if (totalStars >= 18) return '💎 鑽石戰神';
       if (totalStars >= 12) return '🥇 黃金英雄';
       if (totalStars >= 6)  return '🥈 白銀勇者';
@@ -15854,9 +16440,12 @@
         if (nextMeta && stageNum + 1 > prevUnlocked) {
           uEl.style.display = 'block';
           uEl.textContent = `🔓 恭喜解鎖下一關跳關功能：【${nextMeta.icon} ${nextMeta.code} ${nextMeta.name}】！`;
-        } else if (stageNum === 6) {
+        } else if (stageNum === 12) {
           uEl.style.display = 'block';
-          uEl.textContent = '👑 恭喜全 6 關制霸！晉升「向日葵傳說王者」！';
+          const alreadyHadHero9 = !!(currentStudent && currentStudent.stageStars && Number(currentStudent.stageStars['12'] || 0) > 0);
+          uEl.textContent = alreadyHadHero9
+            ? '👑 3-4 雙火棒熔岩堡制霸！蘑菇女孩「煊」已加入向日葵戰隊！'
+            : '🎉 解救成功！已正式解鎖隱藏第 9 位新英雄【🍄 煊（蘑菇女孩）】！快回選角畫面試玩！';
         } else {
           uEl.style.display = 'none';
         }
@@ -15963,7 +16552,7 @@
     function renderStudentStageBar() {
       const bar = document.getElementById('studentStageBar');
       if (!bar) return;
-      const unlocked = currentStudent ? Math.max(1, Math.min(11, Number(currentStudent.unlockedStage || 1))) : 1;
+      const unlocked = currentStudent ? Math.max(1, Math.min(12, Number(currentStudent.unlockedStage || 1))) : 1;
       const starsObj = (currentStudent && currentStudent.stageStars) ? currentStudent.stageStars : {};
 
       bar.innerHTML = STAGE_META.map((m) => {
@@ -15982,7 +16571,7 @@
       bar.querySelectorAll('.stage-pill-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const num = Number(btn.dataset.stageNum || 1);
-          const curUnlocked = currentStudent ? Math.max(1, Math.min(11, Number(currentStudent.unlockedStage || 1))) : 1;
+          const curUnlocked = currentStudent ? Math.max(1, Math.min(12, Number(currentStudent.unlockedStage || 1))) : 1;
           if (!teacherUnlocked && num > curUnlocked) {
             showToast(`🔒 請先通關第 ${num - 1} 關，就能自動解鎖【${STAGE_META[num - 1].code} ${STAGE_META[num - 1].name}】跳關功能！`, 2600);
             playSfx('wrong');
@@ -16027,6 +16616,7 @@
       }
       renderStudentStageBar();
       renderMiniRankTicker();
+      renderHeroCards();
     }
 
     function openStudentLoginModal() {
@@ -16106,7 +16696,7 @@
       if (!currentStudent.stageStars) currentStudent.stageStars = {};
       if (summary.finished) {
         currentStudent.stageStars[String(stageNum)] = Math.max(prevStars, stars);
-        if (stageNum < 11) {
+        if (stageNum < 12) {
           currentStudent.unlockedStage = Math.max(Number(currentStudent.unlockedStage || 1), stageNum + 1);
         }
       }
@@ -16168,7 +16758,7 @@
           <td style="font-weight:900;color:#fde047;">${medals[idx] || ('#' + (it.rank || idx + 1))}</td>
           <td style="font-weight:900;">${escapeHtml(it.name)}${isMe ? ' <span style="color:#38bdf8;font-size:11px;">(我)</span>' : ''}</td>
           <td><span class="stu-tier-pill" style="font-size:11px;">${escapeHtml(it.tier || '🌱 向日葵見習生')}</span></td>
-          <td style="font-weight:900;color:#facc15;">⭐ ${it.totalStars || 0} / 55</td>
+          <td style="font-weight:900;color:#facc15;">⭐ ${it.totalStars || 0} / 60</td>
           <td>${stMeta.icon} ${stMeta.code}</td>
           <td style="font-weight:900;color:#86efac;">${it.bestScore || 0}</td>
           <td>${it.accuracy || 0}%</td>
