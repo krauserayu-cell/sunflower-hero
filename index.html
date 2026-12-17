@@ -7729,6 +7729,18 @@
       return players.filter((p) => p && !p.koPlaying && !p.inBubble);
     }
 
+    function getLocalPlayer() {
+      if (onlineCoop && onlineCoop.inMatch && players.length > 0) {
+        return players.find((p) => p && !p.isRemote) || players[0];
+      }
+      return players[0] || null;
+    }
+
+    function getLocalControlSlot() {
+      const lp = getLocalPlayer();
+      return lp ? lp.slot : 0;
+    }
+
     function getNearestAlivePlayer(x) {
       const alive = getAlivePlayers();
       if (alive.length === 0) return players[0] || null;
@@ -11706,7 +11718,10 @@
         np.targetScale = np.powerState >= 1 ? SCALE_BIG : SCALE_SMALL;
         np.visualScale = np.targetScale;
       });
-      player = players[0];
+      player = getLocalPlayer() || players[0];
+      if (onlineCoop.inMatch) {
+        startOnlineCoopMatchSync();
+      }
 
       playerKeys.forEach((k) => { k.left = k.right = k.up = k.down = false; });
       joyInputs.forEach((j) => { j.active = false; j.x = 0; j.y = 0; j.upTriggered = false; });
@@ -12101,8 +12116,9 @@
         if (spText) spText.textContent = p.spTimer > 0 ? '⚡ 巨人無敵!' : (p.ultCooldown > 0 ? `⏳ 冷卻 ${Math.ceil(p.ultCooldown)}s` : (pctSp >= 100 ? '⚡ 絕招就緒(答題覺醒)' : `絕招 ${pctSp}%`));
       }
 
-      syncPlayerHud(players[0], '');
-      if (players[1]) syncPlayerHud(players[1], '2');
+      const hudMainP = getLocalPlayer() || players[0];
+      syncPlayerHud(hudMainP, '');
+      if (gameMode === 2 && players[1]) syncPlayerHud(players[1], '2');
 
       document.getElementById('hudScore').textContent = score;
       document.getElementById('hudCoins').textContent = coinCount;
@@ -12132,7 +12148,7 @@
         btnSp.classList.toggle('sp-ready', p.energy >= 100 && p.spTimer <= 0 && !(p.ultCooldown > 0) && !p.inBubble);
       }
 
-      syncActionBtns(players[0], 'btnAtk', 'btnAtkIco', 'btnAtkTxt', 'btnSp');
+      syncActionBtns(hudMainP, 'btnAtk', 'btnAtkIco', 'btnAtkTxt', 'btnSp');
       syncActionBtns(players[0], 'btnAtkP1', 'btnAtkIcoP1', 'btnAtkTxtP1', 'btnSpP1');
       if (players[1]) {
         syncActionBtns(players[1], 'btnAtkP2', 'btnAtkIcoP2', 'btnAtkTxtP2', 'btnSpP2');
@@ -12907,6 +12923,14 @@
           });
         }
         playSfx('fireball');
+        if (onlineCoop.inMatch && !p.isRemote) {
+          broadcastCoopAction('fire', {
+            x: Math.round(p.x),
+            y: Math.round(p.y),
+            f: p.facing,
+            hk: p.hero.key
+          });
+        }
       } else if (p.powerState < 2) {
         showToast(`💡 ${p.hero.name} 要先吃向日葵長大，再吃火焰花才能發射火球喔！`, 1800);
       }
@@ -12937,6 +12961,15 @@
         playSfx('ult');
         playHeroUltAudio(p.hero.key);
       }
+      if (onlineCoop.inMatch && !p.isRemote) {
+        broadcastCoopAction('ult', {
+          x: Math.round(p.x),
+          y: Math.round(p.y),
+          f: p.facing,
+          hk: p.hero.key,
+          uname: p.hero.ultName
+        });
+      }
       updateBgmVolume();
       updateHud();
     }
@@ -12960,7 +12993,7 @@
     }
 
     function hurtPlayer(p, reason = '被敵人撞到了！') {
-      if (!p || p.koPlaying || p.inBubble || p.invulnTimer > 0 || p.spTimer > 0 || p.starTimer > 0) return;
+      if (!p || p.isRemote || p.koPlaying || p.inBubble || p.invulnTimer > 0 || p.spTimer > 0 || p.starTimer > 0) return;
 
       if (p.hasShield) {
         p.hasShield = false;
@@ -13957,8 +13990,12 @@
         solids.push({ x: exitPipe.x, y: exitPipe.y, w: exitPipe.w, h: exitPipe.h });
       }
 
-      // 逐一更新所有玩家（含泡泡救援邏輯）
+      // 逐一更新所有玩家（含泡泡救援與連線隊友平滑插值）
       for (const p of players) {
+        if (p.isRemote) {
+          updateRemoteCoopPlayer(p, dt);
+          continue;
+        }
         if (p.koPlaying) continue;
 
         if (p.inBubble) {
@@ -14491,10 +14528,22 @@
         if (blk.bumpY < 0) blk.bumpY = Math.min(0, blk.bumpY + 95 * dt);
       }
 
-      // 攝影機跟隨（單人追主角，雙人追存活隊員加權中心）
+      // 第二階段連線同步：定期推送本地玩家狀態至 Firebase
+      if (onlineCoop.inMatch) {
+        syncLocalCoopState(dt);
+      }
+
+      // 攝影機跟隨（連線模式各平板自由跟隨自己；雙人同機追存活隊員加權中心）
       const aliveList = getAlivePlayers();
       if (bossArenaLocked) {
         camX += (BOSS_ARENA_CAM_X - camX) * Math.min(1, dt * 6);
+      } else if (onlineCoop.inMatch) {
+        const lp = getLocalPlayer();
+        const camTargetP = (lp && !lp.koPlaying && !lp.inBubble) ? lp : (aliveList[0] || lp);
+        if (camTargetP) {
+          const targetCam = Math.max(0, Math.min(LEVEL_WIDTH - VIEW_W, camTargetP.x - VIEW_W * 0.38));
+          camX += (targetCam - camX) * Math.min(1, dt * 8);
+        }
       } else if (aliveList.length > 0) {
         let focusX = aliveList[0].x;
         if (aliveList.length > 1) {
@@ -19554,6 +19603,7 @@
         drawEnemies(nowSec);
         drawPlayer(nowSec);
         drawProjectilesAndFx(nowSec);
+        if (onlineCoop.inMatch) drawCoopIndicators(nowSec);
         drawOverlays(nowSec);
       }
 
@@ -19970,6 +20020,10 @@
       document.getElementById('btnReviveCheckpoint').addEventListener('click', reviveFromCheckpoint);
       document.getElementById('btnRetry').addEventListener('click', () => resetGame(false));
       document.getElementById('btnBackSelect').addEventListener('click', () => {
+        if (onlineCoop.inMatch) {
+          stopOnlineCoopMatchSync();
+          onlineCoop.inMatch = false;
+        }
         stopGameOverMusic();
         stopSuccessMusic();
         pauseBgm();
@@ -20028,16 +20082,18 @@
           return;
         }
 
-        // 1P 鍵盤控制（單人模式同時相容方向鍵與空白鍵）
-        if (k === 'a' || (gameMode === 1 && k === 'arrowleft')) playerKeys[0].left = true;
-        if (k === 'd' || (gameMode === 1 && k === 'arrowright')) playerKeys[0].right = true;
-        if (k === 's' || (gameMode === 1 && k === 'arrowdown')) playerKeys[0].down = true;
+        // 本地主角鍵盤控制（單人與連線模式皆控制自己的角色槽位）
+        const localSlot = gameMode === 2 ? 0 : getLocalControlSlot();
+        const localP = gameMode === 2 ? players[0] : getLocalPlayer();
+        if (k === 'a' || (gameMode === 1 && k === 'arrowleft')) playerKeys[localSlot].left = true;
+        if (k === 'd' || (gameMode === 1 && k === 'arrowright')) playerKeys[localSlot].right = true;
+        if (k === 's' || (gameMode === 1 && k === 'arrowdown')) playerKeys[localSlot].down = true;
         if (k === 'w' || k === ' ' || (gameMode === 1 && k === 'arrowup')) {
-          if (!playerKeys[0].up) doJump(players[0]);
-          playerKeys[0].up = true;
+          if (!playerKeys[localSlot].up) doJump(localP);
+          playerKeys[localSlot].up = true;
         }
-        if (k === 'f' || k === 'z' || (gameMode === 1 && k === 'j')) doAttack(players[0]);
-        if (k === 'g' || k === 'x' || (gameMode === 1 && k === 'k')) doUltimate(players[0]);
+        if (k === 'f' || k === 'z' || (gameMode === 1 && k === 'j')) doAttack(localP);
+        if (k === 'g' || k === 'x' || (gameMode === 1 && k === 'k')) doUltimate(localP);
 
         // 2P 鍵盤控制（雙人模式限定）
         if (gameMode === 2 && players[1]) {
@@ -20056,12 +20112,14 @@
       window.addEventListener('keyup', (e) => {
         if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
         const k = e.key.toLowerCase();
-        if (k === 'a' || (gameMode === 1 && k === 'arrowleft')) playerKeys[0].left = false;
-        if (k === 'd' || (gameMode === 1 && k === 'arrowright')) playerKeys[0].right = false;
-        if (k === 's' || (gameMode === 1 && k === 'arrowdown')) playerKeys[0].down = false;
+        const localSlotUp = gameMode === 2 ? 0 : getLocalControlSlot();
+        const localPUp = gameMode === 2 ? players[0] : getLocalPlayer();
+        if (k === 'a' || (gameMode === 1 && k === 'arrowleft')) playerKeys[localSlotUp].left = false;
+        if (k === 'd' || (gameMode === 1 && k === 'arrowright')) playerKeys[localSlotUp].right = false;
+        if (k === 's' || (gameMode === 1 && k === 'arrowdown')) playerKeys[localSlotUp].down = false;
         if (k === 'w' || k === ' ' || (gameMode === 1 && k === 'arrowup')) {
-          playerKeys[0].up = false;
-          releaseJump(players[0]);
+          playerKeys[localSlotUp].up = false;
+          releaseJump(localPUp);
         }
 
         if (gameMode === 2) {
@@ -20075,13 +20133,15 @@
         }
       });
 
-      function bindJoystick(baseId, knobId, slot) {
+      function bindJoystick(baseId, knobId, slotOrLocal) {
         const joyBase = document.getElementById(baseId);
         const joyKnob = document.getElementById(knobId);
         if (!joyBase || !joyKnob) return;
         let joyPointerId = null;
+        const resolveSlot = () => (slotOrLocal === 'local' ? getLocalControlSlot() : slotOrLocal);
 
         function updateJoy(clientX, clientY) {
+          const s = resolveSlot();
           const rect = joyBase.getBoundingClientRect();
           const cx = rect.left + rect.width / 2;
           const cy = rect.top + rect.height / 2;
@@ -20094,25 +20154,26 @@
             dy = (dy / dist) * maxR;
           }
           joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-          joyInputs[slot].x = dx / maxR;
-          joyInputs[slot].y = dy / maxR;
-          if (joyInputs[slot].y < -0.58) {
-            if (!joyInputs[slot].upTriggered) {
-              joyInputs[slot].upTriggered = true;
-              doJump(players[slot]);
+          joyInputs[s].x = dx / maxR;
+          joyInputs[s].y = dy / maxR;
+          if (joyInputs[s].y < -0.58) {
+            if (!joyInputs[s].upTriggered) {
+              joyInputs[s].upTriggered = true;
+              doJump(players[s]);
             }
           } else {
-            joyInputs[slot].upTriggered = false;
+            joyInputs[s].upTriggered = false;
           }
         }
 
         joyBase.addEventListener('pointerdown', (e) => {
           e.preventDefault();
+          const s = resolveSlot();
           joyPointerId = e.pointerId;
           joyBase.setPointerCapture(e.pointerId);
           joyBase.classList.add('active');
           joyKnob.classList.remove('returning');
-          joyInputs[slot].active = true;
+          joyInputs[s].active = true;
           updateJoy(e.clientX, e.clientY);
         });
 
@@ -20124,20 +20185,21 @@
 
         function resetJoy(e) {
           if (e.pointerId !== joyPointerId) return;
+          const s = resolveSlot();
           joyPointerId = null;
           joyBase.classList.remove('active');
           joyKnob.classList.add('returning');
           joyKnob.style.transform = 'translate(0px, 0px)';
-          joyInputs[slot].active = false;
-          joyInputs[slot].x = 0;
-          joyInputs[slot].y = 0;
-          joyInputs[slot].upTriggered = false;
+          joyInputs[s].active = false;
+          joyInputs[s].x = 0;
+          joyInputs[s].y = 0;
+          joyInputs[s].upTriggered = false;
         }
         joyBase.addEventListener('pointerup', resetJoy);
         joyBase.addEventListener('pointercancel', resetJoy);
       }
 
-      bindJoystick('joystickBase', 'joystickKnob', 0);
+      bindJoystick('joystickBase', 'joystickKnob', 'local');
       bindJoystick('joystickBaseP1', 'joystickKnobP1', 0);
       bindJoystick('joystickBaseP2', 'joystickKnobP2', 1);
 
@@ -20165,9 +20227,9 @@
         el.addEventListener('pointercancel', endFn);
       }
 
-      bindActionBtn('btnJump', () => doJump(players[0]), () => releaseJump(players[0]));
-      bindActionBtn('btnAtk', () => doAttack(players[0]));
-      bindActionBtn('btnSp', () => doUltimate(players[0]));
+      bindActionBtn('btnJump', () => doJump(getLocalPlayer()), () => releaseJump(getLocalPlayer()));
+      bindActionBtn('btnAtk', () => doAttack(getLocalPlayer()));
+      bindActionBtn('btnSp', () => doUltimate(getLocalPlayer()));
 
       bindActionBtn('btnJumpP1', () => doJump(players[0]), () => releaseJump(players[0]));
       bindActionBtn('btnAtkP1', () => doAttack(players[0]));
@@ -22249,6 +22311,8 @@
     }
 
     async function leaveCoopRoom(silent = false) {
+      stopOnlineCoopMatchSync();
+      onlineCoop.inMatch = false;
       const ref = onlineCoop.roomRef;
       const mRef = onlineCoop.memberRef;
       const wasHost = onlineCoop.isHost;
@@ -22404,12 +22468,282 @@
       teacherSettings.spawnPreset = stMeta.preset;
       onlineCoop.inMatch = true;
       onlineCoop.roster = membersArr;
+      onlineCoop.matchStartedAt = Date.now() - 800;
       gameMode = 1; // 各自平板獨立控制自己的角色，不啟用同機分屏 2P 觸控
 
       closeCoopLobbyModal();
       unlockAudio();
       resetGame(false);
-      showToast(`🌐 連線組隊出發！【房號 ${roomData.code}】${membersArr.length} 位英雄同場集結（第一階段：大廳與 4 人生成就緒）！`, 4000);
+      const lp = getLocalPlayer();
+      showToast(`🌐 連線同步啟動！【房號 ${roomData.code}】你是 ${lp ? lp.label + ' ' + lp.hero.name : ''}，全隊 ${membersArr.length} 人出發！`, 3600);
+    }
+
+    /* ---------------- 第二階段：即時角色狀態與動作同步引擎 ---------------- */
+    onlineCoop.liveRef = null;
+    onlineCoop.actionsRef = null;
+    onlineCoop.syncAcc = 0;
+    onlineCoop.lastSentHash = '';
+    onlineCoop.connected = true;
+    onlineCoop.matchStartedAt = 0;
+
+    function stopOnlineCoopMatchSync() {
+      if (onlineCoop.liveRef) {
+        try { onlineCoop.liveRef.off('value'); } catch (e) {}
+        try { onlineCoop.liveRef.child(onlineCoop.myUid).remove(); } catch (e) {}
+        onlineCoop.liveRef = null;
+      }
+      if (onlineCoop.actionsRef) {
+        try { onlineCoop.actionsRef.off('child_added'); } catch (e) {}
+        onlineCoop.actionsRef = null;
+      }
+      onlineCoop.lastSentHash = '';
+    }
+
+    function startOnlineCoopMatchSync() {
+      stopOnlineCoopMatchSync();
+      if (!onlineCoop.db || !onlineCoop.roomCode) return;
+
+      const roomBase = onlineCoop.db.ref('rooms/' + onlineCoop.roomCode);
+      const liveRef = roomBase.child('live');
+      const actionsRef = roomBase.child('actions');
+      onlineCoop.liveRef = liveRef;
+      onlineCoop.actionsRef = actionsRef;
+      onlineCoop.syncAcc = 0;
+      onlineCoop.lastSentHash = '';
+
+      // 斷線自動清理自己的即時位置節點＋重連監聽
+      liveRef.child(onlineCoop.myUid).onDisconnect().remove();
+      onlineCoop.db.ref('.info/connected').on('value', (snap) => {
+        const isConn = snap.val() === true;
+        if (!onlineCoop.connected && isConn && onlineCoop.inMatch) {
+          showToast('🟢 網路已重新連線，隊友同步恢復！', 2200);
+          liveRef.child(onlineCoop.myUid).onDisconnect().remove();
+          onlineCoop.lastSentHash = '';
+        }
+        onlineCoop.connected = isConn;
+      });
+
+      // 監聽全隊即時座標與形態（約 18fps 推送，本地 60fps 平滑補間）
+      liveRef.on('value', (snap) => {
+        if (!onlineCoop.inMatch) return;
+        const allLive = snap.val() || {};
+        const now = Date.now();
+        for (const p of players) {
+          if (!p || !p.isRemote || !p.peerUid) continue;
+          const st = allLive[p.peerUid];
+          if (st) {
+            p.netTarget = st;
+            p.lastNetTs = now;
+            if (p.disconnected) {
+              p.disconnected = false;
+              addFloatText(p.x, p.y - 80, `🟢 ${p.label} 已重連`, '#4ade80');
+            }
+          }
+        }
+      });
+
+      // 監聽隊友施放火球／七彩光束／絕招事件
+      actionsRef.limitToLast(12).on('child_added', (snap) => {
+        if (!onlineCoop.inMatch) return;
+        const ev = snap.val();
+        if (!ev || ev.uid === onlineCoop.myUid) return;
+        if (ev.ts && ev.ts < onlineCoop.matchStartedAt) return;
+        const actor = players.find((p) => p && p.peerUid === ev.uid);
+        if (!actor) return;
+
+        if (ev.type === 'fire') {
+          actor.atkAnimTimer = 0.26;
+          const dims = getPlayerDims(actor);
+          const dir = ev.f >= 0 ? 1 : -1;
+          const sx = ev.x !== undefined ? ev.x : actor.x;
+          const sy = ev.y !== undefined ? ev.y : actor.y;
+          if (ev.hk === 'hero4') {
+            projectiles.push({
+              kind: 'laser', pierce: true, hitIds: new Set(), owner: actor,
+              x: sx + dir * (dims.w * 0.6), y: sy - dims.h * 0.68,
+              vx: dir * 780, vy: 0, r: 13, color: '#facc15', bounces: 99, life: 1.4
+            });
+          } else {
+            projectiles.push({
+              kind: 'fireball', owner: actor,
+              x: sx + dir * (dims.w * 0.55), y: sy - dims.h * 0.55,
+              vx: dir * 520, vy: -120, r: 12, color: '#f97316', bounces: 4, life: 2.6
+            });
+          }
+          if (Math.abs(sx - camX - VIEW_W / 2) < VIEW_W * 0.85) {
+            playSfx('fireball');
+          }
+        } else if (ev.type === 'ult') {
+          const sx = ev.x !== undefined ? ev.x : actor.x;
+          const sy = ev.y !== undefined ? ev.y : actor.y;
+          actor.spTimer = Math.max(actor.spTimer, actor.hero.ultDuration || 7.5);
+          actor.ultBurstTimer = actor.ultBurstDuration || 0.72;
+          shockwaves.push({ x: sx, y: sy - 50, r: 22, maxR: 320, alpha: 0.95, color: actor.hero.color || '#fde047' });
+          spawnParticles(sx, sy - 50, actor.hero.color || '#fde047', 26, true);
+          addFloatText(sx, sy - 110, `⚡ ${actor.label} ${ev.uname || actor.hero.ultName}！`, '#fde047');
+          showToast(`⚡ 隊友【${actor.displayName || actor.hero.name}】發動絕招：${ev.uname || actor.hero.ultName}！`, 2600);
+          playSfx('ult');
+        }
+      });
+
+      // 開局立刻推送一次自己的初始位置
+      syncLocalCoopState(1);
+    }
+
+    function syncLocalCoopState(dt) {
+      if (!onlineCoop.inMatch || !onlineCoop.liveRef) return;
+      const lp = getLocalPlayer();
+      if (!lp) return;
+      onlineCoop.syncAcc += dt;
+      if (onlineCoop.syncAcc < 0.055) return; // 約每秒 18 次同步
+      onlineCoop.syncAcc = 0;
+
+      const payload = {
+        x: Math.round(lp.x),
+        y: Math.round(lp.y),
+        vx: Math.round(lp.vx),
+        vy: Math.round(lp.vy),
+        f: lp.facing >= 0 ? 1 : -1,
+        g: lp.onGround ? 1 : 0,
+        c: lp.crouching ? 1 : 0,
+        ps: lp.powerState || 0,
+        sh: lp.hasShield ? 1 : 0,
+        sp: lp.spTimer > 0 ? 1 : 0,
+        st: lp.starTimer > 0 ? 1 : 0,
+        ib: lp.inBubble ? 1 : 0,
+        ko: lp.koPlaying ? 1 : 0,
+        atk: lp.atkAnimTimer > 0 ? 1 : 0,
+        ts: Date.now()
+      };
+      const hash = `${payload.x},${payload.y},${payload.f},${payload.g},${payload.c},${payload.ps},${payload.sh},${payload.sp},${payload.st},${payload.ib},${payload.ko},${payload.atk}`;
+      if (hash === onlineCoop.lastSentHash) return;
+      onlineCoop.lastSentHash = hash;
+      onlineCoop.liveRef.child(onlineCoop.myUid).set(payload).catch(() => {});
+    }
+
+    function broadcastCoopAction(type, extra = {}) {
+      if (!onlineCoop.inMatch || !onlineCoop.actionsRef) return;
+      onlineCoop.actionsRef.push({
+        uid: onlineCoop.myUid,
+        type,
+        ts: Date.now(),
+        ...extra
+      }).catch(() => {});
+    }
+
+    function updateRemoteCoopPlayer(p, dt) {
+      if (!p) return;
+      if (p.atkAnimTimer > 0) p.atkAnimTimer = Math.max(0, p.atkAnimTimer - dt);
+      if (p.ultBurstTimer > 0) p.ultBurstTimer = Math.max(0, p.ultBurstTimer - dt);
+      if (p.afterimages && p.afterimages.length > 0) {
+        for (let ai = p.afterimages.length - 1; ai >= 0; ai--) {
+          p.afterimages[ai].alpha -= dt * 3.4;
+          if (p.afterimages[ai].alpha <= 0) p.afterimages.splice(ai, 1);
+        }
+      }
+
+      const t = p.netTarget;
+      if (!t) return;
+
+      // 斷線偵測（超過 7 秒未收到任何心跳視為暫時斷線）
+      if (p.lastNetTs && Date.now() - p.lastNetTs > 7000) {
+        p.disconnected = true;
+      }
+
+      // 距離過大直接瞬移（例如進水管／復活），否則平滑補間消除網路抖動
+      const dist = Math.hypot(t.x - p.x, t.y - p.y);
+      if (dist > 280) {
+        p.x = t.x;
+        p.y = t.y;
+      } else {
+        const lerp = Math.min(1, dt * 16);
+        p.x += (t.x - p.x) * lerp;
+        p.y += (t.y - p.y) * lerp;
+      }
+
+      p.vx = Number(t.vx || 0);
+      p.vy = Number(t.vy || 0);
+      p.facing = t.f >= 0 ? 1 : -1;
+      p.onGround = !!t.g;
+      p.crouching = !!t.c;
+      p.crouchLerp += ((p.crouching ? 1 : 0) - (p.crouchLerp || 0)) * Math.min(1, dt * 14);
+      if (p.crouching) p.crouchAnimTime = (p.crouchAnimTime || 0) + dt * 5;
+      p.powerState = Number(t.ps || 0);
+      p.targetScale = p.powerState >= 1 ? SCALE_BIG : SCALE_SMALL;
+      p.visualScale += (p.targetScale - p.visualScale) * Math.min(1, dt * 10);
+      p.hasShield = !!t.sh;
+      p.inBubble = !!t.ib;
+      p.koPlaying = !!t.ko;
+      p.spTimer = t.sp ? Math.max(p.spTimer, 0.4) : 0;
+      p.starTimer = t.st ? Math.max(p.starTimer, 0.4) : 0;
+      if (t.atk && p.atkAnimTimer <= 0) p.atkAnimTimer = 0.22;
+
+      if (inUnderwaterSection) {
+        p.swimAnimTime = (p.swimAnimTime || 0) + dt * (Math.abs(p.vx) > 20 || Math.abs(p.vy) > 20 ? 8.5 : 4.5);
+      } else if (Math.abs(p.vx) > 20 && p.onGround) {
+        p.runTime += dt * (Math.abs(p.vx) / 36);
+      }
+    }
+
+    function drawCoopIndicators(nowSec) {
+      if (!onlineCoop.inMatch) return;
+      ctx.save();
+
+      // 1. 畫面上方連線房間狀態小徽章
+      const aliveRemote = players.filter((p) => p && p.isRemote && !p.disconnected).length;
+      const pillTxt = onlineCoop.connected
+        ? `🌐 房號 ${onlineCoop.roomCode}｜線上 ${aliveRemote + 1}/${players.length} 人`
+        : `⚠️ 房號 ${onlineCoop.roomCode}｜斷線重連中...`;
+      ctx.font = '900 13px "Microsoft JhengHei", sans-serif';
+      const pw = Math.ceil(ctx.measureText(pillTxt).width) + 24;
+      const px = VIEW_W / 2 - pw / 2;
+      const py = 86;
+      ctx.fillStyle = onlineCoop.connected ? 'rgba(15, 23, 42, 0.78)' : 'rgba(153, 27, 27, 0.88)';
+      ctx.strokeStyle = onlineCoop.connected ? '#38bdf8' : '#fde047';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(px, py, pw, 26, 999);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = onlineCoop.connected ? '#7dd3fc' : '#fde047';
+      ctx.textAlign = 'center';
+      ctx.fillText(pillTxt, VIEW_W / 2, py + 17);
+
+      // 2. 畫面左右邊緣「隊友方向＋距離箭頭指標」
+      let leftSlot = 0;
+      let rightSlot = 0;
+      for (const p of players) {
+        if (!p || !p.isRemote) continue;
+        const sx = p.x - camX;
+        if (sx >= 30 && sx <= VIEW_W - 30) continue;
+
+        const isLeft = sx < 30;
+        const distM = Math.max(1, Math.round(Math.abs(p.x - (getLocalPlayer() ? getLocalPlayer().x : camX)) / 48));
+        const arrow = isLeft ? '◀' : '▶';
+        const nm = p.displayName ? p.displayName.slice(0, 5) : p.hero.name;
+        const label = p.disconnected
+          ? `${arrow} ${p.label} 離線`
+          : (isLeft ? `${arrow} ${p.label} ${nm} ${distM}m` : `${p.label} ${nm} ${distM}m ${arrow}`);
+
+        ctx.font = '900 13px "Microsoft JhengHei", sans-serif';
+        const bw = Math.ceil(ctx.measureText(label).width) + 20;
+        const bh = 28;
+        const bx = isLeft ? 14 : (VIEW_W - bw - 14);
+        const rawY = Math.max(120, Math.min(VIEW_H - 135, p.y - 54));
+        const by = rawY + (isLeft ? leftSlot++ : rightSlot++) * 34;
+        const pulse = 0.88 + 0.12 * Math.sin(nowSec * 6);
+
+        ctx.globalAlpha = p.disconnected ? 0.55 : pulse;
+        ctx.fillStyle = p.badgeColor || '#0284c7';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 999);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, bx + bw / 2, by + 18.5);
+      }
+      ctx.restore();
     }
 
     function bindOnlineCoopEvents() {
