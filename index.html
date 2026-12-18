@@ -4742,6 +4742,88 @@
       border-top: 1.5px solid rgba(148, 163, 184, 0.25);
     }
 
+
+    /* ================================================================
+       個人錯題特訓營 ＋ 老師大屏消錯按鈕樣式
+       ================================================================ */
+    .lobby-tool-btn.tool-bootcamp {
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      border-color: rgba(167, 243, 208, 0.7);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-award-coin.btn-remediate-coin {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #ffffff;
+      border-color: #064e3b;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    #bootcampModal {
+      position: fixed;
+      inset: 0;
+      z-index: 98;
+      background: rgba(7, 13, 29, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .bootcamp-card {
+      width: min(760px, 96vw);
+      max-height: 94dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      border: 4px solid #10b981;
+      border-radius: 26px;
+      padding: 18px 22px;
+      color: #f8fafc;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bootcamp-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid #334155;
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .bootcamp-pill {
+      background: rgba(30, 41, 59, 0.95);
+      border: 1.5px solid #475569;
+      border-radius: 999px;
+      padding: 3px 11px;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .bootcamp-pill b { color: #fde047; }
+    .bootcamp-pill.acc-pill { border-color: #34d399; color: #a7f3d0; }
+
+    .bootcamp-empty-box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 2px dashed #34d399;
+      border-radius: 20px;
+      padding: 32px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
   </style>
 </head>
 <body>
@@ -4835,6 +4917,7 @@
           <button type="button" class="lobby-tool-btn tool-coop" id="btnOpenCoopLobby">🌐 連線組隊</button>
           <button type="button" class="lobby-tool-btn tool-shop" id="btnOpenShop">🛍️ 商城</button>
           <button type="button" class="lobby-tool-btn tool-rank" id="btnOpenClassRank">🏅 排位榜</button>
+          <button type="button" class="lobby-tool-btn tool-bootcamp" id="btnOpenBootcamp">🎯 錯題特訓</button>
           <button type="button" class="lobby-tool-btn tool-rec" id="btnOpenRecStart">📋 錯題本</button>
           <button type="button" class="lobby-tool-btn tool-fs" id="btnFsStart">⛶ 全螢幕</button>
           <button type="button" class="lobby-tool-btn tool-teacher" id="btnOpenTeacher">⚙️ 後台</button>
@@ -4849,7 +4932,7 @@
           <button type="button" class="lobby-switch-btn" id="btnSwitchStudent">🔄 切換帳號</button>
         </div>
         <div class="lobby-stu-stats">
-          <span class="lobby-stat-pill">🎯 <b id="stuAccuracy">0%</b></span>
+          <span class="lobby-stat-pill clickable" id="stuAccuracyChip" title="點擊進入個人錯題特訓營補救答對率">🎯 <b id="stuAccuracy">0%</b></span>
           <span class="lobby-stat-pill">⭐ <b id="stuTotalStars">0</b>/80</span>
           <span class="lobby-stat-pill clickable" id="stuWalletChip" title="點擊開啟道具商城">💰 <b id="stuBankCoins">0</b> 幣<span id="stuEquippedCount" style="color:#4ade80;margin-left:3px;"></span></span>
           <span class="lobby-stat-pill hide-compact">⏱️ <b id="stuTotalTime">0分0秒</b></span>
@@ -5618,7 +5701,7 @@
 
       <div class="review-reward-panel" id="reviewRewardPanel">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <strong style="color:#fde047;font-size:15.5px;">🪙 老師專用・答對加 10 金幣（同步寫入試算表錢包）</strong>
+          <strong style="color:#fde047;font-size:15.5px;">✨ 老師專用・訂正消錯＋加 10 金幣（同步補救答對率與錢包）</strong>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <button type="button" class="t-pill" id="btnToggleRewardLock" style="border-color:#facc15;color:#fde047;">🔒 老師未解鎖（點此輸入密碼）</button>
             <span id="reviewRewardStatus" style="font-size:12.5px;color:#86efac;font-weight:800;"></span>
@@ -5628,13 +5711,75 @@
         <div class="reward-any-row">
           <span style="font-size:13px;font-weight:800;color:#e2e8f0;">🙌 或選擇全班任一位搶答同學：</span>
           <select class="t-select" id="selReviewAwardStudent" style="min-width:190px;padding:6px 10px;"></select>
-          <button type="button" class="btn-award-coin" id="btnAwardSelectedStudent">🪙 幫他加 10 金幣</button>
+          <button type="button" class="btn-award-coin btn-remediate-coin" id="btnRemediateSelectedStudent">✨ 消錯＋加 10 金幣</button>
+          <button type="button" class="btn-award-coin" id="btnAwardSelectedStudent">🪙 只加 10 金幣</button>
         </div>
       </div>
 
       <div class="review-nav-footer">
         <button type="button" class="btn-modal secondary" id="btnReviewPrev" style="padding:8px 18px;font-size:14px;">⬅ 上一題</button>
         <button type="button" class="btn-modal primary" id="btnReviewNext" style="padding:8px 18px;font-size:14px;">下一題 ➡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6B-3. 個人錯題特訓營彈窗（靜心訂正消錯・拉高答對率與排位） -->
+  <div id="bootcampModal">
+    <div class="bootcamp-card">
+      <div class="review-header">
+        <h2 style="margin:0;color:#6ee7b7;font-size:22px;">🎯 個人錯題特訓營・答對率補救室</h2>
+        <button type="button" class="btn-modal secondary" id="btnCloseBootcamp" style="padding:6px 14px;font-size:14px;">✖ 返回大廳</button>
+      </div>
+
+      <div class="bootcamp-status-bar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="bootcamp-pill">🎒 <b id="bcStudentName">尚未登入</b></span>
+          <span class="bootcamp-pill acc-pill">🎯 正確率 <b id="bcAccuracy">0%</b></span>
+          <span class="stu-tier-pill" id="bcTierBadge">🌱 向日葵見習生</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="bootcamp-pill">📝 待訂正 <b id="bcRemainCount">0</b> 題</span>
+          <span class="bootcamp-pill">✨ 本次救回 <b id="bcSavedCount">0</b> 題</span>
+        </div>
+      </div>
+
+      <div id="bootcampLoadingView" class="bootcamp-empty-box" style="display:none;">
+        <div style="font-size:44px;">⏳</div>
+        <div style="font-size:17px;font-weight:900;color:#fde047;">正在從雲端讀取你的待訂正錯題...</div>
+      </div>
+
+      <div id="bootcampEmptyView" class="bootcamp-empty-box" style="display:none;">
+        <div style="font-size:54px;">🎉</div>
+        <div style="font-size:21px;font-weight:900;color:#6ee7b7;" id="bcEmptyTitle">太強了！目前沒有待訂正的錯題！</div>
+        <div style="font-size:13.5px;color:#cbd5e1;max-width:460px;line-height:1.55;" id="bcEmptyDesc">
+          你在闖關過程中答錯的題目都會自動收錄在這裡。只要回來把錯題答對，就能直接消錯、拉高正確率與排位，還能賺取鼓勵金幣喔！
+        </div>
+        <button type="button" class="btn-modal primary" id="btnBootcampDoneClose" style="margin-top:6px;">🚀 回到大廳繼續闖關</button>
+      </div>
+
+      <div id="bootcampQuizView" style="display:none;flex-direction:column;gap:12px;">
+        <div style="font-size:13px;color:#a7f3d0;font-weight:800;text-align:center;">
+          💡 沒有怪物追趕、不限時間！靜下心答對這題，就能消除 1 筆歷史答錯紀錄並獲得 🪙 +2 鼓勵金幣！
+        </div>
+        <div class="review-q-box">
+          <div class="review-q-text" id="bootcampQText">題目載入中...</div>
+          <div class="review-opts">
+            <button type="button" class="review-opt-btn" id="bootcampOptA">
+              <span class="quiz-letter-badge badge-a">A</span>
+              <span class="quiz-divider"></span>
+              <span class="quiz-answer-text" id="bootcampTextA">選項 A</span>
+            </button>
+            <button type="button" class="review-opt-btn" id="bootcampOptB">
+              <span class="quiz-letter-badge badge-b">B</span>
+              <span class="quiz-divider"></span>
+              <span class="quiz-answer-text" id="bootcampTextB">選項 B</span>
+            </button>
+          </div>
+          <div class="review-feedback" id="bootcampFeedback"></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn-modal primary" id="btnBootcampNext" style="display:none;padding:10px 24px;font-size:16px;">下一題特訓 ➡</button>
+        </div>
       </div>
     </div>
   </div>
@@ -20783,33 +20928,33 @@
 
       updateRewardLockUI();
 
-      // 優先列出「這題答錯的同學」快速 +10 金幣按鈕（需老師密碼驗證）
+      // 優先列出「這題答錯的同學」快速消錯＋加 10 金幣按鈕（需老師密碼驗證）
       const quickList = document.getElementById('reviewQuickAwardList');
       const stus = item.wrongStudents || [];
       if (quickList) {
         if (stus.length > 0) {
           quickList.innerHTML = stus.map((s, si) => `
-            <button type="button" class="btn-award-coin" data-award-idx="${si}">
-              🪙 給 ${escapeHtml(s.name)} +10 金幣
+            <button type="button" class="btn-award-coin btn-remediate-coin" data-award-idx="${si}">
+              ✨ 幫 ${escapeHtml(s.name)} 消錯 +10 幣
             </button>
           `).join('');
           quickList.querySelectorAll('.btn-award-coin').forEach((btn) => {
             btn.addEventListener('click', () => {
               const target = stus[Number(btn.dataset.awardIdx)];
               if (!target) return;
-              requestTeacherAuth('🪙 此為老師專用加金幣功能，請用鍵盤輸入老師密碼解鎖：', async () => {
+              requestTeacherAuth('✨ 此為老師專用「消錯補救＋加金幣」功能，請用鍵盤輸入老師密碼解鎖：', async () => {
                 btn.disabled = true;
-                const ok = await awardReviewCoins(target.account, target.name, 10);
+                const res = await remediateStudentWrong(target.account, target.name, item.q, 10, true);
                 btn.disabled = false;
-                if (ok) {
+                if (res && res.ok) {
                   btn.classList.add('awarded');
-                  btn.textContent = `✅ 已給 ${target.name} +10 幣（可再點加碼）`;
+                  btn.textContent = `✅ ${target.name} 已消錯 +10 幣（${res.accuracy}%）`;
                 }
               });
             });
           });
         } else {
-          quickList.innerHTML = '<span style="font-size:12.5px;color:#cbd5e1;">（請從下方班級名單選擇答對的同學加金幣！）</span>';
+          quickList.innerHTML = '<span style="font-size:12.5px;color:#cbd5e1;">（請從下方班級名單選擇答對的同學消錯或加金幣！）</span>';
         }
       }
 
@@ -20942,10 +21087,361 @@
         }
         return true;
       } else {
-        if (stEl) { stEl.style.color = '#fb923c'; stEl.textContent = `⚠️ 本機已幫【${name || account}】+${delta} 幣（雲端未連線，請確認已部署 Code_AppsScript_v15.js）`; }
+        if (stEl) { stEl.style.color = '#fb923c'; stEl.textContent = `⚠️ 本機已幫【${name || account}】+${delta} 幣（雲端未連線，請確認已部署 Code_AppsScript_v16.js）`; }
         showToast(`🪙 已於本機幫【${name || account}】+${delta} 金幣！（雲端同步需更新 Apps Script）`, 3200);
         return true;
       }
+    }
+
+    /* ================================================================
+       錯題補救核心引擎（個人錯題特訓營 ＋ 老師大屏一鍵消錯）
+       ================================================================ */
+    function decrementLocalWrongRecord(qText, account, name) {
+      if (!qText) return;
+      try {
+        const store = loadRecords();
+        const st = store.quizStatsMap && store.quizStatsMap[qText];
+        if (st && Number(st.wrongCount || 0) > 0) {
+          st.wrongCount = Math.max(0, Number(st.wrongCount || 0) - 1);
+          const accKey = account ? String(account).toLowerCase() : '';
+          const nameKey = name ? ('name:' + String(name)) : '';
+          if (st.wrongStudents) {
+            const targetKey = (accKey && st.wrongStudents[accKey]) ? accKey : ((nameKey && st.wrongStudents[nameKey]) ? nameKey : '');
+            if (targetKey && st.wrongStudents[targetKey]) {
+              st.wrongStudents[targetKey].count = Math.max(0, Number(st.wrongStudents[targetKey].count || 1) - 1);
+              if (st.wrongStudents[targetKey].count <= 0) delete st.wrongStudents[targetKey];
+            }
+          }
+          saveRecordsStore(store);
+        }
+      } catch (e) {}
+    }
+
+    async function remediateStudentWrong(account, name, questionText, coinDelta = 2, fromTeacherReview = false) {
+      const stEl = fromTeacherReview ? document.getElementById('reviewRewardStatus') : null;
+      if (stEl) {
+        stEl.style.color = '#fde047';
+        stEl.textContent = `⏳ 正在幫【${name || account}】消除錯題並 +${coinDelta} 金幣...`;
+      }
+      playSfx('powerup');
+
+      const accKey = account ? String(account).toLowerCase() : '';
+      let res = null;
+      if (accKey && accKey !== 'guest') {
+        res = await cloudStudentApi({
+          action: 'remediateWrong',
+          account: account || '',
+          name: name || '',
+          question: questionText || '',
+          coinDelta: coinDelta
+        }, 8000);
+      }
+
+      let updatedStu = (res && res.ok && res.student) ? res.student : null;
+      if (res && res.ok && Array.isArray(res.leaderboard)) {
+        classLeaderboard = normalizeAndSortLeaderboard(res.leaderboard);
+        cloudWrongStudentsPool = res.leaderboard;
+        renderMiniRankTicker();
+      }
+
+      // 同步更新本機學生資料庫
+      const db = loadLocalStudentDb();
+      let localTarget = (accKey && db[accKey]) ? db[accKey] : (name ? Object.values(db).find((s) => s && s.name === name) : null);
+      if (updatedStu) {
+        const key = String(updatedStu.account || accKey || '').toLowerCase();
+        if (key && key !== 'guest') {
+          db[key] = { ...(db[key] || {}), ...updatedStu };
+          saveLocalStudentDb(db);
+          localTarget = db[key];
+        }
+      } else if (localTarget) {
+        const tot = Math.max(0, Number(localTarget.totalQ || 0));
+        const cor = Math.max(0, Number(localTarget.correctQ || 0));
+        localTarget.correctQ = tot > 0 ? Math.min(tot, cor + 1) : cor;
+        localTarget.accuracy = tot > 0 ? Math.round((localTarget.correctQ / tot) * 100) : 100;
+        localTarget.bankCoins = Number(localTarget.bankCoins || 0) + coinDelta;
+        localTarget.tier = calcStudentTier(localTarget.totalStars || 0, localTarget.unlockedStage || 1, localTarget.stageStars || {}, localTarget.accuracy);
+        saveLocalStudentDb(db);
+      }
+
+      // 若對象就是目前登入的學生，立即更新 Session 與大廳顯示
+      let finalAcc = updatedStu ? updatedStu.accuracy : (localTarget ? localTarget.accuracy : null);
+      let finalTier = updatedStu ? updatedStu.tier : (localTarget ? localTarget.tier : '');
+      let finalCoins = updatedStu ? updatedStu.bankCoins : (localTarget ? localTarget.bankCoins : null);
+
+      if (currentStudent && ((accKey && String(currentStudent.account || '').toLowerCase() === accKey) || (!accKey && name && currentStudent.name === name))) {
+        if (updatedStu) {
+          currentStudent = { ...currentStudent, ...updatedStu };
+        } else {
+          const tot = Math.max(0, Number(currentStudent.totalQ || 0));
+          const cor = Math.max(0, Number(currentStudent.correctQ || 0));
+          currentStudent.correctQ = tot > 0 ? Math.min(tot, cor + 1) : cor;
+          currentStudent.accuracy = tot > 0 ? Math.round((currentStudent.correctQ / tot) * 100) : 100;
+          currentStudent.bankCoins = Number(currentStudent.bankCoins || 0) + coinDelta;
+          currentStudent.tier = calcStudentTier(currentStudent.totalStars || 0, currentStudent.unlockedStage || 1, currentStudent.stageStars || {}, currentStudent.accuracy);
+        }
+        finalAcc = currentStudent.accuracy;
+        finalTier = currentStudent.tier;
+        finalCoins = currentStudent.bankCoins;
+        saveStudentSession(currentStudent);
+        renderStudentUI();
+      }
+
+      decrementLocalWrongRecord(questionText, account, name);
+
+      if (fromTeacherReview) {
+        const accHint = finalAcc !== null ? `｜正確率升至 ${finalAcc}%` : '';
+        const coinHint = finalCoins !== null ? `｜💰 ${finalCoins} 幣` : '';
+        if (res && res.ok) {
+          if (stEl) {
+            stEl.style.color = '#4ade80';
+            stEl.textContent = `✅ 雲端已消錯！幫【${name || account}】消除 1 題錯題並 +${coinDelta} 幣${accHint}${coinHint}`;
+          }
+          showToast(`✨ 已幫【${name || account}】訂正消錯並 +${coinDelta} 金幣！${accHint}`, 3200);
+          // 同步更新下拉選單的餘額
+          const sel = document.getElementById('selReviewAwardStudent');
+          if (sel) {
+            const prevVal = sel.value;
+            const allStu = getAllKnownStudentsForAward();
+            sel.innerHTML = allStu.map((s) => {
+              const seatStr = s.seat ? `${s.seat}號 ` : '';
+              return `<option value="${escapeHtml(s.account)}||${escapeHtml(s.name)}">${escapeHtml(seatStr + s.name)}（💰${s.bankCoins}幣）</option>`;
+            }).join('');
+            if (prevVal) sel.value = prevVal;
+          }
+        } else {
+          if (stEl) {
+            stEl.style.color = '#fb923c';
+            stEl.textContent = `⚠️ 本機已幫【${name || account}】消錯 +${coinDelta} 幣（請部署 Code_AppsScript_v16.js 啟用雲端消錯）`;
+          }
+          showToast(`✨ 本機已消錯 +${coinDelta} 金幣！（雲端同步需部署 v16）`, 3200);
+        }
+      }
+
+      return {
+        ok: true,
+        cloudSynced: !!(res && res.ok),
+        accuracy: finalAcc !== null ? finalAcc : (currentStudent ? currentStudent.accuracy : 100),
+        tier: finalTier,
+        bankCoins: finalCoins
+      };
+    }
+
+    /* ---------------- 個人錯題特訓營（Bootcamp）互動控制 ---------------- */
+    let bootcampQueue = [];
+    let bootcampCurrent = null;
+    let bootcampSavedCount = 0;
+    let bootcampLocked = false;
+
+    function updateBootcampHeaderUI() {
+      const nmEl = document.getElementById('bcStudentName');
+      const accEl = document.getElementById('bcAccuracy');
+      const tierEl = document.getElementById('bcTierBadge');
+      const remEl = document.getElementById('bcRemainCount');
+      const savEl = document.getElementById('bcSavedCount');
+      if (nmEl) nmEl.textContent = currentStudent ? currentStudent.name : '訪客冒險家';
+      const accVal = currentStudent ? Number(currentStudent.accuracy || 0) : 0;
+      if (accEl) accEl.textContent = accVal + '%';
+      if (tierEl && currentStudent) {
+        const tInfo = getStudentTierInfo(currentStudent.totalStars || 0, currentStudent.unlockedStage || 1, currentStudent.stageStars || {}, accVal);
+        tierEl.textContent = tInfo.name;
+        tierEl.className = 'stu-tier-pill tier-' + tInfo.level;
+      }
+      if (remEl) remEl.textContent = String(bootcampQueue.length);
+      if (savEl) savEl.textContent = String(bootcampSavedCount);
+    }
+
+    function getLocalMyWrongsList() {
+      const store = loadRecords();
+      const accKey = (currentStudent && currentStudent.account && currentStudent.account !== 'guest')
+        ? String(currentStudent.account).toLowerCase() : '';
+      const nameKey = currentStudent && currentStudent.name ? ('name:' + currentStudent.name) : '';
+      const list = [];
+      Object.values(store.quizStatsMap || {}).forEach((st) => {
+        if (!st || !st.q || !st.a || Number(st.wrongCount || 0) <= 0) return;
+        const wMap = st.wrongStudents || {};
+        const matched = (accKey && wMap[accKey] && wMap[accKey].count > 0)
+          || (nameKey && wMap[nameKey] && wMap[nameKey].count > 0)
+          || (!accKey && (!currentStudent || currentStudent.account === 'guest'));
+        if (matched) {
+          const cnt = (accKey && wMap[accKey]) ? wMap[accKey].count : ((nameKey && wMap[nameKey]) ? wMap[nameKey].count : st.wrongCount);
+          const pWrongs = Object.keys(st.pickedWrongs || {});
+          list.push({ q: st.q, a: st.a, subject: st.subject || '', wrongCount: Math.max(1, Number(cnt || 1)), pickedWrongs: pWrongs });
+        }
+      });
+      return list.sort((a, b) => b.wrongCount - a.wrongCount);
+    }
+
+    async function openBootcampModal() {
+      const modal = document.getElementById('bootcampModal');
+      if (!modal) return;
+      bootcampQueue = [];
+      bootcampCurrent = null;
+      bootcampSavedCount = 0;
+      bootcampLocked = false;
+
+      document.getElementById('bootcampLoadingView').style.display = 'flex';
+      document.getElementById('bootcampEmptyView').style.display = 'none';
+      document.getElementById('bootcampQuizView').style.display = 'none';
+      updateBootcampHeaderUI();
+      modal.style.display = 'flex';
+
+      let list = [];
+      if (currentStudent && currentStudent.account && currentStudent.account !== 'guest') {
+        const res = await cloudStudentApi({
+          action: 'getMyWrongs',
+          account: currentStudent.account,
+          name: currentStudent.name
+        }, 8000);
+        if (res && res.ok) {
+          if (res.student) {
+            currentStudent = { ...currentStudent, ...res.student };
+            saveStudentSession(currentStudent);
+            renderStudentUI();
+          }
+          if (Array.isArray(res.myWrongs)) {
+            list = res.myWrongs;
+          }
+        } else {
+          list = getLocalMyWrongsList();
+        }
+      } else {
+        list = getLocalMyWrongsList();
+      }
+
+      bootcampQueue = list.slice();
+      document.getElementById('bootcampLoadingView').style.display = 'none';
+      updateBootcampHeaderUI();
+
+      if (bootcampQueue.length === 0) {
+        const emptyTitle = document.getElementById('bcEmptyTitle');
+        const emptyDesc = document.getElementById('bcEmptyDesc');
+        if (emptyTitle) emptyTitle.textContent = '🎉 太強了！目前沒有待訂正的錯題！';
+        if (emptyDesc) emptyDesc.textContent = '你目前所有答錯的題目都已經訂正完畢（或還沒有錯題紀錄）！去闖關挑戰更高星等吧！';
+        document.getElementById('bootcampEmptyView').style.display = 'flex';
+      } else {
+        document.getElementById('bootcampQuizView').style.display = 'flex';
+        renderBootcampQuestion();
+      }
+    }
+
+    function closeBootcampModal() {
+      const modal = document.getElementById('bootcampModal');
+      if (modal) modal.style.display = 'none';
+      renderStudentUI();
+    }
+
+    function renderBootcampQuestion() {
+      updateBootcampHeaderUI();
+      if (!bootcampQueue.length) {
+        document.getElementById('bootcampQuizView').style.display = 'none';
+        const emptyTitle = document.getElementById('bcEmptyTitle');
+        const emptyDesc = document.getElementById('bcEmptyDesc');
+        if (emptyTitle) emptyTitle.textContent = `🏆 恭喜完訓！本次共救回 ${bootcampSavedCount} 題錯題！`;
+        if (emptyDesc) emptyDesc.textContent = `你目前的答對率已提升至 ${currentStudent ? currentStudent.accuracy : 100}%，排位也同步更新完成！繼續保持這股氣勢去闖關吧！`;
+        document.getElementById('bootcampEmptyView').style.display = 'flex';
+        playSfx('win');
+        return;
+      }
+
+      const item = bootcampQueue[0];
+      const distractor = findWrongDistractorForQuestion(item.q, item.a, item.pickedWrongs);
+      const swap = Math.random() < 0.5;
+      bootcampCurrent = {
+        item,
+        a: swap ? distractor : item.a,
+        b: swap ? item.a : distractor,
+        ansIdx: swap ? 1 : 0
+      };
+      bootcampLocked = false;
+
+      document.getElementById('bootcampQText').textContent = item.q;
+      document.getElementById('bootcampTextA').textContent = bootcampCurrent.a;
+      document.getElementById('bootcampTextB').textContent = bootcampCurrent.b;
+      document.getElementById('bootcampOptA').className = 'review-opt-btn';
+      document.getElementById('bootcampOptB').className = 'review-opt-btn';
+      const fb = document.getElementById('bootcampFeedback');
+      fb.className = 'review-feedback';
+      fb.textContent = '';
+      document.getElementById('btnBootcampNext').style.display = 'none';
+    }
+
+    async function answerBootcampQuestion(choiceIdx) {
+      if (!bootcampCurrent || bootcampLocked) return;
+      bootcampLocked = true;
+
+      const optA = document.getElementById('bootcampOptA');
+      const optB = document.getElementById('bootcampOptB');
+      const fb = document.getElementById('bootcampFeedback');
+      const nextBtn = document.getElementById('btnBootcampNext');
+
+      const correctBtn = bootcampCurrent.ansIdx === 0 ? optA : optB;
+      const pickedBtn = choiceIdx === 0 ? optA : optB;
+      const isOk = choiceIdx === bootcampCurrent.ansIdx;
+
+      correctBtn.classList.add('opt-correct');
+      if (!isOk) pickedBtn.classList.add('opt-wrong');
+
+      const item = bootcampCurrent.item;
+      if (isOk) {
+        const prevAcc = currentStudent ? Number(currentStudent.accuracy || 0) : 0;
+        const prevTier = currentStudent ? String(currentStudent.tier || '') : '';
+        fb.className = 'review-feedback ok';
+        fb.textContent = '⏳ 訂正答對！正在同步消除錯題並計算最新答對率...';
+
+        const res = await remediateStudentWrong(
+          currentStudent ? currentStudent.account : 'guest',
+          currentStudent ? currentStudent.name : '訪客',
+          item.q,
+          2,
+          false
+        );
+
+        bootcampSavedCount++;
+        bootcampQueue.shift();
+        if (item.wrongCount > 1) {
+          // 若同一題以前錯過多次，減 1 次後排到隊伍最後讓學生能繼續救回
+          bootcampQueue.push({ ...item, wrongCount: item.wrongCount - 1 });
+        }
+        updateBootcampHeaderUI();
+
+        const newAcc = res ? res.accuracy : prevAcc;
+        const accDeltaStr = newAcc > prevAcc ? `${prevAcc}% ➡ ${newAcc}% 📈` : `${newAcc}%`;
+        const tierUpStr = (res && res.tier && prevTier && res.tier !== prevTier) ? ` 🎉 恭喜晉升【${res.tier}】！` : '';
+        fb.textContent = `🎉 訂正過關！已消除 1 筆錯題（正確率 ${accDeltaStr}）＋獲得 🪙 2 鼓勵金幣！${tierUpStr}`;
+        if (nextBtn) {
+          nextBtn.textContent = bootcampQueue.length > 0 ? '下一題特訓 ➡' : '🏆 查看完訓成果';
+          nextBtn.style.display = 'inline-block';
+        }
+      } else {
+        playSfx('wrong');
+        bootcampQueue.shift();
+        bootcampQueue.push(item); // 排到最後面再練一次
+        fb.className = 'review-feedback bad';
+        fb.textContent = `❌ 差一點點！正確答案是【${item.a}】，記起來後等等再挑戰一次把它消掉！`;
+        if (nextBtn) {
+          nextBtn.textContent = '先練習下一題 ➡';
+          nextBtn.style.display = 'inline-block';
+        }
+      }
+    }
+
+    function bindBootcampEvents() {
+      const btnOpen = document.getElementById('btnOpenBootcamp');
+      const chipAcc = document.getElementById('stuAccuracyChip');
+      const btnClose = document.getElementById('btnCloseBootcamp');
+      const btnDone = document.getElementById('btnBootcampDoneClose');
+      const optA = document.getElementById('bootcampOptA');
+      const optB = document.getElementById('bootcampOptB');
+      const btnNext = document.getElementById('btnBootcampNext');
+
+      if (btnOpen) btnOpen.addEventListener('click', openBootcampModal);
+      if (chipAcc) chipAcc.addEventListener('click', openBootcampModal);
+      if (btnClose) btnClose.addEventListener('click', closeBootcampModal);
+      if (btnDone) btnDone.addEventListener('click', closeBootcampModal);
+      if (optA) optA.addEventListener('click', () => answerBootcampQuestion(0));
+      if (optB) optB.addEventListener('click', () => answerBootcampQuestion(1));
+      if (btnNext) btnNext.addEventListener('click', renderBootcampQuestion);
     }
 
     function saveRecordsStore(store) {
@@ -22225,6 +22721,21 @@
         });
       }
 
+      const btnRemediateSel = document.getElementById('btnRemediateSelectedStudent');
+      if (btnRemediateSel) {
+        btnRemediateSel.addEventListener('click', () => {
+          const sel = document.getElementById('selReviewAwardStudent');
+          if (!sel || !sel.value) { showToast('請先選擇要消錯加幣的學生喔！', 2200); return; }
+          const [acc, nm] = sel.value.split('||');
+          const qText = (activeReviewData && activeReviewData.item) ? activeReviewData.item.q : '';
+          requestTeacherAuth('✨ 此為老師專用「訂正消錯＋加 10 金幣」功能，請用鍵盤輸入老師密碼解鎖：', async () => {
+            btnRemediateSel.disabled = true;
+            await remediateStudentWrong(acc, nm, qText, 10, true);
+            btnRemediateSel.disabled = false;
+          });
+        });
+      }
+
       const btnAwardSel = document.getElementById('btnAwardSelectedStudent');
       if (btnAwardSel) {
         btnAwardSel.addEventListener('click', () => {
@@ -23283,6 +23794,7 @@
       bindStudentAccountEvents();
       initFirebaseCoop();
       bindOnlineCoopEvents();
+      bindBootcampEvents();
       ['btnFsStart', 'btnFsHud', 'btnRotateFullscreen'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('click', toggleFullscreenLandscape);
