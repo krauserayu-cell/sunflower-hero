@@ -12237,11 +12237,17 @@
       if (onlineCoop.inMatch && actor && actor.isRemote && source !== 'bossUlt') {
         return;
       }
+      if (onlineCoop.inMatch && activeQuiz && source !== 'bossUlt') {
+        return;
+      }
       const qObj = drawNextQuestion();
-      const quizActor = actor || getLocalPlayer() || players[0];
+      const quizActor = (onlineCoop.inMatch && source === 'bossUlt')
+        ? (getLocalPlayer() || players[0])
+        : (actor || getLocalPlayer() || players[0]);
       activeQuiz = { ...qObj, source, blockRef, actor: quizActor };
       if (onlineCoop.inMatch) {
         // 連線組隊模式：不暫停全隊畫面，僅鎖定答題者移動並展開「答題無敵保護罩」！
+        if (gameState === 'bossCutin') gameState = 'playing';
         const lSlot = getLocalControlSlot();
         if (playerKeys[lSlot]) {
           playerKeys[lSlot].left = playerKeys[lSlot].right = playerKeys[lSlot].up = playerKeys[lSlot].down = false;
@@ -12424,7 +12430,9 @@
           const lpQ = getLocalPlayer();
           if (lpQ) {
             lpQ.quizShield = false;
-            lpQ.invulnTimer = Math.max(lpQ.invulnTimer, 1.6);
+            if (quiz.source !== 'bossUlt' || isCorrect) {
+              lpQ.invulnTimer = Math.max(lpQ.invulnTimer, 1.6);
+            }
           }
         }
         if (gameState === 'quiz') gameState = 'playing';
@@ -13959,7 +13967,8 @@
         bossCutIn.timer -= dt;
         if (bossCutIn.timer <= 0) {
           bossCutIn.active = false;
-          openQuiz('bossUlt', null, players[0]);
+          gameState = 'playing';
+          openQuiz('bossUlt', null, getLocalPlayer() || players[0]);
         }
         return;
       }
