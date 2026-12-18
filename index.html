@@ -4714,7 +4714,7 @@
 
     .coop-hero-strip {
       display: grid;
-      grid-template-columns: repeat(10, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 6px;
     }
 
@@ -5521,6 +5521,7 @@
             <option value="hero8">8. 榕妹妹 (hero8)</option>
             <option value="hero9">9. 煊・蘑菇女孩 (hero9)</option>
             <option value="hero10">10. 芳・蘑菇女孩 (hero10)</option>
+            <option value="hero11">11. 卉・城堡公主 (hero11)</option>
             <option value="bigmonster1">👹 魔鬼教頭 (bigmonster1)</option>
             <option value="bro1">🔨 鐵鎚兄弟 (bro1)</option>
             <option value="small5">🐢 紅殼烏龜 (small5)</option>
@@ -6131,6 +6132,18 @@
         quote: '「星光蘑菇聽我號令！閃耀吧，紫韻奇蹟大爆發！🔮🍄」',
         unlockStage: 16,
         unlockHint: '通過第 16 關（4-4）解救蘑菇女孩「芳」即可解鎖！'
+      },
+      {
+        key: 'hero11', name: '卉', roleTitle: '星冠王國型・城堡公主',
+        skill: '薔薇星冠光波', ultName: '薔薇星冠・皇家聖光審判',
+        talent: '三段優雅高跳＋大招召喚8道薔薇星光劍雨並將彈幕化為金幣',
+        ultDesc: '高舉星冠召喚 8 道粉金薔薇星光劍雨橫掃全場、震暈敵人 3.5 秒並將魔王彈幕化為金幣雨，同時全隊補護盾＋展開 9 秒皇家聖光無敵！',
+        speed: 375, jumpVy: -712, doubleJumpVy: -652, maxJumps: 3, ultDuration: 9.0,
+        stats: { speed: 92, jump: 97, power: 96, ult: 100 },
+        avatar: 'img/hero11.png', fullBody: 'img/hero11_full.png', icon: '👑', color: '#f472b6',
+        quote: '「以星冠與薔薇之名，綻放吧！皇家聖光審判——全場臣服！👑✨」',
+        unlockStage: 20,
+        unlockHint: '通過第 20 關（5-4）解救城堡公主「卉」即可解鎖！'
       }
     ];
 
@@ -6363,6 +6376,7 @@
       blaster: null,
       hero9Full: null,
       hero10Full: null,
+      hero11Full: null,
       clouds: [],
       avatars: {},
       stand: {},
@@ -7350,6 +7364,12 @@
         const img = await loadImagePaths(['/img/hero10_full.png', 'img/hero10_full.png']);
         if (img) spriteCache.hero10Full = analyzeSpriteSheet(img, 1);
         updateProgress('載入 4-4 蘑菇女孩－芳...');
+      });
+
+      tasks.push(async () => {
+        const img = await loadImagePaths(['img/hero11_full.png', '/img/hero11_full.png']);
+        if (img) spriteCache.hero11Full = analyzeSpriteSheet(img, 1);
+        updateProgress('載入 5-4 城堡公主－卉...');
       });
 
       ['cloud_1.png', 'cloud_2.png'].forEach((cname, cIdx) => {
@@ -9112,25 +9132,25 @@
           p.runTime += dt * 9.5;
           p.facing = 1;
         }
-        const stopX = (currentStage === 12 || currentStage === 16) ? 8760 : 8710;
+        const stopX = (currentStage === 12 || currentStage === 16 || currentStage === 20) ? 8760 : 8710;
         if (players[0].x >= stopX) {
           for (const p of players) p.vx = 0;
           castleEnding.phase = 'tribute';
-          castleEnding.timer = (currentStage === 12 || currentStage === 16) ? 4.8 : 3.6;
+          castleEnding.timer = (currentStage === 12 || currentStage === 16 || currentStage === 20) ? 4.8 : 3.6;
           playSfx('win');
         }
       } else if (castleEnding.phase === 'tribute') {
         castleEnding.timer -= dt;
-        castleEnding.textStep = (currentStage === 12 || currentStage === 16)
+        castleEnding.textStep = (currentStage === 12 || currentStage === 16 || currentStage === 20)
           ? (castleEnding.timer < 3.0 ? 2 : 1)
           : (castleEnding.timer < 2.2 ? 2 : 1);
         if (Math.random() < 0.08) {
-          const pCol = currentStage === 16 ? '#c084fc' : (currentStage === 12 ? '#f472b6' : '#fde047');
+          const pCol = currentStage === 20 ? '#f472b6' : (currentStage === 16 ? '#c084fc' : (currentStage === 12 ? '#f472b6' : '#fde047'));
           spawnParticles(8520 + Math.random() * 480, 160 + Math.random() * 140, pCol, 12, true);
         }
         if (castleEnding.timer <= 0) {
           const heroNames = players.map((p) => p.hero.name).join(' 與 ');
-          showEndModal(true, currentStage === 20 ? `${heroNames} 逆轉 12 連超長烈焰時鐘、斬斷熔岩吊橋，徹底擊敗 5-4 烈焰鐘擺大帝魔鬼教頭，完成第五章大制霸！` : (currentStage === 16 ? `${heroNames} 識破 4-4 無限迴廊與假斧頭幻影，擊敗迷宮幻術師魔鬼教頭，並在城堡深處成功解救了蘑菇女孩－芳！` : (currentStage === 12 ? `${heroNames} 擊敗 3-4 烈焰大帝魔鬼教頭，在城堡深處成功解救了蘑菇女孩，完成全 12 關大制霸！` : (currentStage === 8 ? `${heroNames} 解除 3 道魔法封印並斬斷烈焰吊橋，擊敗 2-4 烈焰暴君魔鬼教頭！` : `${heroNames} 斬斷熔岩吊橋鎖鏈，徹底擊敗終極・熔岩魔鬼教頭！`))));
+          showEndModal(true, currentStage === 20 ? `${heroNames} 逆轉 12 連超長烈焰時鐘、斬斷熔岩吊橋，擊敗 5-4 烈焰鐘擺大帝魔鬼教頭，並在城堡深處成功解救了城堡公主－卉！` : (currentStage === 16 ? `${heroNames} 識破 4-4 無限迴廊與假斧頭幻影，擊敗迷宮幻術師魔鬼教頭，並在城堡深處成功解救了蘑菇女孩－芳！` : (currentStage === 12 ? `${heroNames} 擊敗 3-4 烈焰大帝魔鬼教頭，在城堡深處成功解救了蘑菇女孩，完成全 12 關大制霸！` : (currentStage === 8 ? `${heroNames} 解除 3 道魔法封印並斬斷烈焰吊橋，擊敗 2-4 烈焰暴君魔鬼教頭！` : `${heroNames} 斬斷熔岩吊橋鎖鏈，徹底擊敗終極・熔岩魔鬼教頭！`))));
         }
       }
     }
@@ -15572,6 +15592,40 @@
                 addFloatText(pl.x, pl.y - 95, '🔮🍄 紫韻幻境守護！', '#e9d5ff');
               }
               showToast('🔮 芳發動【紫韻星辰・蘑菇幻境爆發】！星光蘑菇彈幕橫掃並震暈敵人，展開 8.5 秒幻境無敵！');
+            } else if (hk === 'hero11') {
+              // 卉（城堡公主）：薔薇星冠・皇家聖光審判（8道粉金星光劍雨＋彈幕變金幣＋震暈3.5秒＋全隊護盾）
+              const d11 = getPlayerDims(actor);
+              shockwaves.push({ x: actor.x, y: actor.y - d11.h * 0.5, r: 26, maxR: 440, alpha: 1, color: '#f472b6' });
+              shockwaves.push({ x: actor.x, y: actor.y - d11.h * 0.5, r: 14, maxR: 320, alpha: 0.95, color: '#fde047' });
+              spawnParticles(actor.x, actor.y - d11.h * 0.5, '#f9a8d4', 24, true);
+              spawnParticles(actor.x, actor.y - d11.h * 0.5, '#fde047', 20, true);
+              for (let k = 0; k < 8; k++) {
+                projectiles.push({
+                  kind: 'laser', pierce: true, hitIds: new Set(), owner: actor,
+                  x: actor.x + actor.facing * (38 + k * 24),
+                  y: actor.y - d11.h * 0.48 - (k - 3.5) * 24,
+                  vx: actor.facing * (760 + k * 24),
+                  vy: (k - 3.5) * 34,
+                  r: 17, color: (k % 2 === 0 ? '#f472b6' : '#fde047'), bounces: 99, life: 2.0
+                });
+              }
+              for (let i = bossAttacks.length - 1; i >= 0; i--) {
+                const ba = bossAttacks[i];
+                coins.push({ x: ba.x, y: ba.y, r: 16, collected: false, bob: i * 0.4 });
+                spawnParticles(ba.x, ba.y, '#fde047', 6);
+                bossAttacks.splice(i, 1);
+              }
+              for (const e of enemies) {
+                if (!e.dead && !e.dying && Math.abs(e.x - actor.x) < 520) {
+                  e.stunTimer = Math.max(e.stunTimer || 0, 3.5);
+                  damageEnemy(e, e.def.tier === 'boss' ? 5 : 4, '👑 薔薇星冠・皇家聖光審判！', actor);
+                }
+              }
+              for (const pl of getAlivePlayers()) {
+                pl.hasShield = true;
+                addFloatText(pl.x, pl.y - 95, '👑✨ 薔薇星冠守護！', '#fbcfe8');
+              }
+              showToast('👑 卉發動【薔薇星冠・皇家聖光審判】！8道粉金星光劍雨橫掃、彈幕化為金幣，展開 9 秒聖光無敵！');
             } else if (hk === 'hero5') {
               showToast('🌀 佑佑變身超音速戰鬥陀螺！510 極速狂飆撞碎紅磚！');
             } else if (hk === 'hero4') {
@@ -20116,8 +20170,45 @@
           }
         }
 
-        // 4) 終點石室裡迎接英雄的夥伴（第 12 關 3-4：蘑菇女孩-煊 / 第 16 關 4-4：蘑菇女孩-芳 /img/hero10_full.png！）
-        if (currentStage === 16) {
+        // 4) 終點石室裡迎接英雄的夥伴（3-4：煊 / 4-4：芳 / 5-4：城堡公主-卉 img/hero11_full.png！）
+        if (currentStage === 20) {
+          const huiX = 8940 - camX;
+          if (huiX > -160 && huiX < VIEW_W + 160) {
+            ctx.save();
+            const happyHop = (gameState === 'castleEnd' && castleEnding.phase === 'tribute')
+              ? Math.abs(Math.sin(nowSec * 6.5)) * 14
+              : Math.sin(nowSec * 2.8) * 3;
+            const sh = spriteCache.hero11Full;
+            if (sh && sh.frames && sh.frames[0]) {
+              const fr = sh.frames[0];
+              const drawH = 152;
+              const drawW = drawH * (fr.sw / Math.max(1, fr.sh));
+              const haloGrad = ctx.createRadialGradient(huiX, GROUND_Y - drawH * 0.5 - happyHop, 12, huiX, GROUND_Y - drawH * 0.5 - happyHop, 102);
+              haloGrad.addColorStop(0, 'rgba(253, 224, 71, 0.45)');
+              haloGrad.addColorStop(0.55, 'rgba(244, 114, 182, 0.28)');
+              haloGrad.addColorStop(1, 'rgba(244, 114, 182, 0)');
+              ctx.fillStyle = haloGrad;
+              ctx.beginPath();
+              ctx.arc(huiX, GROUND_Y - drawH * 0.5 - happyHop, 102, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.drawImage(sh.img, fr.sx, fr.sy, fr.sw, fr.sh, huiX - drawW / 2, GROUND_Y - drawH - happyHop + 4, drawW, drawH);
+            } else {
+              ctx.font = '76px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('👑', huiX, GROUND_Y - 12 - happyHop);
+            }
+            if (gameState !== 'castleEnd' || castleEnding.phase !== 'tribute') {
+              ctx.fillStyle = '#fbcfe8';
+              ctx.strokeStyle = '#831843';
+              ctx.lineWidth = 4;
+              ctx.font = '900 18px "Microsoft JhengHei", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.strokeText('👑 救命呀！快來救城堡公主－卉！', huiX, GROUND_Y - 166 - happyHop);
+              ctx.fillText('👑 救命呀！快來救城堡公主－卉！', huiX, GROUND_Y - 166 - happyHop);
+            }
+            ctx.restore();
+          }
+        } else if (currentStage === 16) {
           const fangX = 8940 - camX;
           if (fangX > -160 && fangX < VIEW_W + 160) {
             ctx.save();
@@ -22095,7 +22186,7 @@
         const boxH = castleEnding.textStep >= 2 ? 210 : 112;
         const boxX = (VIEW_W - boxW) / 2;
         const boxY = 166;
-        const borderCol = currentStage === 16 ? '#c084fc' : (currentStage === 12 ? '#f472b6' : '#facc15');
+        const borderCol = currentStage === 20 ? '#f472b6' : (currentStage === 16 ? '#c084fc' : (currentStage === 12 ? '#f472b6' : '#facc15'));
         ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
         ctx.strokeStyle = borderCol;
         ctx.lineWidth = 4;
@@ -22109,7 +22200,27 @@
         ctx.strokeStyle = '#000000';
         ctx.lineWidth = 6;
         const maxTxtW = boxW - 72;
-        if (currentStage === 16) {
+        if (currentStage === 20) {
+          const heroLabel = players.map((p) => p.hero.name).join(' & ');
+          ctx.font = '900 42px "Courier New", "Microsoft JhengHei", monospace';
+          const line1 = `THANK YOU ${heroLabel}!`;
+          ctx.strokeText(line1, VIEW_W / 2, 234, maxTxtW);
+          ctx.fillText(line1, VIEW_W / 2, 234, maxTxtW);
+
+          if (castleEnding.textStep >= 2) {
+            ctx.fillStyle = '#fbcfe8';
+            ctx.font = '900 30px "Microsoft JhengHei", sans-serif';
+            const line2 = '👑 你成功解救了城堡公主－卉！';
+            ctx.strokeText(line2, VIEW_W / 2, 298, maxTxtW);
+            ctx.fillText(line2, VIEW_W / 2, 298, maxTxtW);
+
+            ctx.fillStyle = '#fde047';
+            ctx.font = '900 23px "Microsoft JhengHei", sans-serif';
+            const line3 = '✨ 第 11 位隱藏英雄【城堡公主－卉】已正式解鎖加入戰隊！';
+            ctx.strokeText(line3, VIEW_W / 2, 344, maxTxtW);
+            ctx.fillText(line3, VIEW_W / 2, 344, maxTxtW);
+          }
+        } else if (currentStage === 16) {
           const heroLabel = players.map((p) => p.hero.name).join(' & ');
           ctx.font = '900 42px "Courier New", "Microsoft JhengHei", monospace';
           const line1 = `THANK YOU ${heroLabel}!`;
@@ -24411,6 +24522,18 @@
         if (nextMeta && stageNum + 1 > prevUnlocked) {
           uEl.style.display = 'block';
           uEl.textContent = `🔓 恭喜解鎖下一關跳關功能：【${nextMeta.icon} ${nextMeta.code} ${nextMeta.name}】！`;
+        } else if (stageNum === 20) {
+          uEl.style.display = 'block';
+          const alreadyHadHero11 = !!(currentStudent && currentStudent.stageStars && Number(currentStudent.stageStars['20'] || 0) > 0);
+          uEl.textContent = alreadyHadHero11
+            ? '👑 5-4 烈焰鐘擺城堡制霸！城堡公主「卉」已加入向日葵戰隊！'
+            : '🎉 解救成功！已正式解鎖隱藏第 11 位新英雄【👑 卉（城堡公主）】！快回選角畫面試玩！';
+        } else if (stageNum === 16) {
+          uEl.style.display = 'block';
+          const alreadyHadHero10 = !!(currentStudent && currentStudent.stageStars && Number(currentStudent.stageStars['16'] || 0) > 0);
+          uEl.textContent = alreadyHadHero10
+            ? '👑 4-4 迷宮城堡制霸！蘑菇女孩「芳」已加入向日葵戰隊！'
+            : '🎉 解救成功！已正式解鎖隱藏第 10 位新英雄【🔮 芳（蘑菇女孩）】！快回選角畫面試玩！';
         } else if (stageNum === 12) {
           uEl.style.display = 'block';
           const alreadyHadHero9 = !!(currentStudent && currentStudent.stageStars && Number(currentStudent.stageStars['12'] || 0) > 0);
