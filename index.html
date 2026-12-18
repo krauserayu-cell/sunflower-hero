@@ -3971,8 +3971,8 @@
     /* 章節分頁列（第 1～4 章） */
     .chapter-tabs {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 7px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
       flex-shrink: 0;
     }
 
@@ -4948,7 +4948,7 @@
         </div>
         <div class="lobby-stu-stats">
           <span class="lobby-stat-pill clickable" id="stuAccuracyChip" title="點擊進入個人錯題特訓營補救答對率">🎯 <b id="stuAccuracy">0%</b></span>
-          <span class="lobby-stat-pill">⭐ <b id="stuTotalStars">0</b>/80</span>
+          <span class="lobby-stat-pill">⭐ <b id="stuTotalStars">0</b>/100</span>
           <span class="lobby-stat-pill clickable" id="stuWalletChip" title="點擊開啟道具商城">💰 <b id="stuBankCoins">0</b> 幣<span id="stuEquippedCount" style="color:#4ade80;margin-left:3px;"></span></span>
           <span class="lobby-stat-pill hide-compact">⏱️ <b id="stuTotalTime">0分0秒</b></span>
           <span class="lobby-stat-pill hide-compact">🕒 <b id="stuLastPlay">尚未遊玩</b></span>
@@ -5309,6 +5309,54 @@
             <div class="j-title">🔮 第 16 關（4-4）・迷宮幻影斬斧戰</div>
             <div class="j-desc">直達 4-4 迷宮幻術師競技場！識破真假符文磚答題破除假斧頭幻影，逆轉火球斬橋！</div>
           </button>
+          <button type="button" class="jump-card" data-preset="w5_1_start">
+            <div class="j-title">💣 第 17 關（5-1）砲彈雪原起點</div>
+            <div class="j-desc">致敬 World 5-1！白晝雪林、倒 L 拱橋無敵星、砲彈刺客初登場、懸空銀水管秘室與斷層石柱拉旗！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w5_1_mid">
+            <div class="j-title">🚩 第 17 關（5-1）砲彈高牆中段</div>
+            <div class="j-desc">直接傳送至 5-1 砲彈發射台後存檔點（x=4320），體驗高石牆、懸空銀水管與砲彈陣！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w5_1_boss">
+            <div class="j-title">📡 第 17 關（5-1）・砲彈反擊雷達戰</div>
+            <div class="j-desc">直達 5-1 砲彈司令競技場！踩黑砲彈當跳板、頂發光雷達磚答題把全場砲彈 180° 反彈轟爆魔王！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w5_2_start">
+            <div class="j-title">🦘 第 18 關（5-2）彈簧鐵鎚雪原起點</div>
+            <div class="j-desc">致敬 World 5-2！高台砲彈台、大彈簧雙層磚、深海密室銀水管、5連問號鐵鎚陣、黑甲蟲與三段斷層階梯！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w5_2_mid">
+            <div class="j-title">🚩 第 18 關（5-2）雙層鐵鎚陣中段</div>
+            <div class="j-desc">直接傳送至 5-2 中段存檔點（x=3920），挑戰砲彈台、雙層鐵鎚兄弟與防炎黑甲蟲無敵星！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w5_2_boss">
+            <div class="j-title">🔨 第 18 關（5-2）・彈簧鐵鎚扣殺戰</div>
+            <div class="j-desc">直達 5-2 鐵鎚彈跳王競技場！踩超級大彈簧頂高空閃電磚答題破除旋轉鐵鎚護盾，展開天降扣殺！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w5_3_start">
+            <div class="j-title">✈️ 第 19 關（5-3）砲彈樹頂高空起點</div>
+            <div class="j-desc">致敬 World 5-3！無盡飛彈突襲的高空樹頂、紅殼烏龜、上下與雙橫向移動踏板、懸空道具磚與飛天龜！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w5_3_mid">
+            <div class="j-title">🚩 第 19 關（5-3）雙橫向踏板中段</div>
+            <div class="j-desc">直接傳送至 5-3 中段高樹存檔點（x=4140），挑戰砲彈雨中的雙橫向移動踏板與紅龜飛天龜！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w5_3_boss">
+            <div class="j-title">✈️ 第 19 關（5-3）・空戰氣流接力戰</div>
+            <div class="j-desc">直達 5-3 空襲總司令競技場！搭移動踏板頂空襲信標破盾，空中連踩砲彈反彈轟炸魔鬼教頭！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w5_4_start">
+            <div class="j-title">🔥 第 20 關（5-4）烈焰鐘擺城堡起點</div>
+            <div class="j-desc">致敬 World 5-4！12連超長旋轉火棒、雙層火棒廊道、雙循環電梯、火棒金幣室、熔岩跳石與雙U躲火槽！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w5_4_mid">
+            <div class="j-title">🚩 第 20 關（5-4）火棒金幣室中段</div>
+            <div class="j-desc">直接傳送至 5-4 電梯後存檔點（x=4380），挑戰旋轉火棒金幣室、熔岩跳石與雙 U 型躲火槽！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w5_4_boss">
+            <div class="j-title">⏱️ 第 20 關（5-4）・烈焰時鐘逆轉戰</div>
+            <div class="j-desc">直達 5-4 烈焰鐘擺大帝熔岩橋！搭移動踏板頂齒輪逆轉磚，把 12 連超長火棒逆轉成冰藍光劍反斬魔王！</div>
+          </button>
         </div>
 
         <div class="t-option-row">
@@ -5479,6 +5527,8 @@
             <option value="small6">🌵 刺刺龜 (small6)</option>
             <option value="small7">☁️ 雲上刺龜 (small7)</option>
             <option value="small8">🛡️ 防炎黑甲蟲 (small8)</option>
+            <option value="small9">💣 砲彈刺客 (small9)</option>
+            <option value="small10">🗼 黑鐵砲彈發射台 (small10)</option>
           </select>
           <select class="t-select" id="selAssetAction">
             <option value="super">大招特寫 (1×4)</option>
@@ -6117,7 +6167,11 @@
       buzzy:       { name: '防炎黑甲蟲', tier: 'small', hp: 1, w: 48, h: 42, speed: 94, score: 200, sheetKey: 'small8', color: '#1e293b', kind: 'koopa', fireproof: true, buzzy: true },
       w4_2boss1:   { name: '4-2 時空傳送・黑甲魔鬼教頭', tier: 'boss', hp: 36, w: 154, h: 178, speed: 162, score: 17000, sheetKey: 'bigmonster1', color: '#8b5cf6', kind: 'boss' },
       w4_3boss1:   { name: '4-3 巨菇大法師・魔鬼教頭', tier: 'boss', hp: 36, w: 154, h: 178, speed: 164, score: 18000, sheetKey: 'bigmonster1', color: '#f97316', kind: 'boss' },
-      w4_4boss1:   { name: '4-4 迷宮幻術師・魔鬼教頭', tier: 'boss', hp: 40, w: 164, h: 190, speed: 166, score: 20000, sheetKey: 'bigmonster1', color: '#a855f7', kind: 'boss' }
+      w4_4boss1:   { name: '4-4 迷宮幻術師・魔鬼教頭', tier: 'boss', hp: 40, w: 164, h: 190, speed: 166, score: 20000, sheetKey: 'bigmonster1', color: '#a855f7', kind: 'boss' },
+      w5_1boss1:   { name: '5-1 砲彈司令・鐵甲魔鬼教頭', tier: 'boss', hp: 36, w: 156, h: 180, speed: 158, score: 22000, sheetKey: 'bigmonster1', color: '#0ea5e9', kind: 'boss' },
+      w5_2boss1:   { name: '5-2 鐵鎚彈跳王・魔鬼教頭', tier: 'boss', hp: 38, w: 158, h: 182, speed: 162, score: 25000, sheetKey: 'bigmonster1', color: '#f59e0b', kind: 'boss' },
+      w5_3boss1:   { name: '5-3 空襲總司令・魔鬼教頭', tier: 'boss', hp: 40, w: 156, h: 180, speed: 168, score: 28000, sheetKey: 'bigmonster1', color: '#0284c7', kind: 'boss' },
+      w5_4boss1:   { name: '5-4 烈焰鐘擺大帝・魔鬼教頭', tier: 'boss', hp: 42, w: 164, h: 190, speed: 164, score: 32000, sheetKey: 'bigmonster1', color: '#dc2626', kind: 'boss' }
     };
 
     const DEFAULT_QUESTIONS = [
@@ -6305,6 +6359,8 @@
       eatflower: null,
       coin: null,
       shell: null,
+      bullet: null,
+      blaster: null,
       hero9Full: null,
       hero10Full: null,
       clouds: [],
@@ -6546,6 +6602,49 @@
       return { img, frames };
     }
 
+    // 針對等寬 1×4 精靈圖（如砲彈刺客 small9、黑鐵砲台 small10）保留原格比例並偵測第 0 格本體邊界，避免開火火光／煙霧造成跳動
+    function analyzeEqualCellSheet(img, cols = 4, fallback = {}) {
+      const cellW = Math.floor(img.width / cols);
+      const cellH = img.height;
+      const meta = {
+        img,
+        cols,
+        cellW,
+        cellH,
+        baseBottomRatio: fallback.baseBottomRatio ?? 0.96,
+        bodyHeightRatio: fallback.bodyHeightRatio ?? 0.86,
+        bodyCenterXRatio: fallback.bodyCenterXRatio ?? 0.5
+      };
+      try {
+        const c = document.createElement('canvas');
+        c.width = cellW;
+        c.height = cellH;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(img, 0, 0, cellW, cellH, 0, 0, cellW, cellH);
+        const data = g.getImageData(0, 0, cellW, cellH).data;
+        let minX = cellW, maxX = -1, minY = cellH, maxY = -1;
+        for (let y = 0; y < cellH; y++) {
+          for (let x = 0; x < cellW; x++) {
+            if (data[(y * cellW + x) * 4 + 3] > 24) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        // 僅當存在透明去背邊界時才覆寫（若不小心存成不透明圖則沿用 fallback）
+        if (maxY >= minY && maxX >= minX && (maxY - minY + 1) < cellH * 0.995) {
+          meta.baseBottomRatio = (maxY + 1) / cellH;
+          meta.bodyHeightRatio = (maxY - minY + 1) / cellH;
+          meta.bodyCenterXRatio = ((minX + maxX) * 0.5) / cellW;
+        }
+      } catch (e) {
+        // file:// 或跨網域無法讀取像素時，自動採用 fallback 比例
+      }
+      return meta;
+    }
+
     // 針對非等寬排列的 1×4 去背精靈圖（如樹木、山坡）自動偵測獨立物件邊界，避免切到隔壁圖案
     function analyzeAutoSplitSheet(img, fallbackNormBoxes) {
       const w = img.width;
@@ -6646,9 +6745,13 @@
     let menuAudio = null, menuLoaded = false;
     let selectAudio = null, selectLoaded = false;
     let bgmAudio = null, bgmLoaded = false;
-    const stageBgmAudios = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null, 7: null, 8: null, 9: null, 10: null, 11: null, 12: null, 13: null, 14: null, 15: null, 16: null };
+    const stageBgmAudios = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null, 7: null, 8: null, 9: null, 10: null, 11: null, 12: null, 13: null, 14: null, 15: null, 16: null, 17: null, 18: null, 19: null, 20: null };
     function resolveStageFromPreset(preset) {
       if (!preset) return 1;
+      if (preset.startsWith('w5_4') || preset.startsWith('s20')) return 20;
+      if (preset.startsWith('w5_3') || preset.startsWith('s19')) return 19;
+      if (preset.startsWith('w5_2') || preset.startsWith('s18')) return 18;
+      if (preset.startsWith('w5_1') || preset.startsWith('s17')) return 17;
       if (preset.startsWith('w4_4') || preset.startsWith('s16')) return 16;
       if (preset.startsWith('w4_3') || preset.startsWith('s15')) return 15;
       if (preset.startsWith('w4_2') || preset.startsWith('s14')) return 14;
@@ -6828,8 +6931,35 @@
       playSfx('coin');
     }
 
+    const STAGE_BGM_PATHS = {
+      1: 'mp3/1-1.mp3', 2: 'mp3/1-2.mp3', 3: 'mp3/1-3.mp3', 4: 'mp3/1-4.mp3',
+      5: 'mp3/2-1.mp3', 6: 'mp3/2-2.mp3', 7: 'mp3/2-3.mp3', 8: 'mp3/2-4.mp3',
+      9: 'mp3/3-1.mp3', 10: 'mp3/3-2.mp3', 11: 'mp3/3-3.mp3', 12: 'mp3/3-4.mp3',
+      13: 'mp3/4-1.mp3', 14: 'mp3/4-2.mp3', 15: 'mp3/4-3.mp3', 16: 'mp3/4-4.mp3',
+      17: 'mp3/5-1.mp3', 18: 'mp3/5-2.mp3', 19: 'mp3/5-3.mp3', 20: 'mp3/5-4.mp3'
+    };
+    const stageBgmFailed = {};
+
     function getStageBgmAudio(stageNum = currentStage) {
-      return stageBgmAudios[stageNum] || (bgmLoaded ? bgmAudio : null);
+      if (stageBgmAudios[stageNum]) return stageBgmAudios[stageNum];
+      const path = STAGE_BGM_PATHS[stageNum];
+      if (path && !stageBgmFailed[stageNum]) {
+        const a = new Audio(path);
+        a.preload = 'auto';
+        a.loop = true;
+        a.setAttribute('playsinline', '');
+        a.addEventListener('error', () => {
+          stageBgmFailed[stageNum] = true;
+          stageBgmAudios[stageNum] = null;
+          if (activeStageBgm === a) {
+            activeStageBgm = null;
+            if (!isMuted && gameState === 'playing') playBgm(false);
+          }
+        }, { once: true });
+        stageBgmAudios[stageNum] = a;
+        return a;
+      }
+      return bgmLoaded ? bgmAudio : null;
     }
 
     function stopAllStageBgms(resetTime = false) {
@@ -6999,11 +7129,16 @@
 
     function playAudioClip(audioObj, vol = 0.72) {
       try {
-        const clone = audioObj.cloneNode();
-        clone.volume = vol;
-        clone.play().catch(() => {
-          try { audioObj.currentTime = 0; audioObj.volume = vol; audioObj.play().catch(() => {}); } catch (err) {}
-        });
+        if (!audioObj._pool) audioObj._pool = [audioObj];
+        let ch = audioObj._pool.find((a) => a.paused || a.ended);
+        if (!ch && audioObj._pool.length < 4) {
+          ch = audioObj.cloneNode();
+          audioObj._pool.push(ch);
+        }
+        if (!ch) ch = audioObj._pool[0];
+        ch.currentTime = 0;
+        ch.volume = vol;
+        ch.play().catch(() => {});
         return true;
       } catch (e) {
         return false;
@@ -7270,13 +7405,26 @@
         { key: 'small5',      runPaths: ['img/sheets/small5.png', '/img/sheets/small5.png'], koPaths: null },
         { key: 'small6',      runPaths: ['img/sheets/small6.png', '/img/sheets/small6.png'], koPaths: null },
         { key: 'small7',      runPaths: ['img/sheets/small7.png', '/img/sheets/small7.png'], koPaths: null },
-        { key: 'small8',      runPaths: ['img/sheets/small8.png', '/img/sheets/small8.png'], koPaths: null }
+        { key: 'small8',      runPaths: ['img/sheets/small8.png', '/img/sheets/small8.png'], koPaths: null },
+        { key: 'small9',      runPaths: ['img/sheets/small9.png', '/img/sheets/small9.png'], koPaths: null },
+        { key: 'small10',     runPaths: ['img/sheets/small10.png', '/img/sheets/small10.png'], koPaths: null }
       ];
 
       enemySheetEntries.forEach((item) => {
         tasks.push(async () => {
           const img = await loadImagePaths(item.runPaths);
-          if (img) spriteCache.run[item.key] = analyzeSpriteSheet(img, 4);
+          if (img) {
+            spriteCache.run[item.key] = analyzeSpriteSheet(img, 4);
+            if (item.key === 'small9') {
+              spriteCache.bullet = analyzeEqualCellSheet(img, 4, {
+                baseBottomRatio: 0.74, bodyHeightRatio: 0.48, bodyCenterXRatio: 0.42
+              });
+            } else if (item.key === 'small10') {
+              spriteCache.blaster = analyzeEqualCellSheet(img, 4, {
+                baseBottomRatio: 0.96, bodyHeightRatio: 0.86, bodyCenterXRatio: 0.50
+              });
+            }
+          }
           updateProgress('載入敵人走路精靈圖...');
         });
         if (item.koPaths) {
@@ -7354,73 +7502,7 @@
         updateProgress('載入選角確認音效...');
       });
 
-      [1, 2, 3, 4].forEach((st) => {
-        tasks.push(async () => {
-          const a = await preloadAudioFile([`mp3/1-${st}.mp3`], true);
-          if (a) { stageBgmAudios[st] = a; }
-          updateProgress(`載入 1-${st} 關卡背景音樂...`);
-        });
-      });
-      tasks.push(async () => {
-        const a = await preloadAudioFile(['mp3/2-1.mp3'], true);
-        if (a) { stageBgmAudios[5] = a; }
-        updateProgress('載入 2-1 關卡背景音樂...');
-      });
-      tasks.push(async () => {
-        const a = await preloadAudioFile(['mp3/2-2.mp3'], true);
-        if (a) { stageBgmAudios[6] = a; }
-        updateProgress('載入 2-2 深海關卡背景音樂...');
-      });
-      tasks.push(async () => {
-        const a = await preloadAudioFile(['mp3/2-3.mp3'], true);
-        if (a) { stageBgmAudios[7] = a; }
-        updateProgress('載入 2-3 飛魚大橋背景音樂...');
-      });
-      tasks.push(async () => {
-        const a = await preloadAudioFile(['mp3/2-4.mp3'], true);
-        if (a) { stageBgmAudios[8] = a; }
-        updateProgress('載入 2-4 烈焰城堡背景音樂...');
-      });
-      tasks.push(async () => {
-        const a = await preloadAudioFile(['mp3/3-1.mp3'], true);
-        if (a) { stageBgmAudios[9] = a; }
-        updateProgress('載入 3-1 星夜雪林背景音樂...');
-      });
-      tasks.push(async () => {
-        const a = await preloadAudioFile(['mp3/3-2.mp3'], true);
-        if (a) { stageBgmAudios[10] = a; }
-        updateProgress('載入 3-2 星夜狂奔背景音樂...');
-      });
-      tasks.push(async () => {
-        const a = await preloadAudioFile(['mp3/3-3.mp3'], true);
-        if (a) { stageBgmAudios[11] = a; }
-        updateProgress('載入 3-3 天平樹梢背景音樂...');
-      });
-      tasks.push(async () => {
-        const a = await preloadAudioFile(['mp3/3-4.mp3'], true);
-        if (a) { stageBgmAudios[12] = a; }
-        updateProgress('載入 3-4 雙火棒熔岩堡背景音樂...');
-      });
-      tasks.push(async () => {
-        const a = await preloadAudioFile(['mp3/4-1.mp3'], true);
-        if (a) { stageBgmAudios[13] = a; }
-        updateProgress('載入 4-1 雲端刺龜草原背景音樂...');
-      });
-      tasks.push(async () => {
-        const a = await preloadAudioFile(['mp3/4-2.mp3'], true);
-        if (a) { stageBgmAudios[14] = a; }
-        updateProgress('載入 4-2 地下黑甲秘道背景音樂...');
-      });
-      tasks.push(async () => {
-        const a = await preloadAudioFile(['mp3/4-3.mp3'], true);
-        if (a) { stageBgmAudios[15] = a; }
-        updateProgress('載入 4-3 巨菇天平高空背景音樂...');
-      });
-      tasks.push(async () => {
-        const a = await preloadAudioFile(['mp3/4-4.mp3'], true);
-        if (a) { stageBgmAudios[16] = a; }
-        updateProgress('載入 4-4 迷宮幻術城堡背景音樂...');
-      });
+      // 各關卡背景音樂改為「進關卡時按需載入（Lazy Load）」，大幅縮短開場載入時間並節省平板記憶體
 
       tasks.push(async () => {
         const a = await preloadAudioFile(['mp3/bg.mp3'], true);
@@ -7606,7 +7688,19 @@
         w4_3_boss: '🍄 第15關（4-3）：巨菇孢子風暴戰',
         w4_4_start: '🏰 第16關（4-4）：迷宮城堡起點',
         w4_4_mid: '🚩 第16關（4-4）：三層火棒迷宮中段',
-        w4_4_boss: '🔮 第16關（4-4）：迷宮幻影斬斧戰'
+        w4_4_boss: '🔮 第16關（4-4）：迷宮幻影斬斧戰',
+        w5_1_start: '💣 第17關（5-1）：砲彈雪原起點',
+        w5_1_mid: '🚩 第17關（5-1）：砲彈高牆中段',
+        w5_1_boss: '📡 第17關（5-1）：砲彈反擊雷達戰',
+        w5_2_start: '🦘 第18關（5-2）：彈簧鐵鎚雪原起點',
+        w5_2_mid: '🚩 第18關（5-2）：雙層鐵鎚陣中段',
+        w5_2_boss: '🔨 第18關（5-2）：彈簧鐵鎚扣殺戰',
+        w5_3_start: '✈️ 第19關（5-3）：砲彈樹頂高空起點',
+        w5_3_mid: '🚩 第19關（5-3）：雙橫向踏板中段',
+        w5_3_boss: '✈️ 第19關（5-3）：空戰氣流接力戰',
+        w5_4_start: '🔥 第20關（5-4）：烈焰鐘擺城堡起點',
+        w5_4_mid: '🚩 第20關（5-4）：火棒金幣室中段',
+        w5_4_boss: '⏱️ 第20關（5-4）：烈焰時鐘逆轉戰'
       };
       const quizNames = {
         all: '🎲 綜合（數學＋國語）',
@@ -7739,6 +7833,26 @@
     let w4_4SwapTimer = 0;
     let w4_4Maze1Loops = 0;
     let w4_4Maze2Loops = 0;
+    let billBlasters = [];
+    let bulletBills = [];
+    let w5_1RadarBlocks = [];
+    let w5_1ArmorBreakTimer = 0;
+    let w5_1RadarFxTimer = 0;
+    let w5_2SlamBlocks = [];
+    let w5_2SlamTimer = 0;
+    let w5_2SlamFxTimer = 0;
+    let w5_2BossHammerCd = 0;
+    let w5_2BossDeckTimer = 0;
+    let w5_3SkyBillTimer = 0;
+    let w5_3BeaconBlocks = [];
+    let w5_3WindBreakTimer = 0;
+    let w5_3BeaconFxTimer = 0;
+    let w5_3BossBillTimer = 0;
+    let w5_4ClockBlocks = [];
+    let w5_4ReverseTimer = 0;
+    let w5_4OverdriveTimer = 0;
+    let w5_4AxeLocks = 0;
+    let w5_4ClockHitCd = 0;
     let ceilingBlocks = [];
     let piranhaPlants = [];
     let elevators = [];
@@ -8004,6 +8118,28 @@
       w4_4SwapTimer = 0;
       w4_4Maze1Loops = 0;
       w4_4Maze2Loops = 0;
+      billBlasters = [];
+      bulletBills = [];
+      w5_1RadarBlocks = [];
+      w5_1ArmorBreakTimer = 0;
+      w5_1RadarFxTimer = 0;
+      w5_2SlamBlocks = [];
+      w5_2SlamTimer = 0;
+      w5_2SlamFxTimer = 0;
+      w5_2BossHammerCd = 0;
+      w5_2BossDeckTimer = 0;
+      w5_3SkyBillTimer = 0;
+      w5_3BeaconBlocks = [];
+      w5_3WindBreakTimer = 0;
+      w5_3BeaconFxTimer = 0;
+      w5_3BossBillTimer = 0;
+      w5_4ClockBlocks = [];
+      w5_4ReverseTimer = 0;
+      w5_4OverdriveTimer = 0;
+      w5_4AxeLocks = 0;
+      w5_4ClockHitCd = 0;
+      w2VineBlock = null;
+      w2VineActive = false;
       if (currentStage === 3) {
         buildLevelStage3();
         return;
@@ -8058,6 +8194,22 @@
       }
       if (currentStage === 16) {
         buildLevelStage4_4();
+        return;
+      }
+      if (currentStage === 17) {
+        buildLevelStage5_1();
+        return;
+      }
+      if (currentStage === 18) {
+        buildLevelStage5_2();
+        return;
+      }
+      if (currentStage === 19) {
+        buildLevelStage5_3();
+        return;
+      }
+      if (currentStage === 20) {
+        buildLevelStage5_4();
         return;
       }
       inUndergroundSection = false;
@@ -8978,7 +9130,7 @@
         }
         if (castleEnding.timer <= 0) {
           const heroNames = players.map((p) => p.hero.name).join(' 與 ');
-          showEndModal(true, currentStage === 16 ? `${heroNames} 識破 4-4 無限迴廊與假斧頭幻影，擊敗迷宮幻術師魔鬼教頭，並在城堡深處成功解救了蘑菇女孩－芳！` : (currentStage === 12 ? `${heroNames} 擊敗 3-4 烈焰大帝魔鬼教頭，在城堡深處成功解救了蘑菇女孩，完成全 12 關大制霸！` : (currentStage === 8 ? `${heroNames} 解除 3 道魔法封印並斬斷烈焰吊橋，擊敗 2-4 烈焰暴君魔鬼教頭！` : `${heroNames} 斬斷熔岩吊橋鎖鏈，徹底擊敗終極・熔岩魔鬼教頭！`)));
+          showEndModal(true, currentStage === 20 ? `${heroNames} 逆轉 12 連超長烈焰時鐘、斬斷熔岩吊橋，徹底擊敗 5-4 烈焰鐘擺大帝魔鬼教頭，完成第五章大制霸！` : (currentStage === 16 ? `${heroNames} 識破 4-4 無限迴廊與假斧頭幻影，擊敗迷宮幻術師魔鬼教頭，並在城堡深處成功解救了蘑菇女孩－芳！` : (currentStage === 12 ? `${heroNames} 擊敗 3-4 烈焰大帝魔鬼教頭，在城堡深處成功解救了蘑菇女孩，完成全 12 關大制霸！` : (currentStage === 8 ? `${heroNames} 解除 3 道魔法封印並斬斷烈焰吊橋，擊敗 2-4 烈焰暴君魔鬼教頭！` : `${heroNames} 斬斷熔岩吊橋鎖鏈，徹底擊敗終極・熔岩魔鬼教頭！`))));
         }
       }
     }
@@ -11866,12 +12018,1015 @@
       floatTexts = [];
     }
 
+
+    /* ================================================================
+       SECTION 6Q: 第 17 關「經典 World 5-1（砲彈雪原＋砲彈刺客初登場＋雷達反彈飛彈戰）」
+       ================================================================ */
+    function activateNextW51Radar(excludeIdx = -1) {
+      if (!w5_1RadarBlocks.length) return;
+      const choices = w5_1RadarBlocks.map((_, i) => i).filter((i) => i !== excludeIdx);
+      const nextIdx = choices.length ? choices[Math.floor(Math.random() * choices.length)] : 0;
+      w5_1RadarBlocks.forEach((b, i) => {
+        b.radarActive = (i === nextIdx);
+        b.used = !b.radarActive;
+      });
+    }
+
+    function triggerW51RadarCounter(blk, actor = players[0], fromRemote = false) {
+      const bx = blk ? (blk.x + (blk.w || 0) / 2) : (actor ? actor.x : 7920);
+      const by = blk ? blk.y : 310;
+      if (onlineCoop.inMatch && !fromRemote) {
+        broadcastCoopAction('radarCounter', { x: Math.round(bx), y: Math.round(by) });
+      }
+      w5_1ArmorBreakTimer = 4.5;
+      w5_1RadarFxTimer = 1.6;
+      score += 480;
+      if (actor) actor.energy = Math.min(100, actor.energy + 16);
+      playSfx('ult');
+      shakeTime = 0.55;
+      flashAlpha = 0.72;
+      spawnParticles(bx, by, '#38bdf8', 28, true);
+      shockwaves.push({ x: bx, y: by, r: 24, maxR: 460, alpha: 1, color: '#38bdf8' });
+
+      // 將場上所有飛行中的黑鐵砲彈刺客 180° 反轉變身為「🌻 黃金向日葵追蹤飛彈」！
+      let reversedCnt = 0;
+      for (const bb of bulletBills) {
+        if (!bb.dead && !bb.reversed) {
+          bb.reversed = true;
+          bb.homing = true;
+          bb.speed = 620;
+          bb.life = 4.2;
+          bb.owner = actor;
+          reversedCnt++;
+          spawnParticles(bb.x, bb.y, '#fde047', 12, true);
+        }
+      }
+      // 不足 3 枚自動從雷達磚補射黃金追蹤飛彈，保證超爽齊射反擊！
+      while (reversedCnt < 3) {
+        bulletBills.push({
+          x: bx + (reversedCnt - 1) * 56,
+          y: by - 26 - (reversedCnt % 2) * 32,
+          vx: 0,
+          vy: -160,
+          w: 50,
+          h: 34,
+          reversed: true,
+          homing: true,
+          speed: 620,
+          animTime: Math.random() * 4,
+          life: 4.2,
+          dead: false,
+          owner: actor
+        });
+        reversedCnt++;
+      }
+
+      if (bossRef && !bossRef.dead && !bossRef.dying) {
+        bossRef.cannonArmor = false;
+        bossRef.stunTimer = Math.max(bossRef.stunTimer || 0, 3.6);
+        addFloatText(bx, by - 28, `📡 雷達反彈啟動！${reversedCnt} 枚黃金飛彈鎖定轟炸！`, '#7dd3fc');
+        showToast(`📡 雷達鎖定成功！${reversedCnt} 枚向日葵追蹤飛彈倒飛轟炸魔鬼教頭並破甲 4.5 秒！`, 3400);
+      }
+      activateNextW51Radar(blk ? blk.radarIdx : -1);
+    }
+
+    function buildLevelStage5_1() {
+      inUndergroundSection = false;
+      inUnderwaterSection = false;
+      w2_2Corals = [];
+      waterBubbles = [];
+      midBossQuizQueue = [];
+      bossUltQuizState = { active: false, target: 3, streak: 0 };
+      billBlasters = [];
+      bulletBills = [];
+      w5_1RadarBlocks = [];
+      w5_1ArmorBreakTimer = 0;
+      w5_1RadarFxTimer = 0;
+
+      // 1. 起點經典紅磚城堡／司令台（影片 00:02）
+      w2CastleDecor = { x: 18, y: GROUND_Y - 196, w: 184, h: 196 };
+
+      // 2. 還原 NES World 5-1 經典深淵配置
+      pits = [
+        { x1: 1460, x2: 1620 }, // 00:12 兩根銀白食人花水管之間的深淵
+        { x1: 2980, x2: 3160 }, // 00:25 倒 L 型石塊拱橋下方深淵
+        { x1: 3920, x2: 4060 }, // 00:32 第一座砲彈發射台後高牆深淵
+        { x1: 5260, x2: 5460 }  // 00:41 4 格高牆與懸空銀水管之間的深淵
+      ];
+
+      // 3. 經典銀白食人花水管（含 00:45 架在石台上的懸空銀白水管秘室入口！）
+      pipes = [
+        { x: 1340, w: 76, h: 108, secret: false, entered: false, hasPlant: true,  silverPipe: true },
+        { x: 1660, w: 76, h: 108, secret: false, entered: false, hasPlant: true,  silverPipe: true },
+        { x: 5540, w: 76, h: 100, baseY: GROUND_Y - 152, secret: true, entered: false, hasPlant: true, silverPipe: true },
+        { x: 5980, w: 76, h: 96,  secret: false, entered: false, hasPlant: true,  silverPipe: true },
+        { x: 6420, w: 76, h: 92,  secret: false, entered: false, hasPlant: true,  silverPipe: true }
+      ];
+
+      piranhaPlants = pipes.filter((p) => p.hasPlant).map((p, idx) => ({
+        pipe: p,
+        x: p.x + p.w / 2,
+        baseY: (p.baseY !== undefined ? p.baseY : GROUND_Y) - p.h,
+        w: 44,
+        h: 54,
+        phase: idx * 1.4,
+        rise: 0,
+        dead: false
+      }));
+
+      // 4. 懸空銀水管底座石台 ＋ 競技場 3 座戰術高台
+      platforms = [
+        { x: 5530, y: GROUND_Y - 152, cols: 2, w: 2 * BLOCK_SIZE, h: 36, brickDeck: true },
+        { x: 7560, y: 448, cols: 3, w: 3 * BLOCK_SIZE, h: 28, brickDeck: true },
+        { x: 7856, y: 380, cols: 3, w: 3 * BLOCK_SIZE, h: 28, brickDeck: true },
+        { x: 8160, y: 448, cols: 3, w: 3 * BLOCK_SIZE, h: 28, brickDeck: true }
+      ];
+
+      // 5. 還原 NES World 5-1 經典石塊陣：倒 L 拱橋、4 格高石牆、終點斷層階梯＋懸空 2×5 石柱高塔！
+      stairs = [];
+      for (let h = 0; h < 4; h++) {
+        stairs.push({ x: 2820, y: GROUND_Y - (h + 1) * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+      }
+      for (let c = 1; c <= 4; c++) {
+        stairs.push({ x: 2820 + c * BLOCK_SIZE, y: GROUND_Y - 4 * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+      }
+      for (let h = 0; h < 4; h++) {
+        stairs.push({ x: 4060, y: GROUND_Y - (h + 1) * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+      }
+      for (let h = 0; h < 4; h++) {
+        stairs.push({ x: 4920, y: GROUND_Y - (h + 1) * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+      }
+      for (let s = 0; s < 5; s++) {
+        for (let h = 0; h <= s; h++) {
+          stairs.push({ x: 8440 + s * BLOCK_SIZE, y: GROUND_Y - (h + 1) * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+        }
+      }
+      for (let c = 0; c < 2; c++) {
+        for (let h = 2; h < 7; h++) {
+          stairs.push({ x: 8740 + c * BLOCK_SIZE, y: GROUND_Y - (h + 1) * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+        }
+      }
+
+      // 6. 問號磚與紅磚（含倒 L 拱橋上方無敵星磚 ＋ 競技場 3 座 📡 雷達反擊答題磚）
+      const rad1 = { x: 7608, y: 312, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossRadar: true, radarIdx: 0, radarActive: false, used: true,  broken: false, bumpY: 0 };
+      const rad2 = { x: 7904, y: 244, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossRadar: true, radarIdx: 1, radarActive: true,  used: false, broken: false, bumpY: 0 };
+      const rad3 = { x: 8208, y: 312, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossRadar: true, radarIdx: 2, radarActive: false, used: true,  broken: false, bumpY: 0 };
+      w5_1RadarBlocks = [rad1, rad2, rad3];
+
+      blocks = [
+        { x: 1080, y: 396, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        { x: 2868, y: 244, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'brick',  used: false, broken: false, bumpY: 0 },
+        { x: 2916, y: 244, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', givesStar: true, used: false, broken: false, bumpY: 0 },
+        { x: 2964, y: 244, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'brick',  used: false, broken: false, bumpY: 0 },
+        { x: 5040, y: 372, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'brick',  used: false, broken: false, bumpY: 0 },
+        { x: 5088, y: 372, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        { x: 5136, y: 372, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'brick',  used: false, broken: false, bumpY: 0 },
+        { x: 6760, y: 392, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        rad1, rad2, rad3
+      ];
+
+      // 7. 5-1 招牌機關：「黑鐵砲彈發射台（Bill Blasters）」沿途 3 座 ＋ 競技場左右雙層砲台（下層常駐＋二階段上層啟動）
+      billBlasters = [
+        { x: 3740, y: GROUND_Y - 100, w: 60, h: 100, cd: 1.5, interval: 2.9, arena: false, dir: -1, active: true,  animState: 'idle', animTimer: 0, fireDir: -1 },
+        { x: 5780, y: GROUND_Y - 100, w: 60, h: 100, cd: 1.9, interval: 2.8, arena: false, dir: -1, active: true,  animState: 'idle', animTimer: 0, fireDir: -1 },
+        { x: 6700, y: GROUND_Y - 100, w: 60, h: 100, cd: 1.6, interval: 2.7, arena: false, dir: -1, active: true,  animState: 'idle', animTimer: 0, fireDir: -1 },
+        // 競技場左右下層砲台（貼齊邊界，留出 x=7516..8348 寬敞走位區）
+        { x: 7456, y: GROUND_Y - 104, w: 60, h: 104, cd: 1.4, interval: 2.5, arena: true, dir: 1,  tier: 'lower', active: true,  animState: 'idle', animTimer: 0, fireDir: 1 },
+        { x: 8348, y: GROUND_Y - 104, w: 60, h: 104, cd: 2.2, interval: 2.5, arena: true, dir: -1, tier: 'lower', active: true,  animState: 'idle', animTimer: 0, fireDir: -1 },
+        // 魔王二階段（HP <= 18）啟動的雙層疊加砲台
+        { x: 7456, y: GROUND_Y - 196, w: 60, h: 92,  cd: 1.8, interval: 2.6, arena: true, dir: 1,  tier: 'upper', active: false, animState: 'idle', animTimer: 0, fireDir: 1 },
+        { x: 8348, y: GROUND_Y - 196, w: 60, h: 92,  cd: 2.6, interval: 2.6, arena: true, dir: -1, tier: 'upper', active: false, animState: 'idle', animTimer: 0, fireDir: -1 }
+      ];
+
+      movingPlatforms = [];
+      springs = [];
+
+      checkpoints = [
+        { x: 4320, y: GROUND_Y, activated: false, label: '5-1 砲彈高牆中段存檔點' },
+        { x: 7380, y: GROUND_Y, activated: false, label: '5-1 砲彈司令雷達反擊戰存檔點' }
+      ];
+      activeCheckpoint = null;
+
+      coins = [];
+      function addCoinRow51(x0, y, cnt, dx = 44) {
+        for (let i = 0; i < cnt; i++) {
+          coins.push({ x: x0 + i * dx, y, r: 16, collected: false, bob: i * 0.5 });
+        }
+      }
+      addCoinRow51(1476, 360, 3);
+      addCoinRow51(2870, 344, 4);
+      addCoinRow51(4560, 440, 4);
+      addCoinRow51(5540, 260, 4);
+      addCoinRow51(6960, 430, 4);
+
+      enemies = [];
+      function spawnEnemy51(typeKey, x, y = GROUND_Y, customHp = null) {
+        const def = ENEMY_DEFS[typeKey];
+        const hpVal = customHp !== null ? customHp : def.hp;
+        const e = {
+          id: Math.random().toString(36).slice(2),
+          typeKey, def, x, y,
+          vx: -def.speed, vy: 0,
+          w: def.w, h: def.h,
+          hp: hpVal, maxHp: hpVal,
+          facing: -1, dead: false, dying: false, koTimer: 0, squashTimer: 0, hitFlash: 0,
+          animTime: Math.random() * 5, baseY: y,
+          shellState: null, shellSpin: 0,
+          bossJumpTimer: 1.8, dodgeCooldown: 0, attackCooldown: 1.9, counterPending: false
+        };
+        enemies.push(e);
+        return e;
+      }
+
+      spawnEnemy51('small2', 460);
+      spawnEnemy51('small1', 740);
+      spawnEnemy51('small1', 805);
+      spawnEnemy51('small1', 870);
+      spawnEnemy51('small2', 1020);
+      spawnEnemy51('small4', 1940, 355);
+      spawnEnemy51('small1', 2220);
+      spawnEnemy51('small1', 2290);
+      spawnEnemy51('small2', 2480);
+      spawnEnemy51('small4', 2680, 355);
+      spawnEnemy51('small1', 3320);
+      spawnEnemy51('small1', 3390);
+      spawnEnemy51('small1', 3460);
+      spawnEnemy51('small1', 4220);
+      spawnEnemy51('small1', 4290);
+      spawnEnemy51('small2', 4520);
+      spawnEnemy51('small2', 4740);
+      spawnEnemy51('small4', 6880, 345);
+      spawnEnemy51('small4', 7140, 340);
+
+      bossRef = spawnEnemy51('w5_1boss1', 8040, GROUND_Y, 36);
+      bossRef.cannonArmor = true;
+
+      powerups = [];
+      projectiles = [];
+      bossAttacks = [];
+      shockwaves = [];
+      particles = [];
+      floatTexts = [];
+    }
+
+
+    /* ================================================================
+       SECTION 6Q: 第 18 關「經典 World 5-2（彈簧鐵鎚雪原＋雙層彈簧鐵鎚扣殺戰）」
+       ================================================================ */
+    function activateNextW52SlamBlock(excludeIdx = -1) {
+      if (!w5_2SlamBlocks.length) return;
+      const choices = w5_2SlamBlocks.map((_, i) => i).filter((i) => i !== excludeIdx);
+      const nextIdx = choices.length ? choices[Math.floor(Math.random() * choices.length)] : 0;
+      w5_2SlamBlocks.forEach((b, i) => {
+        b.slamActive = (i === nextIdx);
+        b.used = !b.slamActive;
+      });
+    }
+
+    function triggerW52SpringSlam(blk, actor = players[0], fromRemote = false) {
+      const bx = blk ? (blk.x + (blk.w || 0) / 2) : (actor ? actor.x : 7930);
+      const by = blk ? blk.y : 220;
+      if (onlineCoop.inMatch && !fromRemote) {
+        broadcastCoopAction('springSlam', { x: Math.round(bx), y: Math.round(by) });
+      }
+      w5_2SlamTimer = 6.5;
+      w5_2SlamFxTimer = 1.4;
+      score += 500;
+      if (actor) actor.energy = Math.min(100, actor.energy + 18);
+      playSfx('ult');
+      shakeTime = 0.55;
+      flashAlpha = 0.72;
+      spawnParticles(bx, by, '#fde047', 30, true);
+      shockwaves.push({ x: bx, y: by, r: 24, maxR: 480, alpha: 1, color: '#f59e0b' });
+
+      // 將場上飛行的魔王鐵鎚全部震成金幣！
+      let clearedHammers = 0;
+      for (let i = bossAttacks.length - 1; i >= 0; i--) {
+        const ba = bossAttacks[i];
+        if (ba.kind === 'hammer') {
+          coins.push({ x: ba.x, y: ba.y, r: 16, collected: false, bob: i * 0.4 });
+          spawnParticles(ba.x, ba.y, '#fde047', 8);
+          bossAttacks.splice(i, 1);
+          clearedHammers++;
+        }
+      }
+
+      if (bossRef && !bossRef.dead && !bossRef.dying) {
+        bossRef.hammerShield = false;
+        bossRef.stunTimer = Math.max(bossRef.stunTimer || 0, 2.4);
+        damageEnemy(bossRef, 4, '⚡ 鐵鎚護盾碎裂 -4！', actor);
+        addFloatText(bx, by - 26, `⚡ 彈跳扣殺啟動 6.5 秒！${clearedHammers > 0 ? `(${clearedHammers}鐵鎚變金幣)` : ''}`, '#fde047');
+        showToast('⚡ 旋轉鐵鎚護盾已擊碎！快踩超級大彈簧從高空施展【💥 天降流星扣殺 -5】轟炸魔鬼教頭！', 3800);
+      }
+      activateNextW52SlamBlock(blk ? blk.slamIdx : -1);
+    }
+
+    function buildLevelStage5_2() {
+      inUndergroundSection = false;
+      inUnderwaterSection = false;
+      w2_2Corals = [];
+      waterBubbles = [];
+      midBossQuizQueue = [];
+      bossUltQuizState = { active: false, target: 3, streak: 0 };
+      billBlasters = [];
+      bulletBills = [];
+      w5_2SlamBlocks = [];
+      w5_2SlamTimer = 0;
+      w5_2SlamFxTimer = 0;
+      w5_2BossHammerCd = 2.0;
+      w5_2BossDeckTimer = 4.2;
+      w2VineBlock = null;
+      w2VineActive = false;
+
+      // 1. 起點經典紅磚城堡／東勢國小司令台（影片 00:03）
+      w2CastleDecor = { x: 18, y: GROUND_Y - 196, w: 184, h: 196 };
+
+      // 2. 還原 NES World 5-2 經典深淵（含終點招牌「三段斷層階梯柱」間深淵！）
+      pits = [
+        { x1: 2560, x2: 2700 }, // 00:41 4階石梯與5格石牆之間的深淵
+        { x1: 3740, x2: 3860 }, // 00:58 浮空紅磚道後方深淵
+        { x1: 5060, x2: 5200 }, // 01:14 雙層鐵鎚陣與3格石柱之間深淵
+        { x1: 6260, x2: 6440 }, // 01:38 高空紅龜紅磚台下方深淵
+        { x1: 7060, x2: 7200 }, // 01:58 銀水管右側深淵
+        { x1: 8536, x2: 8608 }, // 02:05 終點斷層階梯柱 1 與 2 之間深淵
+        { x1: 8704, x2: 8776 }  // 02:08 終點斷層階梯柱 2 與 3 之間深淵
+      ];
+
+      // 3. 經典銀白食人花水管（第 1 根還原 00:28 / 02:16 秘密海底金幣密室入口！）
+      pipes = [
+        { x: 2040, w: 76, h: 112, secret: true,  underwaterBonus: true, entered: false, hasPlant: true, silverPipe: true },
+        { x: 4380, w: 76, h: 102, secret: false, entered: false, hasPlant: true, silverPipe: true },
+        { x: 6960, w: 76, h: 108, secret: false, entered: false, hasPlant: true, silverPipe: true }
+      ];
+
+      piranhaPlants = pipes.filter((p) => p.hasPlant).map((p, idx) => ({
+        pipe: p,
+        x: p.x + p.w / 2,
+        baseY: (p.baseY !== undefined ? p.baseY : GROUND_Y) - p.h,
+        w: 44,
+        h: 54,
+        phase: idx * 1.4,
+        rise: 0,
+        dead: false
+      }));
+
+      // 4. 還原 5-2 招牌雙層紅磚高台 ＋ 魔王「雙層彈簧鐵鎚競技場」高台
+      platforms = [
+        // 00:12 大彈簧旁雙層紅磚高台
+        { x: 1120, y: 440, cols: 4, w: 4 * BLOCK_SIZE, h: 28, brickDeck: true },
+        { x: 1120, y: 300, cols: 4, w: 4 * BLOCK_SIZE, h: 28, brickDeck: true },
+        // 00:50 5連問號磚右側階梯式浮空紅磚
+        { x: 3420, y: 316, cols: 3, w: 3 * BLOCK_SIZE, h: 28, brickDeck: true },
+        { x: 3580, y: 424, cols: 3, w: 3 * BLOCK_SIZE, h: 28, brickDeck: true },
+        // 01:08 雙層鐵鎚兄弟交錯紅磚高台
+        { x: 4620, y: 440, cols: 6, w: 6 * BLOCK_SIZE, h: 28, brickDeck: true },
+        { x: 4620, y: 300, cols: 6, w: 6 * BLOCK_SIZE, h: 28, brickDeck: true },
+        // 01:39 紅殼烏龜與雙飛天龜浮空紅磚
+        { x: 6340, y: 448, cols: 3, w: 3 * BLOCK_SIZE, h: 28, brickDeck: true },
+        { x: 6460, y: 320, cols: 4, w: 4 * BLOCK_SIZE, h: 28, brickDeck: true },
+        // 01:54 終段銀水管上方懸空紅磚
+        { x: 6940, y: 312, cols: 3, w: 3 * BLOCK_SIZE, h: 28, brickDeck: true },
+        // 競技場雙層紅磚高台（左、右兩座，魔王會跳上高台居高臨下丟鐵鎚！）
+        { x: 7540, y: 432, cols: 4, w: 4 * BLOCK_SIZE, h: 28, brickDeck: true },
+        { x: 8140, y: 432, cols: 4, w: 4 * BLOCK_SIZE, h: 28, brickDeck: true }
+      ];
+
+      // 5. 還原 World 5-2 經典石塊陣：
+      //    00:05 起點 4 階石梯(頂端架高台砲彈台) → 00:26 鐵鎚金字塔 → 00:40 4階梯＋5格高牆 → 01:15 3格石柱 → 02:05 終點三段斷層階梯柱！
+      stairs = [];
+      for (let s = 0; s < 4; s++) {
+        for (let h = 0; h <= s; h++) {
+          stairs.push({ x: 420 + s * BLOCK_SIZE, y: GROUND_Y - (h + 1) * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+        }
+      }
+      // 00:07 砲台延伸平台石塊
+      stairs.push({ x: 420 + 4 * BLOCK_SIZE, y: GROUND_Y - 4 * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+      stairs.push({ x: 420 + 5 * BLOCK_SIZE, y: GROUND_Y - 4 * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+
+      // 00:26 4 階金字塔（左升 4 階、右降 3 階）
+      for (let s = 0; s < 4; s++) {
+        for (let h = 0; h <= s; h++) {
+          stairs.push({ x: 1640 + s * BLOCK_SIZE, y: GROUND_Y - (h + 1) * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+        }
+      }
+      for (let s = 0; s < 3; s++) {
+        for (let h = 0; h < 3 - s; h++) {
+          stairs.push({ x: 1832 + s * BLOCK_SIZE, y: GROUND_Y - (h + 1) * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+        }
+      }
+
+      // 00:40 4 階上梯 → 深淵 → 5 格高石牆
+      for (let s = 0; s < 4; s++) {
+        for (let h = 0; h <= s; h++) {
+          stairs.push({ x: 2368 + s * BLOCK_SIZE, y: GROUND_Y - (h + 1) * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+        }
+      }
+      for (let c = 0; c < 2; c++) {
+        for (let h = 0; h < 5; h++) {
+          stairs.push({ x: 2700 + c * BLOCK_SIZE, y: GROUND_Y - (h + 1) * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+        }
+      }
+
+      // 01:15 黑甲蟲陣前的 3 格石柱
+      for (let h = 0; h < 3; h++) {
+        stairs.push({ x: 5200, y: GROUND_Y - (h + 1) * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+      }
+
+      // 02:05 經典 World 5-2 終點「三段斷層階梯柱」（2格 → 4格 → 6格 → 8格，柱間帶深淵！）
+      for (let s = 0; s < 2; s++) {
+        for (let h = 0; h <= s; h++) {
+          stairs.push({ x: 8440 + s * BLOCK_SIZE, y: GROUND_Y - (h + 1) * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+        }
+      }
+      for (let s = 0; s < 2; s++) {
+        for (let h = 0; h < 3 + s; h++) {
+          stairs.push({ x: 8608 + s * BLOCK_SIZE, y: GROUND_Y - (h + 1) * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+        }
+      }
+      for (let s = 0; s < 3; s++) {
+        for (let h = 0; h < 6 + Math.min(2, s); h++) {
+          stairs.push({ x: 8776 + s * BLOCK_SIZE, y: GROUND_Y - (h + 1) * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+        }
+      }
+
+      // 6. 問號方塊、00:45 經典 5 連問號磚、01:23 無敵星星磚、01:29 10連金幣磚 ＋ 競技場 3 座高空「⚡ 彈跳扣殺答題磚」
+      const slm1 = { x: 7604, y: 224, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossSpringSlam: true, slamIdx: 0, slamActive: false, used: true,  broken: false, bumpY: 0 };
+      const slm2 = { x: 7908, y: 196, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossSpringSlam: true, slamIdx: 1, slamActive: true,  used: false, broken: false, bumpY: 0 };
+      const slm3 = { x: 8204, y: 224, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossSpringSlam: true, slamIdx: 2, slamActive: false, used: true,  broken: false, bumpY: 0 };
+      w5_2SlamBlocks = [slm1, slm2, slm3];
+
+      blocks = [
+        // 00:22 上層紅磚右側道具問號磚
+        { x: 1312, y: 268, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        // 00:45 經典 5 連問號磚（上方有鐵鎚兄弟巡邏！）
+        { x: 3040, y: 400, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        { x: 3088, y: 400, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        { x: 3136, y: 400, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        { x: 3184, y: 400, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        { x: 3232, y: 400, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        // 01:23 雙層紅磚右側無敵星星磚（吃星星橫掃 3 隻黑甲蟲！）
+        { x: 4920, y: 268, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', givesStar: true, used: false, broken: false, bumpY: 0 },
+        // 01:29 黑甲蟲陣後方 10 連金幣磚 ＋ 補血問號磚
+        { x: 5820, y: 424, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'brick', multiCoins: 10, used: false, broken: false, bumpY: 0 },
+        { x: 5868, y: 424, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        // 01:52 銀水管前單顆道具問號磚
+        { x: 6820, y: 408, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        slm1, slm2, slm3
+      ];
+
+      // 7. 5-2 招牌黑鐵砲彈發射台：00:05 起點 4 階石梯高台砲台 ＋ 01:02 中段地面砲台！
+      billBlasters = [
+        { x: 608,  y: GROUND_Y - 4 * BLOCK_SIZE - 98, w: 60, h: 98,  cd: 1.4, interval: 2.8, arena: false, dir: 1,  active: true, animState: 'idle', animTimer: 0, fireDir: 1 },
+        { x: 4160, y: GROUND_Y - 100,                 w: 60, h: 100, cd: 1.5, interval: 2.7, arena: false, dir: -1, active: true, animState: 'idle', animTimer: 0, fireDir: -1 }
+      ];
+
+      movingPlatforms = [];
+
+      // 8. 5-2 招牌「紅白超級大彈簧（Springboard）」：00:11 沿途雙層磚彈簧 ＋ 競技場左／中／右 3 座超級大彈簧！
+      springs = [
+        { x: 960,  y: GROUND_Y, w: 56, h: 44, compress: 0, boostVy: -1020, isW2Spring: true, label: '🦘 5-2 大彈簧！' },
+        { x: 7530, y: GROUND_Y, w: 56, h: 44, compress: 0, boostVy: -1040, isW2Spring: true, label: '⚡ 扣殺彈跳！' },
+        { x: 7904, y: GROUND_Y, w: 56, h: 44, compress: 0, boostVy: -1080, isW2Spring: true, label: '⚡ 衝向閃電磚！' },
+        { x: 8276, y: GROUND_Y, w: 56, h: 44, compress: 0, boostVy: -1040, isW2Spring: true, label: '⚡ 扣殺彈跳！' }
+      ];
+
+      checkpoints = [
+        { x: 3920, y: GROUND_Y, activated: false, label: '5-2 雙層鐵鎚陣中段存檔點' },
+        { x: 7380, y: GROUND_Y, activated: false, label: '5-2 彈簧鐵鎚扣殺戰存檔點' }
+      ];
+      activeCheckpoint = null;
+
+      // 9. 還原影片 5-2 經典金幣分佈
+      coins = [];
+      function addCoinRow52(x0, y, cnt, dx = 44) {
+        for (let i = 0; i < cnt; i++) {
+          coins.push({ x: x0 + i * dx, y, r: 16, collected: false, bob: i * 0.5 });
+        }
+      }
+      addCoinRow52(760,  260, 3); // 00:08 砲台上方高空 3 金幣
+      addCoinRow52(1140, 392, 3); // 00:13 下層紅磚 3 金幣
+      addCoinRow52(3440, 268, 2); // 00:50 浮空紅磚 2 金幣
+      addCoinRow52(3590, 536, 2); // 00:54 地面 2 金幣
+      addCoinRow52(6955, 264, 2); // 01:54 銀水管上空紅磚 2 金幣
+
+      // 10. 還原影片 5-2 經典敵人陣容（綠龜、飛天龜、3處鐵鎚兄弟、蘑菇怪、3隻防炎黑甲蟲、紅殼烏龜！）
+      enemies = [];
+      function spawnEnemy52(typeKey, x, y = GROUND_Y, customHp = null) {
+        const def = ENEMY_DEFS[typeKey];
+        const hpVal = customHp !== null ? customHp : def.hp;
+        const e = {
+          id: Math.random().toString(36).slice(2),
+          typeKey, def, x, y,
+          vx: -def.speed, vy: 0,
+          w: def.w, h: def.h,
+          hp: hpVal, maxHp: hpVal,
+          facing: -1, dead: false, dying: false, koTimer: 0, squashTimer: 0, hitFlash: 0,
+          animTime: Math.random() * 5, baseY: y,
+          shellState: null, shellSpin: 0,
+          bossJumpTimer: 1.6, dodgeCooldown: 0, attackCooldown: 1.7, counterPending: false,
+          hammerCd: 1.5 + Math.random() * 0.8,
+          hopCd: 2.0 + Math.random() * 1.0
+        };
+        enemies.push(e);
+        return e;
+      }
+
+      spawnEnemy52('small2', 820);
+      spawnEnemy52('small4', 1420, 370);
+      spawnEnemy52('hammerBro', 1784, GROUND_Y - 4 * BLOCK_SIZE); // 00:26 金字塔頂鐵鎚兄弟
+      spawnEnemy52('small1', 2220);
+      spawnEnemy52('small1', 2290);
+      spawnEnemy52('hammerBro', 3136, 400); // 00:46 5連問號磚鐵鎚兄弟
+      spawnEnemy52('small4', 4040, 355);
+      // 01:08 雙層紅磚「雙鐵鎚兄弟」
+      spawnEnemy52('hammerBro', 4740, 440);
+      spawnEnemy52('hammerBro', 4880, 300);
+      // 01:16 3 隻「防炎黑甲蟲（Buzzy Beetles）」巡邏陣！
+      spawnEnemy52('buzzy', 5360);
+      spawnEnemy52('buzzy', 5440);
+      spawnEnemy52('buzzy', 5520);
+      // 01:40 高空紅殼烏龜 ＋ 雙飛天龜
+      spawnEnemy52('small5', 6540, 320);
+      spawnEnemy52('small4', 6560, 380);
+      spawnEnemy52('small4', 6700, 360);
+      spawnEnemy52('small4', 7260, 350);
+
+      // 5-2 終極頭目：38 血「5-2 鐵鎚彈跳王・魔鬼教頭」（自帶旋轉鐵鎚護盾，需踩超級大彈簧頂高空閃電磚破盾並施展天降扣殺！）
+      bossRef = spawnEnemy52('w5_2boss1', 8040, GROUND_Y, 38);
+      bossRef.hammerShield = true;
+
+      powerups = [];
+      projectiles = [];
+      bossAttacks = [];
+      shockwaves = [];
+      particles = [];
+      floatTexts = [];
+    }
+
+
+    /* ================================================================
+       SECTION 6R: 第 19 關「經典 World 5-3（砲彈樹頂高空＋空戰氣流接力空襲戰）」
+       ================================================================ */
+    function activateNextW53Beacon(excludeIdx = -1) {
+      if (!w5_3BeaconBlocks.length) return;
+      const choices = w5_3BeaconBlocks.map((_, i) => i).filter((i) => i !== excludeIdx);
+      const nextIdx = choices.length ? choices[Math.floor(Math.random() * choices.length)] : 0;
+      w5_3BeaconBlocks.forEach((b, i) => {
+        b.beaconActive = (i === nextIdx);
+        b.used = !b.beaconActive;
+      });
+    }
+
+    function triggerW53SkyBeacon(blk, actor = players[0], fromRemote = false) {
+      const bx = blk ? (blk.x + (blk.w || 0) / 2) : (actor ? actor.x : 7930);
+      const by = blk ? blk.y : 250;
+      if (onlineCoop.inMatch && !fromRemote) {
+        broadcastCoopAction('skyBeacon', { x: Math.round(bx), y: Math.round(by) });
+      }
+      w5_3WindBreakTimer = 6.0;
+      w5_3BeaconFxTimer = 1.5;
+      score += 520;
+      if (actor) actor.energy = Math.min(100, actor.energy + 18);
+      playSfx('ult');
+      shakeTime = 0.55;
+      flashAlpha = 0.72;
+      spawnParticles(bx, by, '#38bdf8', 30, true);
+      shockwaves.push({ x: bx, y: by, r: 24, maxR: 480, alpha: 1, color: '#38bdf8' });
+
+      // 發射 3 枚「向日葵空對空追蹤飛彈」直接鎖定轟炸空襲總司令！
+      for (let k = -1; k <= 1; k++) {
+        bulletBills.push({
+          x: bx + k * 54,
+          y: by - 28 - Math.abs(k) * 20,
+          vx: k * 140,
+          vy: -220,
+          w: 50,
+          h: 34,
+          reversed: true,
+          homing: true,
+          speed: 650,
+          animTime: Math.random() * 4,
+          life: 4.2,
+          dead: false,
+          owner: actor
+        });
+      }
+
+      if (bossRef && !bossRef.dead && !bossRef.dying) {
+        bossRef.windBarrier = false;
+        bossRef.stunTimer = Math.max(bossRef.stunTimer || 0, 2.5);
+        bossRef.vy = 220;
+        damageEnemy(bossRef, 5, '✈️ 空襲信標鎖定 -5！', actor);
+        addFloatText(bx, by - 28, '✈️ 破除暴風護盾 6 秒！空中踩砲彈自動反彈轟炸魔王！', '#7dd3fc');
+        showToast('✈️ 暴風氣流護盾擊碎！6 秒內踩爆任何黑鐵砲彈都會反彈轟炸魔王 (-3血)！', 3800);
+      }
+      activateNextW53Beacon(blk ? blk.beaconIdx : -1);
+    }
+
+    function buildLevelStage5_3() {
+      inUndergroundSection = false;
+      inUnderwaterSection = false;
+      w2_2Corals = [];
+      waterBubbles = [];
+      midBossQuizQueue = [];
+      bossUltQuizState = { active: false, target: 3, streak: 0 };
+      billBlasters = [];
+      bulletBills = [];
+      w5_3SkyBillTimer = 1.6;
+      w5_3BeaconBlocks = [];
+      w5_3WindBreakTimer = 0;
+      w5_3BeaconFxTimer = 0;
+      w5_3BossBillTimer = 1.8;
+      w2VineBlock = null;
+      w2VineActive = false;
+
+      // 1. 起點經典紅磚城堡／東勢國小司令台（影片 00:02）
+      w2CastleDecor = { x: 18, y: GROUND_Y - 196, w: 184, h: 196 };
+
+      // 2. 致敬 NES World 5-3：起點橘磚平地（0~560）與終點競技場平地（7420+），中間全程高空樹頂深谷！
+      pits = [
+        { x1: 560, x2: 7420 }
+      ];
+
+      pipes = [];
+      piranhaPlants = [];
+
+      // 3. 忠實還原影片 World 5-3 前後層疊巨木樹頂高台（00:05 ~ 01:17）
+      platforms = [
+        // 段落 1（00:05~00:13）：起點低樹台 → 寬中樹台 → 層疊紅殼烏龜 3 金幣高樹台
+        { x: 660,  y: 472, cols: 4, w: 4 * BLOCK_SIZE, h: 32, treeTrunk: true, hasCloud: false },
+        { x: 960,  y: 432, cols: 6, w: 6 * BLOCK_SIZE, h: 32, treeTrunk: true, hasCloud: true },
+        { x: 1080, y: 312, cols: 4, w: 4 * BLOCK_SIZE, h: 32, treeTrunk: true, hasCloud: false },
+        { x: 1360, y: 496, cols: 3, w: 3 * BLOCK_SIZE, h: 32, treeTrunk: true, hasCloud: false },
+        // 段落 2（00:14~00:21）：中段雙雲樹台 → 高樹雙蘑菇怪
+        { x: 1600, y: 404, cols: 5, w: 5 * BLOCK_SIZE, h: 32, treeTrunk: true, hasCloud: true },
+        { x: 1920, y: 308, cols: 5, w: 5 * BLOCK_SIZE, h: 32, treeTrunk: true, hasCloud: false },
+        { x: 2220, y: 468, cols: 4, w: 4 * BLOCK_SIZE, h: 32, treeTrunk: true, hasCloud: false },
+        // 段落 3（00:26~00:46）：上下踏板＋單顆懸空問號磚＋4金幣窄高樹＋紅飛天龜深淵＋蘑菇高樹
+        { x: 2980, y: 324, cols: 5, w: 5 * BLOCK_SIZE, h: 32, treeTrunk: true, hasCloud: true },
+        { x: 3320, y: 468, cols: 4, w: 4 * BLOCK_SIZE, h: 32, treeTrunk: true, hasCloud: false },
+        { x: 3740, y: 368, cols: 3, w: 3 * BLOCK_SIZE, h: 32, treeTrunk: true, hasCloud: true },
+        { x: 4040, y: 420, cols: 6, w: 6 * BLOCK_SIZE, h: 32, treeTrunk: true, hasCloud: false },
+        // 段落 4（01:00~01:16）：雙橫向踏板後紅龜高樹 → 紅飛天龜3金幣矮樹 → 雙窄石樹踏腳台
+        { x: 5440, y: 464, cols: 3, w: 3 * BLOCK_SIZE, h: 32, treeTrunk: true, hasCloud: false },
+        { x: 5640, y: 360, cols: 6, w: 6 * BLOCK_SIZE, h: 32, treeTrunk: true, hasCloud: true },
+        { x: 6040, y: 492, cols: 3, w: 3 * BLOCK_SIZE, h: 32, treeTrunk: true, hasCloud: false },
+        { x: 6320, y: 416, cols: 4, w: 4 * BLOCK_SIZE, h: 32, treeTrunk: true, hasCloud: false },
+        { x: 6620, y: 416, cols: 4, w: 4 * BLOCK_SIZE, h: 32, treeTrunk: true, hasCloud: true }
+      ];
+
+      // 4. 還原影片 00:26 經典「上下踏板旁懸空道具問號磚」＋ 競技場 3 座高空「✈️ 空襲信標答題磚」
+      const bcn1 = { x: 7604, y: 276, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossSkyBeacon: true, beaconIdx: 0, beaconActive: false, used: true,  broken: false, bumpY: 0 };
+      const bcn2 = { x: 7908, y: 258, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossSkyBeacon: true, beaconIdx: 1, beaconActive: true,  used: false, broken: false, bumpY: 0 };
+      const bcn3 = { x: 8204, y: 276, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossSkyBeacon: true, beaconIdx: 2, beaconActive: false, used: true,  broken: false, bumpY: 0 };
+      w5_3BeaconBlocks = [bcn1, bcn2, bcn3];
+
+      blocks = [
+        // 00:26 上下移動踏板旁的經典單顆懸空問號磚（必出道具！）
+        { x: 2820, y: 316, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        // 中段與後段補給問號磚
+        { x: 4180, y: 284, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        { x: 5760, y: 224, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', givesStar: true, used: false, broken: false, bumpY: 0 },
+        bcn1, bcn2, bcn3
+      ];
+
+      // 5. 經典橘色條紋移動踏板（00:24 上下踏板 ＋ 00:50 雙橫向踏板 ＋ 01:16 終點接駁踏板 ＋ 競技場左右 2 座空戰移動踏板！）
+      movingPlatforms = [
+        { baseX: 2560, baseY: 396, x: 2560, y: 396, prevX: 2560, prevY: 396, dx: 0, dy: 0, w: 108, h: 16, axis: 'y', range: 88,  speed: 1.45, phase: 0,   classic13: true },
+        { baseX: 4580, baseY: 416, x: 4580, y: 416, prevX: 4580, prevY: 416, dx: 0, dy: 0, w: 108, h: 16, axis: 'x', range: 96,  speed: 1.55, phase: 0.4, classic13: true },
+        { baseX: 5040, baseY: 376, x: 5040, y: 376, prevX: 5040, prevY: 376, dx: 0, dy: 0, w: 108, h: 16, axis: 'x', range: 96,  speed: 1.55, phase: 2.6, classic13: true },
+        { baseX: 7040, baseY: 452, x: 7040, y: 452, prevX: 7040, prevY: 452, dx: 0, dy: 0, w: 112, h: 16, axis: 'x', range: 112, speed: 1.5,  phase: 1.2, classic13: true },
+        { baseX: 7680, baseY: 432, x: 7680, y: 432, prevX: 7680, prevY: 432, dx: 0, dy: 0, w: 118, h: 16, axis: 'x', range: 90,  speed: 1.45, phase: 0,   classic13: true },
+        { baseX: 8120, baseY: 432, x: 8120, y: 432, prevX: 8120, prevY: 432, dx: 0, dy: 0, w: 118, h: 16, axis: 'x', range: 90,  speed: 1.45, phase: 3.1, classic13: true }
+      ];
+
+      springs = [];
+
+      checkpoints = [
+        { x: 4140, y: 420, activated: false, label: '5-3 雙橫向踏板中段存檔點' },
+        { x: 7455, y: GROUND_Y, activated: false, label: '5-3 空戰氣流接力戰存檔點' }
+      ];
+      activeCheckpoint = null;
+
+      // 6. 忠實還原影片 World 5-3 金幣位置
+      coins = [];
+      function addCoinRow53(x0, y, cnt, dx = 42) {
+        for (let i = 0; i < cnt; i++) {
+          coins.push({ x: x0 + i * dx, y, r: 16, collected: false, bob: i * 0.5 });
+        }
+      }
+      addCoinRow53(1110, 268, 3);
+      addCoinRow53(1410, 452, 1);
+      addCoinRow53(1720, 292, 2);
+      addCoinRow53(3015, 280, 4);
+      addCoinRow53(4600, 344, 2);
+      addCoinRow53(5060, 304, 2);
+      addCoinRow53(6064, 448, 3);
+      addCoinRow53(6480, 310, 2);
+
+      // 7. 還原影片 World 5-3 敵人配置（紅殼烏龜、雙蘑菇怪、兩隻垂直飛天龜、終點階梯前紅殼烏龜！）
+      enemies = [];
+      function spawnEnemy53(typeKey, x, y, customHp = null, verticalFloat = false) {
+        const def = ENEMY_DEFS[typeKey];
+        const hpVal = customHp !== null ? customHp : def.hp;
+        const e = {
+          id: Math.random().toString(36).slice(2),
+          typeKey, def, x, y,
+          vx: verticalFloat ? 0 : -def.speed,
+          vy: 0,
+          w: def.w, h: def.h,
+          hp: hpVal, maxHp: hpVal,
+          facing: -1, dead: false, dying: false, koTimer: 0, squashTimer: 0, hitFlash: 0,
+          animTime: Math.random() * 5, baseY: y,
+          shellState: null, shellSpin: 0,
+          bossJumpTimer: 1.8, dodgeCooldown: 0, attackCooldown: 2.0, counterPending: false,
+          verticalFloat
+        };
+        enemies.push(e);
+        return e;
+      }
+
+      spawnEnemy53('small5', 1180, 312);
+      spawnEnemy53('small1', 1980, 308);
+      spawnEnemy53('small1', 2060, 308);
+      spawnEnemy53('small4', 3600, 355, null, true);
+      spawnEnemy53('small1', 4260, 420);
+      spawnEnemy53('small5', 5780, 360);
+      spawnEnemy53('small4', 6100, 375, null, true);
+      spawnEnemy53('small5', 8360, GROUND_Y);
+
+      // 5-3 終極頭目：40 血「5-3 空襲總司令・魔鬼教頭」（駕馭高空飛空艇＋暴風氣流護盾！）
+      const bDef = ENEMY_DEFS.w5_3boss1;
+      bossRef = {
+        id: Math.random().toString(36).slice(2),
+        typeKey: 'w5_3boss1', def: bDef,
+        x: 7960, y: 295,
+        vx: -145, vy: 0,
+        w: bDef.w, h: bDef.h,
+        hp: bDef.hp, maxHp: bDef.hp,
+        facing: -1, dead: false, dying: false, koTimer: 0, squashTimer: 0, hitFlash: 0,
+        animTime: 0, baseY: 295,
+        shellState: null, shellSpin: 0,
+        bossJumpTimer: 2.0, dodgeCooldown: 0, attackCooldown: 2.2, counterPending: false,
+        airAce: true,
+        windBarrier: true
+      };
+      enemies.push(bossRef);
+
+      // 8. 終點經典 6 階石梯（01:20 還原 World 5-3 終點大階梯）
+      stairs = [];
+      const stairStartX = 8440;
+      for (let step = 0; step < 6; step++) {
+        for (let h = 0; h <= step; h++) {
+          stairs.push({
+            x: stairStartX + step * BLOCK_SIZE,
+            y: GROUND_Y - (h + 1) * BLOCK_SIZE,
+            w: BLOCK_SIZE,
+            h: BLOCK_SIZE
+          });
+        }
+      }
+
+      powerups = [];
+      projectiles = [];
+      bossAttacks = [];
+      shockwaves = [];
+      particles = [];
+      floatTexts = [];
+    }
+
+
+    /* ================================================================
+       SECTION 6S: 第 20 關「經典 World 5-4（烈焰鐘擺城堡＋12連超長火棒時鐘逆轉戰）」
+       ================================================================ */
+    function activateNextW54Clock(excludeIdx = -1) {
+      if (!w5_4ClockBlocks.length) return;
+      const choices = w5_4ClockBlocks.map((_, i) => i).filter((i) => i !== excludeIdx);
+      const nextIdx = choices.length ? choices[Math.floor(Math.random() * choices.length)] : 0;
+      w5_4ClockBlocks.forEach((b, i) => {
+        b.clockActive = (i === nextIdx);
+        b.used = !b.clockActive;
+      });
+    }
+
+    function triggerW54ClockReverse(blk, actor = players[0], fromRemote = false) {
+      const bx = blk ? (blk.x + (blk.w || 0) / 2) : (actor ? actor.x : 7930);
+      const by = blk ? blk.y : 290;
+      if (onlineCoop.inMatch && !fromRemote) {
+        broadcastCoopAction('clockReverse', { x: Math.round(bx), y: Math.round(by) });
+      }
+      w5_4ReverseTimer = 5.5;
+      w5_4OverdriveTimer = 0;
+      w5_4AxeLocks = Math.max(0, w5_4AxeLocks - 1);
+      score += 550;
+      if (actor) actor.energy = Math.min(100, actor.energy + 18);
+      playSfx('ult');
+      shakeTime = 0.55;
+      flashAlpha = 0.72;
+      spawnParticles(bx, by, '#38bdf8', 30, true);
+      shockwaves.push({ x: bx, y: by, r: 24, maxR: 480, alpha: 1, color: '#38bdf8' });
+
+      // 將場上魔王火球震成金幣並凍結熔岩跳火球！
+      for (let i = bossAttacks.length - 1; i >= 0; i--) {
+        const ba = bossAttacks[i];
+        coins.push({ x: ba.x, y: ba.y, r: 16, collected: false, bob: i * 0.4 });
+        spawnParticles(ba.x, ba.y, '#fde047', 6);
+        bossAttacks.splice(i, 1);
+      }
+
+      if (bossRef && !bossRef.dead && !bossRef.dying) {
+        bossRef.clockArmor = false;
+        bossRef.stunTimer = Math.max(bossRef.stunTimer || 0, 2.2);
+        damageEnemy(bossRef, 5, '⏱️ 時鐘逆轉震擊 -5！', actor);
+      }
+
+      if (w5_4AxeLocks <= 0) {
+        if (castleAxe) {
+          spawnParticles(castleAxe.x + 22, castleAxe.y + 24, '#fde047', 34, true);
+          shockwaves.push({ x: castleAxe.x + 22, y: castleAxe.y + 24, r: 20, maxR: 260, alpha: 1, color: '#facc15' });
+        }
+        addFloatText(bx, by - 26, '🔓 高壓熔岩閘門全開＋火棒逆轉反斬魔王 5.5 秒！', '#fde047');
+        showToast('⏱️ 時鐘逆轉成功！12連火棒化為冰藍光劍反斬魔王，右側金色斧頭已完全解鎖！', 3800);
+      } else {
+        addFloatText(bx, by - 26, `⏱️ 火棒逆轉反斬 5.5 秒！（斧頭閘門剩 ${w5_4AxeLocks} 道）`, '#7dd3fc');
+        showToast(`⏱️ 齒輪逆轉啟動！超長火棒化為冰藍光劍反斬魔王（斧頭閘門剩 ${w5_4AxeLocks} 道）！`, 3400);
+      }
+      activateNextW54Clock(blk ? blk.clockIdx : -1);
+    }
+
+    function buildLevelStage5_4() {
+      inUndergroundSection = false;
+      inUnderwaterSection = false;
+      w2_2Corals = [];
+      waterBubbles = [];
+      midBossQuizQueue = [];
+      bossUltQuizState = { active: false, target: 3, streak: 0 };
+      castlePreFireTimer = 1.6;
+      w5_4ClockBlocks = [];
+      w5_4ReverseTimer = 0;
+      w5_4OverdriveTimer = 0;
+      w5_4AxeLocks = 2;
+      w5_4ClockHitCd = 0;
+
+      // 1. 忠實還原影片 NES World 5-4 熔岩深淵分佈
+      pits = [
+        { x1: 620,  x2: 1620 }, // 00:05 開場超寬熔岩池（3座浮島＋12連超長旋轉火棒）
+        { x1: 3740, x2: 4260 }, // 00:25 雙循環垂直升降電梯深淵
+        { x1: 5220, x2: 5420 }, // 00:36 熔岩跳石缺口 1（Podoboo 噴火）
+        { x1: 5560, x2: 5780 }, // 00:39 熔岩跳石缺口 2（Podoboo 噴火）
+        { x1: 7520, x2: 8340 }  // 00:52 最終魔王熔岩吊橋大深淵
+      ];
+
+      pipes = [];
+      piranhaPlants = [];
+
+      // 2. 城堡灰石天花板（還原 5-4 雙層火棒密閉廊道、電梯挑高室、魔王吊橋石頂）
+      ceilingBlocks = [];
+      for (let cx = 0; cx < 8880; cx += BLOCK_SIZE) {
+        let ceilRows = 2;
+        if (cx >= 1860 && cx <= 3540) ceilRows = 3;
+        else if (cx >= 3720 && cx <= 4280) ceilRows = 1;
+        else if (cx >= 6300 && cx <= 7420) ceilRows = 3;
+        for (let r = 0; r < ceilRows; r++) {
+          ceilingBlocks.push({ x: cx, y: r * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE, castleStone: true });
+        }
+      }
+
+      // 3. 經典灰石階梯、熔岩跳石柱與 00:48 雙 U 型躲火槽石柱
+      stairs = [
+        { x: 40,  y: GROUND_Y - BLOCK_SIZE * 2, w: BLOCK_SIZE * 3, h: BLOCK_SIZE * 2, castleStone: true },
+        { x: 184, y: GROUND_Y - BLOCK_SIZE,     w: BLOCK_SIZE * 2, h: BLOCK_SIZE,     castleStone: true },
+        { x: 1620, y: GROUND_Y - BLOCK_SIZE, w: BLOCK_SIZE * 2, h: BLOCK_SIZE, castleStone: true },
+        { x: 3560, y: GROUND_Y - BLOCK_SIZE * 2, w: BLOCK_SIZE * 3, h: BLOCK_SIZE * 2, castleStone: true },
+        { x: 5124, y: GROUND_Y - BLOCK_SIZE * 2, w: BLOCK_SIZE * 2, h: BLOCK_SIZE * 2, castleStone: true },
+        { x: 5420, y: GROUND_Y - BLOCK_SIZE * 2, w: BLOCK_SIZE * 3, h: BLOCK_SIZE * 2, castleStone: true },
+        { x: 5780, y: GROUND_Y - BLOCK_SIZE * 2, w: BLOCK_SIZE * 3, h: BLOCK_SIZE * 2, castleStone: true },
+        { x: 6320, y: GROUND_Y - BLOCK_SIZE * 2, w: BLOCK_SIZE * 2, h: BLOCK_SIZE * 2, castleStone: true },
+        { x: 6600, y: GROUND_Y - BLOCK_SIZE * 2, w: BLOCK_SIZE * 2, h: BLOCK_SIZE * 2, castleStone: true },
+        { x: 6880, y: GROUND_Y - BLOCK_SIZE * 2, w: BLOCK_SIZE * 2, h: BLOCK_SIZE * 2, castleStone: true }
+      ];
+
+      // 4. 浮石島、00:14 雙層火棒分隔層與 00:52 吊橋左側高台
+      platforms = [
+        { x: 780,  y: 486, cols: 3, w: 3 * BLOCK_SIZE, h: 28, castlePlatform: true },
+        { x: 1030, y: 404, cols: 3, w: 3 * BLOCK_SIZE, h: 28, castlePlatform: true },
+        { x: 1320, y: 486, cols: 3, w: 3 * BLOCK_SIZE, h: 28, castlePlatform: true },
+        { x: 1940, y: 392, cols: 32, w: 32 * BLOCK_SIZE, h: 28, castlePlatform: true },
+        { x: 7580, y: 422, cols: 4, w: 4 * BLOCK_SIZE, h: 28, castlePlatform: true }
+      ];
+
+      // 5. 00:25~00:29 雙循環垂直升降電梯（左向下、右向上）
+      elevators = [
+        { x: 3820, y: 210, w: 108, h: 18, vy: 122, minY: 130, maxY: 645, dir: 1 },
+        { x: 4030, y: 520, w: 108, h: 18, vy: 122, minY: 130, maxY: 645, dir: -1 }
+      ];
+
+      // 6. 00:54~01:01 經典 5-4 魔王吊橋上方「橫向移動橙色踏板」
+      movingPlatforms = [
+        { baseX: 8040, baseY: 416, x: 8040, y: 416, prevX: 8040, prevY: 416, dx: 0, dy: 0, w: 112, h: 18, axis: 'x', range: 104, speed: 1.6, phase: 0, classic13: true }
+      ];
+
+      // 7. 00:07 中島問號道具磚 ＋ 競技場 3 座「⏱️ 齒輪逆轉答題磚」
+      const clk1 = { x: 7652, y: 276, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossClockReverse: true, clockIdx: 0, clockActive: false, used: true,  broken: false, bumpY: 0 };
+      const clk2 = { x: 7928, y: 256, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossClockReverse: true, clockIdx: 1, clockActive: true,  used: false, broken: false, bumpY: 0 };
+      const clk3 = { x: 8164, y: 276, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossClockReverse: true, clockIdx: 2, clockActive: false, used: true,  broken: false, bumpY: 0 };
+      w5_4ClockBlocks = [clk1, clk2, clk3];
+
+      blocks = [
+        { x: 1078, y: 266, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        { x: 7140, y: 396, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        clk1, clk2, clk3
+      ];
+
+      // 8. World 5-4 招牌「12 連超長火棒」＋ 雙層密閉火棒廊道 ＋ 金幣室火棒 ＋ 競技場「12 連烈焰時鐘指針」
+      fireBars = [
+        { cx: 1102, cy: 418,           count: 11, spacing: 20, angle: 0.6, speed: 1.45,  mounted: 'floor' },
+        { cx: 2060, cy: GROUND_Y - 24, count: 6,  spacing: 24, angle: 0.2, speed: 1.65,  mounted: 'floor' },
+        { cx: 2240, cy: 406,           count: 6,  spacing: 24, angle: 1.6, speed: -1.65, mounted: 'floor' },
+        { cx: 2460, cy: 170,           count: 6,  spacing: 24, angle: 2.8, speed: 1.7,   mounted: 'ceiling' },
+        { cx: 2640, cy: GROUND_Y - 24, count: 6,  spacing: 24, angle: 0.9, speed: -1.7,  mounted: 'floor' },
+        { cx: 2860, cy: 406,           count: 6,  spacing: 24, angle: 3.5, speed: 1.75,  mounted: 'floor' },
+        { cx: 3100, cy: 170,           count: 6,  spacing: 24, angle: 1.1, speed: -1.75, mounted: 'ceiling' },
+        { cx: 3260, cy: GROUND_Y - 24, count: 6,  spacing: 24, angle: 4.2, speed: 1.7,   mounted: 'floor' },
+        { cx: 3680, cy: 360,           count: 6,  spacing: 24, angle: 0.7, speed: 1.75,  mounted: 'ceiling' },
+        { cx: 4320, cy: GROUND_Y - 24, count: 6,  spacing: 24, angle: 2.4, speed: -1.75, mounted: 'floor' },
+        { cx: 4724, cy: 486,           count: 6,  spacing: 24, angle: 0.5, speed: 1.65,  mounted: 'floor' },
+        { cx: 7932, cy: 380,           count: 10, spacing: 22, angle: 0.4, speed: 1.55,  mounted: 'ceiling', clockBar: true }
+      ];
+
+      // 9. Podoboo 垂直跳躍熔岩火球
+      lavaJumpers = [
+        { x: 710,  y: VIEW_H + 30, vy: 0, wait: 0.3, launchVy: -960, active: false },
+        { x: 1510, y: VIEW_H + 30, vy: 0, wait: 1.2, launchVy: -960, active: false },
+        { x: 5320, y: VIEW_H + 30, vy: 0, wait: 0.5, launchVy: -940, active: false },
+        { x: 5670, y: VIEW_H + 30, vy: 0, wait: 1.4, launchVy: -940, active: false },
+        { x: 7740, y: VIEW_H + 30, vy: 0, wait: 0.8, launchVy: -960, active: false, arenaOnly: true },
+        { x: 8140, y: VIEW_H + 30, vy: 0, wait: 1.9, launchVy: -960, active: false, arenaOnly: true }
+      ];
+
+      // 10. 最終熔岩吊橋與高壓熔岩閘門守護的金色斧頭
+      castleBridge = {
+        x: 7520, y: GROUND_Y, w: 780, h: 26,
+        segments: 13, collapsing: false, collapsedCount: 0, collapseTimer: 0, intact: true
+      };
+      castleAxe = {
+        x: 8308, y: GROUND_Y - 58, w: 44, h: 52, triggered: false
+      };
+
+      springs = [
+        { x: 7540, y: GROUND_Y, w: 50, h: 34, compress: 0 }
+      ];
+
+      checkpoints = [
+        { x: 4380, y: GROUND_Y, activated: false, label: '5-4 火棒金幣室中段存檔點' },
+        { x: 7340, y: GROUND_Y, activated: false, label: '5-4 烈焰時鐘逆轉戰存檔點' }
+      ];
+      activeCheckpoint = null;
+
+      // 11. 00:31 經典 6 金幣室（上排 3 枚＋下排 3 枚）＋雙層廊道金幣
+      coins = [];
+      function addCoinRow54(x0, y, cnt, dx = 44) {
+        for (let i = 0; i < cnt; i++) {
+          coins.push({ x: x0 + i * dx, y, r: 16, collected: false, bob: i * 0.5 });
+        }
+      }
+      addCoinRow54(2580, 344, 3);
+      addCoinRow54(4680, 396, 3);
+      addCoinRow54(4680, 534, 3);
+      addCoinRow54(6020, GROUND_Y - 46, 4);
+
+      // 12. 終極頭目：42 血「5-4 烈焰鐘擺大帝・魔鬼教頭」
+      enemies = [];
+      const bDef = ENEMY_DEFS.w5_4boss1;
+      bossRef = {
+        id: Math.random().toString(36).slice(2),
+        typeKey: 'w5_4boss1', def: bDef,
+        x: 8060, y: GROUND_Y,
+        vx: -bDef.speed, vy: 0,
+        w: bDef.w, h: bDef.h,
+        hp: bDef.hp, maxHp: bDef.hp,
+        facing: -1, dead: false, dying: false, koTimer: 0, squashTimer: 0, hitFlash: 0,
+        animTime: 0, baseY: GROUND_Y,
+        shellState: null, shellSpin: 0,
+        bossJumpTimer: 1.4, dodgeCooldown: 0, attackCooldown: 1.35, counterPending: false,
+        clockArmor: true
+      };
+      enemies.push(bossRef);
+
+      powerups = [];
+      projectiles = [];
+      bossAttacks = [];
+      shockwaves = [];
+      particles = [];
+      floatTexts = [];
+    }
+
     function resetGame(keepProgress = false) {
       stopGameOverMusic();
       stopSuccessMusic();
       stopStarMusic(true);
       const preset = keepProgress
-        ? (currentStage === 16 ? 'w4_4_start' : (currentStage === 15 ? 'w4_3_start' : (currentStage === 14 ? 'w4_2_start' : (currentStage === 13 ? 'w4_1_start' : (currentStage === 12 ? 'w3_4_start' : (currentStage === 11 ? 'w3_3_start' : (currentStage === 10 ? 'w3_2_start' : (currentStage === 9 ? 'w3_1_start' : (currentStage === 8 ? 'w2_4_start' : (currentStage === 7 ? 'w2_3_start' : (currentStage === 6 ? 'w2_2_start' : (currentStage === 5 ? 'w2_1_start' : (currentStage === 4 ? 's4_start' : (currentStage === 3 ? 's3_start' : 's2_start'))))))))))))))
+        ? (currentStage === 20 ? 'w5_4_start' : (currentStage === 19 ? 'w5_3_start' : (currentStage === 18 ? 'w5_2_start' : (currentStage === 17 ? 'w5_1_start' : (currentStage === 16 ? 'w4_4_start' : (currentStage === 15 ? 'w4_3_start' : (currentStage === 14 ? 'w4_2_start' : (currentStage === 13 ? 'w4_1_start' : (currentStage === 12 ? 'w3_4_start' : (currentStage === 11 ? 'w3_3_start' : (currentStage === 10 ? 'w3_2_start' : (currentStage === 9 ? 'w3_1_start' : (currentStage === 8 ? 'w2_4_start' : (currentStage === 7 ? 'w2_3_start' : (currentStage === 6 ? 'w2_2_start' : (currentStage === 5 ? 'w2_1_start' : (currentStage === 4 ? 's4_start' : (currentStage === 3 ? 's3_start' : 's2_start'))))))))))))))))))
         : (teacherSettings.spawnPreset || 's1_start');
       currentStage = resolveStageFromPreset(preset);
 
@@ -12025,7 +13180,7 @@
 
       // 執行老師後台跳關傳送點
       let jumpToast = '';
-      if (preset === 's1_mid' || preset === 's2_mid' || preset === 's3_mid' || preset === 's4_mid' || preset === 'w2_1_mid' || preset === 'w2_2_mid' || preset === 'w2_3_mid' || preset === 'w2_4_mid' || preset === 'w3_1_mid' || preset === 'w3_2_mid' || preset === 'w3_3_mid' || preset === 'w3_4_mid' || preset === 'w4_1_mid' || preset === 'w4_2_mid' || preset === 'w4_3_mid' || preset === 'w4_4_mid') {
+      if (preset === 's1_mid' || preset === 's2_mid' || preset === 's3_mid' || preset === 's4_mid' || preset === 'w2_1_mid' || preset === 'w2_2_mid' || preset === 'w2_3_mid' || preset === 'w2_4_mid' || preset === 'w3_1_mid' || preset === 'w3_2_mid' || preset === 'w3_3_mid' || preset === 'w3_4_mid' || preset === 'w4_1_mid' || preset === 'w4_2_mid' || preset === 'w4_3_mid' || preset === 'w4_4_mid' || preset === 'w5_1_mid' || preset === 'w5_2_mid' || preset === 'w5_3_mid' || preset === 'w5_4_mid') {
         const cp = checkpoints[0];
         if (cp) {
           cp.activated = true;
@@ -12034,7 +13189,7 @@
           camX = Math.max(0, cp.x - VIEW_W * 0.35);
           jumpToast = `🚩 已跳關至「${cp.label}」！`;
         }
-      } else if (preset === 's1_boss' || preset === 's2_boss' || preset === 's3_boss' || preset === 's4_boss' || preset === 'w2_1_boss' || preset === 'w2_2_boss' || preset === 'w2_3_boss' || preset === 'w2_4_boss' || preset === 'w3_1_boss' || preset === 'w3_2_boss' || preset === 'w3_3_boss' || preset === 'w3_4_boss' || preset === 'w4_1_boss' || preset === 'w4_2_boss' || preset === 'w4_3_boss' || preset === 'w4_4_boss') {
+      } else if (preset === 's1_boss' || preset === 's2_boss' || preset === 's3_boss' || preset === 's4_boss' || preset === 'w2_1_boss' || preset === 'w2_2_boss' || preset === 'w2_3_boss' || preset === 'w2_4_boss' || preset === 'w3_1_boss' || preset === 'w3_2_boss' || preset === 'w3_3_boss' || preset === 'w3_4_boss' || preset === 'w4_1_boss' || preset === 'w4_2_boss' || preset === 'w4_3_boss' || preset === 'w4_4_boss' || preset === 'w5_1_boss' || preset === 'w5_2_boss' || preset === 'w5_3_boss' || preset === 'w5_4_boss') {
         if (currentStage === 2 || currentStage === 14) {
           inUndergroundSection = false;
           if (exitPipe) exitPipe.entered = true;
@@ -12048,9 +13203,18 @@
           cp.activated = true;
           activeCheckpoint = cp;
         }
-        players.forEach((p, idx) => { p.x = 7490 - idx * 46; p.y = GROUND_Y; });
+        const bossSpawnX = currentStage === 17 ? 7580 : 7490;
+        players.forEach((p, idx) => { p.x = bossSpawnX + (currentStage === 17 ? idx * 36 : -idx * 46); p.y = GROUND_Y; });
         camX = BOSS_ARENA_CAM_X;
-        if (currentStage === 16) {
+        if (currentStage === 20) {
+          jumpToast = '⏱️ 已跳關至第 20 關（5-4）「烈焰時鐘逆轉戰」！搭移動踏板頂齒輪磚逆轉 12 連超長火棒反斬魔王，解鎖斬斧！';
+        } else if (currentStage === 19) {
+          jumpToast = '✈️ 已跳關至第 19 關（5-3）「空戰氣流接力戰」！搭移動踏板頂發光空襲信標破盾，空中連踩黑砲彈反彈轟爆魔王！';
+        } else if (currentStage === 18) {
+          jumpToast = '🔨 已跳關至第 18 關（5-2）「彈簧鐵鎚扣殺戰」！踩超級大彈簧頂高空發光閃電磚答題破盾，施展天降扣殺轟爆魔王！';
+        } else if (currentStage === 17) {
+          jumpToast = '📡 已跳關至第 17 關（5-1）「砲彈反擊雷達戰」！踩黑砲彈當跳板、頂發光雷達磚答題把全場砲彈 180° 反彈轟爆魔王！';
+        } else if (currentStage === 16) {
           jumpToast = '🔮 已跳關至第 16 關（4-4）「迷宮幻影斬斧戰」！跳上迷宮石台頂翠綠真符文磚答題破幻，解開假斧頭結界！';
         } else if (currentStage === 15) {
           jumpToast = '🍄 已跳關至第 15 關（4-3）「巨菇孢子風暴戰」！踩彈性巨菇高跳頂黃金風扇磚，逆風吹飛孢子重創魔王！';
@@ -12083,6 +13247,14 @@
         } else {
           jumpToast = '👹 已跳關至第 1 關「魔鬼教頭」決戰現場！';
         }
+      } else if (currentStage === 20) {
+        players.forEach((p, idx) => { p.x = 100 + idx * 42; p.y = GROUND_Y - BLOCK_SIZE * 2; });
+      } else if (currentStage === 19) {
+        players.forEach((p, idx) => { p.x = 180 - idx * 44; p.y = GROUND_Y; });
+      } else if (currentStage === 18) {
+        players.forEach((p, idx) => { p.x = 165 - idx * 42; p.y = GROUND_Y; });
+      } else if (currentStage === 17) {
+        players.forEach((p, idx) => { p.x = 165 - idx * 42; p.y = GROUND_Y; });
       } else if (currentStage === 16) {
         players.forEach((p, idx) => { p.x = 100 + idx * 42; p.y = GROUND_Y - BLOCK_SIZE * 2; });
       } else if (currentStage === 15) {
@@ -12112,7 +13284,7 @@
       }
 
       // 跳關支援裝備配發
-      if (preset !== 's1_start' && preset !== 's2_start' && preset !== 's3_start' && preset !== 's4_start' && preset !== 'w2_1_start' && preset !== 'w2_2_start' && preset !== 'w2_3_start' && preset !== 'w2_4_start' && preset !== 'w3_1_start' && preset !== 'w3_2_start' && preset !== 'w3_3_start' && preset !== 'w3_4_start' && preset !== 'w4_1_start' && preset !== 'w4_2_start' && preset !== 'w4_3_start' && preset !== 'w4_4_start' && teacherSettings.jumpGear !== 'none') {
+      if (preset !== 's1_start' && preset !== 's2_start' && preset !== 's3_start' && preset !== 's4_start' && preset !== 'w2_1_start' && preset !== 'w2_2_start' && preset !== 'w2_3_start' && preset !== 'w2_4_start' && preset !== 'w3_1_start' && preset !== 'w3_2_start' && preset !== 'w3_3_start' && preset !== 'w3_4_start' && preset !== 'w4_1_start' && preset !== 'w4_2_start' && preset !== 'w4_3_start' && preset !== 'w4_4_start' && preset !== 'w5_1_start' && preset !== 'w5_2_start' && preset !== 'w5_3_start' && preset !== 'w5_4_start' && teacherSettings.jumpGear !== 'none') {
         players.forEach((p) => {
           if (teacherSettings.jumpGear === 'fire') {
             p.powerState = 2;
@@ -12146,8 +13318,8 @@
 
       const stTag = document.getElementById('hudStageTag');
       if (stTag) {
-        stTag.textContent = currentStage === 16 ? '🔮 4-4關' : (currentStage === 15 ? '🍄 4-3關' : (currentStage === 14 ? '🌀 4-2關' : (currentStage === 13 ? '☁️ 4-1關' : (currentStage === 12 ? '🔥 3-4關' : (currentStage === 11 ? '⚖️ 3-3關' : (currentStage === 10 ? '⚡ 3-2關' : (currentStage === 9 ? '🌙 3-1關' : (currentStage === 8 ? '🔥 2-4關' : (currentStage === 7 ? '🐟 2-3關' : (currentStage === 6 ? '🌊 2-2關' : (currentStage === 5 ? '🌱 2-1關' : (currentStage === 4 ? '🏰 第4關' : (currentStage === 3 ? '🌲 第3關' : (currentStage === 2 ? '🚇 第2關' : '🏫 第1關'))))))))))))));
-        stTag.style.color = currentStage === 16 ? '#e879f9' : (currentStage === 15 ? '#fb923c' : (currentStage === 14 ? '#c084fc' : (currentStage === 13 ? '#7dd3fc' : (currentStage === 12 ? '#38bdf8' : (currentStage === 11 ? '#fde047' : (currentStage === 10 ? '#facc15' : (currentStage === 9 ? '#c084fc' : (currentStage === 8 ? '#fb7185' : (currentStage === 7 ? '#facc15' : (currentStage === 6 ? '#38bdf8' : (currentStage === 5 ? '#86efac' : (currentStage === 4 ? '#fb7185' : (currentStage === 3 ? '#4ade80' : (currentStage === 2 ? '#38bdf8' : '#fde047'))))))))))))));
+        stTag.textContent = currentStage === 20 ? '🔥 5-4關' : (currentStage === 19 ? '✈️ 5-3關' : (currentStage === 18 ? '🦘 5-2關' : (currentStage === 17 ? '💣 5-1關' : (currentStage === 16 ? '🔮 4-4關' : (currentStage === 15 ? '🍄 4-3關' : (currentStage === 14 ? '🌀 4-2關' : (currentStage === 13 ? '☁️ 4-1關' : (currentStage === 12 ? '🔥 3-4關' : (currentStage === 11 ? '⚖️ 3-3關' : (currentStage === 10 ? '⚡ 3-2關' : (currentStage === 9 ? '🌙 3-1關' : (currentStage === 8 ? '🔥 2-4關' : (currentStage === 7 ? '🐟 2-3關' : (currentStage === 6 ? '🌊 2-2關' : (currentStage === 5 ? '🌱 2-1關' : (currentStage === 4 ? '🏰 第4關' : (currentStage === 3 ? '🌲 第3關' : (currentStage === 2 ? '🚇 第2關' : '🏫 第1關'))))))))))))))))));
+        stTag.style.color = currentStage === 20 ? '#fb7185' : (currentStage === 19 ? '#7dd3fc' : (currentStage === 18 ? '#fde047' : (currentStage === 17 ? '#38bdf8' : (currentStage === 16 ? '#e879f9' : (currentStage === 15 ? '#fb923c' : (currentStage === 14 ? '#c084fc' : (currentStage === 13 ? '#7dd3fc' : (currentStage === 12 ? '#38bdf8' : (currentStage === 11 ? '#fde047' : (currentStage === 10 ? '#facc15' : (currentStage === 9 ? '#c084fc' : (currentStage === 8 ? '#fb7185' : (currentStage === 7 ? '#facc15' : (currentStage === 6 ? '#38bdf8' : (currentStage === 5 ? '#86efac' : (currentStage === 4 ? '#fb7185' : (currentStage === 3 ? '#4ade80' : (currentStage === 2 ? '#38bdf8' : '#fde047'))))))))))))))))));
       }
       updateHud();
       playBgm(true);
@@ -12159,6 +13331,18 @@
       if (jumpToast) {
         playSfx('checkpoint');
         showToast(jumpToast, 3200);
+      } else if (currentStage === 20) {
+        playSfx('bossWarn');
+        showToast('🔥 踏入第 20 關（5-4）「烈焰鐘擺城堡」！小心 12 連超長旋轉火棒與雙層火棒廊道，終點迎戰【烈焰時鐘逆轉戰】！', 4600);
+      } else if (currentStage === 19) {
+        playSfx('checkpoint');
+        showToast('✈️ 踏上第 19 關（5-3）「砲彈樹頂高空」！小心空中隨時飛來的黑鐵砲彈（可踩踏借力），終點迎戰【空戰氣流接力戰】！', 4600);
+      } else if (currentStage === 18) {
+        playSfx('checkpoint');
+        showToast('🦘 踏入第 18 關（5-2）「彈簧鐵鎚雪原」！大彈簧、雙層鐵鎚陣與秘密海底水管等你探索，終點迎戰【彈簧鐵鎚扣殺戰】！', 4600);
+      } else if (currentStage === 17) {
+        playSfx('checkpoint');
+        showToast('💣 踏入第 17 關（5-1）「砲彈雪原」！小心黑鐵砲彈刺客（可踩踏當跳板），終點迎戰【砲彈反擊雷達戰】！', 4600);
       } else if (currentStage === 16) {
         playSfx('bossWarn');
         showToast('🏰 踏入第 16 關（4-4）「迷宮幻術城堡」！走錯層會落入無限迴廊，終點迎戰【迷宮幻影・真偽符文斬斧戰】！', 4600);
@@ -12218,11 +13402,17 @@
     let hudLastProg = -1;
 
     function addFloatText(x, y, text, color = '#fde047') {
+      if (floatTexts.length >= 36) floatTexts.shift();
       floatTexts.push({ x, y, text, color, vy: -52, life: 1.25, maxLife: 1.25 });
     }
 
     function spawnParticles(x, y, color, count = 12, burst = false) {
-      for (let i = 0; i < count; i++) {
+      const MAX_PARTICLES = 220;
+      if (particles.length >= MAX_PARTICLES) {
+        particles.splice(0, Math.min(particles.length, count));
+      }
+      const spawnCnt = Math.min(count, 28);
+      for (let i = 0; i < spawnCnt; i++) {
         const ang = Math.random() * Math.PI * 2;
         const spd = burst ? (120 + Math.random() * 260) : (60 + Math.random() * 140);
         particles.push({
@@ -12238,19 +13428,30 @@
     }
 
     // 輕量更新：每幀僅在倒數秒數或進度百分比變動時更新 DOM，避免效能浪費並確保計時器即時跳動
+    const _hudDom = {};
+    function getCachedEl(id) {
+      return _hudDom[id] || (_hudDom[id] = document.getElementById(id));
+    }
+
     function updateDynamicHud() {
       if (!players.length) return;
       const secInt = Math.max(0, Math.ceil(timeLeft));
       if (secInt !== hudLastTimeSec) {
         hudLastTimeSec = secInt;
-        document.getElementById('hudTime').textContent = secInt;
-        document.getElementById('hudTimeWrap').classList.toggle('time-low', secInt <= 60);
+        const tEl = getCachedEl('hudTime');
+        const twEl = getCachedEl('hudTimeWrap');
+        if (tEl) tEl.textContent = secInt;
+        if (twEl) twEl.classList.toggle('time-low', secInt <= 60);
       }
-      const leadX = Math.max(...players.map((p) => p.x));
+      let leadX = players[0].x;
+      for (let i = 1; i < players.length; i++) {
+        if (players[i].x > leadX) leadX = players[i].x;
+      }
       const prog = Math.max(0, Math.min(100, Math.round((leadX / FLAG_X) * 100)));
       if (prog !== hudLastProg) {
         hudLastProg = prog;
-        document.getElementById('hudProgFill').style.width = prog + '%';
+        const pfEl = getCachedEl('hudProgFill');
+        if (pfEl) pfEl.style.width = prog + '%';
       }
     }
 
@@ -12385,6 +13586,14 @@
           triggerW43WindFan(blockRef, actor || players[0]);
         } else if (source === 'bossMazeRune') {
           breakW44IllusionRune(blockRef, actor || players[0]);
+        } else if (source === 'bossRadar') {
+          triggerW51RadarCounter(blockRef, actor || players[0]);
+        } else if (source === 'bossSpringSlam') {
+          triggerW52SpringSlam(blockRef, actor || players[0]);
+        } else if (source === 'bossSkyBeacon') {
+          triggerW53SkyBeacon(blockRef, actor || players[0]);
+        } else if (source === 'bossClockReverse') {
+          triggerW54ClockReverse(blockRef, actor || players[0]);
         } else {
           if (blockRef) blockRef.used = true;
           playSfx('powerup');
@@ -12463,6 +13672,18 @@
       } else if (source === 'bossMazeRune') {
         badge.style.background = '#059669';
         badge.textContent = '🔮 迷宮真符文磚！答對立刻釋放破幻聖光（重創魔王 -7＋火球變金幣＋破除 1 層假斧頭幻影）！';
+      } else if (source === 'bossRadar') {
+        badge.style.background = '#0284c7';
+        badge.textContent = '📡 雷達反擊答題塔！答對立刻把全場黑鐵砲彈 180° 反轉為【黃金追蹤飛彈】轟爆鐵甲魔王！';
+      } else if (source === 'bossSpringSlam') {
+        badge.style.background = '#d97706';
+        badge.textContent = '⚡ 高空閃電扣殺磚！答對立刻擊碎【旋轉鐵鎚護盾】(-4血)並啟動 6.5 秒天降彈跳扣殺模式！';
+      } else if (source === 'bossSkyBeacon') {
+        badge.style.background = '#0284c7';
+        badge.textContent = '✈️ 空襲信標答題磚！答對立刻鎖定空襲轟破【暴風護盾】(-5血)，6 秒內踩黑砲彈自動反彈轟炸魔王！';
+      } else if (source === 'bossClockReverse') {
+        badge.style.background = '#0284c7';
+        badge.textContent = `⏱️ 齒輪逆轉磚（斧頭閘門剩 ${w5_4AxeLocks} 道）！答對把 12 連火棒逆轉成【冰藍光劍】反斬魔王 5.5 秒 (-5血)！`;
       } else if (source === 'midBossReward') {
         badge.style.background = '#16a34a';
         const mName = (blockRef && blockRef.def && blockRef.def.name) || '10血中怪';
@@ -12706,6 +13927,119 @@
             playSfx('bossWarn');
             shuffleW44Runes(blkR ? blkR.runeIdx : -1);
             showToast(`🔮 答錯了（正解：${correctText}）！魔王重新洗牌了真假符文磚，快找新的翠綠發光磚！`, 3400);
+          }
+          updateHud();
+          return;
+        }
+
+        if (quiz.source === 'bossRadar') {
+          const blkR = quiz.blockRef;
+          const actorR = quiz.actor || players[0];
+          if (isCorrect) {
+            triggerW51RadarCounter(blkR, actorR);
+          } else {
+            for (const bl of billBlasters) {
+              if (bl.arena && bl.active !== false) {
+                const muzzleX = bl.x + (bl.dir > 0 ? bl.w + 16 : -16);
+                const muzzleY = bl.y + Math.round(bl.h * 0.25);
+                bl.fireDir = bl.dir;
+                bl.animState = 'recoil';
+                bl.animTimer = 0.16;
+                bulletBills.push({
+                  x: muzzleX,
+                  y: muzzleY,
+                  vx: bl.dir * 340,
+                  vy: 0,
+                  w: 50,
+                  h: 34,
+                  reversed: false,
+                  homing: false,
+                  speed: 340,
+                  animTime: Math.random() * 4,
+                  life: 4.5,
+                  dead: false
+                });
+                spawnParticles(muzzleX, muzzleY, '#e2e8f0', 8);
+              }
+            }
+            playSfx('bossWarn');
+            activateNextW51Radar(blkR ? blkR.radarIdx : -1);
+            showToast(`💣 答錯了（正解：${correctText}）！雙側砲台發射齊射砲彈，快踩砲彈跳躍找下一座發光雷達磚！`, 3200);
+          }
+          updateHud();
+          return;
+        }
+
+        if (quiz.source === 'bossSpringSlam') {
+          const blkS = quiz.blockRef;
+          const actorS = quiz.actor || players[0];
+          if (isCorrect) {
+            triggerW52SpringSlam(blkS, actorS);
+          } else {
+            if (bossRef && !bossRef.dead && !bossRef.dying) {
+              const dir = actorS && actorS.x < bossRef.x ? -1 : 1;
+              [-1, 0, 1].forEach((k) => {
+                bossAttacks.push({
+                  kind: 'hammer',
+                  x: bossRef.x + dir * 24,
+                  y: bossRef.y - bossRef.h * 0.78,
+                  vx: dir * (220 + k * 65),
+                  vy: -600 - Math.abs(k) * 55,
+                  r: 17,
+                  rot: 0,
+                  life: 3.2
+                });
+              });
+            }
+            playSfx('bossWarn');
+            activateNextW52SlamBlock(blkS ? blkS.slamIdx : -1);
+            showToast(`🔨 答錯了（正解：${correctText}）！魔鬼教頭丟出三連旋轉鐵鎚，快踩大彈簧找下一座發光閃電磚！`, 3200);
+          }
+          updateHud();
+          return;
+        }
+
+        if (quiz.source === 'bossSkyBeacon') {
+          const blkB = quiz.blockRef;
+          const actorB = quiz.actor || players[0];
+          if (isCorrect) {
+            triggerW53SkyBeacon(blkB, actorB);
+          } else {
+            [330, 480].forEach((by, bi) => {
+              bulletBills.push({
+                x: BOSS_ARENA_MAX_X + 20,
+                y: by,
+                vx: -(330 + bi * 25),
+                vy: 0,
+                w: 50, h: 34,
+                reversed: false, homing: false, speed: 340,
+                animTime: Math.random() * 4,
+                life: 4.5, dead: false
+              });
+            });
+            playSfx('bossWarn');
+            activateNextW53Beacon(blkB ? blkB.beaconIdx : -1);
+            showToast(`💣 答錯了（正解：${correctText}）！空襲總司令發射高低雙排砲彈，快搭移動踏板找下一座發光信標！`, 3200);
+          }
+          updateHud();
+          return;
+        }
+
+        if (quiz.source === 'bossClockReverse') {
+          const blkC = quiz.blockRef;
+          const actorC = quiz.actor || players[0];
+          if (isCorrect) {
+            triggerW54ClockReverse(blkC, actorC);
+          } else {
+            w5_4OverdriveTimer = 3.2;
+            lavaJumpers.forEach((lj) => {
+              if (lj.arenaOnly && !lj.active) {
+                lj.active = true; lj.y = VIEW_H + 10; lj.vy = lj.launchVy;
+              }
+            });
+            playSfx('bossWarn');
+            activateNextW54Clock(blkC ? blkC.clockIdx : -1);
+            showToast(`🔥 答錯了（正解：${correctText}）！烈焰時鐘進入 3 秒超速狂轉，快搭移動踏板找下一座齒輪磚！`, 3200);
           }
           updateHud();
           return;
@@ -13359,7 +14693,7 @@
           : '';
         const coopHtml = onlineCoop.inMatch
           ? (isWin
-            ? `<div style="margin-top:6px;padding:7px 10px;border-radius:10px;background:#ecfeff;border:2px solid #0284c7;color:#0c4a6e;font-weight:900;">🌐 連線組隊全隊勝利（房號 ${onlineCoop.roomCode}）！<br><span style="font-size:12px;font-weight:800;">隊員：${coopRosterNames}<br>✨ 全隊所有人的個人帳號已各自獲得星等、金幣${currentStage < 16 ? `並同步解鎖第 ${currentStage + 1} 關` : '並完成全 16 關大制霸'}！</span></div>`
+            ? `<div style="margin-top:6px;padding:7px 10px;border-radius:10px;background:#ecfeff;border:2px solid #0284c7;color:#0c4a6e;font-weight:900;">🌐 連線組隊全隊勝利（房號 ${onlineCoop.roomCode}）！<br><span style="font-size:12px;font-weight:800;">隊員：${coopRosterNames}<br>✨ 全隊所有人的個人帳號已各自獲得星等、金幣${currentStage < 20 ? `並同步解鎖第 ${currentStage + 1} 關` : '並完成全 20 關大制霸'}！</span></div>`
             : `<div style="margin-top:6px;padding:6px 10px;border-radius:10px;background:#fff1f2;border:1.5px solid #fb7185;color:#9f1239;font-weight:800;">🌐 連線組隊（房號 ${onlineCoop.roomCode}）｜隊員：${coopRosterNames}</div>`)
           : '';
         sumEl.innerHTML = `<div>📊 耗時 <b>${elapsedSec} 秒</b> ｜ 答題正確率：${accStr}</div>${coinBankHtml}${coopHtml}${wrongHtml}`;
@@ -13433,6 +14767,18 @@
         } else if (isWin && currentStage === 15) {
           nextBtn.style.display = 'inline-block';
           nextBtn.textContent = '🏰 進入第 16 關（4-4）：迷宮幻術城堡';
+        } else if (isWin && currentStage === 16) {
+          nextBtn.style.display = 'inline-block';
+          nextBtn.textContent = '💣 進入第 17 關（5-1）：砲彈雪原';
+        } else if (isWin && currentStage === 17) {
+          nextBtn.style.display = 'inline-block';
+          nextBtn.textContent = '🦘 進入第 18 關（5-2）：彈簧鐵鎚雪原';
+        } else if (isWin && currentStage === 18) {
+          nextBtn.style.display = 'inline-block';
+          nextBtn.textContent = '✈️ 進入第 19 關（5-3）：砲彈樹頂高空';
+        } else if (isWin && currentStage === 19) {
+          nextBtn.style.display = 'inline-block';
+          nextBtn.textContent = '🔥 進入第 20 關（5-4）：烈焰鐘擺城堡';
         } else {
           nextBtn.style.display = 'none';
         }
@@ -13483,7 +14829,19 @@
         document.getElementById('endTitle').textContent = '🎉 第 15 關（4-3）巨菇天平大捷！';
         document.getElementById('endDesc').textContent = descText + ' 準備踏入 World 4-4 迷宮幻術城堡，識破無限迴廊與魔鬼教頭的假斧頭幻影！';
       } else if (isWin && currentStage === 16) {
-        document.getElementById('endTitle').textContent = '👑 4-4 迷宮幻術城堡制霸・全 16 關向日葵傳說王者！';
+        document.getElementById('endTitle').textContent = '🎉 第 16 關（4-4）迷宮城堡大捷！';
+        document.getElementById('endDesc').textContent = descText + ' 蘑菇女孩「芳」已解鎖！準備踏入第五章 World 5-1 砲彈雪原！';
+      } else if (isWin && currentStage === 17) {
+        document.getElementById('endTitle').textContent = '🎉 第 17 關（5-1）砲彈雪原大捷！';
+        document.getElementById('endDesc').textContent = descText + ' 準備踏入 World 5-2 彈簧鐵鎚雪原，挑戰超級大彈簧與鐵鎚彈跳王魔鬼教頭！';
+      } else if (isWin && currentStage === 18) {
+        document.getElementById('endTitle').textContent = '🎉 第 18 關（5-2）彈簧鐵鎚雪原大捷！';
+        document.getElementById('endDesc').textContent = descText + ' 準備踏上 World 5-3 砲彈樹頂高空，在飛彈雨與移動踏板間迎戰空襲總司令魔鬼教頭！';
+      } else if (isWin && currentStage === 19) {
+        document.getElementById('endTitle').textContent = '🎉 第 19 關（5-3）砲彈樹頂大捷！';
+        document.getElementById('endDesc').textContent = descText + ' 準備踏入第五章最終關卡 World 5-4 烈焰鐘擺城堡，逆轉 12 連超長火棒決戰魔鬼教頭！';
+      } else if (isWin && currentStage === 20) {
+        document.getElementById('endTitle').textContent = '👑 第五章全制霸・5-4 烈焰鐘擺傳說王者！';
       }
 
       const coopTipEl = document.getElementById('coopEndWaitTip');
@@ -13520,7 +14878,7 @@
     }
 
     function startStage2() {
-      const nextSt = Math.min(16, Math.max(1, Number(currentStage || 1) + 1));
+      const nextSt = Math.min(20, Math.max(1, Number(currentStage || 1) + 1));
       if (onlineCoop.inMatch) {
         if (!onlineCoop.isHost) {
           showToast('⏳ 請等待房主（1P）帶領全隊進入下一關！', 2200);
@@ -13539,6 +14897,7 @@
       stopGameOverMusic();
       score = Math.max(0, score - 300);
       bossAttacks = [];
+      bulletBills = [];
       if (activeCheckpoint.x < BOSS_ARENA_MIN_X) {
         bossArenaLocked = false;
         bossIntroDone = false;
@@ -13564,6 +14923,7 @@
         p.hasShield = p.hero.key === 'hero8';
         p.invulnTimer = 2.6;
         p.carryingShell = null;
+        p.springSlamReady = false;
       });
       camX = Math.max(0, Math.min(LEVEL_WIDTH - VIEW_W, activeCheckpoint.x - VIEW_W * 0.35));
       document.getElementById('endModal').style.display = 'none';
@@ -13599,6 +14959,30 @@
         e.hitFlash = 0.14;
         playSfx('shell');
         addFloatText(e.x, e.y - e.h - 14, '☁️ 雷雲護體！快頂發光避雷磚答題召雷擊落！', '#7dd3fc');
+        return;
+      }
+      if (e.cannonArmor && w5_1ArmorBreakTimer <= 0) {
+        e.hitFlash = 0.14;
+        playSfx('shell');
+        addFloatText(e.x, e.y - e.h - 14, '🛡️ 防彈鐵甲保護中！快頂發光雷達磚反彈飛彈破甲！', '#7dd3fc');
+        return;
+      }
+      if (e.hammerShield && w5_2SlamTimer <= 0) {
+        e.hitFlash = 0.14;
+        playSfx('shell');
+        addFloatText(e.x, e.y - e.h - 14, '🔨 旋轉鐵鎚護盾！快踩大彈簧頂高空閃電磚破盾！', '#fde047');
+        return;
+      }
+      if (e.windBarrier && w5_3WindBreakTimer <= 0) {
+        e.hitFlash = 0.14;
+        playSfx('shell');
+        addFloatText(e.x, e.y - e.h - 14, '🌪️ 暴風氣流護盾！快搭移動踏板頂發光空襲信標破盾！', '#7dd3fc');
+        return;
+      }
+      if (e.clockArmor && w5_4ReverseTimer <= 0) {
+        e.hitFlash = 0.14;
+        playSfx('shell');
+        addFloatText(e.x, e.y - e.h - 14, '🔥 過載熔岩護甲！快搭移動踏板頂發光齒輪磚逆轉火棒！', '#fde047');
         return;
       }
       e.hp -= dmg;
@@ -13668,7 +15052,10 @@
             w4_4IllusionLocks = 0;
             shuffleW44Runes(-1);
           }
-          showToast((currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 16)
+          if (currentStage === 20) {
+            w5_4AxeLocks = 0;
+          }
+          showToast((currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20)
             ? '🎉 熔岩魔鬼教頭倒下了！封印全數碎裂，快衝向右側斬斷金色斧頭通關吧！'
             : '🎉 成功打敗魔鬼教頭！結界解除，快衝向階梯拉下國旗吧！');
         }
@@ -13703,7 +15090,7 @@
           }
 
           // 魔鬼教頭進入暴走二階段（第1關 <=5 格；第2關 <=12 格）
-          const phase2Threshold = (currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 16) ? 18 : (currentStage >= 2 ? 12 : 5);
+          const phase2Threshold = (currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 17 || currentStage === 18 || currentStage === 19 || currentStage === 20) ? 21 : (currentStage >= 2 ? 12 : 5);
           if (!bossPhase2 && e.hp <= phase2Threshold) {
             bossPhase2 = true;
             bossSummonCd = 3.2;
@@ -13720,7 +15107,56 @@
               });
               spawnParticles(7956, 336, '#fde047', 20, true);
             }
-            showToast('🔥 魔鬼教頭進入暴走二階段！攻擊速度全面提升！', 3400);
+            if (currentStage === 17) {
+              billBlasters.forEach((bl) => {
+                if (bl.arena && bl.tier === 'upper') {
+                  bl.active = true;
+                  bl.animState = 'smoke';
+                  bl.animTimer = 0.25;
+                  spawnParticles(bl.x + bl.w * 0.5, bl.y + bl.h * 0.5, '#cbd5e1', 18, true);
+                  // 避免玩家剛好站在上層砲台生成處被卡住
+                  for (const pl of players) {
+                    if (pl && pl.x > bl.x - 24 && pl.x < bl.x + bl.w + 24 && pl.y > bl.y && pl.y - 90 < bl.y + bl.h) {
+                      pl.x = bl.dir > 0 ? (bl.x + bl.w + 38) : (bl.x - 38);
+                    }
+                  }
+                }
+              });
+              showToast('💣 魔鬼教頭暴走二階段！雙層黑鐵砲台啟動，上下交錯齊射！', 3600);
+            } else if (currentStage === 18) {
+              const bzDef = ENEMY_DEFS.buzzy;
+              [7680, 8180].forEach((bx, bi) => {
+                enemies.push({
+                  id: 'w52_bz_' + bi + '_' + Math.random().toString(36).slice(2),
+                  typeKey: 'buzzy', def: bzDef, x: bx, y: 260,
+                  vx: bi === 0 ? bzDef.speed : -bzDef.speed, vy: 0,
+                  w: bzDef.w, h: bzDef.h, hp: 1, maxHp: 1,
+                  facing: bi === 0 ? 1 : -1, dead: false, dying: false, koTimer: 0, squashTimer: 0, hitFlash: 0,
+                  animTime: 0, baseY: GROUND_Y, shellState: null, shellSpin: 0
+                });
+                spawnParticles(bx, 260, '#fde047', 16, true);
+              });
+              showToast('🔨 鐵鎚彈跳王暴走二階段！空降防炎黑甲蟲，可踩踢黑甲殼或繼續大彈簧扣殺！', 3600);
+            } else if (currentStage === 19) {
+              const ptDef = ENEMY_DEFS.small4;
+              [7640, 8220].forEach((px, pi) => {
+                enemies.push({
+                  id: 'w53_pt_' + pi + '_' + Math.random().toString(36).slice(2),
+                  typeKey: 'small4', def: ptDef, x: px, y: 310,
+                  vx: 0, vy: 0, w: ptDef.w, h: ptDef.h, hp: 1, maxHp: 1,
+                  facing: pi === 0 ? 1 : -1, dead: false, dying: false, koTimer: 0, squashTimer: 0, hitFlash: 0,
+                  animTime: pi * 1.5, baseY: 310, shellState: null, shellSpin: 0, verticalFloat: true
+                });
+                spawnParticles(px, 310, '#38bdf8', 16, true);
+              });
+              showToast('✈️ 空襲總司令暴走二階段！雙向砲彈雨＋飛天龜支援，破盾後快連踩砲彈反彈轟炸！', 3600);
+            } else if (currentStage === 20) {
+              fireBars.push({ cx: 7932, cy: 380, count: 10, spacing: 22, angle: 3.54, speed: 1.55, mounted: 'ceiling', clockBar: true });
+              spawnParticles(7932, 380, '#f97316', 26, true);
+              showToast('🔥 烈焰鐘擺大帝暴走二階段！十字雙指針火棒啟動，逆轉齒輪磚可雙重反斬！', 3600);
+            } else {
+              showToast('🔥 魔鬼教頭進入暴走二階段！攻擊速度全面提升！', 3400);
+            }
           }
           updateBossHud();
           if (!bossUltUsed && e.x > BOSS_ARENA_MIN_X + 30 && e.x < BOSS_ARENA_MAX_X - 20) {
@@ -13781,6 +15217,50 @@
         }
         playSfx('coin');
         openQuiz('bossMazeRune', blk, actor);
+        return;
+      }
+
+      if (blk.bossRadar) {
+        if (!blk.radarActive) {
+          playSfx('stomp');
+          addFloatText(blk.x + blk.w / 2, blk.y - 14, '📡 請頂另一座正在發光的雷達反擊磚！', '#7dd3fc');
+          return;
+        }
+        playSfx('coin');
+        openQuiz('bossRadar', blk, actor);
+        return;
+      }
+
+      if (blk.bossSpringSlam) {
+        if (!blk.slamActive) {
+          playSfx('stomp');
+          addFloatText(blk.x + blk.w / 2, blk.y - 14, '⚡ 請踩大彈簧去頂另一座發光的閃電扣殺磚！', '#fde047');
+          return;
+        }
+        playSfx('coin');
+        openQuiz('bossSpringSlam', blk, actor);
+        return;
+      }
+
+      if (blk.bossSkyBeacon) {
+        if (!blk.beaconActive) {
+          playSfx('stomp');
+          addFloatText(blk.x + blk.w / 2, blk.y - 14, '✈️ 請搭移動踏板去頂另一座發光的空襲信標磚！', '#7dd3fc');
+          return;
+        }
+        playSfx('coin');
+        openQuiz('bossSkyBeacon', blk, actor);
+        return;
+      }
+
+      if (blk.bossClockReverse) {
+        if (!blk.clockActive) {
+          playSfx('stomp');
+          addFloatText(blk.x + blk.w / 2, blk.y - 14, '⏱️ 請搭移動踏板去頂另一座發光的齒輪逆轉磚！', '#7dd3fc');
+          return;
+        }
+        playSfx('coin');
+        openQuiz('bossClockReverse', blk, actor);
         return;
       }
 
@@ -14292,7 +15772,8 @@
       }
 
       const solids = [
-        ...pipes.map((p) => ({ x: p.x, y: GROUND_Y - p.h, w: p.w, h: p.h, pipeRef: p })),
+        ...pipes.map((p) => ({ x: p.x, y: (p.baseY !== undefined ? p.baseY : GROUND_Y) - p.h, w: p.w, h: p.h, pipeRef: p })),
+        ...billBlasters.filter((bl) => bl.active !== false).map((bl) => ({ x: bl.x, y: bl.y, w: bl.w, h: bl.h })),
         ...stairs,
         ...ceilingBlocks,
         ...blocks.filter((b) => !b.broken && (!b.hidden || b.revealed))
@@ -14522,11 +16003,13 @@
         if (p.y > VIEW_H + 80) {
           const fallMsg = currentStage === 6
             ? `${p.hero.name} 被深海漩渦捲進海底深淵了！`
-            : ((currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 16)
+            : ((currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20)
               ? `${p.hero.name} 掉進滾燙熔岩池了！`
-              : ((currentStage === 3 || currentStage === 11)
+              : ((currentStage === 3 || currentStage === 11 || currentStage === 15 || currentStage === 19)
                 ? `${p.hero.name} 掉進高空深谷了！`
-                : (currentStage === 2 ? `${p.hero.name} 掉進地下深淵了！` : `${p.hero.name} 掉進操場大洞了！`)));
+                : ((currentStage === 2 || currentStage === 14)
+                  ? `${p.hero.name} 掉進地下深淵了！`
+                  : ((currentStage === 17 || currentStage === 18) ? `${p.hero.name} 掉進雪原深溝了！` : `${p.hero.name} 掉進操場大洞了！`))));
           triggerPlayerKO(p, fallMsg);
           continue;
         }
@@ -14612,9 +16095,12 @@
             p.onGround = false;
             p.jumpsLeft = Math.max(1, p.maxJumps - 1);
             sp.compress = 1.0;
+            if (currentStage === 18 && w5_2SlamTimer > 0) {
+              p.springSlamReady = true;
+            }
             playSfx('spring');
-            spawnParticles(sp.x + sp.w / 2, spTop, sp.isW2Spring ? '#ef4444' : '#facc15', 18, true);
-            addFloatText(sp.x + sp.w / 2, spTop - 18, sp.label || '🦘 超級彈跳！', '#fde047');
+            spawnParticles(sp.x + sp.w / 2, spTop, (currentStage === 18 && w5_2SlamTimer > 0) ? '#fde047' : (sp.isW2Spring ? '#ef4444' : '#facc15'), 18, true);
+            addFloatText(sp.x + sp.w / 2, spTop - 18, (currentStage === 18 && w5_2SlamTimer > 0) ? '⚡ 流星扣殺蓄力！砸向魔王！' : (sp.label || '🦘 超級彈跳！'), '#fde047');
           }
         }
 
@@ -14663,6 +16149,16 @@
 
         // 落地重置連踩與跳躍次數，離地給予 0.11 秒土狼時間
         if (p.onGround) {
+          if (p.springSlamReady && currentStage === 18) {
+            p.springSlamReady = false;
+            if (w5_2SlamTimer > 0 && bossRef && !bossRef.dead && !bossRef.dying && Math.abs(p.x - bossRef.x) < 220 && Math.abs(p.y - bossRef.y) < 170) {
+              shakeTime = 0.38;
+              flashAlpha = 0.45;
+              spawnParticles(p.x, p.y, '#fde047', 24, true);
+              shockwaves.push({ x: p.x, y: p.y, r: 16, maxR: 220, alpha: 0.95, color: '#f59e0b' });
+              damageEnemy(bossRef, 5, '💥 超級彈跳扣殺 -5！', p);
+            }
+          }
           p.jumpsLeft = p.maxJumps;
           p.coyoteTimer = 0.11;
           p.stompCombo = 0;
@@ -14754,7 +16250,7 @@
         if (p.onGround && (pk.down || pj.y > 0.55)) {
           for (const pipe of pipes) {
             if (pipe.secret && !pipe.entered) {
-              const pipeTop = GROUND_Y - pipe.h;
+              const pipeTop = (pipe.baseY !== undefined ? pipe.baseY : GROUND_Y) - pipe.h;
               if (Math.abs(p.y - pipeTop) < 8 && p.x > pipe.x + 8 && p.x < pipe.x + pipe.w - 8) {
                 enterBonusRoom(pipe);
                 return;
@@ -14908,9 +16404,10 @@
         bossIntroTimer = 1.6;
         gameState = 'bossIntro';
         // 雙人合作時將落後的隊友直接傳送進競技場一起決戰
+        const minArenaX = currentStage === 17 ? (BOSS_ARENA_MIN_X + 125) : (BOSS_ARENA_MIN_X + 60);
         for (const p of players) {
-          if (p.x < BOSS_ARENA_MIN_X + 40) {
-            p.x = BOSS_ARENA_MIN_X + 60 + p.slot * 45;
+          if (p.x < minArenaX - 20) {
+            p.x = minArenaX + p.slot * 38;
             p.y = GROUND_Y;
           }
         }
@@ -15022,11 +16519,44 @@
 
       // 第 4 關、第 8 關（2-4）& 第 12 關（3-4）：更新城堡旋轉火棒並判定燙傷
       if (w3_4FrostTimer > 0) w3_4FrostTimer = Math.max(0, w3_4FrostTimer - dt);
-      if ((currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 16) && fireBars.length > 0) {
+      if ((currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20) && fireBars.length > 0) {
         const aliveForFire = getAlivePlayers();
+        if (currentStage === 20) {
+          if (w5_4ReverseTimer > 0) {
+            w5_4ReverseTimer = Math.max(0, w5_4ReverseTimer - dt);
+            if (w5_4ReverseTimer === 0 && bossRef && !bossRef.dead && !bossRef.dying) {
+              bossRef.clockArmor = true;
+              addFloatText(bossRef.x, bossRef.y - bossRef.h - 22, '🔥 過載護甲重啟！快頂發光齒輪逆轉磚！', '#fde047');
+            }
+          }
+          if (w5_4OverdriveTimer > 0) w5_4OverdriveTimer = Math.max(0, w5_4OverdriveTimer - dt);
+          if (w5_4ClockHitCd > 0) w5_4ClockHitCd = Math.max(0, w5_4ClockHitCd - dt);
+        }
         for (const fb of fireBars) {
           if (fb.arenaGuard && w3_4FrostTimer > 0) continue; // 冰霜滅火期間護衛火棒熄滅凍結！
-          fb.angle += fb.speed * dt;
+          const isReversedClock = !!(fb.clockBar && w5_4ReverseTimer > 0);
+          const spdMult = isReversedClock ? -2.0 : ((fb.clockBar && w5_4OverdriveTimer > 0) ? 1.85 : 1.0);
+          fb.angle += fb.speed * spdMult * dt;
+
+          if (isReversedClock) {
+            // 5-4 逆轉冰藍光劍火棒：不傷玩家，掃過魔鬼教頭時直接反噬斬擊 -2！
+            if (bossRef && !bossRef.dead && !bossRef.dying && w5_4ClockHitCd <= 0) {
+              const bx = bossRef.x;
+              const by = bossRef.y - bossRef.h * 0.5;
+              for (let k = 1; k <= fb.count; k++) {
+                const fx = fb.cx + Math.cos(fb.angle) * (k * fb.spacing);
+                const fy = fb.cy + Math.sin(fb.angle) * (k * fb.spacing);
+                if (Math.hypot(bx - fx, by - fy) < bossRef.w * 0.5 + 16) {
+                  w5_4ClockHitCd = 0.85;
+                  spawnParticles(fx, fy, '#38bdf8', 18, true);
+                  damageEnemy(bossRef, 2, '⚡ 逆轉火棒斬擊 -2！', players[0]);
+                  break;
+                }
+              }
+            }
+            continue;
+          }
+
           for (const p of aliveForFire) {
             const pDims = getPlayerDims(p);
             const px = p.x;
@@ -15044,9 +16574,9 @@
       }
 
       // 第 8 關（2-4）& 第 12 關（3-4）：更新 Podoboo 垂直跳躍熔岩火球（答對解鎖／冰霜題時凍結！）
-      if ((currentStage === 8 || currentStage === 12 || currentStage === 16) && lavaJumpers.length > 0) {
+      if ((currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20) && lavaJumpers.length > 0) {
         if (w2_4FreezeTimer > 0) w2_4FreezeTimer = Math.max(0, w2_4FreezeTimer - dt);
-        const lavaFrozen = (w2_4FreezeTimer > 0 || w3_4FrostTimer > 0);
+        const lavaFrozen = (w2_4FreezeTimer > 0 || w3_4FrostTimer > 0 || w5_4ReverseTimer > 0);
         const aliveForLava = getAlivePlayers();
         for (const lj of lavaJumpers) {
           if (lj.arenaOnly && !bossArenaLocked) continue;
@@ -15083,7 +16613,7 @@
       }
 
       // 第 4 關 & 第 8 關後半段（x > 4500）：致敬城堡畫面外飛來的預告火球
-      if ((currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 16) && !bossArenaLocked && !castleEnding.active) {
+      if ((currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20) && !bossArenaLocked && !castleEnding.active) {
         const leadHero = getAlivePlayers()[0];
         if (leadHero && leadHero.x > 4600 && leadHero.x < 7350) {
           castlePreFireTimer -= dt;
@@ -15174,6 +16704,276 @@
             playSfx('bossWarn');
             addFloatText(bossRef.x, bossRef.y - bossRef.h - 24, '🌀 迷宮換位！橋面火棒逆轉！', '#e879f9');
             shuffleW44Runes(-1);
+          }
+        }
+      }
+
+      // 第 17／18／19 關（5-1／5-2／5-3）：黑鐵砲彈發射台＋高空無盡砲彈雨＋各關卡專屬頭目機制！
+      if (currentStage === 17 || currentStage === 18 || currentStage === 19) {
+        if (w5_1ArmorBreakTimer > 0) {
+          w5_1ArmorBreakTimer = Math.max(0, w5_1ArmorBreakTimer - dt);
+          if (w5_1ArmorBreakTimer === 0 && bossRef && !bossRef.dead && !bossRef.dying) {
+            bossRef.cannonArmor = true;
+            addFloatText(bossRef.x, bossRef.y - bossRef.h - 22, '🛡️ 防彈鐵甲重啟！快頂發光雷達磚！', '#7dd3fc');
+          }
+        }
+        if (w5_1RadarFxTimer > 0) w5_1RadarFxTimer = Math.max(0, w5_1RadarFxTimer - dt);
+        if (currentStage === 18) {
+          if (w5_2SlamTimer > 0) {
+            w5_2SlamTimer = Math.max(0, w5_2SlamTimer - dt);
+            if (w5_2SlamTimer === 0 && bossRef && !bossRef.dead && !bossRef.dying) {
+              bossRef.hammerShield = true;
+              addFloatText(bossRef.x, bossRef.y - bossRef.h - 22, '🔨 旋轉鐵鎚護盾重啟！踩大彈簧頂閃電磚！', '#fde047');
+            }
+          }
+          if (w5_2SlamFxTimer > 0) w5_2SlamFxTimer = Math.max(0, w5_2SlamFxTimer - dt);
+          if (bossArenaLocked && bossRef && !bossRef.dead && !bossRef.dying && !(bossRef.stunTimer > 0)) {
+            w5_2BossHammerCd -= dt;
+            if (w5_2BossHammerCd <= 0) {
+              w5_2BossHammerCd = bossPhase2 ? 1.55 : 2.15;
+              const target = getNearestAlivePlayer(bossRef.x);
+              const dir = (target && target.x < bossRef.x) ? -1 : 1;
+              const cnt = bossPhase2 ? 2 : 1;
+              for (let k = 0; k < cnt; k++) {
+                bossAttacks.push({
+                  kind: 'hammer',
+                  x: bossRef.x + dir * 24,
+                  y: bossRef.y - bossRef.h * 0.78,
+                  vx: dir * (210 + k * 75 + Math.random() * 40),
+                  vy: -610 - k * 55,
+                  r: 17,
+                  rot: 0,
+                  life: 3.2
+                });
+              }
+              playSfx('fireball');
+            }
+            w5_2BossDeckTimer -= dt;
+            if (w5_2BossDeckTimer <= 0 && bossRef.y >= GROUND_Y - 160) {
+              w5_2BossDeckTimer = bossPhase2 ? 3.2 : 4.4;
+              bossRef.vy = -780;
+              const goLeft = bossRef.x > 7930;
+              bossRef.vx = goLeft ? -210 : 210;
+              playSfx('jump');
+            }
+          }
+        }
+
+        // 每幀只統計一次飛行中的黑砲彈數量（減少重複 filter）
+        let activeBlackBills = 0;
+        for (let i = 0; i < bulletBills.length; i++) {
+          if (!bulletBills[i].dead && !bulletBills[i].reversed) activeBlackBills++;
+        }
+
+        // 第 19 關（5-3）：還原 NES World 5-3 招牌「天空無盡黑鐵砲彈突襲」＋ 競技場空襲總司令砲彈雨！
+        if (currentStage === 19) {
+          if (w5_3WindBreakTimer > 0) {
+            w5_3WindBreakTimer = Math.max(0, w5_3WindBreakTimer - dt);
+            if (w5_3WindBreakTimer === 0 && bossRef && !bossRef.dead && !bossRef.dying) {
+              bossRef.windBarrier = true;
+              addFloatText(bossRef.x, bossRef.y - bossRef.h - 22, '🌪️ 暴風氣流護盾重啟！快頂發光空襲信標！', '#7dd3fc');
+            }
+          }
+          if (w5_3BeaconFxTimer > 0) w5_3BeaconFxTimer = Math.max(0, w5_3BeaconFxTimer - dt);
+
+          const leadP = getAlivePlayers()[0] || players[0];
+          if (!bossArenaLocked && leadP && leadP.x > 220 && leadP.x < 7120) {
+            w5_3SkyBillTimer -= dt;
+            if (w5_3SkyBillTimer <= 0 && activeBlackBills < 3) {
+              w5_3SkyBillTimer = 2.1 + Math.random() * 1.1;
+              const spawnY = Math.max(190, Math.min(GROUND_Y - 70, leadP.y - 60 + (Math.random() - 0.5) * 160));
+              bulletBills.push({
+                x: camX + VIEW_W + 46,
+                y: spawnY,
+                vx: -315,
+                vy: 0,
+                w: 50, h: 34,
+                reversed: false, homing: false, speed: 315,
+                animTime: Math.random() * 4,
+                life: 5.5, dead: false
+              });
+              activeBlackBills++;
+              playSfx('brick');
+            }
+          } else if (bossArenaLocked && bossRef && !bossRef.dead && !bossRef.dying) {
+            w5_3BossBillTimer -= dt;
+            const cap = bossPhase2 ? 5 : 4;
+            if (w5_3BossBillTimer <= 0 && activeBlackBills < cap) {
+              w5_3BossBillTimer = bossPhase2 ? 1.45 : 1.95;
+              const fromLeft = bossPhase2 ? (Math.random() < 0.5) : false;
+              const spd = bossPhase2 ? 345 : 315;
+              const sy = [310, 395, 485][Math.floor(Math.random() * 3)];
+              bulletBills.push({
+                x: fromLeft ? (BOSS_ARENA_MIN_X - 24) : (BOSS_ARENA_MAX_X + 24),
+                y: sy,
+                vx: fromLeft ? spd : -spd,
+                vy: 0,
+                w: 50, h: 34,
+                reversed: false, homing: false, speed: spd,
+                animTime: Math.random() * 4,
+                life: 5.0, dead: false
+              });
+              activeBlackBills++;
+              playSfx('brick');
+            }
+          }
+        }
+
+        for (const bl of billBlasters) {
+          if (bl.active === false) continue;
+          if (bl.arena && (!bossArenaLocked || !bossRef || bossRef.dead || bossRef.dying)) {
+            bl.animState = 'idle';
+            bl.animTimer = 0;
+            continue;
+          }
+
+          if (bl.animState === 'charge') {
+            bl.animTimer -= dt;
+            if (bl.animTimer <= 0) {
+              const dir = bl.fireDir || bl.dir || -1;
+              const spd = bl.arena ? (bossPhase2 ? 355 : 315) : 305;
+              const muzzleX = bl.x + (dir > 0 ? bl.w + 16 : -16);
+              const muzzleY = bl.y + Math.round(bl.h * 0.25); // 對齊 small10.png 真實砲口高度
+              bulletBills.push({
+                x: muzzleX, y: muzzleY,
+                vx: dir * spd, vy: 0,
+                w: 50, h: 34,
+                reversed: false, homing: false, speed: spd,
+                animTime: Math.random() * 4,
+                life: 4.8, dead: false
+              });
+              activeBlackBills++;
+              spawnParticles(muzzleX, muzzleY, '#e2e8f0', 8);
+              playSfx('brick');
+              bl.animState = 'recoil';
+              bl.animTimer = 0.16;
+            }
+            continue;
+          }
+          if (bl.animState === 'recoil') {
+            bl.animTimer -= dt;
+            if (bl.animTimer <= 0) { bl.animState = 'smoke'; bl.animTimer = 0.26; }
+            continue;
+          }
+          if (bl.animState === 'smoke') {
+            bl.animTimer -= dt;
+            if (bl.animTimer <= 0) {
+              bl.animState = 'idle';
+              bl.cd = bl.arena ? (bossPhase2 ? 2.15 : 2.55) : bl.interval;
+            }
+            continue;
+          }
+
+          const nearP = getNearestAlivePlayer(bl.x + bl.w * 0.5);
+          if (!nearP) continue;
+          const distX = nearP.x - (bl.x + bl.w * 0.5);
+          if (!bl.arena && (Math.abs(distX) > 780 || Math.abs(distX) < 62)) continue;
+          bl.fireDir = bl.arena ? bl.dir : (distX < 0 ? -1 : 1);
+
+          bl.cd -= dt;
+          const billCap = bl.arena ? (bossPhase2 ? 6 : 4) : 4;
+          if (bl.cd <= 0 && activeBlackBills < billCap) {
+            bl.animState = 'charge';
+            bl.animTimer = 0.24; // 顯示第 2 格金光蓄力預告
+          } else if (bl.cd <= 0) {
+            bl.cd = 0.35;
+          }
+        }
+
+        for (let i = bulletBills.length - 1; i >= 0; i--) {
+          const bb = bulletBills[i];
+          bb.life -= dt;
+          bb.animTime = (bb.animTime || 0) + dt;
+          const outView = !bb.reversed && (bb.x < camX - 320 || bb.x > camX + VIEW_W + 320);
+          if (bb.dead || bb.life <= 0 || outView) {
+            bulletBills.splice(i, 1);
+            continue;
+          }
+
+          if (bb.reversed && bb.homing && bossRef && !bossRef.dead && !bossRef.dying) {
+            const dx = bossRef.x - bb.x;
+            const dy = (bossRef.y - bossRef.h * 0.52) - bb.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            bb.vx += ((dx / dist) * bb.speed - bb.vx) * Math.min(1, dt * 8.5);
+            bb.vy += ((dy / dist) * bb.speed - bb.vy) * Math.min(1, dt * 8.5);
+          }
+
+          bb.x += bb.vx * dt;
+          bb.y += bb.vy * dt;
+
+          if (Math.random() < (bb.reversed ? 0.45 : 0.22)) {
+            particles.push({
+              x: bb.x - Math.sign(bb.vx || 1) * 24,
+              y: bb.y + (Math.random() - 0.5) * 6,
+              vx: -bb.vx * 0.1,
+              vy: -16 - Math.random() * 16,
+              r: bb.reversed ? 6 : 4,
+              color: bb.reversed ? '#fde047' : '#cbd5e1',
+              life: 0.28, maxLife: 0.28
+            });
+          }
+
+          if (bb.reversed) {
+            if (bossRef && !bossRef.dead && !bossRef.dying) {
+              if (Math.abs(bb.x - bossRef.x) < bossRef.w * 0.55 + 22 && Math.abs(bb.y - (bossRef.y - bossRef.h * 0.5)) < bossRef.h * 0.55 + 18) {
+                bb.dead = true;
+                spawnParticles(bb.x, bb.y, '#fde047', 24, true);
+                shockwaves.push({ x: bb.x, y: bb.y, r: 14, maxR: 130, alpha: 0.95, color: '#facc15' });
+                shakeTime = 0.25;
+                damageEnemy(bossRef, 3, '🌻 黃金追蹤飛彈 -3！', bb.owner || players[0]);
+                continue;
+              }
+            }
+          } else {
+            for (const p of aliveList) {
+              if (p.koPlaying || p.inBubble || p.quizShield) continue;
+              const dims = getPlayerDims(p);
+              const overlapX = Math.abs(p.x - bb.x) < dims.w * 0.44 + bb.w * 0.44;
+              const overlapY = p.y > bb.y - bb.h * 0.52 && (p.y - dims.h) < bb.y + bb.h * 0.48;
+              if (!overlapX || !overlapY) continue;
+
+              const isStomp = (p.vy >= -40 && (p.y - p.vy * dt) <= bb.y + 10) || p.starTimer > 0 || p.spTimer > 0;
+              if (isStomp) {
+                if (currentStage === 19 && w5_3WindBreakTimer > 0 && bossRef && !bossRef.dead && !bossRef.dying) {
+                  bb.reversed = true;
+                  bb.homing = true;
+                  bb.speed = 660;
+                  bb.vy = -220;
+                  bb.life = 4.0;
+                  bb.owner = p;
+                  if (p.starTimer <= 0 && p.spTimer <= 0) {
+                    p.vy = -680;
+                    p.jumpsLeft = Math.max(1, p.jumpsLeft);
+                    p.stompGraceTimer = 0.26;
+                  }
+                  score += 260;
+                  p.energy = Math.min(100, p.energy + 8);
+                  playSfx('stomp');
+                  spawnParticles(bb.x, bb.y, '#fde047', 18, true);
+                  addFloatText(bb.x, bb.y - 24, '✈️ 踩彈反彈轟炸！+260', '#fde047');
+                  updateHud();
+                  break;
+                }
+                bb.dead = true;
+                if (p.starTimer <= 0 && p.spTimer <= 0) {
+                  p.vy = -660;
+                  p.jumpsLeft = Math.max(1, p.jumpsLeft);
+                  p.stompGraceTimer = 0.25;
+                }
+                score += 200;
+                p.energy = Math.min(100, p.energy + 6);
+                playSfx('stomp');
+                spawnParticles(bb.x, bb.y, '#facc15', 14, true);
+                addFloatText(bb.x, bb.y - 22, '💥 踩爆砲彈！+200', '#fde047');
+                updateHud();
+                break;
+              } else {
+                bb.dead = true;
+                spawnParticles(bb.x, bb.y, '#ef4444', 14, true);
+                hurtPlayer(p, '被黑鐵砲彈刺客擊中了！');
+                break;
+              }
+            }
           }
         }
       }
@@ -15481,7 +17281,7 @@
       }
 
       // 第 4 關 & 第 8 關：玩家觸碰熔岩橋右側的「金色斬斷斧頭」斬斷鎖鏈崩橋通關（2-4 需先解鎖 3 道封印！）
-      if ((currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 16) && castleAxe && !castleAxe.triggered) {
+      if ((currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20) && castleAxe && !castleAxe.triggered) {
         const axeHitPlayer = getAlivePlayers().find((p) => {
           const pDims = getPlayerDims(p);
           return Math.abs(p.x - (castleAxe.x + castleAxe.w / 2)) < pDims.w * 0.5 + 24 &&
@@ -15512,6 +17312,13 @@
             playSfx('pipe');
             addFloatText(castleAxe.x, castleAxe.y - 26, `🌀 假斧頭幻影！剩 ${w4_4IllusionLocks} 層！快頂翠綠真符文磚！`, '#e879f9');
             showToast(`🌀 這是迷宮假斧頭幻影（剩 ${w4_4IllusionLocks} 層）！你被傳回橋頭了，快跳上石台頂【翠綠真符文磚】答題破幻！`, 3400);
+          } else if (currentStage === 20 && w5_4AxeLocks > 0) {
+            axeHitPlayer.x = castleAxe.x - 36;
+            axeHitPlayer.vx = -220;
+            axeHitPlayer.vy = -260;
+            playSfx('shell');
+            addFloatText(castleAxe.x, castleAxe.y - 26, `⚡ 高壓閘門剩 ${w5_4AxeLocks} 道！快頂發光齒輪磚！`, '#7dd3fc');
+            showToast(`⚡ 斬斧被高壓熔岩閘門鎖住（剩 ${w5_4AxeLocks} 道）！請搭移動踏板頂發光齒輪逆轉磚答題解鎖！`, 2800);
           } else {
             startCastleAxeEnding(axeHitPlayer);
             return;
@@ -15555,7 +17362,7 @@
       }
 
       const flagCheckList = onlineCoop.inMatch ? aliveList.filter((p) => !p.isRemote) : aliveList;
-      const flagWinner = (currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16) ? null : flagCheckList.find((p) => p.x >= FLAG_X - 18);
+      const flagWinner = (currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20) ? null : flagCheckList.find((p) => p.x >= FLAG_X - 18);
       if (!bossArenaLocked && flagWinner && !flagAnim.active) {
         startFlagSequence(flagWinner);
       }
@@ -15797,25 +17604,27 @@
           }
 
           for (const pipe of pipes) {
-            if (e.y > GROUND_Y - pipe.h + 8 && e.x + e.w / 2 > pipe.x && e.x - e.w / 2 < pipe.x + pipe.w) {
+            const pTopE = (pipe.baseY !== undefined ? pipe.baseY : GROUND_Y) - pipe.h;
+            if (e.y > pTopE + 8 && e.y - e.h < (pipe.baseY !== undefined ? pipe.baseY : GROUND_Y) && e.x + e.w / 2 > pipe.x && e.x - e.w / 2 < pipe.x + pipe.w) {
               e.vx = -e.vx;
               e.x += e.vx > 0 ? 6 : -6;
             }
           }
 
-          if (e.def.tier === 'boss' && ((e.hoverBoss && e.shielded) || (e.cloudRider && e.cloudShield))) {
+          if (e.def.tier === 'boss' && ((e.hoverBoss && e.shielded) || (e.cloudRider && e.cloudShield) || (e.airAce && e.windBarrier))) {
             const minBX = BOSS_ARENA_MIN_X + 110;
             const maxBX = BOSS_ARENA_MAX_X - 110;
             e.x += e.vx * dt;
             if (e.x < minBX) { e.x = minBX; e.vx = Math.abs(e.vx || 145); }
             if (e.x > maxBX) { e.x = maxBX; e.vx = -Math.abs(e.vx || 145); }
-            e.y = 315 + Math.sin(e.animTime * 0.42) * 38;
+            const hoverTargetY = 315 + Math.sin(e.animTime * 0.42) * 38;
+            e.y += (hoverTargetY - e.y) * Math.min(1, dt * 6.5);
             e.vy = 0;
             e.facing = e.vx >= 0 ? 1 : -1;
           } else if (e.def.tier === 'boss') {
             const targetP = getNearestAlivePlayer(e.x);
-            const minBossX = bossArenaLocked ? (BOSS_ARENA_MIN_X + 60) : BOSS_ARENA_X;
-            const maxBossX = bossArenaLocked ? (BOSS_ARENA_MAX_X - 40) : (FLAG_X - 180);
+            const minBossX = bossArenaLocked ? (currentStage === 17 ? (BOSS_ARENA_MIN_X + 145) : (BOSS_ARENA_MIN_X + 60)) : BOSS_ARENA_X;
+            const maxBossX = bossArenaLocked ? (currentStage === 17 ? (BOSS_ARENA_MAX_X - 145) : (BOSS_ARENA_MAX_X - 40)) : (FLAG_X - 180);
             if (e.dodgeCooldown > 0) e.dodgeCooldown = Math.max(0, e.dodgeCooldown - dt);
             e.attackCooldown -= dt;
 
@@ -15896,7 +17705,7 @@
                   bossAttacks.push({ kind: 'hammer', x: e.x + aimDir * 36, y: e.y - e.h * 0.72, vx: aimDir * 340, vy: -640, r: 17, rot: 0, life: 3.0 });
                 }
                 addFloatText(e.x, e.y - e.h - 28, bossPhase2 ? '🔨 暴走雙連鐵鎚！' : '🔨 星夜旋轉鐵鎚！', '#e879f9');
-              } else if ((currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 16) && Math.random() < 0.52) {
+              } else if ((currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20) && Math.random() < 0.52) {
                 // 第 4 關終極熔岩魔鬼教頭專屬招式：熔岩烈焰吐息！
                 bossAttacks.push({ kind: 'castleFire', x: e.x + aimDir * 56, y: e.y - e.h * 0.42, vx: aimDir * (bossPhase2 ? 430 : 360), vy: 0, r: 17, life: 2.8 });
                 if (bossPhase2) {
@@ -16057,13 +17866,31 @@
               playSfx('shell');
               addFloatText(e.x, e.y - e.h - 14, '🛡️ 鐵甲彈開！快踢綠龜殼或頂星光磚破防！', '#fde047');
             } else {
-              const stompDmg = (e.def.tier === 'boss' && currentStage >= 2) ? 2 : 1;
-              damageEnemy(e, stompDmg, stompDmg > 1 ? '💥 重踩暴擊 -2！' : '', p);
+              if (p.springSlamReady && currentStage === 18 && w5_2SlamTimer > 0 && e.def.tier === 'boss') {
+                p.springSlamReady = false;
+                shakeTime = 0.42;
+                flashAlpha = 0.5;
+                spawnParticles(e.x, e.y - e.h * 0.5, '#fde047', 26, true);
+                shockwaves.push({ x: e.x, y: e.y - e.h * 0.5, r: 18, maxR: 240, alpha: 0.95, color: '#f59e0b' });
+                damageEnemy(e, 5, '💥 天降流星扣殺 -5！', p);
+              } else {
+                const stompDmg = (e.def.tier === 'boss' && currentStage >= 2) ? 2 : 1;
+                damageEnemy(e, stompDmg, stompDmg > 1 ? '💥 重踩暴擊 -2！' : '', p);
+              }
             }
           } else if (p.stompGraceTimer <= 0 && !(e.stunTimer > 0)) {
             hurtPlayer(p, `被 ${e.def.name} 撞到了！`);
           }
         }
+      }
+      // 定期回收已死亡且非頭目的敵人物件，避免長時遊玩或無限生怪關卡陣列膨脹
+      if (enemies.length > 36) {
+        let wIdx = 0;
+        for (let i = 0; i < enemies.length; i++) {
+          const em = enemies[i];
+          if (!em.dead || em === bossRef) enemies[wIdx++] = em;
+        }
+        enemies.length = wIdx;
       }
     }
 
@@ -16160,6 +17987,18 @@
             addFloatText(pp.x, topY, '🔥 消滅食人花！+200', '#fde047');
             updateHud();
             if (!pr.pierce) { hit = true; break; }
+          }
+        }
+
+        if (!hit && (currentStage === 17 || currentStage === 18 || currentStage === 19)) {
+          for (const bb of bulletBills) {
+            if (bb.dead || bb.reversed) continue;
+            if (Math.abs(pr.x - bb.x) < bb.w * 0.5 + pr.r && Math.abs(pr.y - bb.y) < bb.h * 0.5 + pr.r) {
+              playSfx('shell');
+              spawnParticles(pr.x, pr.y, '#cbd5e1', 6);
+              hit = true;
+              break;
+            }
           }
         }
 
@@ -16322,8 +18161,9 @@
       bonusRoom.active = true;
       bonusRoom.timer = 12.0;
       bonusRoom.returnX = pipe.x + pipe.w / 2;
-      bonusRoom.returnY = GROUND_Y - pipe.h;
+      bonusRoom.returnY = (pipe.baseY !== undefined ? pipe.baseY : GROUND_Y) - pipe.h;
       bonusRoom.pipeRef = pipe;
+      bonusRoom.underwater = !!pipe.underwaterBonus;
       bonusRoom.coins = [];
 
       // 排列 24 枚向日葵拱形金幣
@@ -16350,7 +18190,7 @@
       });
       playSfx('pipe');
       flashAlpha = 0.6;
-      showToast('🌟 發現向日葵秘密金庫！限時 12 秒狂吃金幣！');
+      showToast(bonusRoom.underwater ? '🌊 潛入 5-2 秘密海底珊瑚金庫！限時 12 秒狂吃金幣！' : '🌟 發現向日葵秘密金庫！限時 12 秒狂吃金幣！');
     }
 
     function exitBonusRoom() {
@@ -16456,39 +18296,59 @@
     }
 
     function drawBonusRoom(nowSec) {
-      // 深藍星空金庫背景
+      const isWater = !!bonusRoom.underwater;
+      // 背景（5-2 銀水管為深海珊瑚金庫，其餘為深藍星空金庫）
       const grad = ctx.createLinearGradient(0, 0, 0, VIEW_H);
-      grad.addColorStop(0, '#0f172a');
-      grad.addColorStop(1, '#1e1b4b');
+      if (isWater) {
+        grad.addColorStop(0, '#0369a1');
+        grad.addColorStop(1, '#082f49');
+      } else {
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(1, '#1e1b4b');
+      }
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-      // 背景大向日葵徽章
+      if (isWater) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+        ctx.lineWidth = 2;
+        for (let b = 0; b < 18; b++) {
+          const bx = ((b * 79 + Math.sin(nowSec * 2 + b) * 22) % VIEW_W + VIEW_W) % VIEW_W;
+          const by = ((VIEW_H - ((nowSec * (36 + (b % 4) * 12) + b * 67) % VIEW_H)));
+          ctx.beginPath();
+          ctx.arc(bx, by, 4 + (b % 4) * 2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 背景大徽章
       ctx.save();
       ctx.globalAlpha = 0.14;
       ctx.font = '900 220px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('🌻', VIEW_W / 2, 390);
+      ctx.fillText(isWater ? '🐠' : '🌻', VIEW_W / 2, 390);
       ctx.restore();
 
       // 金庫地面
-      ctx.fillStyle = '#b45309';
+      ctx.fillStyle = isWater ? '#15803d' : '#b45309';
       ctx.fillRect(0, GROUND_Y, VIEW_W, VIEW_H - GROUND_Y);
-      ctx.fillStyle = '#facc15';
+      ctx.fillStyle = isWater ? '#4ade80' : '#facc15';
       ctx.fillRect(0, GROUND_Y, VIEW_W, 10);
 
       // 頂部倒數提示
       ctx.save();
       ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-      ctx.strokeStyle = '#facc15';
+      ctx.strokeStyle = isWater ? '#38bdf8' : '#facc15';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.roundRect(VIEW_W / 2 - 210, 86, 420, 46, 999);
+      ctx.roundRect(VIEW_W / 2 - 235, 86, 470, 46, 999);
       ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fde047';
+      ctx.fillStyle = isWater ? '#7dd3fc' : '#fde047';
       ctx.font = '900 22px "Microsoft JhengHei", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`🌟 向日葵秘密金庫｜剩餘 ${Math.max(0, Math.ceil(bonusRoom.timer))} 秒`, VIEW_W / 2, 117);
+      ctx.fillText(`${isWater ? '🌊 5-2 秘密海底珊瑚金庫' : '🌟 向日葵秘密金庫'}｜剩餘 ${Math.max(0, Math.ceil(bonusRoom.timer))} 秒`, VIEW_W / 2, 117);
       ctx.restore();
 
       // 金庫問號磚
@@ -16907,7 +18767,7 @@
         }
         return;
       }
-      if (currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 16) {
+      if (currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20) {
         // 還原 NES World 1-4 / 2-4 / 3-4 經典漆黑魔王城堡內部與底部熔岩紅光
         const cGrad = ctx.createLinearGradient(0, 0, 0, VIEW_H);
         cGrad.addColorStop(0, '#040409');
@@ -16932,8 +18792,8 @@
         }
         return;
       }
-      if (currentStage === 3 || currentStage === 11) {
-        // 還原 NES《超級瑪利歐兄弟》World 1-3 / 3-3 經典高飽和藍天 (#5c94fc)
+      if (currentStage === 3 || currentStage === 11 || currentStage === 19) {
+        // 還原 NES《超級瑪利歐兄弟》World 1-3 / 3-3 / 5-3 經典高飽和藍天 (#5c94fc)
         ctx.fillStyle = '#5c94fc';
         ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
@@ -17018,6 +18878,35 @@
           ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
           ctx.fillRect(rx + 116, 268, 8, 8);
           ctx.fillRect(rx + 406, 228, 10, 10);
+        }
+        return;
+      }
+      if (currentStage === 17 || currentStage === 18) {
+        const wGrad = ctx.createLinearGradient(0, 0, 0, VIEW_H);
+        wGrad.addColorStop(0, '#38bdf8');
+        wGrad.addColorStop(0.68, '#bae6fd');
+        wGrad.addColorStop(1, '#f0f9ff');
+        ctx.fillStyle = wGrad;
+        ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+        for (let i = 0; i < 8; i++) {
+          const cx = ((i * 290 - camX * 0.18) % (VIEW_W + 320) + (VIEW_W + 320)) % (VIEW_W + 320) - 120;
+          const cy = 92 + (i % 3) * 52;
+          if (!drawSkyCloudSprite(cx + 26, cy, i, nowSec, 84)) {
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+            ctx.arc(cx + 26, cy - 11, 30, 0, Math.PI * 2);
+            ctx.arc(cx + 54, cy, 25, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.fillStyle = 'rgba(255,255,255,0.78)';
+        for (let s = 0; s < 32; s++) {
+          const fx = ((s * 97 - camX * 0.25 + nowSec * (18 + (s % 5) * 6)) % VIEW_W + VIEW_W) % VIEW_W;
+          const fy = (s * 61 + nowSec * (34 + (s % 4) * 10)) % (GROUND_Y + 40);
+          ctx.beginPath();
+          ctx.arc(fx, fy, 1.8 + (s % 3), 0, Math.PI * 2);
+          ctx.fill();
         }
         return;
       }
@@ -17128,7 +19017,7 @@
             ctx.fillStyle = '#fc9838';
             ctx.fillRect(sx, GROUND_Y, sw, 8);
           }
-        } else if (currentStage === 5 || currentStage === 10 || (currentStage === 6 && !inUnderwaterSection)) {
+        } else if (currentStage === 5 || currentStage === 10 || currentStage === 18 || (currentStage === 6 && !inUnderwaterSection)) {
           // World 2-1 / 2-2 地表經典橘棕石磚地
           ctx.fillStyle = '#c84c0c';
           ctx.fillRect(sx, GROUND_Y, sw, VIEW_H - GROUND_Y);
@@ -17142,7 +19031,7 @@
             ctx.lineTo(sx + sw, gy);
             ctx.stroke();
           }
-        } else if (currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 16) {
+        } else if (currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20) {
           // 還原 NES World 1-4 / 2-4 / 3-4 經典灰石城堡磚地
           ctx.fillStyle = '#94a3b8';
           ctx.fillRect(sx, GROUND_Y, sw, VIEW_H - GROUND_Y);
@@ -17165,7 +19054,7 @@
               }
             }
           }
-        } else if (currentStage === 3 || currentStage === 11) {
+        } else if (currentStage === 3 || currentStage === 11 || currentStage === 19) {
           // 還原 NES World 1-3 / 3-3 經典橘紅石磚地（起點平地與終點競技場平地）
           ctx.fillStyle = '#c84c0c';
           ctx.fillRect(sx, GROUND_Y, sw, VIEW_H - GROUND_Y);
@@ -17219,7 +19108,7 @@
         const px = pit.x1 - camX;
         const pw = pit.x2 - pit.x1;
         if (px + pw < -40 || px > VIEW_W + 40) continue;
-        if (currentStage === 3 || currentStage === 7 || currentStage === 11) {
+        if (currentStage === 3 || currentStage === 7 || currentStage === 11 || currentStage === 19) {
           // 1-3 / 3-3 高空深谷與 2-3 飛魚海域不畫底部黑洞條
           continue;
         }
@@ -17243,7 +19132,7 @@
           ctx.fill();
           continue;
         }
-        if (currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 16) {
+        if (currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20) {
           // 還原 NES World 1-4 / 2-4 / 3-4 滾燙冒泡紅橘熔岩池！
           const lavaTop = GROUND_Y + 34;
           const lGrad = ctx.createLinearGradient(0, lavaTop, 0, VIEW_H);
@@ -17305,10 +19194,12 @@
     function drawLevelObjects(nowSec) {
       ctx.imageSmoothingEnabled = false;
 
-      // 第 3 關專用排序：高樹台先畫（在後方）、矮樹台後畫（蓋在前方），還原 World 1-3 經典前後層疊透視
-      const sortedPlatforms = (currentStage === 3 || currentStage === 11)
-        ? platforms.slice().sort((a, b) => a.y - b.y)
-        : platforms;
+      // 樹頂高空關（1-3 / 3-3 / 5-3）僅在平台陣列變動時排序一次，避免每幀 60fps 重複 slice().sort()
+      if ((currentStage === 3 || currentStage === 11 || currentStage === 19) && !platforms._ySorted) {
+        platforms.sort((a, b) => a.y - b.y);
+        platforms._ySorted = true;
+      }
+      const sortedPlatforms = platforms;
 
       for (const p of sortedPlatforms) {
         const sx = p.x - camX;
@@ -17645,6 +19536,70 @@
           ctx.fillText('🌀 頂我干擾傳送門！', sx + blk.w / 2, tagY);
           ctx.restore();
         }
+        if (blk.bossRadar && blk.radarActive && bossArenaLocked) {
+          ctx.save();
+          const pulse = 0.65 + Math.sin(nowSec * 12) * 0.35;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${pulse})`;
+          ctx.lineWidth = 5;
+          ctx.strokeRect(sx - 4, sy - 4, blk.w + 8, blk.h + 8);
+          ctx.fillStyle = '#7dd3fc';
+          ctx.strokeStyle = '#0c4a6e';
+          ctx.lineWidth = 4;
+          ctx.font = '900 16px "Microsoft JhengHei", sans-serif';
+          ctx.textAlign = 'center';
+          const tagY = sy - 14 + Math.sin(nowSec * 8) * 5;
+          ctx.strokeText('📡 頂我反彈追蹤飛彈！', sx + blk.w / 2, tagY);
+          ctx.fillText('📡 頂我反彈追蹤飛彈！', sx + blk.w / 2, tagY);
+          ctx.restore();
+        }
+        if (blk.bossSpringSlam && blk.slamActive && bossArenaLocked) {
+          ctx.save();
+          const pulse = 0.65 + Math.sin(nowSec * 12) * 0.35;
+          ctx.strokeStyle = `rgba(250, 204, 21, ${pulse})`;
+          ctx.lineWidth = 5;
+          ctx.strokeRect(sx - 4, sy - 4, blk.w + 8, blk.h + 8);
+          ctx.fillStyle = '#fde047';
+          ctx.strokeStyle = '#451a03';
+          ctx.lineWidth = 4;
+          ctx.font = '900 16px "Microsoft JhengHei", sans-serif';
+          ctx.textAlign = 'center';
+          const tagY = sy - 14 + Math.sin(nowSec * 8) * 5;
+          ctx.strokeText('⚡ 踩彈簧頂我破盾！', sx + blk.w / 2, tagY);
+          ctx.fillText('⚡ 踩彈簧頂我破盾！', sx + blk.w / 2, tagY);
+          ctx.restore();
+        }
+        if (blk.bossSkyBeacon && blk.beaconActive && bossArenaLocked) {
+          ctx.save();
+          const pulse = 0.65 + Math.sin(nowSec * 12) * 0.35;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${pulse})`;
+          ctx.lineWidth = 5;
+          ctx.strokeRect(sx - 4, sy - 4, blk.w + 8, blk.h + 8);
+          ctx.fillStyle = '#7dd3fc';
+          ctx.strokeStyle = '#0c4a6e';
+          ctx.lineWidth = 4;
+          ctx.font = '900 16px "Microsoft JhengHei", sans-serif';
+          ctx.textAlign = 'center';
+          const tagY = sy - 14 + Math.sin(nowSec * 8) * 5;
+          ctx.strokeText('✈️ 頂我鎖定空襲破盾！', sx + blk.w / 2, tagY);
+          ctx.fillText('✈️ 頂我鎖定空襲破盾！', sx + blk.w / 2, tagY);
+          ctx.restore();
+        }
+        if (blk.bossClockReverse && blk.clockActive && bossArenaLocked) {
+          ctx.save();
+          const pulse = 0.65 + Math.sin(nowSec * 12) * 0.35;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${pulse})`;
+          ctx.lineWidth = 5;
+          ctx.strokeRect(sx - 4, sy - 4, blk.w + 8, blk.h + 8);
+          ctx.fillStyle = '#fde047';
+          ctx.strokeStyle = '#0c4a6e';
+          ctx.lineWidth = 4;
+          ctx.font = '900 16px "Microsoft JhengHei", sans-serif';
+          ctx.textAlign = 'center';
+          const tagY = sy - 14 + Math.sin(nowSec * 8) * 5;
+          ctx.strokeText('⏱️ 頂我逆轉火棒！', sx + blk.w / 2, tagY);
+          ctx.fillText('⏱️ 頂我逆轉火棒！', sx + blk.w / 2, tagY);
+          ctx.restore();
+        }
         if (blk.bossWindFan && blk.fanActive && bossArenaLocked) {
           ctx.save();
           const pulse = 0.65 + Math.sin(nowSec * 12) * 0.35;
@@ -17816,7 +19771,7 @@
       }
 
       // 第 5 關（2-1）：開場東勢國小司令台、三連綠灌木與木柵欄、魔豆藤蔓
-      if (currentStage === 5 || currentStage === 7 || currentStage === 9 || currentStage === 10 || currentStage === 11 || currentStage === 13) {
+      if (currentStage === 5 || currentStage === 7 || currentStage === 9 || currentStage === 10 || currentStage === 11 || currentStage === 13 || currentStage === 17 || currentStage === 18 || currentStage === 19) {
         if (w2CastleDecor) {
           const csx = w2CastleDecor.x - camX;
           if (csx + 420 > -60 && csx < VIEW_W + 60) {
@@ -17845,8 +19800,8 @@
           }
         }
       }
-      if (currentStage === 9 || currentStage === 10) {
-        // 還原 World 3-1 / 3-2 經典雪白覆雪樹林與木柵欄！
+      if (currentStage === 9 || currentStage === 10 || currentStage === 17 || currentStage === 18) {
+        // 還原 World 3-1 / 3-2 / 5-1 經典雪白覆雪樹林與木柵欄！
         [280, 440, 760, 1020, 1360, 2140, 2480, 3560, 4120, 4840, 5140, 5880, 6520, 7220].forEach((tx0, idx) => {
           const tsx = tx0 - camX;
           if (tsx < -100 || tsx > VIEW_W + 100) return;
@@ -17991,7 +19946,7 @@
       }
 
       // 第 4 關 & 第 8 關（2-4）：熔岩吊橋、鎖鏈、金色斬斷斧頭、旋轉火棒、Podoboo 跳躍火球與終點石室
-      if (currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 16) {
+      if (currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20) {
         // 1) 熔岩吊橋（逐節崩塌特效）
         if (castleBridge && castleBridge.collapsedCount < castleBridge.segments) {
           const segW = castleBridge.w / castleBridge.segments;
@@ -18088,8 +20043,20 @@
               ctx.strokeText(`🔥 火牆×${w3_4FireWallLocks}`, 0, -40);
               ctx.fillText(`🔥 火牆×${w3_4FireWallLocks}`, 0, -40);
             }
-            // 第 8 關（2-4）三鎖封印視覺：尚未解鎖時繪製交叉紅金封條與剩餘鎖數
-            if (currentStage === 8 && w2_4AxeLocks > 0) {
+            // 第 20 關（5-4）高壓熔岩閘門視覺
+            if (currentStage === 20 && w5_4AxeLocks > 0) {
+              ctx.strokeStyle = '#38bdf8';
+              ctx.lineWidth = 4.5;
+              ctx.beginPath();
+              ctx.moveTo(-22, -22); ctx.lineTo(22, 22);
+              ctx.moveTo(22, -22);  ctx.lineTo(-22, 22);
+              ctx.stroke();
+              ctx.fillStyle = '#7dd3fc';
+              ctx.font = '900 14px "Microsoft JhengHei", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.strokeText(`⚡ 閘門鎖定 (${w5_4AxeLocks}/2)`, 0, -36);
+              ctx.fillText(`⚡ 閘門鎖定 (${w5_4AxeLocks}/2)`, 0, -36);
+            } else if (currentStage === 8 && w2_4AxeLocks > 0) {
               ctx.strokeStyle = '#ef4444';
               ctx.lineWidth = 4.5;
               ctx.beginPath();
@@ -18125,15 +20092,18 @@
           ctx.fillStyle = '#b45309';
           ctx.fillRect(pcx - 16, fb.cy - 16, 32, 32);
 
-          // 旋轉火球鏈（3-4 冰霜滅火期間顯示已熄滅的淡藍冰晶！）
+          // 旋轉火球鏈（3-4 冰霜滅火變淡藍冰晶；5-4 時鐘逆轉變發光冰藍光劍！）
           const isExtinguished = !!(fb.arenaGuard && w3_4FrostTimer > 0);
+          const isClockRev = !!(fb.clockBar && w5_4ReverseTimer > 0);
           for (let k = 0; k <= fb.count; k++) {
             const fx = pcx + Math.cos(fb.angle) * (k * fb.spacing);
             const fy = fb.cy + Math.sin(fb.angle) * (k * fb.spacing);
             ctx.save();
             if (isExtinguished) ctx.globalAlpha = 0.35;
-            ctx.fillStyle = isExtinguished ? '#7dd3fc' : ((Math.floor(nowSec * 14 + k) % 2 === 0) ? '#f97316' : '#ef4444');
-            ctx.strokeStyle = '#7f1d1d';
+            ctx.fillStyle = isClockRev
+              ? ((Math.floor(nowSec * 18 + k) % 2 === 0) ? '#38bdf8' : '#fde047')
+              : (isExtinguished ? '#7dd3fc' : ((Math.floor(nowSec * 14 + k) % 2 === 0) ? '#f97316' : '#ef4444'));
+            ctx.strokeStyle = isClockRev ? '#0284c7' : '#7f1d1d';
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.arc(fx, fy, 11, 0, Math.PI * 2);
@@ -18408,7 +20378,8 @@
       for (const p of pipes) {
         const sx = p.x - camX;
         if (sx + p.w < -100 || sx > VIEW_W + 100) continue;
-        const topY = GROUND_Y - p.h;
+        const pipeBaseY = p.baseY !== undefined ? p.baseY : GROUND_Y;
+        const topY = pipeBaseY - p.h;
         const pp = p.hasPlant ? piranhaPlants.find((item) => item.pipe === p) : null;
         const showEatFlower = !!(pp && !pp.dead && pp.rise > 0.05 && spriteCache.eatflower);
 
@@ -18434,13 +20405,13 @@
           ctx.translate(pipeCenterX, 0);
           ctx.scale(flipDir, 1);
           // 若水管高於精靈圖內建管身，先無縫向下延伸同色管身至地面
-          if (efBottomY < GROUND_Y + 2) {
+          if (efBottomY < pipeBaseY + 2) {
             const stemSy = Math.floor(ef.cellH * 0.82);
             const stemSh = Math.max(4, ef.cellH - stemSy);
             ctx.drawImage(
               ef.img,
               fIdx * ef.cellW, stemSy, ef.cellW, stemSh,
-              -cellDrawW * 0.5, efBottomY - 6, cellDrawW, (GROUND_Y - (efBottomY - 6)) + 2
+              -cellDrawW * 0.5, efBottomY - 6, cellDrawW, (pipeBaseY - (efBottomY - 6)) + 2
             );
           }
           ctx.drawImage(
@@ -18531,8 +20502,169 @@
         }
       }
 
+      // 第 17／18／19 關（5-1／5-2／5-3）：繪製黑鐵砲彈發射台（small10.png 1×4）與砲彈刺客／黃金追蹤飛彈（small9.png 1×4）
+      if (currentStage === 17 || currentStage === 18 || currentStage === 19) {
+        const blSheet = spriteCache.blaster;
+        const bbSheet = spriteCache.bullet;
+
+        for (const bl of billBlasters) {
+          if (bl.active === false) continue;
+          const sx = bl.x - camX;
+          if (sx + bl.w < -100 || sx > VIEW_W + 100) continue;
+
+          if (blSheet && blSheet.img) {
+            const fIdx = bl.animState === 'charge' ? 1
+              : (bl.animState === 'recoil' ? 2 : (bl.animState === 'smoke' ? 3 : 0));
+            const drawH = Math.round(bl.h / Math.max(0.5, blSheet.bodyHeightRatio));
+            const drawW = Math.round(drawH * (blSheet.cellW / Math.max(1, blSheet.cellH)));
+            const bottomPad = Math.round(drawH * (1 - blSheet.baseBottomRatio));
+            const faceDir = (bl.fireDir || bl.dir || -1) < 0 ? -1 : 1; // small10.png 原圖朝右，朝左開火翻轉
+
+            ctx.save();
+            ctx.translate(sx + bl.w * 0.5, bl.y + bl.h + bottomPad + 2);
+            ctx.scale(faceDir, 1);
+            ctx.drawImage(
+              blSheet.img,
+              fIdx * blSheet.cellW, 0, blSheet.cellW, blSheet.cellH,
+              -drawW * 0.5, -drawH, drawW, drawH
+            );
+            ctx.restore();
+          } else {
+            ctx.save();
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#020617';
+            ctx.lineWidth = 3;
+            ctx.fillRect(sx + 4, bl.y + 44, bl.w - 8, bl.h - 44);
+            ctx.strokeRect(sx + 4, bl.y + 44, bl.w - 8, bl.h - 44);
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.roundRect(sx, bl.y, bl.w, 46, 6);
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+
+          if (!bl.arena && bl.x === 3740) {
+            ctx.save();
+            ctx.fillStyle = '#fde047';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 4;
+            ctx.font = '900 15px "Microsoft JhengHei", sans-serif';
+            ctx.textAlign = 'center';
+            const ty = bl.y - 16 + Math.sin(nowSec * 5) * 4;
+            ctx.strokeText('💣 可踩彈借力高跳！', sx + bl.w * 0.5, ty);
+            ctx.fillText('💣 可踩彈借力高跳！', sx + bl.w * 0.5, ty);
+            ctx.restore();
+          }
+        }
+
+        for (const bb of bulletBills) {
+          if (bb.dead) continue;
+          const sx = bb.x - camX;
+          if (sx < -100 || sx > VIEW_W + 100) continue;
+          const fIdx = Math.floor((bb.animTime || 0) * 12) % 4;
+
+          ctx.save();
+          ctx.translate(sx, bb.y);
+
+          if (bb.reversed) {
+            const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 38);
+            glow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+            glow.addColorStop(0.55, 'rgba(250, 204, 21, 0.45)');
+            glow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(0, 0, 38, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 30, 21, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.save();
+          if (bb.reversed) {
+            // small9.png 彈頭朝左；依速度方向自動翻轉並保持拳頭與眼睛始終朝上
+            if (bb.vx >= 0) {
+              ctx.scale(-1, 1);
+              ctx.rotate(-Math.atan2(bb.vy, bb.vx));
+            } else {
+              ctx.rotate(Math.atan2(bb.vy, bb.vx) + Math.PI);
+            }
+          } else if (bb.vx > 0) {
+            ctx.scale(-1, 1);
+          }
+
+          if (bbSheet && bbSheet.img) {
+            const drawH = Math.round(38 / Math.max(0.3, bbSheet.bodyHeightRatio));
+            const drawW = Math.round(drawH * (bbSheet.cellW / Math.max(1, bbSheet.cellH)));
+            const anchorX = Math.round(drawW * bbSheet.bodyCenterXRatio);
+            ctx.drawImage(
+              bbSheet.img,
+              fIdx * bbSheet.cellW, 0, bbSheet.cellW, bbSheet.cellH,
+              -anchorX, -drawH * 0.5, drawW, drawH
+            );
+          } else {
+            ctx.fillStyle = bb.reversed ? '#facc15' : '#0f172a';
+            ctx.beginPath();
+            ctx.roundRect(-22, -16, 44, 32, [16, 6, 6, 16]);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          if (bb.reversed) {
+            ctx.font = '900 18px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🌻', 0, 6);
+          }
+          ctx.restore();
+        }
+
+        if (w5_1RadarFxTimer > 0) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(56, 189, 248, ${Math.min(0.75, w5_1RadarFxTimer)})`;
+          ctx.lineWidth = 4;
+          const rProg = (1.6 - w5_1RadarFxTimer) / 1.6;
+          ctx.beginPath();
+          ctx.arc(VIEW_W * 0.5, VIEW_H * 0.45, 60 + rProg * 620, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (w5_2SlamFxTimer > 0) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(250, 204, 21, ${Math.min(0.8, w5_2SlamFxTimer)})`;
+          ctx.lineWidth = 5;
+          const sProg = (1.4 - w5_2SlamFxTimer) / 1.4;
+          ctx.beginPath();
+          ctx.arc(VIEW_W * 0.5, VIEW_H * 0.48, 50 + sProg * 600, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (w5_3BeaconFxTimer > 0) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(56, 189, 248, ${Math.min(0.85, w5_3BeaconFxTimer)})`;
+          ctx.lineWidth = 4.5;
+          const bProg = (1.5 - w5_3BeaconFxTimer) / 1.5;
+          ctx.beginPath();
+          ctx.arc(VIEW_W * 0.5, VIEW_H * 0.42, 70 + bProg * 640, 0, Math.PI * 2);
+          ctx.stroke();
+          if (bossRef && !bossRef.dead) {
+            const btx = bossRef.x - camX;
+            const bty = bossRef.y - bossRef.h * 0.5;
+            ctx.strokeStyle = `rgba(253, 224, 71, ${Math.min(0.9, w5_3BeaconFxTimer)})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(btx, bty, 58, 0, Math.PI * 2);
+            ctx.moveTo(btx - 78, bty); ctx.lineTo(btx + 78, bty);
+            ctx.moveTo(btx, bty - 78); ctx.lineTo(btx, bty + 78);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
       // 第 8 關（2-4）& 第 12 關（3-4）：繪製 Podoboo 垂直跳躍熔岩火球
-      if ((currentStage === 8 || currentStage === 12 || currentStage === 16) && lavaJumpers.length > 0) {
+      if ((currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20) && lavaJumpers.length > 0) {
         for (const lj of lavaJumpers) {
           if (!lj.active) continue;
           const lsx = lj.x - camX;
@@ -18759,7 +20891,10 @@
           ctx.stroke();
           ctx.restore();
         }
-        if (e.hitFlash > 0) ctx.filter = 'brightness(1.9)';
+        if (e.hitFlash > 0) {
+          if (IS_MOBILE_BROWSER) ctx.globalAlpha *= 0.65;
+          else ctx.filter = 'brightness(1.9)';
+        }
 
         if (e.dying && e.def.sheetKey && spriteCache.ko[e.def.sheetKey]) {
           const koSheet = spriteCache.ko[e.def.sheetKey];
@@ -19028,6 +21163,96 @@
           ctx.font = '900 14px "Microsoft JhengHei", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText('🍄 迷霧孢子護盾', 0, -e.h - 14);
+          ctx.restore();
+        }
+        if (e.clockArmor && w5_4ReverseTimer <= 0) {
+          ctx.save();
+          ctx.strokeStyle = '#f97316';
+          ctx.lineWidth = 4.5;
+          ctx.setLineDash([10, 6]);
+          ctx.lineDashOffset = -nowSec * 80;
+          ctx.beginPath();
+          ctx.arc(0, -e.h * 0.5, Math.max(e.w, e.h) * 0.58, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#fde047';
+          ctx.font = '900 14px "Microsoft JhengHei", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🔥 過載熔岩護甲', 0, -e.h - 14);
+          ctx.restore();
+        }
+        if (e.cannonArmor && w5_1ArmorBreakTimer <= 0) {
+          ctx.save();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 4;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.arc(0, -e.h * 0.5, Math.max(e.w, e.h) * 0.56, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#bae6fd';
+          ctx.font = '900 14px "Microsoft JhengHei", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🛡️ 砲彈司令鐵甲', 0, -e.h - 14);
+          ctx.restore();
+        }
+        if (e.hammerShield && w5_2SlamTimer <= 0) {
+          ctx.save();
+          const rad = Math.max(e.w, e.h) * 0.58;
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.78)';
+          ctx.lineWidth = 4;
+          ctx.setLineDash([10, 6]);
+          ctx.beginPath();
+          ctx.arc(0, -e.h * 0.5, rad, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          const spinSpd = bossPhase2 ? 5.2 : 3.4;
+          for (let h = 0; h < 3; h++) {
+            const ang = nowSec * spinSpd + (h * Math.PI * 2) / 3;
+            const hx = Math.cos(ang) * rad;
+            const hy = -e.h * 0.5 + Math.sin(ang) * rad;
+            ctx.font = '900 24px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🔨', hx, hy + 8);
+          }
+          ctx.fillStyle = '#fde047';
+          ctx.font = '900 14px "Microsoft JhengHei", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🔨 旋轉鐵鎚護盾', 0, -e.h - 14);
+          ctx.restore();
+        }
+        if (e.airAce && !e.dying) {
+          ctx.save();
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(-72, -18, 144, 26, 12);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(-52, -10, 18, 8);
+          ctx.fillRect(34, -10, 18, 8);
+          const flame = 10 + Math.sin(nowSec * 28) * 5;
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.moveTo(-40, 8); ctx.lineTo(-26, 8); ctx.lineTo(-33, 8 + flame); ctx.closePath(); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(26, 8); ctx.lineTo(40, 8); ctx.lineTo(33, 8 + flame); ctx.closePath(); ctx.fill();
+          if (e.windBarrier && w5_3WindBreakTimer <= 0) {
+            const rad = Math.max(e.w, e.h) * 0.58;
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+            ctx.lineWidth = 4.5;
+            ctx.setLineDash([12, 8]);
+            ctx.lineDashOffset = -nowSec * 90;
+            ctx.beginPath();
+            ctx.arc(0, -e.h * 0.5, rad, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#bae6fd';
+            ctx.font = '900 14px "Microsoft JhengHei", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🌪️ 暴風氣流護盾', 0, -e.h - 14);
+          }
           ctx.restore();
         }
         if (e.fireproofArmor && w4_2ArmorBreakTimer <= 0) {
@@ -19999,8 +22224,8 @@
        SECTION 11: 選角介面與輸入事件綁定
        ================================================================ */
     function renderStageSelectorUI() {
-      const presetMap = { 1: 's1_start', 2: 's2_start', 3: 's3_start', 4: 's4_start', 5: 'w2_1_start', 6: 'w2_2_start', 7: 'w2_3_start', 8: 'w2_4_start', 9: 'w3_1_start', 10: 'w3_2_start', 11: 'w3_3_start', 12: 'w3_4_start', 13: 'w4_1_start', 14: 'w4_2_start', 15: 'w4_3_start', 16: 'w4_4_start' };
-      teacherSettings.spawnPreset = presetMap[currentStage] || 's1_start';
+      const meta = (typeof STAGE_META !== 'undefined' && STAGE_META[currentStage - 1]) ? STAGE_META[currentStage - 1] : null;
+      teacherSettings.spawnPreset = (meta && meta.preset) ? meta.preset : 's1_start';
       saveTeacherSettings();
     }
 
@@ -20382,6 +22607,15 @@
           if (!spriteCache[actionKey]) spriteCache[actionKey] = {};
           const cols = actionKey === 'crouch' ? 2 : 4;
           spriteCache[actionKey][targetKey] = analyzeSpriteSheet(img, cols);
+          if (targetKey === 'small9') {
+            spriteCache.bullet = analyzeEqualCellSheet(img, 4, {
+              baseBottomRatio: 0.74, bodyHeightRatio: 0.48, bodyCenterXRatio: 0.42
+            });
+          } else if (targetKey === 'small10') {
+            spriteCache.blaster = analyzeEqualCellSheet(img, 4, {
+              baseBottomRatio: 0.96, bodyHeightRatio: 0.86, bodyCenterXRatio: 0.50
+            });
+          }
           document.getElementById('localSuperStatus').textContent = `✅ 已套用本機 1×${cols} 圖片至 [${targetKey} - ${actionKey}]！`;
         };
         img.src = url;
@@ -20392,7 +22626,7 @@
       document.getElementById('btnStartGame').addEventListener('click', () => {
         if (previewLockedHeroIdx !== null && HEROES[previewLockedHeroIdx] && !isHeroUnlocked(HEROES[previewLockedHeroIdx])) {
           playSfx('wrong');
-          showToast('🔒 神祕角色尚未解鎖！請先點選其他已解鎖英雄出發，通過第 12 關（3-4）即可解鎖！', 3400);
+          showToast(`🔒 ${HEROES[previewLockedHeroIdx].unlockHint || '神祕角色尚未解鎖！'}`, 3400);
           return;
         }
         onlineCoop.inMatch = false;
@@ -20418,11 +22652,11 @@
         const wasCoopHost = onlineCoop.inMatch && onlineCoop.isHost && onlineCoop.roomRef;
         const wasCoopMember = onlineCoop.inMatch && !onlineCoop.isHost;
         if (wasCoopHost) {
-          const nextUnl = currentStudent ? Math.min(16, Math.max(1, Number(currentStudent.unlockedStage || 1))) : currentStage;
-          const lobbySt = (gameState === 'win' && currentStage < 16) ? Math.min(16, currentStage + 1) : currentStage;
+          const nextUnl = currentStudent ? Math.min(20, Math.max(1, Number(currentStudent.unlockedStage || 1))) : currentStage;
+          const lobbySt = (gameState === 'win' && currentStage < 20) ? Math.min(20, currentStage + 1) : currentStage;
           onlineCoop.roomRef.update({
             status: 'waiting',
-            stage: Math.min(lobbySt, teacherUnlocked ? 16 : Math.max(nextUnl, lobbySt)),
+            stage: Math.min(lobbySt, teacherUnlocked ? 20 : Math.max(nextUnl, lobbySt)),
             live: null,
             actions: null,
             bossState: null
@@ -22038,7 +24272,11 @@
       { num: 13, code: '4-1', name: '雲刺龜', preset: 'w4_1_start', icon: '☁️' },
       { num: 14, code: '4-2', name: '黑甲道', preset: 'w4_2_start', icon: '🌀' },
       { num: 15, code: '4-3', name: '巨菇台', preset: 'w4_3_start', icon: '🍄' },
-      { num: 16, code: '4-4', name: '迷宮堡', preset: 'w4_4_start', icon: '🔮' }
+      { num: 16, code: '4-4', name: '迷宮堡', preset: 'w4_4_start', icon: '🔮' },
+      { num: 17, code: '5-1', name: '砲彈雪', preset: 'w5_1_start', icon: '💣' },
+      { num: 18, code: '5-2', name: '彈簧鎚', preset: 'w5_2_start', icon: '🦘' },
+      { num: 19, code: '5-3', name: '空襲樹', preset: 'w5_3_start', icon: '✈️' },
+      { num: 20, code: '5-4', name: '鐘擺堡', preset: 'w5_4_start', icon: '🔥' }
     ];
 
     let currentStudent = null;
@@ -22056,7 +24294,7 @@
     function sumStudentStars(starsObj) {
       let sum = 0;
       if (!starsObj || typeof starsObj !== 'object') return 0;
-      for (let i = 1; i <= 16; i++) {
+      for (let i = 1; i <= 20; i++) {
         sum += Math.max(0, Math.min(5, Number(starsObj[String(i)] || 0)));
       }
       return sum;
@@ -22303,18 +24541,19 @@
       { id: 1, title: '第一章', range: [1, 4] },
       { id: 2, title: '第二章', range: [5, 8] },
       { id: 3, title: '第三章', range: [9, 12] },
-      { id: 4, title: '第四章', range: [13, 16] }
+      { id: 4, title: '第四章', range: [13, 16] },
+      { id: 5, title: '第五章', range: [17, 20] }
     ];
 
     function renderStudentStageBar(syncChapterToStage = false) {
       const bar = document.getElementById('studentStageBar');
       const chTabs = document.getElementById('chapterTabs');
       if (!bar) return;
-      const unlocked = currentStudent ? Math.max(1, Math.min(16, Number(currentStudent.unlockedStage || 1))) : 1;
+      const unlocked = currentStudent ? Math.max(1, Math.min(20, Number(currentStudent.unlockedStage || 1))) : 1;
       const starsObj = (currentStudent && currentStudent.stageStars) ? currentStudent.stageStars : {};
 
       if (syncChapterToStage) {
-        selectedLobbyChapter = Math.max(1, Math.min(4, Math.ceil(currentStage / 4)));
+        selectedLobbyChapter = Math.max(1, Math.min(5, Math.ceil(currentStage / 4)));
       }
 
       if (chTabs) {
@@ -22326,7 +24565,7 @@
           const isChActive = selectedLobbyChapter === ch.id;
           return `<button type="button" class="chapter-tab-btn ${isChActive ? 'active' : ''} ${chLocked ? 'locked-ch' : ''}" data-chapter="${ch.id}">
             <span class="chapter-tab-title">${chLocked ? '🔒 ' : ''}${ch.title}</span>
-            <span class="chapter-tab-sub">${ch.id}-1~${ch.id}-4 ・ ⭐${chStars}/20</span>
+            <span class="chapter-tab-sub">${sMin === sMax ? `${ch.id}-1` : `${ch.id}-1~${ch.id}-${sMax - sMin + 1}`} ・ ⭐${chStars}/${(sMax - sMin + 1) * 5}</span>
           </button>`;
         }).join('');
 
@@ -22364,7 +24603,7 @@
       bar.querySelectorAll('.stage-card-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const num = Number(btn.dataset.stageNum || 1);
-          const curUnlocked = currentStudent ? Math.max(1, Math.min(16, Number(currentStudent.unlockedStage || 1))) : 1;
+          const curUnlocked = currentStudent ? Math.max(1, Math.min(20, Number(currentStudent.unlockedStage || 1))) : 1;
           if (!teacherUnlocked && num > curUnlocked) {
             showToast(`🔒 請先通關第 ${num - 1} 關，就能自動解鎖【${STAGE_META[num - 1].code} ${STAGE_META[num - 1].name}】！`, 2600);
             playSfx('wrong');
@@ -22508,7 +24747,7 @@
       if (summary.finished) {
         currentStudent.stageStars[String(stageNum)] = Math.max(prevStars, stars);
         currentStudent.bankCoins = Number(currentStudent.bankCoins || 0) + coinsEarned;
-        if (stageNum < 16) {
+        if (stageNum < 20) {
           currentStudent.unlockedStage = Math.max(Number(currentStudent.unlockedStage || 1), stageNum + 1);
         }
       }
@@ -22953,7 +25192,7 @@
       const roomRef = onlineCoop.db.ref('rooms/' + code);
 
       try {
-        const initStage = Math.max(1, Math.min(16, Number(currentStage || 1)));
+        const initStage = Math.max(1, Math.min(20, Number(currentStage || 1)));
         await roomRef.set({
           code,
           hostUid: onlineCoop.myUid,
@@ -23127,7 +25366,7 @@
       const codeEl = document.getElementById('coopRoomCodeText');
       if (codeEl) codeEl.textContent = data.code || onlineCoop.roomCode;
 
-      const stageNum = Math.max(1, Math.min(16, Number(data.stage || 1)));
+      const stageNum = Math.max(1, Math.min(20, Number(data.stage || 1)));
       const stMeta = STAGE_META[stageNum - 1] || STAGE_META[0];
       const selStage = document.getElementById('selCoopStage');
       const roStage = document.getElementById('coopStageReadonly');
@@ -23136,7 +25375,7 @@
         if (onlineCoop.isHost) {
           selStage.style.display = 'inline-block';
           roStage.style.display = 'none';
-          const unlocked = currentStudent ? Math.max(1, Math.min(16, Number(currentStudent.unlockedStage || 1))) : 1;
+          const unlocked = currentStudent ? Math.max(1, Math.min(20, Number(currentStudent.unlockedStage || 1))) : 1;
           const unlockKey = `${unlocked}_${teacherUnlocked ? 1 : 0}`;
           if (!selStage.options.length || selStage.dataset.unlockKey !== unlockKey) {
             selStage.dataset.unlockKey = unlockKey;
@@ -23251,7 +25490,7 @@
     }
 
     function launchOnlineCoopMatch(roomData, membersArr) {
-      const stageNum = Math.max(1, Math.min(16, Number(roomData.stage || 1)));
+      const stageNum = Math.max(1, Math.min(20, Number(roomData.stage || 1)));
       const stMeta = STAGE_META[stageNum - 1] || STAGE_META[0];
       currentStage = stageNum;
       teacherSettings.spawnPreset = stMeta.preset;
@@ -23272,7 +25511,7 @@
 
     function hostStartOnlineCoopStage(stageNum) {
       if (!onlineCoop.isHost || !onlineCoop.roomRef) return;
-      const st = Math.max(1, Math.min(16, Number(stageNum || 1)));
+      const st = Math.max(1, Math.min(20, Number(stageNum || 1)));
       const matchId = Date.now();
       onlineCoop.roomRef.update({
         stage: st,
@@ -23360,8 +25599,9 @@
           bossArenaLocked = true;
           updateBossHud();
           const lpB = getLocalPlayer();
-          if (lpB && lpB.x < BOSS_ARENA_MIN_X + 40) {
-            lpB.x = BOSS_ARENA_MIN_X + 70 + lpB.slot * 40;
+          const minArenaX = currentStage === 17 ? (BOSS_ARENA_MIN_X + 125) : (BOSS_ARENA_MIN_X + 70);
+          if (lpB && lpB.x < minArenaX - 20) {
+            lpB.x = minArenaX + lpB.slot * 36;
             lpB.y = GROUND_Y;
           }
           showToast('👹 隊友已進入大魔王競技場！全隊集結決戰！', 2800);
@@ -23519,8 +25759,9 @@
             bossArenaLocked = true;
             updateBossHud();
             const lpB = getLocalPlayer();
-            if (lpB && lpB.x < BOSS_ARENA_MIN_X + 40) {
-              lpB.x = BOSS_ARENA_MIN_X + 70 + lpB.slot * 40;
+            const minArenaX = currentStage === 17 ? (BOSS_ARENA_MIN_X + 125) : (BOSS_ARENA_MIN_X + 70);
+            if (lpB && lpB.x < minArenaX - 20) {
+              lpB.x = minArenaX + lpB.slot * 36;
               lpB.y = GROUND_Y;
             }
             playSfx('bossWarn');
@@ -23542,6 +25783,22 @@
             if (typeof ev.timeLeft === 'number') timeLeft = Math.max(timeLeft, ev.timeLeft);
             showToast(`🪓 隊友【${ev.winnerName || actor.displayName || actor.hero.name}】斬斷熔岩橋斧頭！全隊過關集體解鎖！`, 3600);
             startCastleAxeEnding(actor, true);
+          }
+        } else if (ev.type === 'radarCounter') {
+          if (currentStage === 17) {
+            triggerW51RadarCounter({ x: Number(ev.x || 7920), y: Number(ev.y || 310), w: 0 }, actor, true);
+          }
+        } else if (ev.type === 'springSlam') {
+          if (currentStage === 18) {
+            triggerW52SpringSlam({ x: Number(ev.x || 7930), y: Number(ev.y || 220), w: 0 }, actor, true);
+          }
+        } else if (ev.type === 'skyBeacon') {
+          if (currentStage === 19) {
+            triggerW53SkyBeacon({ x: Number(ev.x || 7930), y: Number(ev.y || 250), w: 0 }, actor, true);
+          }
+        } else if (ev.type === 'clockReverse') {
+          if (currentStage === 20) {
+            triggerW54ClockReverse({ x: Number(ev.x || 7930), y: Number(ev.y || 290), w: 0 }, actor, true);
           }
         }
       });
@@ -23803,6 +26060,11 @@
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
 
+      if (gameState === 'menu') {
+        // 大廳選角畫面完全覆蓋畫布時跳過背景繪製，大幅節省平板電量與 GPU 資源
+        requestAnimationFrame(gameLoop);
+        return;
+      }
       if (gameState !== 'paused') {
         update(dt);
       }
