@@ -1407,7 +1407,7 @@
       flex-shrink: 0;
     }
 
-    /* ================= 暫停 / 結算彈窗 ================= */
+    /* ================= 暫停 / 結算彈窗（平板橫向零裁切＋順暢捲動版） ================= */
     #endModal {
       position: fixed;
       inset: 0;
@@ -1417,71 +1417,86 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 10px;
+      touch-action: pan-y;
     }
 
     .end-card {
-      width: min(500px, 94vw);
+      width: min(640px, 95vw);
+      max-height: 92dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
       background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
       border: 4.5px solid #2a0a06;
-      border-radius: 26px;
-      padding: 26px 24px;
+      border-radius: 24px;
+      padding: 14px 20px 16px;
       text-align: center;
       box-shadow: 0 12px 0 rgba(42, 10, 6, 0.85);
       color: #2a0a06;
     }
 
+    .end-card * {
+      touch-action: pan-y;
+    }
+
     #endEmoji {
-      font-size: 62px;
-      line-height: 1.1;
-      margin-bottom: 6px;
+      font-size: 40px;
+      line-height: 1.05;
+      margin-bottom: 2px;
     }
 
     #endTitle {
-      font-size: 32px;
+      font-size: clamp(22px, 3vw, 28px);
       font-weight: 900;
-      margin: 0 0 8px;
+      margin: 0 0 4px;
     }
 
     #endDesc {
-      font-size: 15px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #78350f;
-      margin: 0 0 18px;
-      line-height: 1.5;
+      margin: 0 0 10px;
+      line-height: 1.4;
     }
 
     .end-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 20px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .stat-box {
       background: #fff;
-      border: 3px solid #2a0a06;
-      border-radius: 14px;
-      padding: 10px 6px;
+      border: 2.5px solid #2a0a06;
+      border-radius: 12px;
+      padding: 6px 6px;
     }
 
     .stat-lbl {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       color: #64748b;
     }
 
     .stat-val {
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 900;
       color: #b45309;
     }
 
     .end-btns {
       display: flex;
-      gap: 12px;
+      gap: 8px;
       justify-content: center;
       flex-wrap: wrap;
+      padding-top: 6px;
+    }
+
+    .end-card .btn-modal {
+      padding: 9px 16px;
+      font-size: 14.5px;
     }
 
     .btn-modal {
@@ -3199,19 +3214,19 @@
       display: none;
       background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
       border: 3px solid #facc15;
-      border-radius: 18px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
+      border-radius: 16px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
       color: #f8fafc;
     }
 
     .end-stars-row {
       display: flex;
       justify-content: center;
-      gap: 8px;
-      font-size: 34px;
-      line-height: 1.1;
-      margin-bottom: 4px;
+      gap: 6px;
+      font-size: 28px;
+      line-height: 1.05;
+      margin-bottom: 2px;
     }
 
     .star-icon {
@@ -14885,8 +14900,9 @@
         if (hpWrap) hpWrap.style.display = 'none';
       }
 
-      // 觸發大魔王登場（僅在魔王仍存活且未進入倒地動畫時才鎖定結界）
-      if (!bossIntroDone && bossRef && !bossRef.dead && !bossRef.dying && bossRef.hp > 0 && aliveList.some((p) => p.x >= BOSS_TRIGGER_X)) {
+      // 觸發大魔王登場（連線模式僅由本地主角實地走到觸發線才觸發，避免遠端舊座標誤觸）
+      const bossTriggerList = onlineCoop.inMatch ? aliveList.filter((p) => !p.isRemote) : aliveList;
+      if (!bossIntroDone && bossRef && !bossRef.dead && !bossRef.dying && bossRef.hp > 0 && bossTriggerList.some((p) => p.x >= BOSS_TRIGGER_X)) {
         bossIntroDone = true;
         bossArenaLocked = true;
         bossIntroTimer = 1.6;
@@ -15538,7 +15554,8 @@
         }
       }
 
-      const flagWinner = (currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 16) ? null : aliveList.find((p) => p.x >= FLAG_X - 18);
+      const flagCheckList = onlineCoop.inMatch ? aliveList.filter((p) => !p.isRemote) : aliveList;
+      const flagWinner = (currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16) ? null : flagCheckList.find((p) => p.x >= FLAG_X - 18);
       if (!bossArenaLocked && flagWinner && !flagAnim.active) {
         startFlagSequence(flagWinner);
       }
@@ -20406,6 +20423,7 @@
           onlineCoop.roomRef.update({
             status: 'waiting',
             stage: Math.min(lobbySt, teacherUnlocked ? 16 : Math.max(nextUnl, lobbySt)),
+            live: null,
             actions: null,
             bossState: null
           }).catch(() => {});
@@ -23239,6 +23257,7 @@
       teacherSettings.spawnPreset = stMeta.preset;
       onlineCoop.inMatch = true;
       onlineCoop.roster = membersArr;
+      onlineCoop.lastMatchId = Number(roomData.matchId || roomData.startedAt || onlineCoop.lastMatchId || Date.now());
       onlineCoop.matchStartedAt = Date.now() - 800;
       gameMode = 1; // 各自平板獨立控制自己的角色，不啟用同機分屏 2P 觸控
 
@@ -23260,6 +23279,7 @@
         status: 'playing',
         matchId,
         startedAt: matchId,
+        live: null,
         actions: null,
         bossState: null
       }).catch(() => {});
@@ -23329,11 +23349,12 @@
       onlineCoop.bossRefNode = bossRefNode;
       onlineCoop.bossSyncAcc = 0;
 
-      // 第三階段：非房主端監聽房主權威魔王狀態（血量／位置／開戰結界）
+      // 第三階段：非房主端監聽房主權威魔王狀態（血量／位置／開戰結界，嚴格比對 matchId 防舊關卡殘留）
       bossRefNode.on('value', (snap) => {
         if (!onlineCoop.inMatch || onlineCoop.isHost) return;
         const bs = snap.val();
         if (!bs || !bossRef) return;
+        if (onlineCoop.lastMatchId && Number(bs.m || 0) !== Number(onlineCoop.lastMatchId)) return;
         if (bs.locked && !bossIntroDone) {
           bossIntroDone = true;
           bossArenaLocked = true;
@@ -23388,7 +23409,7 @@
         for (const p of players) {
           if (!p || !p.isRemote || !p.peerUid) continue;
           const st = allLive[p.peerUid];
-          if (st) {
+          if (st && (!onlineCoop.lastMatchId || Number(st.m || 0) === Number(onlineCoop.lastMatchId))) {
             p.netTarget = st;
             p.lastNetTs = now;
             if (p.disconnected) {
@@ -23404,6 +23425,7 @@
         if (!onlineCoop.inMatch) return;
         const ev = snap.val();
         if (!ev || ev.uid === onlineCoop.myUid) return;
+        if (onlineCoop.lastMatchId && Number(ev.m || 0) !== Number(onlineCoop.lastMatchId)) return;
         if (ev.ts && ev.ts < onlineCoop.matchStartedAt) return;
         const actor = players.find((p) => p && p.peerUid === ev.uid);
         if (!actor) return;
@@ -23537,6 +23559,7 @@
       onlineCoop.syncAcc = 0;
 
       const payload = {
+        m: Number(onlineCoop.lastMatchId || 0),
         x: Math.round(lp.x),
         y: Math.round(lp.y),
         vx: Math.round(lp.vx),
@@ -23566,6 +23589,7 @@
         if (onlineCoop.bossSyncAcc >= 0.11) {
           onlineCoop.bossSyncAcc = 0;
           onlineCoop.bossRefNode.set({
+            m: Number(onlineCoop.lastMatchId || 0),
             x: Math.round(bossRef.x),
             y: Math.round(bossRef.y),
             hp: Math.max(0, Math.round(bossRef.hp)),
@@ -23584,6 +23608,7 @@
     function broadcastCoopAction(type, extra = {}) {
       if (!onlineCoop.inMatch || !onlineCoop.actionsRef) return;
       onlineCoop.actionsRef.push({
+        m: Number(onlineCoop.lastMatchId || 0),
         uid: onlineCoop.myUid,
         type,
         ts: Date.now(),
