@@ -7719,6 +7719,7 @@
         runTime: 0,
         inBubble: false,
         bubbleTimer: 0,
+        quizShield: false,
         koPlaying: false,
         koTimer: 0,
         koReason: ''
@@ -11767,7 +11768,26 @@
       initSkyCloudSeeds();
       initPropTreeSeeds();
       initPropHillSeeds();
-      buildLevel();
+      if (onlineCoop.inMatch) {
+        const origRandom = Math.random;
+        let seed = ((Number(onlineCoop.roomCode) || 1234) * 1337 + currentStage * 97) >>> 0;
+        Math.random = function () {
+          seed = (seed + 0x6D2B79F5) >>> 0;
+          let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        try {
+          buildLevel();
+        } finally {
+          Math.random = origRandom;
+        }
+      } else {
+        buildLevel();
+      }
+      enemies.forEach((e, idx) => { e._syncIdx = idx; });
+      blocks.forEach((b, idx) => { b._syncIdx = idx; });
+      coins.forEach((c, idx) => { c._syncIdx = idx; });
 
       // 🛍️ 套用並消耗學生於「道具商城」裝備的開場特殊道具
       activeRunBuffs = { magnet: false, doubleCoin: false };
@@ -12191,10 +12211,26 @@
         updateHud();
         return;
       }
+      if (onlineCoop.inMatch && actor && actor.isRemote && source !== 'bossUlt') {
+        return;
+      }
       const qObj = drawNextQuestion();
-      activeQuiz = { ...qObj, source, blockRef, actor: actor || players[0] };
-      playerKeys.forEach((k) => { k.left = k.right = k.up = k.down = false; });
-      gameState = 'quiz';
+      const quizActor = actor || getLocalPlayer() || players[0];
+      activeQuiz = { ...qObj, source, blockRef, actor: quizActor };
+      if (onlineCoop.inMatch) {
+        // 連線組隊模式：不暫停全隊畫面，僅鎖定答題者移動並展開「答題無敵保護罩」！
+        const lSlot = getLocalControlSlot();
+        if (playerKeys[lSlot]) {
+          playerKeys[lSlot].left = playerKeys[lSlot].right = playerKeys[lSlot].up = playerKeys[lSlot].down = false;
+        }
+        if (quizActor && !quizActor.isRemote) {
+          quizActor.quizShield = true;
+          quizActor.vx = 0;
+        }
+      } else {
+        playerKeys.forEach((k) => { k.left = k.right = k.up = k.down = false; });
+        gameState = 'quiz';
+      }
       updateBgmVolume();
 
       const badge = document.getElementById('quizBadgeTop');
@@ -12273,7 +12309,7 @@
         tFill.style.width = '100%';
         tTxt.textContent = '⚡ 絕招覺醒倒數：8.0 秒';
         ultQuizCountdown = setInterval(() => {
-          if (gameState !== 'quiz' || !activeQuiz || activeQuiz.source !== 'ultAwaken' || quizLocked) {
+          if ((!onlineCoop.inMatch && gameState !== 'quiz') || !activeQuiz || activeQuiz.source !== 'ultAwaken' || quizLocked) {
             clearInterval(ultQuizCountdown);
             ultQuizCountdown = null;
             return;
@@ -12295,7 +12331,7 @@
     }
 
     function answerQuiz(choiceIdx) {
-      if (gameState !== 'quiz' || !activeQuiz || quizLocked) return;
+      if ((!onlineCoop.inMatch && gameState !== 'quiz') || !activeQuiz || quizLocked) return;
       quizLocked = true;
       if (ultQuizCountdown) { clearInterval(ultQuizCountdown); ultQuizCountdown = null; }
       const quiz = activeQuiz;
@@ -12361,7 +12397,14 @@
         activeQuiz = null;
         quizLocked = false;
         document.getElementById('quizModal').style.display = 'none';
-        gameState = 'playing';
+        if (onlineCoop.inMatch) {
+          const lpQ = getLocalPlayer();
+          if (lpQ) {
+            lpQ.quizShield = false;
+            lpQ.invulnTimer = Math.max(lpQ.invulnTimer, 1.6);
+          }
+        }
+        if (gameState === 'quiz') gameState = 'playing';
         updateBgmVolume();
 
         // 連勝 3 題獎勵：全隊送護盾（若已有護盾則絕招直接補滿 100%）
@@ -12712,7 +12755,12 @@
 
         const blk = quiz.blockRef;
         const actor = quiz.actor || players[0];
-        if (blk) blk.used = true;
+        if (blk) {
+          blk.used = true;
+          if (onlineCoop.inMatch && blk._syncIdx !== undefined) {
+            broadcastCoopAction('blkHit', { idx: blk._syncIdx, used: true, broken: !!blk.broken, revealed: !!blk.revealed });
+          }
+        }
 
         if (isCorrect) {
           score += 150;
@@ -12993,7 +13041,7 @@
     }
 
     function hurtPlayer(p, reason = '被敵人撞到了！') {
-      if (!p || p.isRemote || p.koPlaying || p.inBubble || p.invulnTimer > 0 || p.spTimer > 0 || p.starTimer > 0) return;
+      if (!p || p.isRemote || p.quizShield || p.koPlaying || p.inBubble || p.invulnTimer > 0 || p.spTimer > 0 || p.starTimer > 0) return;
 
       if (p.hasShield) {
         p.hasShield = false;
@@ -13035,9 +13083,9 @@
       if (!p || p.koPlaying || p.inBubble) return;
       p.carryingShell = null;
 
-      // 雙人合作模式：若還有存活隊友，進入飄浮泡泡救援狀態！
-      const aliveAlly = players.find((other) => other !== p && !other.koPlaying && !other.inBubble);
-      if (gameMode === 2 && aliveAlly) {
+      // 雙人同機／2~4人連線模式：若還有存活隊友，進入飄浮泡泡救援狀態！
+      const aliveAlly = players.find((other) => other !== p && !other.koPlaying && !other.inBubble && !other.disconnected);
+      if ((gameMode === 2 || onlineCoop.inMatch) && aliveAlly) {
         p.inBubble = true;
         p.bubbleTimer = 6.0;
         p.powerState = 0;
@@ -13283,7 +13331,7 @@
       showToast(`🚩 從「${activeCheckpoint.label}」原地復活！繼續衝刺！`);
     }
 
-    function damageEnemy(e, dmg = 1, label = '', attacker = players[0]) {
+    function damageEnemy(e, dmg = 1, label = '', attacker = players[0], fromRemote = false) {
       if (!e || e.dead || e.dying) return;
       if (e.shielded) {
         e.hitFlash = 0.14;
@@ -13312,6 +13360,15 @@
       e.hp -= dmg;
       e.hitFlash = 0.22;
       playSfx('stomp');
+      if (onlineCoop.inMatch && !fromRemote && (e._syncIdx !== undefined || e === bossRef)) {
+        broadcastCoopAction('eHit', {
+          idx: e._syncIdx !== undefined ? e._syncIdx : -1,
+          isBoss: e === bossRef,
+          dmg: dmg,
+          hpAfter: Math.max(0, e.hp),
+          label: label || ''
+        });
+      }
 
       if (e.hp <= 0) {
         score += e.def.score;
@@ -13452,6 +13509,9 @@
           playSfx('powerup');
           spawnParticles(blk.x + blk.w / 2, blk.y - 10, '#facc15', 18, true);
           addFloatText(blk.x + blk.w / 2, blk.y - 16, '✨ 隱藏金幣磚！+3 金幣 & +250', '#fde047');
+          if (onlineCoop.inMatch && blk._syncIdx !== undefined) {
+            broadcastCoopAction('blkHit', { idx: blk._syncIdx, used: true, revealed: true });
+          }
           updateHud();
         }
         return;
@@ -13593,6 +13653,9 @@
           spawnParticles(blk.x + blk.w / 2, blk.y - 12, '#4ade80', 18, true);
           addFloatText(blk.x + blk.w / 2, blk.y - 24, '🌿 魔豆藤蔓長出來了！按 ↑ 爬上雲端天堂！', '#86efac');
           showToast('🌿 神奇魔豆藤蔓直衝天際！靠近按 ↑ 就能爬上 2-1 天空雲端金幣天堂！', 3400);
+          if (onlineCoop.inMatch && blk._syncIdx !== undefined) {
+            broadcastCoopAction('blkHit', { idx: blk._syncIdx, used: true, vine: true });
+          }
           updateHud();
           return;
         }
@@ -13624,6 +13687,9 @@
           playSfx('brick');
           spawnParticles(blk.x + blk.w / 2, blk.y + blk.h / 2, '#b45309', 14, true);
           addFloatText(blk.x + blk.w / 2, blk.y - 10, '+50 碎磚！', '#fdba74');
+          if (onlineCoop.inMatch && blk._syncIdx !== undefined) {
+            broadcastCoopAction('blkHit', { idx: blk._syncIdx, broken: true });
+          }
           updateHud();
         } else {
           playSfx('stomp');
@@ -14093,8 +14159,8 @@
 
         const pk = playerKeys[p.slot];
         const pj = joyInputs[p.slot];
-        const holdingDown = !!(pk.down || pj.y > 0.55);
-        const moveAxis = (pk.right ? 1 : 0) - (pk.left ? 1 : 0) + (Math.abs(pj.x) > 0.15 ? pj.x : 0);
+        const holdingDown = p.quizShield ? false : !!(pk.down || pj.y > 0.55);
+        const moveAxis = p.quizShield ? 0 : ((pk.right ? 1 : 0) - (pk.left ? 1 : 0) + (Math.abs(pj.x) > 0.15 ? pj.x : 0));
         const clampedMove = Math.max(-1, Math.min(1, moveAxis));
         const heroBase = p.hero.speed || 345;
         const baseSpd = p.starTimer > 0 ? Math.max(450, heroBase + 85) : heroBase;
@@ -14396,7 +14462,32 @@
             p.energy = Math.min(100, p.energy + (p.hero.key === 'hero3' ? 2.2 : 1.5));
             playSfx('coin');
             spawnParticles(c.x, c.y, '#facc15', 7);
+            if (onlineCoop.inMatch && c._syncIdx !== undefined) {
+              broadcastCoopAction('coin', { idx: c._syncIdx });
+            }
             updateHud();
+          }
+        }
+
+        // 連線組隊：本地存活玩家碰觸「遠端泡泡隊友」立即廣播救援！
+        if (onlineCoop.inMatch && !p.isRemote && !p.inBubble && !p.koPlaying) {
+          for (const rp of players) {
+            if (!rp || !rp.isRemote || !rp.inBubble || rp.disconnected) continue;
+            if (Math.hypot(p.x - rp.x, (p.y - dims.h * 0.5) - rp.y) < 74) {
+              const nowMs = Date.now();
+              if (!rp._lastRescueSent || nowMs - rp._lastRescueSent > 1200) {
+                rp._lastRescueSent = nowMs;
+                rp.inBubble = false;
+                playSfx('powerup');
+                spawnParticles(rp.x, rp.y - 24, '#7dd3fc', 18, true);
+                addFloatText(rp.x, rp.y - 72, `🫧 已救援 ${rp.label}！`, '#4ade80');
+                broadcastCoopAction('rescue', {
+                  targetUid: rp.peerUid,
+                  x: Math.round(p.x),
+                  y: Math.round(p.y)
+                });
+              }
+            }
           }
         }
 
@@ -14576,6 +14667,9 @@
             p.x = BOSS_ARENA_MIN_X + 60 + p.slot * 45;
             p.y = GROUND_Y;
           }
+        }
+        if (onlineCoop.inMatch) {
+          broadcastCoopAction('bossStart', { stage: currentStage });
         }
         playSfx('bossWarn');
         updateBgmVolume();
@@ -18879,8 +18973,28 @@
         ctx.save();
         ctx.translate(sx, p.y + sinkPx);
 
-        if (p.invulnTimer > 0 && Math.floor(nowSec * 16) % 2 === 0) {
+        if (p.invulnTimer > 0 && !p.quizShield && Math.floor(nowSec * 16) % 2 === 0) {
           ctx.globalAlpha = 0.45;
+        }
+
+        if (p.quizShield && !p.inBubble && !p.koPlaying) {
+          const qPulse = 1 + Math.sin(nowSec * 8) * 0.05;
+          ctx.save();
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.24)';
+          ctx.strokeStyle = '#7dd3fc';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.85 * qPulse, dims.h * 0.68 * qPulse, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fde047';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 3;
+          ctx.font = '900 13px "Microsoft JhengHei", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeText('📝 答題無敵中', 0, -dims.h - 46);
+          ctx.fillText('📝 答題無敵中', 0, -dims.h - 46);
+          ctx.restore();
         }
 
         if (p.spTimer > 0) {
@@ -20076,7 +20190,7 @@
         if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
           e.preventDefault();
         }
-        if (gameState === 'quiz') {
+        if (gameState === 'quiz' || (onlineCoop.inMatch && activeQuiz)) {
           if (k === '1' || k === 'a') answerQuiz(0);
           else if (k === '2' || k === 'b') answerQuiz(1);
           return;
@@ -22481,7 +22595,9 @@
     /* ---------------- 第二階段：即時角色狀態與動作同步引擎 ---------------- */
     onlineCoop.liveRef = null;
     onlineCoop.actionsRef = null;
+    onlineCoop.bossRefNode = null;
     onlineCoop.syncAcc = 0;
+    onlineCoop.bossSyncAcc = 0;
     onlineCoop.lastSentHash = '';
     onlineCoop.connected = true;
     onlineCoop.matchStartedAt = 0;
@@ -22496,6 +22612,10 @@
         try { onlineCoop.actionsRef.off('child_added'); } catch (e) {}
         onlineCoop.actionsRef = null;
       }
+      if (onlineCoop.bossRefNode) {
+        try { onlineCoop.bossRefNode.off('value'); } catch (e) {}
+        onlineCoop.bossRefNode = null;
+      }
       onlineCoop.lastSentHash = '';
     }
 
@@ -22506,8 +22626,48 @@
       const roomBase = onlineCoop.db.ref('rooms/' + onlineCoop.roomCode);
       const liveRef = roomBase.child('live');
       const actionsRef = roomBase.child('actions');
+      const bossRefNode = roomBase.child('bossState');
       onlineCoop.liveRef = liveRef;
       onlineCoop.actionsRef = actionsRef;
+      onlineCoop.bossRefNode = bossRefNode;
+      onlineCoop.bossSyncAcc = 0;
+
+      // 第三階段：非房主端監聽房主權威魔王狀態（血量／位置／開戰結界）
+      bossRefNode.on('value', (snap) => {
+        if (!onlineCoop.inMatch || onlineCoop.isHost) return;
+        const bs = snap.val();
+        if (!bs || !bossRef) return;
+        if (bs.locked && !bossIntroDone) {
+          bossIntroDone = true;
+          bossArenaLocked = true;
+          updateBossHud();
+          const lpB = getLocalPlayer();
+          if (lpB && lpB.x < BOSS_ARENA_MIN_X + 40) {
+            lpB.x = BOSS_ARENA_MIN_X + 70 + lpB.slot * 40;
+            lpB.y = GROUND_Y;
+          }
+          showToast('👹 隊友已進入大魔王競技場！全隊集結決戰！', 2800);
+        }
+        if (!bossRef.dead && !bossRef.dying) {
+          if (typeof bs.x === 'number' && typeof bs.y === 'number') {
+            bossRef.x += (bs.x - bossRef.x) * 0.45;
+            bossRef.y += (bs.y - bossRef.y) * 0.45;
+          }
+          if (typeof bs.f === 'number') bossRef.facing = bs.f >= 0 ? 1 : -1;
+          if (typeof bs.hp === 'number' && bs.hp < bossRef.hp) {
+            const diff = bossRef.hp - bs.hp;
+            if (bs.hp <= 0) {
+              damageEnemy(bossRef, Math.max(1, diff), '🏆 團隊擊倒大魔王！', null, true);
+            } else {
+              bossRef.hp = bs.hp;
+              updateBossHud();
+            }
+          }
+          if ((bs.dead || bs.dying) && !bossRef.dead && !bossRef.dying) {
+            damageEnemy(bossRef, bossRef.hp + 1, '🏆 團隊擊倒大魔王！', null, true);
+          }
+        }
+      });
       onlineCoop.syncAcc = 0;
       onlineCoop.lastSentHash = '';
 
@@ -22583,6 +22743,70 @@
           addFloatText(sx, sy - 110, `⚡ ${actor.label} ${ev.uname || actor.hero.ultName}！`, '#fde047');
           showToast(`⚡ 隊友【${actor.displayName || actor.hero.name}】發動絕招：${ev.uname || actor.hero.ultName}！`, 2600);
           playSfx('ult');
+        } else if (ev.type === 'eHit') {
+          const targetE = ev.isBoss ? bossRef : (ev.idx >= 0 ? enemies[ev.idx] : null);
+          if (targetE && !targetE.dead && !targetE.dying) {
+            const dmgVal = Math.max(1, Number(ev.dmg || 1));
+            damageEnemy(targetE, dmgVal, ev.label || `🤝 ${actor.label} 命中`, actor, true);
+            if (typeof ev.hpAfter === 'number' && ev.hpAfter < targetE.hp && !targetE.dead && !targetE.dying) {
+              targetE.hp = ev.hpAfter;
+              if (targetE === bossRef) updateBossHud();
+            }
+          }
+        } else if (ev.type === 'blkHit') {
+          const blk = ev.idx >= 0 ? blocks[ev.idx] : null;
+          if (blk) {
+            blk.bumpY = -12;
+            if (ev.used) blk.used = true;
+            if (ev.revealed) blk.revealed = true;
+            if (ev.broken && !blk.broken) {
+              blk.broken = true;
+              spawnParticles(blk.x + blk.w / 2, blk.y + blk.h / 2, '#b45309', 10, true);
+            }
+            if (ev.vine && !w2VineActive) {
+              w2VineActive = true;
+              addFloatText(blk.x + blk.w / 2, blk.y - 24, '🌿 隊友種出魔豆藤蔓！', '#86efac');
+            }
+          }
+        } else if (ev.type === 'coin') {
+          const c = ev.idx >= 0 ? coins[ev.idx] : null;
+          if (c && !c.collected) {
+            c.collected = true;
+            coinCount++;
+            score += 50;
+            spawnParticles(c.x, c.y, '#facc15', 5);
+            updateHud();
+          }
+        } else if (ev.type === 'rescue') {
+          if (ev.targetUid === onlineCoop.myUid) {
+            const lpR = getLocalPlayer();
+            if (lpR && lpR.inBubble) {
+              lpR.inBubble = false;
+              lpR.x = typeof ev.x === 'number' ? ev.x : lpR.x;
+              lpR.y = Math.min(GROUND_Y, (typeof ev.y === 'number' ? ev.y : lpR.y) - 20);
+              lpR.vy = -240;
+              lpR.invulnTimer = 2.6;
+              lpR.jumpsLeft = lpR.maxJumps;
+              playSfx('powerup');
+              spawnParticles(lpR.x, lpR.y - 24, '#7dd3fc', 20, true);
+              addFloatText(lpR.x, lpR.y - 75, `🫧 ${actor.displayName || actor.label} 救了你！`, '#4ade80');
+              showToast(`🫧 隊友【${actor.displayName || actor.hero.name}】戳破泡泡救了你！`, 2600);
+              updateHud();
+            }
+          }
+        } else if (ev.type === 'bossStart') {
+          if (!bossIntroDone && bossRef && !bossRef.dead && !bossRef.dying) {
+            bossIntroDone = true;
+            bossArenaLocked = true;
+            updateBossHud();
+            const lpB = getLocalPlayer();
+            if (lpB && lpB.x < BOSS_ARENA_MIN_X + 40) {
+              lpB.x = BOSS_ARENA_MIN_X + 70 + lpB.slot * 40;
+              lpB.y = GROUND_Y;
+            }
+            playSfx('bossWarn');
+            showToast(`👹 隊友【${actor.displayName || actor.label}】已觸發大魔王決戰！全隊集結進場！`, 3000);
+          }
         }
       });
 
@@ -22612,13 +22836,35 @@
         st: lp.starTimer > 0 ? 1 : 0,
         ib: lp.inBubble ? 1 : 0,
         ko: lp.koPlaying ? 1 : 0,
+        qs: lp.quizShield ? 1 : 0,
         atk: lp.atkAnimTimer > 0 ? 1 : 0,
         ts: Date.now()
       };
-      const hash = `${payload.x},${payload.y},${payload.f},${payload.g},${payload.c},${payload.ps},${payload.sh},${payload.sp},${payload.st},${payload.ib},${payload.ko},${payload.atk}`;
-      if (hash === onlineCoop.lastSentHash) return;
-      onlineCoop.lastSentHash = hash;
-      onlineCoop.liveRef.child(onlineCoop.myUid).set(payload).catch(() => {});
+      const hash = `${payload.x},${payload.y},${payload.f},${payload.g},${payload.c},${payload.ps},${payload.sh},${payload.sp},${payload.st},${payload.ib},${payload.ko},${payload.qs},${payload.atk}`;
+      if (hash !== onlineCoop.lastSentHash) {
+        onlineCoop.lastSentHash = hash;
+        onlineCoop.liveRef.child(onlineCoop.myUid).set(payload).catch(() => {});
+      }
+
+      // 房主（1P）額外定期廣播魔王權威狀態（約每秒 10 次）
+      if (onlineCoop.isHost && onlineCoop.bossRefNode && bossRef && (bossArenaLocked || bossIntroDone || bossRef.hp < bossRef.maxHp)) {
+        onlineCoop.bossSyncAcc += 0.055;
+        if (onlineCoop.bossSyncAcc >= 0.11) {
+          onlineCoop.bossSyncAcc = 0;
+          onlineCoop.bossRefNode.set({
+            x: Math.round(bossRef.x),
+            y: Math.round(bossRef.y),
+            hp: Math.max(0, Math.round(bossRef.hp)),
+            maxHp: Math.round(bossRef.maxHp),
+            f: bossRef.facing >= 0 ? 1 : -1,
+            dead: !!bossRef.dead,
+            dying: !!bossRef.dying,
+            locked: !!bossArenaLocked,
+            introDone: !!bossIntroDone,
+            ts: Date.now()
+          }).catch(() => {});
+        }
+      }
     }
 
     function broadcastCoopAction(type, extra = {}) {
@@ -22674,6 +22920,7 @@
       p.hasShield = !!t.sh;
       p.inBubble = !!t.ib;
       p.koPlaying = !!t.ko;
+      p.quizShield = !!t.qs;
       p.spTimer = t.sp ? Math.max(p.spTimer, 0.4) : 0;
       p.starTimer = t.st ? Math.max(p.starTimer, 0.4) : 0;
       if (t.atk && p.atkAnimTimer <= 0) p.atkAnimTimer = 0.22;
