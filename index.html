@@ -5548,6 +5548,7 @@
         <button type="button" class="btn-modal primary" id="btnSaveRec" style="padding:9px 14px;font-size:14px;">💾 儲存並同步試算表</button>
       </div>
       <div id="saveStatus"></div>
+      <div id="coopEndWaitTip" style="display:none;margin-bottom:12px;padding:8px 12px;border-radius:12px;background:#0f172a;border:2px solid #38bdf8;color:#7dd3fc;font-size:13.5px;font-weight:900;"></div>
       <div class="end-btns">
         <button type="button" class="btn-modal primary" id="btnNextStage" style="display:none;background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;font-size:18px;">➡️ 進入第 2 關：地下秘道</button>
         <button type="button" class="btn-modal primary" id="btnReviveCheckpoint" style="display:none;background:linear-gradient(180deg,#facc15,#ea580c);color:#fff;">🚩 從存檔旗復活 (-300分)</button>
@@ -8692,8 +8693,30 @@
       floatTexts = [];
     }
 
-    function startCastleAxeEnding(actor = players[0]) {
-      if (castleEnding.active) return;
+    function startCastleAxeEnding(actor = players[0], fromRemote = false) {
+      if (castleEnding.active || gameState === 'win') return;
+      if (activeQuiz) {
+        if (quizResolveTimer) { clearTimeout(quizResolveTimer); quizResolveTimer = null; }
+        if (ultQuizCountdown) { clearInterval(ultQuizCountdown); ultQuizCountdown = null; }
+        activeQuiz = null;
+        quizLocked = false;
+        const qm = document.getElementById('quizModal');
+        if (qm) qm.style.display = 'none';
+      }
+      bonusRoom.active = false;
+      w2CloudRoom.active = false;
+      players.forEach((p) => { if (p) p.quizShield = false; });
+
+      if (onlineCoop.inMatch && !fromRemote) {
+        broadcastCoopAction('axeWin', {
+          stage: currentStage,
+          score,
+          coinCount,
+          timeLeft: Math.max(0, Math.round(timeLeft)),
+          winnerName: actor ? (actor.displayName || actor.hero.name) : ''
+        });
+      }
+
       if (castleAxe) castleAxe.triggered = true;
       if (castleBridge) {
         castleBridge.collapsing = true;
@@ -13139,7 +13162,7 @@
         earnedBankCoins,
         coinMult,
         heroName: heroNames,
-        mode: gameMode === 2 ? '橫向雙人合作' : '橫向單人冒險',
+        mode: onlineCoop.inMatch ? `🌐 ${players.length}人連線組隊（房號 ${onlineCoop.roomCode}）` : (gameMode === 2 ? '橫向雙人合作' : '橫向單人冒險'),
         quizMode: selectedQuizMode,
         sec: elapsedSec,
         finished: !!isWin,
@@ -13163,7 +13186,15 @@
         const coinBankHtml = isWin
           ? `<div style="color:#b45309;font-weight:900;margin-top:4px;">💰 過關入帳！本局存入錢包 <b>+${earnedBankCoins} 金幣</b>${coinMult > 1 ? '（🪙 雙倍金幣券生效！）' : ''}（可至商城購買開場道具）</div>`
           : `<div style="color:#64748b;margin-top:4px;">💡 尚未完成過關，本局蒐集的 ${coinCount} 枚金幣不計入商城錢包喔！</div>`;
-        sumEl.innerHTML = `<div>📊 耗時 <b>${elapsedSec} 秒</b> ｜ 答題正確率：${accStr}</div>${coinBankHtml}${wrongHtml}`;
+        const coopRosterNames = onlineCoop.inMatch
+          ? players.map((p) => `${p.label} ${escapeHtml(p.displayName || p.hero.name)}`).join('、')
+          : '';
+        const coopHtml = onlineCoop.inMatch
+          ? (isWin
+            ? `<div style="margin-top:6px;padding:7px 10px;border-radius:10px;background:#ecfeff;border:2px solid #0284c7;color:#0c4a6e;font-weight:900;">🌐 連線組隊全隊勝利（房號 ${onlineCoop.roomCode}）！<br><span style="font-size:12px;font-weight:800;">隊員：${coopRosterNames}<br>✨ 全隊所有人的個人帳號已各自獲得星等、金幣${currentStage < 16 ? `並同步解鎖第 ${currentStage + 1} 關` : '並完成全 16 關大制霸'}！</span></div>`
+            : `<div style="margin-top:6px;padding:6px 10px;border-radius:10px;background:#fff1f2;border:1.5px solid #fb7185;color:#9f1239;font-weight:800;">🌐 連線組隊（房號 ${onlineCoop.roomCode}）｜隊員：${coopRosterNames}</div>`)
+          : '';
+        sumEl.innerHTML = `<div>📊 耗時 <b>${elapsedSec} 秒</b> ｜ 答題正確率：${accStr}</div>${coinBankHtml}${coopHtml}${wrongHtml}`;
       }
       const stEl = document.getElementById('saveStatus');
       if (stEl) stEl.textContent = '';
@@ -13175,6 +13206,12 @@
       lastRunSummary.quizHistory = runQuizStats.history.slice();
       renderEndStarBox(isWin, starRes, currentStage);
       autoRecordStudentRun(lastRunSummary);
+      if (onlineCoop.inMatch && isWin && onlineCoop.memberRef && currentStudent) {
+        onlineCoop.memberRef.update({
+          unlockedStage: Number(currentStudent.unlockedStage || 1),
+          lastClearStage: currentStage
+        }).catch(() => {});
+      }
 
       const revBtn = document.getElementById('btnReviveCheckpoint');
       if (revBtn) {
@@ -13281,11 +13318,50 @@
         document.getElementById('endTitle').textContent = '👑 4-4 迷宮幻術城堡制霸・全 16 關向日葵傳說王者！';
       }
 
+      const coopTipEl = document.getElementById('coopEndWaitTip');
+      const retryBtn = document.getElementById('btnRetry');
+      const backBtn = document.getElementById('btnBackSelect');
+      if (onlineCoop.inMatch) {
+        if (onlineCoop.isHost) {
+          if (nextBtn && nextBtn.style.display !== 'none') {
+            nextBtn.textContent = '🌐 全隊' + nextBtn.textContent.replace(/^[^進]*進/, '進');
+          }
+          if (retryBtn) { retryBtn.style.display = 'inline-block'; retryBtn.textContent = '🌐 全隊重新挑戰'; }
+          if (backBtn) backBtn.textContent = '🏠 全隊回組隊大廳';
+          if (coopTipEl) {
+            coopTipEl.style.display = 'block';
+            coopTipEl.textContent = '👑 你是房主（1P）！點擊下方按鈕即可帶領全隊同步前往下一關、重玩或回到待機室！';
+          }
+        } else {
+          if (nextBtn) nextBtn.style.display = 'none';
+          if (retryBtn) retryBtn.style.display = 'none';
+          if (revBtn) revBtn.style.display = 'none';
+          if (backBtn) backBtn.textContent = '🚪 離開隊伍回主頁';
+          if (coopTipEl) {
+            coopTipEl.style.display = 'block';
+            coopTipEl.textContent = '⏳ 等待房主（1P）按下「全隊進入下一關」或「重新挑戰」，你的平板會自動同步出發！';
+          }
+        }
+      } else {
+        if (retryBtn) { retryBtn.style.display = 'inline-block'; retryBtn.textContent = '🔄 重新挑戰'; }
+        if (backBtn) backBtn.textContent = '🌻 更換英雄';
+        if (coopTipEl) coopTipEl.style.display = 'none';
+      }
+
       document.getElementById('endModal').style.display = 'flex';
     }
 
     function startStage2() {
-      currentStage = currentStage === 15 ? 16 : (currentStage === 14 ? 15 : (currentStage === 13 ? 14 : (currentStage === 12 ? 13 : (currentStage === 11 ? 12 : (currentStage === 10 ? 11 : (currentStage === 9 ? 10 : (currentStage === 8 ? 9 : (currentStage === 7 ? 8 : (currentStage === 6 ? 7 : (currentStage === 5 ? 6 : (currentStage === 4 ? 5 : (currentStage === 3 ? 4 : (currentStage === 2 ? 3 : 2)))))))))))));
+      const nextSt = Math.min(16, Math.max(1, Number(currentStage || 1) + 1));
+      if (onlineCoop.inMatch) {
+        if (!onlineCoop.isHost) {
+          showToast('⏳ 請等待房主（1P）帶領全隊進入下一關！', 2200);
+          return;
+        }
+        hostStartOnlineCoopStage(nextSt);
+        return;
+      }
+      currentStage = nextSt;
       renderStageSelectorUI();
       resetGame(true);
     }
@@ -15969,7 +16045,30 @@
       }
     }
 
-    function startFlagSequence(winner = players[0]) {
+    function startFlagSequence(winner = players[0], fromRemote = false) {
+      if (gameState === 'flag' || gameState === 'win') return;
+      if (activeQuiz) {
+        if (quizResolveTimer) { clearTimeout(quizResolveTimer); quizResolveTimer = null; }
+        if (ultQuizCountdown) { clearInterval(ultQuizCountdown); ultQuizCountdown = null; }
+        activeQuiz = null;
+        quizLocked = false;
+        const qm = document.getElementById('quizModal');
+        if (qm) qm.style.display = 'none';
+      }
+      bonusRoom.active = false;
+      w2CloudRoom.active = false;
+
+      if (onlineCoop.inMatch && !fromRemote) {
+        broadcastCoopAction('flagWin', {
+          stage: currentStage,
+          y: Math.round(winner ? winner.y : GROUND_Y),
+          score,
+          coinCount,
+          timeLeft: Math.max(0, Math.round(timeLeft)),
+          winnerName: winner ? (winner.displayName || winner.hero.name) : ''
+        });
+      }
+
       gameState = 'flag';
       flagAnim.active = true;
       flagAnim.phase = 'slide';
@@ -15980,6 +16079,7 @@
       players.forEach((p, idx) => {
         p.inBubble = false;
         p.koPlaying = false;
+        p.quizShield = false;
         p.crouching = false;
         p.crouchLerp = 0;
         p.x = FLAG_X - 10 - idx * 36;
@@ -20132,9 +20232,35 @@
       });
       document.getElementById('btnNextStage').addEventListener('click', startStage2);
       document.getElementById('btnReviveCheckpoint').addEventListener('click', reviveFromCheckpoint);
-      document.getElementById('btnRetry').addEventListener('click', () => resetGame(false));
-      document.getElementById('btnBackSelect').addEventListener('click', () => {
+      document.getElementById('btnRetry').addEventListener('click', () => {
         if (onlineCoop.inMatch) {
+          if (!onlineCoop.isHost) {
+            showToast('⏳ 請等待房主（1P）發起全隊重新挑戰！', 2200);
+            return;
+          }
+          hostStartOnlineCoopStage(currentStage);
+          return;
+        }
+        resetGame(false);
+      });
+      document.getElementById('btnBackSelect').addEventListener('click', () => {
+        const wasCoopHost = onlineCoop.inMatch && onlineCoop.isHost && onlineCoop.roomRef;
+        const wasCoopMember = onlineCoop.inMatch && !onlineCoop.isHost;
+        if (wasCoopHost) {
+          const nextUnl = currentStudent ? Math.min(16, Math.max(1, Number(currentStudent.unlockedStage || 1))) : currentStage;
+          const lobbySt = (gameState === 'win' && currentStage < 16) ? Math.min(16, currentStage + 1) : currentStage;
+          onlineCoop.roomRef.update({
+            status: 'waiting',
+            stage: Math.min(lobbySt, teacherUnlocked ? 16 : Math.max(nextUnl, lobbySt)),
+            actions: null,
+            bossState: null
+          }).catch(() => {});
+          returnToOnlineCoopWaitingRoom();
+          return;
+        }
+        if (wasCoopMember) {
+          leaveCoopRoom(false);
+        } else if (onlineCoop.inMatch) {
           stopOnlineCoopMatchSync();
           onlineCoop.inMatch = false;
         }
@@ -22208,7 +22334,8 @@
       memberRef: null,
       roomData: null,
       roster: [],
-      matchLaunched: false
+      matchLaunched: false,
+      lastMatchId: 0
     };
 
     function initFirebaseCoop() {
@@ -22414,10 +22541,17 @@
         const membersArr = Object.values(data.members || {}).sort((a, b) => Number(a.slot) - Number(b.slot));
         onlineCoop.roster = membersArr;
 
-        // 若房主已按下「全隊出發！」，所有平板同步進入該關卡
-        if (data.status === 'playing' && !onlineCoop.matchLaunched) {
+        // 若房主發起新關卡或重玩（matchId 變動），全隊同步啟動！
+        const roomMatchId = Number(data.matchId || data.startedAt || 0);
+        if (data.status === 'playing' && roomMatchId && roomMatchId !== onlineCoop.lastMatchId) {
+          onlineCoop.lastMatchId = roomMatchId;
           onlineCoop.matchLaunched = true;
           launchOnlineCoopMatch(data, membersArr);
+          return;
+        }
+        // 若房主將全隊帶回待機室，隊員端也自動回到待機室
+        if (data.status === 'waiting' && onlineCoop.inMatch) {
+          returnToOnlineCoopWaitingRoom();
           return;
         }
         renderCoopLobbyViews();
@@ -22438,6 +22572,7 @@
       onlineCoop.memberRef = null;
       onlineCoop.roomData = null;
       onlineCoop.matchLaunched = false;
+      onlineCoop.lastMatchId = 0;
       if (!silent) {
         try {
           if (wasHost && ref) await ref.remove();
@@ -22464,7 +22599,9 @@
           selStage.style.display = 'inline-block';
           roStage.style.display = 'none';
           const unlocked = currentStudent ? Math.max(1, Math.min(16, Number(currentStudent.unlockedStage || 1))) : 1;
-          if (!selStage.options.length) {
+          const unlockKey = `${unlocked}_${teacherUnlocked ? 1 : 0}`;
+          if (!selStage.options.length || selStage.dataset.unlockKey !== unlockKey) {
+            selStage.dataset.unlockKey = unlockKey;
             selStage.innerHTML = STAGE_META.map((m) => {
               const lk = !teacherUnlocked && m.num > unlocked;
               return `<option value="${m.num}" ${lk ? 'disabled' : ''}>${lk ? '🔒 ' : ''}${m.icon} ${m.code} ${m.name}</option>`;
@@ -22586,10 +22723,50 @@
       gameMode = 1; // 各自平板獨立控制自己的角色，不啟用同機分屏 2P 觸控
 
       closeCoopLobbyModal();
+      const endM = document.getElementById('endModal');
+      if (endM) endM.style.display = 'none';
       unlockAudio();
       resetGame(false);
       const lp = getLocalPlayer();
       showToast(`🌐 連線同步啟動！【房號 ${roomData.code}】你是 ${lp ? lp.label + ' ' + lp.hero.name : ''}，全隊 ${membersArr.length} 人出發！`, 3600);
+    }
+
+    function hostStartOnlineCoopStage(stageNum) {
+      if (!onlineCoop.isHost || !onlineCoop.roomRef) return;
+      const st = Math.max(1, Math.min(16, Number(stageNum || 1)));
+      const matchId = Date.now();
+      onlineCoop.roomRef.update({
+        stage: st,
+        status: 'playing',
+        matchId,
+        startedAt: matchId,
+        actions: null,
+        bossState: null
+      }).catch(() => {});
+    }
+
+    function returnToOnlineCoopWaitingRoom() {
+      stopOnlineCoopMatchSync();
+      onlineCoop.inMatch = false;
+      onlineCoop.matchLaunched = false;
+      stopGameOverMusic();
+      stopSuccessMusic();
+      pauseBgm();
+      gameState = 'menu';
+      const endM = document.getElementById('endModal');
+      if (endM) endM.style.display = 'none';
+      document.getElementById('hud').style.display = 'none';
+      document.getElementById('bossHpWrap').style.display = 'none';
+      document.getElementById('touchControls').style.display = 'none';
+      document.getElementById('touchControls2P').style.display = 'none';
+      document.getElementById('btnPause').textContent = '❚❚';
+      document.getElementById('startOverlay').style.display = 'flex';
+      renderStudentUI();
+      fetchClassLeaderboard();
+      renderCoopLobbyViews();
+      const coopM = document.getElementById('coopLobbyModal');
+      if (coopM) coopM.style.display = 'flex';
+      playMenuMusic();
     }
 
     /* ---------------- 第二階段：即時角色狀態與動作同步引擎 ---------------- */
@@ -22702,8 +22879,8 @@
         }
       });
 
-      // 監聽隊友施放火球／七彩光束／絕招事件
-      actionsRef.limitToLast(12).on('child_added', (snap) => {
+      // 監聽隊友動作、世界事件與全隊勝利同步事件
+      actionsRef.limitToLast(16).on('child_added', (snap) => {
         if (!onlineCoop.inMatch) return;
         const ev = snap.val();
         if (!ev || ev.uid === onlineCoop.myUid) return;
@@ -22806,6 +22983,23 @@
             }
             playSfx('bossWarn');
             showToast(`👹 隊友【${actor.displayName || actor.label}】已觸發大魔王決戰！全隊集結進場！`, 3000);
+          }
+        } else if (ev.type === 'flagWin') {
+          if (gameState !== 'flag' && gameState !== 'win') {
+            score = Math.max(score, Number(ev.score || 0));
+            coinCount = Math.max(coinCount, Number(ev.coinCount || 0));
+            if (typeof ev.timeLeft === 'number') timeLeft = Math.max(timeLeft, ev.timeLeft);
+            if (typeof ev.y === 'number') actor.y = ev.y;
+            showToast(`🚩 隊友【${ev.winnerName || actor.displayName || actor.hero.name}】拉下國旗！全隊過關集體解鎖！`, 3600);
+            startFlagSequence(actor, true);
+          }
+        } else if (ev.type === 'axeWin') {
+          if (!castleEnding.active && gameState !== 'win') {
+            score = Math.max(score, Number(ev.score || 0));
+            coinCount = Math.max(coinCount, Number(ev.coinCount || 0));
+            if (typeof ev.timeLeft === 'number') timeLeft = Math.max(timeLeft, ev.timeLeft);
+            showToast(`🪓 隊友【${ev.winnerName || actor.displayName || actor.hero.name}】斬斷熔岩橋斧頭！全隊過關集體解鎖！`, 3600);
+            startCastleAxeEnding(actor, true);
           }
         }
       });
@@ -23049,7 +23243,8 @@
       if (btnStart) {
         btnStart.addEventListener('click', () => {
           if (!onlineCoop.isHost || !onlineCoop.roomRef) return;
-          onlineCoop.roomRef.update({ status: 'playing', startedAt: Date.now() }).catch(() => {});
+          const stNum = Number((onlineCoop.roomData && onlineCoop.roomData.stage) || currentStage || 1);
+          hostStartOnlineCoopStage(stNum);
         });
       }
     }
