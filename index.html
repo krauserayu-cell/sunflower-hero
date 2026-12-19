@@ -3868,6 +3868,19 @@
     .lobby-hero-stage-box.style-gold {
       box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.95), 0 0 28px rgba(250, 204, 21, 0.55);
     }
+    .lobby-hero-stage-box.style-xmas {
+      box-shadow: inset 0 0 0 3px rgba(239, 68, 68, 0.95), 0 0 18px rgba(34, 197, 94, 0.65), 0 0 32px rgba(250, 204, 21, 0.5);
+    }
+    .wardrobe-slot-btn.xmas-pill {
+      border-color: #f87171;
+      color: #fecaca;
+      background: linear-gradient(180deg, #7f1d1d, #450a0a);
+    }
+    .wardrobe-slot-btn.xmas-pill.active {
+      background: linear-gradient(90deg, #dc2626, #16a34a);
+      color: #fef08a;
+      border-color: #fde047;
+    }
     .lobby-hero-stage-box .lobby-hero-img {
       max-height: 100%;
       max-width: 100%;
@@ -5524,6 +5537,7 @@
         </div>
         <div class="lobby-stu-stats">
           <span class="lobby-stat-pill clickable" id="stuAccuracyChip" title="點擊進入個人錯題特訓營補救答對率">🎯 <b id="stuAccuracy">0%</b></span>
+          <span class="lobby-stat-pill" title="全學期累積答對題數">✅ <b id="stuCorrectQ">0</b> 題</span>
           <span class="lobby-stat-pill">⭐ <b id="stuTotalStars">0</b>/120</span>
           <span class="lobby-stat-pill clickable" id="stuWalletChip" title="點擊開啟道具商城">💰 <b id="stuBankCoins">0</b> 幣<span id="stuEquippedCount" style="color:#4ade80;margin-left:3px;"></span></span>
           <span class="lobby-stat-pill hide-compact">⏱️ <b id="stuTotalTime">0分0秒</b></span>
@@ -6580,6 +6594,7 @@
         <div class="wardrobe-filter-bar">
           <div class="wardrobe-slot-pills" id="wardrobeSlotPills">
             <button type="button" class="wardrobe-slot-btn active" data-slot="all">✨ 全部</button>
+            <button type="button" class="wardrobe-slot-btn xmas-pill" data-slot="xmas">🎄 聖誕限定</button>
             <button type="button" class="wardrobe-slot-btn" data-slot="hat">🎩 頭飾</button>
             <button type="button" class="wardrobe-slot-btn" data-slot="back">🦸 背飾</button>
             <button type="button" class="wardrobe-slot-btn" data-slot="aura">🌟 氣場足跡</button>
@@ -6615,16 +6630,16 @@
         </div>
       </div>
       <div class="rank-legend-grid">
-        <span style="font-weight:900;color:#fde047;">排位標準（🎯 答對率為主、⭐ 星星為輔）：</span>
-        <span class="rank-legend-chip">👑 傳說王者 (95%+ / 55★+)</span>
-        <span class="rank-legend-chip">🔥 璀璨宗師 (92%+ / 45★+)</span>
-        <span class="rank-legend-chip">🌟 榮耀大師 (88%+ / 35★+)</span>
-        <span class="rank-legend-chip">💎 璀璨鑽石 (85%+ / 25★+)</span>
-        <span class="rank-legend-chip">💠 榮譽鉑金 (80%+ / 18★+)</span>
-        <span class="rank-legend-chip">🥇 黃金英雄 (75%+ / 12★+)</span>
-        <span class="rank-legend-chip">🥈 白銀勇者 (65%+ / 6★+)</span>
-        <span class="rank-legend-chip">🥉 青銅戰士 (50%+ / 3★+)</span>
-        <span class="rank-legend-chip">🛡️ 鐵牌新秀 (1★+)</span>
+        <span style="font-weight:900;color:#fde047;">排位標準（🎯 正確率 × ⭐ 總星數 × ✅ 累積答對題數，滿星 120★）：</span>
+        <span class="rank-legend-chip">👑 傳說王者 (96%+ / 100★+ / 500題+ / 過6-4)</span>
+        <span class="rank-legend-chip">🔥 璀璨宗師 (93%+ / 85★+ / 380題+)</span>
+        <span class="rank-legend-chip">🌟 榮耀大師 (90%+ / 70★+ / 280題+)</span>
+        <span class="rank-legend-chip">💎 璀璨鑽石 (86%+ / 55★+ / 180題+)</span>
+        <span class="rank-legend-chip">💠 榮譽鉑金 (82%+ / 40★+ / 110題+)</span>
+        <span class="rank-legend-chip">🥇 黃金英雄 (76%+ / 28★+ / 65題+)</span>
+        <span class="rank-legend-chip">🥈 白銀勇者 (68%+ / 16★+ / 35題+)</span>
+        <span class="rank-legend-chip">🥉 青銅戰士 (55%+ / 8★+ / 15題+)</span>
+        <span class="rank-legend-chip">🛡️ 鐵牌新秀 (1★+ / 3題+)</span>
         <span class="rank-legend-chip">🌱 向日葵見習生 (0★)</span>
       </div>
       <div class="rank-table-wrap" id="classRankBody">載入班級排行榜中...</div>
@@ -8852,80 +8867,140 @@
 
     const COSMETIC_ITEMS = [
       // 🎩 頭飾（錨定於主角頭頂，戴竹蜻蜓時自動暫時讓位）
-      { id: 'hat_sunflower', slot: 'hat', rarity: 'N',   source: 'shop',    price: 30,  icon: '🌻', name: '向日葵花環',     desc: '頭頂綻放三朵陽光小向日葵，五乙向日葵班必備！',         bonus: { hp: 15, def: 2 } },
-      { id: 'hat_headband',  slot: 'hat', rarity: 'N',   source: 'shop',    price: 40,  icon: '🎀', name: '熱血勝利頭帶',   desc: '紅白熱血頭帶隨風飄揚，奔跑氣勢瞬間加倍！',             bonus: { atk: 2, spd: 14 } },
-      { id: 'hat_bunny',     slot: 'hat', rarity: 'R',   source: 'shop',    price: 90,  icon: '🐰', name: '萌萌粉紅兔耳',   desc: '跳躍時會跟著擺動的可愛兔耳朵頭飾！',                   bonus: { hp: 20, jump: 36, crit: 4 } },
-      { id: 'hat_grad',      slot: 'hat', rarity: 'SR',  source: 'mission', price: 0,   icon: '🎓', name: '學霸博士帽',     desc: '【任務限定】戴上金穗博士帽，答題額外充能絕招！',       bonus: { hp: 30, def: 6, quizEnergy: 20 }, passiveLabel: '🎓答題能量+20%' },
-      { id: 'hat_crown',     slot: 'hat', rarity: 'SSR', source: 'mission', price: 0,   icon: '👑', name: '傳說王者金冠',   desc: '【任務限定】鑲嵌藍紅寶石的閃耀王者皇冠，全班焦點！',   bonus: { hp: 60, atk: 8, def: 10, crit: 8 } },
+      { id: 'hat_sunflower', slot: 'hat', rarity: 'N',   source: 'shop',    price: 40,  icon: '🌻', name: '向日葵花環',     desc: '頭頂綻放三朵陽光小向日葵，五乙向日葵班必備！',         bonus: { hp: 15, def: 2 } },
+      { id: 'hat_headband',  slot: 'hat', rarity: 'N',   source: 'shop',    price: 50,  icon: '🎀', name: '熱血勝利頭帶',   desc: '紅白熱血頭帶隨風飄揚，奔跑氣勢瞬間加倍！',             bonus: { atk: 2, spd: 14 } },
+      { id: 'hat_bunny',     slot: 'hat', rarity: 'R',   source: 'shop',    price: 140, icon: '🐰', name: '萌萌粉紅兔耳',   desc: '跳躍時會跟著擺動的可愛兔耳朵頭飾！',                   bonus: { hp: 20, jump: 36, crit: 4 } },
+      { id: 'hat_grad',      slot: 'hat', rarity: 'SR',  source: 'mission', price: 0,   icon: '🎓', name: '學霸博士帽',     desc: '【史詩任務限定】戴上金穗博士帽，答題額外充能絕招！',   bonus: { hp: 30, def: 6, quizEnergy: 20 }, passiveLabel: '🎓答題能量+20%' },
+      { id: 'hat_crown',     slot: 'hat', rarity: 'SSR', source: 'mission', price: 0,   icon: '👑', name: '傳說王者金冠',   desc: '【傳說試煉限定】鑲嵌藍紅寶石的閃耀王者皇冠，全班焦點！', bonus: { hp: 60, atk: 8, def: 10, crit: 8 } },
 
       // 🦸 背飾（繪製於主角背後，吃魔法翅膀時自動暫時讓位）
-      { id: 'back_bag',      slot: 'back', rarity: 'N',  source: 'shop',    price: 45,  icon: '🎒', name: '校園小書包',     desc: '揹著可愛黃色小書包上學去，充滿校園冒險感！',           bonus: { hp: 20, def: 2 } },
-      { id: 'back_cape',     slot: 'back', rarity: 'R',  source: 'shop',    price: 110, icon: '🦸', name: '英雄紅披風',     desc: '奔跑與跳躍時在身後翻飛的經典英雄披風！',               bonus: { atk: 5, def: 3, spd: 16 } },
-      { id: 'back_rainbow',  slot: 'back', rarity: 'R',  source: 'shop',    price: 150, icon: '🌈', name: '彩虹能量翼',     desc: '七彩半透明能量羽翼，跳躍高度大幅強化！',               bonus: { atk: 6, jump: 42, crit: 4 } },
-      { id: 'back_starwing', slot: 'back', rarity: 'SR', source: 'mission', price: 0,   icon: '⭐', name: '友誼星芒光翼',   desc: '【任務限定】閃耀金藍星光的雙翼背飾，高躍強攻！',       bonus: { hp: 25, atk: 10, jump: 55 }, passiveLabel: '🦘星芒高躍' },
+      { id: 'back_bag',      slot: 'back', rarity: 'N',  source: 'shop',    price: 55,  icon: '🎒', name: '校園小書包',     desc: '揹著可愛黃色小書包上學去，充滿校園冒險感！',           bonus: { hp: 20, def: 2 } },
+      { id: 'back_cape',     slot: 'back', rarity: 'R',  source: 'shop',    price: 160, icon: '🦸', name: '英雄紅披風',     desc: '奔跑與跳躍時在身後翻飛的經典英雄披風！',               bonus: { atk: 5, def: 3, spd: 16 } },
+      { id: 'back_rainbow',  slot: 'back', rarity: 'R',  source: 'shop',    price: 220, icon: '🌈', name: '彩虹能量翼',     desc: '七彩半透明能量羽翼，跳躍高度大幅強化！',               bonus: { atk: 6, jump: 42, crit: 4 } },
+      { id: 'back_starwing', slot: 'back', rarity: 'SR', source: 'mission', price: 0,   icon: '⭐', name: '友誼星芒光翼',   desc: '【史詩任務限定】閃耀金藍星光的雙翼背飾，高躍強攻！',   bonus: { hp: 25, atk: 10, jump: 55 }, passiveLabel: '🦘星芒高躍' },
 
       // 🌟 氣場與足跡特效（純 Canvas 粒子，零圖檔超流暢）
-      { id: 'aura_bubble',   slot: 'aura', rarity: 'N',  source: 'shop',    price: 35,  icon: '🫧', name: '夢幻泡泡足跡',   desc: '奔跑與跳躍時身後飄出七彩透明小泡泡！',                 bonus: { hp: 12, spd: 12 } },
-      { id: 'aura_sakura',   slot: 'aura', rarity: 'R',  source: 'shop',    price: 100, icon: '🌸', name: '櫻花花瓣飄落',   desc: '每踏出一步都伴隨浪漫粉紅櫻花瓣飛舞！',                 bonus: { hp: 15, atk: 4, crit: 6 } },
-      { id: 'aura_rainbow',  slot: 'aura', rarity: 'R',  source: 'shop',    price: 140, icon: '🌈', name: '彩虹星塵拖尾',   desc: '身後拉出絢麗七彩星塵軌跡，疾速奔馳！',                 bonus: { atk: 5, spd: 22, crit: 8 } },
-      { id: 'aura_thunder',  slot: 'aura', rarity: 'SR', source: 'mission', price: 0,   icon: '⚡', name: '雷霆學霸氣場',   desc: '【任務限定】全身環繞青金閃電火花，暴擊率暴衝！',       bonus: { atk: 8, crit: 15, spd: 18 }, passiveLabel: '⚡雷霆暴擊' },
+      { id: 'aura_bubble',   slot: 'aura', rarity: 'N',  source: 'shop',    price: 45,  icon: '🫧', name: '夢幻泡泡足跡',   desc: '奔跑與跳躍時身後飄出七彩透明小泡泡！',                 bonus: { hp: 12, spd: 12 } },
+      { id: 'aura_sakura',   slot: 'aura', rarity: 'R',  source: 'shop',    price: 150, icon: '🌸', name: '櫻花花瓣飄落',   desc: '每踏出一步都伴隨浪漫粉紅櫻花瓣飛舞！',                 bonus: { hp: 15, atk: 4, crit: 6 } },
+      { id: 'aura_rainbow',  slot: 'aura', rarity: 'R',  source: 'shop',    price: 200, icon: '🌈', name: '彩虹星塵拖尾',   desc: '身後拉出絢麗七彩星塵軌跡，疾速奔馳！',                 bonus: { atk: 5, spd: 22, crit: 8 } },
+      { id: 'aura_thunder',  slot: 'aura', rarity: 'SR', source: 'mission', price: 0,   icon: '⚡', name: '雷霆學霸氣場',   desc: '【史詩任務限定】全身環繞青金閃電火花，暴擊率暴衝！',   bonus: { atk: 8, crit: 15, spd: 18 }, passiveLabel: '⚡雷霆暴擊' },
 
       // 👑 戰衣光效造型（即時發光外環與神裝氣場）
-      { id: 'style_cyber',   slot: 'style', rarity: 'R',   source: 'shop',    price: 130, icon: '💠', name: '賽博霓虹光衣', desc: '為主角披上青藍科技霓虹光邊與脈動護環！',               bonus: { hp: 25, atk: 5, def: 5, crit: 5 } },
+      { id: 'style_cyber',   slot: 'style', rarity: 'R',   source: 'shop',    price: 190, icon: '💠', name: '賽博霓虹光衣', desc: '為主角披上青藍科技霓虹光邊與脈動護環！',               bonus: { hp: 25, atk: 5, def: 5, crit: 5 } },
       { id: 'style_prism',   slot: 'style', rarity: 'SR',  source: 'mission', price: 0,   icon: '🔮', name: '幻彩星光戰衣', desc: '【任務限定】周身流轉七彩幻光，答題與戰力雙升級！',     bonus: { hp: 40, atk: 7, def: 7, crit: 10, quizEnergy: 15 }, passiveLabel: '🔮答題能量+15%' },
-      { id: 'style_gold',    slot: 'style', rarity: 'SSR', source: 'mission', price: 0,   icon: '🏆', name: '黃金聖光戰衣', desc: '【任務限定】傳說級黃金聖光！全能力+15%且每5秒回血！',  bonus: { hp: 50, atk: 10, def: 10, crit: 12, allPct: 15, regen: 6 }, passiveLabel: '🏆全能力+15%・每5秒回血' }
+      { id: 'style_gold',    slot: 'style', rarity: 'SSR', source: 'mission', price: 0,   icon: '🏆', name: '黃金聖光戰衣', desc: '【任務限定】傳說級黃金聖光！全能力+15%且每5秒回血！',  bonus: { hp: 50, atk: 10, def: 10, crit: 12, allPct: 15, regen: 6 }, passiveLabel: '🏆全能力+15%・每5秒回血' },
+
+      // 🎄 聖誕節主題限定神裝套裝（穿戴 2 件／4 件觸發額外【聖誕奇蹟】套裝共鳴！）
+      { id: 'hat_santa',     slot: 'hat',   rarity: 'R',   source: 'shop',    price: 180, icon: '🎅', name: '聖誕星辰紅帽',   setId: 'xmas', desc: '【🎄聖誕套裝】紅白絨毛聖誕帽配金鈴鐺！穿滿2/4件聖誕裝觸發套裝共鳴！', bonus: { hp: 25, atk: 4, def: 4, crit: 5 }, passiveLabel: '🎄聖誕套裝(1/4)' },
+      { id: 'aura_xmas',     slot: 'aura',  rarity: 'R',   source: 'shop',    price: 220, icon: '❄️', name: '聖誕雪花鈴鐺氣場', setId: 'xmas', desc: '【🎄聖誕套裝】漫天雪花與紅金星塵環繞身旁，冬日奔馳超夢幻！',           bonus: { atk: 5, spd: 20, crit: 8 }, passiveLabel: '❄️雪花星塵・套裝' },
+      { id: 'back_xmas',     slot: 'back',  rarity: 'SR',  source: 'mission', price: 0,   icon: '🎁', name: '聖誕雪橇禮袋披風', setId: 'xmas', desc: '【🎄聖誕任務限定】雪白毛領聖誕大披風＋閃耀禮物盒，答題充能再加速！',     bonus: { hp: 35, atk: 8, def: 6, jump: 48, quizEnergy: 15 }, passiveLabel: '🎁答題能量+15%・套裝' },
+      { id: 'style_xmas',    slot: 'style', rarity: 'SSR', source: 'mission', price: 0,   icon: '🎄', name: '聖誕極光聖樹戰衣', setId: 'xmas', desc: '【🎄聖誕傳說試煉】紅綠金極光光環＋環繞聖誕星！全能力+12%且每5秒回血！', bonus: { hp: 55, atk: 11, def: 10, crit: 12, allPct: 12, regen: 5 }, passiveLabel: '🎄極光全+12%・每5秒回血' }
     ];
     const COSMETIC_BY_ID = Object.fromEntries(COSMETIC_ITEMS.map((x) => [x.id, x]));
 
     const COSMETIC_MISSIONS = [
+      {
+        id: 'm_xmas_cape', title: '🎄 【聖誕限定】雪夜送禮特派員', desc: '雙項達成：全關卡累積 25★ ＋ 累積答對 60 題（解鎖 SR 聖誕披風！）',
+        rewardCoins: 60, rewardCosmeticId: 'back_xmas',
+        getProgress: (ctx) => {
+          const ok = ctx.totalStars >= 25 && ctx.correctQ >= 60;
+          const p1 = Math.min(1, ctx.totalStars / 25) * 50;
+          const p2 = Math.min(1, ctx.correctQ / 60) * 50;
+          return { cur: ok ? 100 : Math.min(99, Math.round(p1 + p2)), max: 100, label: `⭐ ${ctx.totalStars}/25★｜✅ ${ctx.correctQ}/60題` };
+        }
+      },
+      {
+        id: 'm_xmas_aurora', title: '🌟 【SSR 聖誕傳說試煉】極光聖樹守護者', desc: '四項全達成：通關第 12 關（3-4）＋ 累積 60★ ＋ 正確率 90%+ ＋ 累積答對 200 題',
+        rewardCoins: 120, rewardCosmeticId: 'style_xmas',
+        getProgress: (ctx) => {
+          const ok = ctx.clearedMaxStage >= 12 && ctx.totalStars >= 60 && ctx.accuracy >= 90 && ctx.correctQ >= 200;
+          const p1 = Math.min(1, ctx.clearedMaxStage / 12) * 25;
+          const p2 = Math.min(1, ctx.totalStars / 60) * 25;
+          const p3 = Math.min(1, ctx.accuracy / 90) * 25;
+          const p4 = Math.min(1, ctx.correctQ / 200) * 25;
+          return {
+            cur: ok ? 100 : Math.min(99, Math.round(p1 + p2 + p3 + p4)),
+            max: 100,
+            label: `🚩 ${ctx.clearedMaxStage}/12關｜⭐ ${ctx.totalStars}/60★｜🎯 ${ctx.accuracy}%/90%｜✅ ${ctx.correctQ}/200題`
+          };
+        }
+      },
       {
         id: 'm_first_win', title: '🌱 初出茅廬', desc: '成功通關任意 1 個關卡',
         rewardCoins: 25, rewardCosmeticId: null,
         getProgress: (ctx) => ({ cur: Math.min(1, ctx.clearedCount), max: 1 })
       },
       {
-        id: 'm_five_star', title: '⭐ 五星完美挑戰', desc: '在任意 1 個關卡拿到 5 顆星評價',
-        rewardCoins: 40, rewardCosmeticId: null,
-        getProgress: (ctx) => ({ cur: Math.min(1, ctx.fiveStarCount), max: 1 })
+        id: 'm_five_star', title: '⭐ 五星完美挑戰', desc: '在 3 個不同關卡拿到滿星 5★ 評價',
+        rewardCoins: 50, rewardCosmeticId: null,
+        getProgress: (ctx) => ({ cur: Math.min(3, ctx.fiveStarCount), max: 3, label: `⭐ 5★關卡 ${ctx.fiveStarCount}/3` })
       },
       {
-        id: 'm_stage8', title: '🔮 突破第二章（2-4 制霸）', desc: '通過第 8 關（2-4 烈焰城堡），解鎖第 9 關',
-        rewardCoins: 30, rewardCosmeticId: 'style_prism',
-        getProgress: (ctx) => ({ cur: Math.min(8, ctx.clearedMaxStage), max: 8 })
-      },
-      {
-        id: 'm_bootcamp', title: '🎓 錯題救星・學霸之路', desc: '於「錯題特訓營」累積救回 5 題（或累積答對 30 題）',
-        rewardCoins: 30, rewardCosmeticId: 'hat_grad',
+        id: 'm_stage8', title: '🔮 第三章制霸（3-4 突破）', desc: '同時達成：通過第 12 關（3-4）＋ 全關卡累積 45 顆星星',
+        rewardCoins: 45, rewardCosmeticId: 'style_prism',
         getProgress: (ctx) => {
-          if (ctx.correctQ >= 30) return { cur: 5, max: 5 };
-          return { cur: Math.min(5, ctx.bootcampSaved), max: 5 };
+          const ok = ctx.clearedMaxStage >= 12 && ctx.totalStars >= 45;
+          const scoreP = Math.round((Math.min(12, ctx.clearedMaxStage) / 12) * 50 + (Math.min(45, ctx.totalStars) / 45) * 50);
+          return { cur: ok ? 100 : Math.min(99, scoreP), max: 100, label: `🚩 第${ctx.clearedMaxStage}/12關｜⭐ ${ctx.totalStars}/45★` };
         }
       },
       {
-        id: 'm_accuracy', title: '⚡ 學霸之證（高正確率）', desc: '累積作答滿 20 題且總正確率達 85% 以上',
-        rewardCoins: 40, rewardCosmeticId: 'aura_thunder',
+        id: 'm_bootcamp', title: '🎓 錯題救星・學霸之路', desc: '於「錯題特訓營」累積救回 12 題（或累積答對 80 題）',
+        rewardCoins: 45, rewardCosmeticId: 'hat_grad',
         getProgress: (ctx) => {
-          const ok = ctx.totalQ >= 20 && ctx.accuracy >= 85;
-          return { cur: ok ? 85 : Math.min(84, ctx.totalQ < 20 ? Math.round((ctx.totalQ / 20) * 60) : ctx.accuracy), max: 85, label: `${ctx.totalQ}/20題｜${ctx.accuracy}%` };
+          if (ctx.correctQ >= 80) return { cur: 12, max: 12, label: `✅ 累積答對 ${ctx.correctQ}/80題` };
+          return { cur: Math.min(12, ctx.bootcampSaved), max: 12, label: `🎯 救回 ${ctx.bootcampSaved}/12題｜答對 ${ctx.correctQ}/80題` };
         }
       },
       {
-        id: 'm_stars20', title: '⭐ 星光友誼冒險家', desc: '全關卡累積 20 顆星星（或 2~4 人連線組隊通關 3 次）',
-        rewardCoins: 40, rewardCosmeticId: 'back_starwing',
+        id: 'm_accuracy', title: '⚡ 學霸之證（極致精準）', desc: '累積作答滿 50 題且總正確率達 90% 以上',
+        rewardCoins: 55, rewardCosmeticId: 'aura_thunder',
         getProgress: (ctx) => {
-          if (ctx.coopWins >= 3) return { cur: 20, max: 20, label: `🌐 連線通關 ${ctx.coopWins}/3` };
-          return { cur: Math.min(20, ctx.totalStars), max: 20, label: `⭐ ${ctx.totalStars}/20｜🌐 ${ctx.coopWins}/3` };
+          const ok = ctx.totalQ >= 50 && ctx.accuracy >= 90;
+          const pctP = Math.round((Math.min(50, ctx.totalQ) / 50) * 50 + (Math.min(90, ctx.accuracy) / 90) * 50);
+          return { cur: ok ? 100 : Math.min(99, pctP), max: 100, label: `📝 ${ctx.totalQ}/50題｜🎯 ${ctx.accuracy}%/90%` };
         }
       },
       {
-        id: 'm_stars45', title: '👑 星光大制霸', desc: '全關卡累積獲得 45 顆星星（或通過第 16 關 4-4）',
-        rewardCoins: 60, rewardCosmeticId: 'hat_crown',
-        getProgress: (ctx) => ({ cur: ctx.clearedMaxStage >= 16 ? 45 : Math.min(45, ctx.totalStars), max: 45 })
+        id: 'm_stars20', title: '⭐ 星光友誼冒險家', desc: '全關卡累積 55 顆星星（或 2~4 人連線組隊通關 6 次）',
+        rewardCoins: 55, rewardCosmeticId: 'back_starwing',
+        getProgress: (ctx) => {
+          if (ctx.coopWins >= 6) return { cur: 55, max: 55, label: `🌐 連線通關 ${ctx.coopWins}/6` };
+          return { cur: Math.min(55, ctx.totalStars), max: 55, label: `⭐ ${ctx.totalStars}/55★｜🌐 連線 ${ctx.coopWins}/6` };
+        }
       },
       {
-        id: 'm_legend', title: '🏆 終極傳說英雄', desc: '累積獲得 60 顆星星，或擊敗最終第 24 關（6-4 俊志主任）',
-        rewardCoins: 100, rewardCosmeticId: 'style_gold',
-        getProgress: (ctx) => ({ cur: ctx.clearedMaxStage >= 24 ? 60 : Math.min(60, ctx.totalStars), max: 60 })
+        id: 'm_stars45', title: '👑 【SSR 傳說試煉】王者金冠', desc: '四項全達成：通關 5-4（第20關）＋ 累積 85★ ＋ 正確率 90%+ ＋ 累積答對 300 題',
+        rewardCoins: 80, rewardCosmeticId: 'hat_crown',
+        getProgress: (ctx) => {
+          const ok = ctx.clearedMaxStage >= 20 && ctx.totalStars >= 85 && ctx.accuracy >= 90 && ctx.correctQ >= 300;
+          const p1 = Math.min(1, ctx.clearedMaxStage / 20) * 25;
+          const p2 = Math.min(1, ctx.totalStars / 85) * 25;
+          const p3 = Math.min(1, ctx.accuracy / 90) * 25;
+          const p4 = Math.min(1, ctx.correctQ / 300) * 25;
+          return {
+            cur: ok ? 100 : Math.min(99, Math.round(p1 + p2 + p3 + p4)),
+            max: 100,
+            label: `🚩 ${ctx.clearedMaxStage}/20關｜⭐ ${ctx.totalStars}/85★｜🎯 ${ctx.accuracy}%/90%｜✅ ${ctx.correctQ}/300題`
+          };
+        }
+      },
+      {
+        id: 'm_legend', title: '🏆 【SSR 終極傳說】黃金聖光戰衣', desc: '五項全達成：擊敗 6-4 俊志主任 ＋ 100★ ＋ 正確率 95%+ ＋ 10 關滿 5★ ＋ 累積答對 500 題',
+        rewardCoins: 150, rewardCosmeticId: 'style_gold',
+        getProgress: (ctx) => {
+          const ok = ctx.clearedMaxStage >= 24 && ctx.totalStars >= 100 && ctx.accuracy >= 95 && ctx.fiveStarCount >= 10 && ctx.correctQ >= 500;
+          const p1 = Math.min(1, ctx.clearedMaxStage / 24) * 20;
+          const p2 = Math.min(1, ctx.totalStars / 100) * 20;
+          const p3 = Math.min(1, ctx.accuracy / 95) * 20;
+          const p4 = Math.min(1, ctx.fiveStarCount / 10) * 20;
+          const p5 = Math.min(1, ctx.correctQ / 500) * 20;
+          return {
+            cur: ok ? 100 : Math.min(99, Math.round(p1 + p2 + p3 + p4 + p5)),
+            max: 100,
+            label: `🚩 ${ctx.clearedMaxStage}/24關｜⭐ ${ctx.totalStars}/100★｜🎯 ${ctx.accuracy}%/95%｜🌟 5★×${ctx.fiveStarCount}/10｜✅ ${ctx.correctQ}/500題`
+          };
+        }
       }
     ];
 
@@ -9383,7 +9458,7 @@
     }
 
     function getCosmeticBonuses(cosObj) {
-      const sum = { hp: 0, atk: 0, def: 0, crit: 0, spd: 0, jump: 0, quizEnergy: 0, allPct: 0, regen: 0, passives: [] };
+      const sum = { hp: 0, atk: 0, def: 0, crit: 0, spd: 0, jump: 0, quizEnergy: 0, allPct: 0, regen: 0, xmasCount: 0, passives: [] };
       if (!cosObj || typeof cosObj !== 'object') return sum;
       ['hat', 'back', 'aura', 'style'].forEach((sl) => {
         const cid = cosObj[sl];
@@ -9400,8 +9475,24 @@
         if (b.quizEnergy) sum.quizEnergy += b.quizEnergy;
         if (b.allPct) sum.allPct += b.allPct;
         if (b.regen) sum.regen += b.regen;
+        if (it.setId === 'xmas') sum.xmasCount++;
         if (it.passiveLabel) sum.passives.push(it.passiveLabel);
       });
+      // 🎄 聖誕套裝共鳴（2件祝福 / 4件聖誕奇蹟全套）
+      if (sum.xmasCount >= 2) {
+        sum.hp += 25;
+        sum.atk += 5;
+        sum.def += 5;
+        sum.passives.push('🎄聖誕共鳴2件');
+      }
+      if (sum.xmasCount >= 4) {
+        sum.hp += 35;
+        sum.atk += 7;
+        sum.def += 5;
+        sum.crit += 10;
+        sum.spd += 20;
+        sum.passives.push('🌟聖誕奇蹟4件全套');
+      }
       return sum;
     }
 
@@ -9594,7 +9685,7 @@
       p.cosAuraCd = (p.cosAuraCd || 0) - dt;
       const moving = Math.abs(p.vx) > 35 || !p.onGround;
       const auraId = p.cosmetics.aura;
-      if (p.cosAuraCd > 0 || (!moving && auraId !== 'aura_thunder')) return;
+      if (p.cosAuraCd > 0 || (!moving && auraId !== 'aura_thunder' && auraId !== 'aura_xmas')) return;
       p.cosAuraCd = IS_MOBILE_BROWSER ? 0.14 : 0.085;
       if (particles.length >= (IS_MOBILE_BROWSER ? 130 : 220)) return;
       const dCos = getPlayerDims(p);
@@ -9638,6 +9729,20 @@
           size: 4 + Math.random() * 3,
           color: Math.random() < 0.5 ? '#38bdf8' : '#fde047',
           life: 0.28, maxLife: 0.28
+        });
+      } else if (auraId === 'aura_xmas') {
+        const xCols = ['#ffffff', '#ffffff', '#fde047', '#ef4444', '#4ade80'];
+        const col = xCols[Math.floor(Math.random() * xCols.length)];
+        const isSnow = col === '#ffffff';
+        particles.push({
+          x: p.x + (Math.random() - 0.5) * dCos.w * 1.35,
+          y: p.y - dCos.h * (0.2 + Math.random() * 0.95),
+          vx: -p.vx * 0.1 + (Math.random() - 0.5) * 42,
+          vy: isSnow ? (18 + Math.random() * 36) : (-45 - Math.random() * 45),
+          size: isSnow ? (4.5 + Math.random() * 3.5) : (4 + Math.random() * 2.5),
+          color: col,
+          life: isSnow ? 0.72 : 0.44,
+          maxLife: isSnow ? 0.72 : 0.44
         });
       }
     }
@@ -26325,6 +26430,40 @@
             ctx.beginPath();
             ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.78 * stPulse, dims.h * 0.63 * stPulse, 0, 0, Math.PI * 2);
             ctx.stroke();
+          } else if (stId === 'style_xmas') {
+            const gXmas = ctx.createRadialGradient(0, -dims.h * 0.5, dims.w * 0.12, 0, -dims.h * 0.5, Math.max(dims.w, dims.h) * 0.9);
+            gXmas.addColorStop(0, 'rgba(254, 240, 138, 0.34)');
+            gXmas.addColorStop(0.5, 'rgba(34, 197, 94, 0.24)');
+            gXmas.addColorStop(0.82, 'rgba(239, 68, 68, 0.20)');
+            gXmas.addColorStop(1, 'rgba(239, 68, 68, 0)');
+            ctx.fillStyle = gXmas;
+            ctx.beginPath();
+            ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.96 * stPulse, dims.h * 0.76 * stPulse, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // 紅綠雙色流轉聖誕極光環
+            ctx.lineWidth = 3.2;
+            ctx.strokeStyle = '#ef4444';
+            ctx.setLineDash([12, 10]);
+            ctx.lineDashOffset = -nowSec * 48;
+            ctx.beginPath();
+            ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.78 * stPulse, dims.h * 0.63 * stPulse, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineDashOffset = -nowSec * 48 + 11;
+            ctx.beginPath();
+            ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.78 * stPulse, dims.h * 0.63 * stPulse, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            // 4 顆環繞飛舞的金色聖誕星
+            for (let k = 0; k < 4; k++) {
+              const ang = nowSec * 2.4 + (k * Math.PI) / 2;
+              const sx = Math.cos(ang) * dims.w * 0.82;
+              const sy = -dims.h * 0.5 + Math.sin(ang) * dims.h * 0.64;
+              ctx.fillStyle = k % 2 === 0 ? '#fde047' : '#ffffff';
+              ctx.beginPath();
+              ctx.arc(sx, sy, 3.8, 0, Math.PI * 2);
+              ctx.fill();
+            }
           }
           ctx.restore();
         }
@@ -26372,6 +26511,37 @@
             ctx.lineTo(6, -6);
             ctx.closePath();
             ctx.fill(); ctx.stroke();
+          } else if (bkId === 'back_xmas') {
+            const wave = Math.sin(nowSec * (Math.abs(p.vx) > 30 ? 15 : 5.5)) * 6.5;
+            // 聖誕白毛領紅披風
+            ctx.fillStyle = '#dc2626';
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(4, -19);
+            ctx.quadraticCurveTo(-26, -6 + wave * 0.5, -37, 25 + wave);
+            ctx.lineTo(-9, 30 + wave * 0.6);
+            ctx.lineTo(6, -5);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            // 雪白毛絨滾邊
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 4.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-36, 25 + wave);
+            ctx.lineTo(-9, 30 + wave * 0.6);
+            ctx.stroke();
+            // 背後閃耀聖誕小禮物盒
+            ctx.fillStyle = '#16a34a';
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.roundRect(-21, -12, 18, 18, 4);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(-14, -12, 4, 18);
+            ctx.fillRect(-21, -5, 18, 4);
           } else if (bkId === 'back_rainbow' || bkId === 'back_starwing') {
             const flap = Math.sin(nowSec * (p.onGround ? 5 : 14)) * 0.35;
             const isStar = (bkId === 'back_starwing');
@@ -26584,6 +26754,38 @@
             ctx.beginPath(); ctx.arc(0, -5, 3.8, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#38bdf8';
             ctx.beginPath(); ctx.arc(-11, -3, 2.8, 0, Math.PI * 2); ctx.arc(11, -3, 2.8, 0, Math.PI * 2); ctx.fill();
+          } else if (htId === 'hat_santa') {
+            const tipSway = Math.sin(nowSec * 9.5) * 4;
+            // 紅色聖誕帽尖端（向右後方自然垂墜）
+            ctx.fillStyle = '#dc2626';
+            ctx.strokeStyle = '#7f1d1d';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-19, 1);
+            ctx.quadraticCurveTo(-8, -26, 12, -21 + tipSway * 0.3);
+            ctx.quadraticCurveTo(24, -16, 25, -5 + tipSway);
+            ctx.quadraticCurveTo(16, -9, 12, -4);
+            ctx.lineTo(19, 1);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            // 雪白毛絨帽沿
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.roundRect(-22, -4, 44, 10, 5);
+            ctx.fill(); ctx.stroke();
+            // 垂墜雪白絨球＋小金鈴鐺
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(25, -4 + tipSway, 5.8, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(0, -10, 3.6, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
           }
           ctx.restore();
         }
@@ -27667,17 +27869,19 @@
       const backItem = safeEq.back ? COSMETIC_BY_ID[safeEq.back] : null;
       const auraItem = safeEq.aura ? COSMETIC_BY_ID[safeEq.aura] : null;
       const styleId = safeEq.style || '';
-      const styleCls = styleId === 'style_cyber' ? 'style-cyber' : (styleId === 'style_prism' ? 'style-prism' : (styleId === 'style_gold' ? 'style-gold' : ''));
+      const styleCls = styleId === 'style_cyber' ? 'style-cyber' : (styleId === 'style_prism' ? 'style-prism' : (styleId === 'style_gold' ? 'style-gold' : (styleId === 'style_xmas' ? 'style-xmas' : '')));
 
       let auraRingHtml = '';
       if (auraItem) {
-        const ringBg = auraItem.id === 'aura_rainbow'
-          ? 'radial-gradient(circle, rgba(250,204,21,0.22), rgba(56,189,248,0.18), transparent 72%)'
-          : (auraItem.id === 'aura_sakura'
-            ? 'radial-gradient(circle, rgba(244,114,182,0.28), transparent 72%)'
-            : (auraItem.id === 'aura_thunder'
-              ? 'radial-gradient(circle, rgba(56,189,248,0.32), transparent 72%)'
-              : 'radial-gradient(circle, rgba(125,211,252,0.24), transparent 72%)'));
+        const ringBg = auraItem.id === 'aura_xmas'
+          ? 'radial-gradient(circle, rgba(254,240,138,0.32), rgba(239,68,68,0.24), rgba(34,197,94,0.2), transparent 74%)'
+          : (auraItem.id === 'aura_rainbow'
+            ? 'radial-gradient(circle, rgba(250,204,21,0.22), rgba(56,189,248,0.18), transparent 72%)'
+            : (auraItem.id === 'aura_sakura'
+              ? 'radial-gradient(circle, rgba(244,114,182,0.28), transparent 72%)'
+              : (auraItem.id === 'aura_thunder'
+                ? 'radial-gradient(circle, rgba(56,189,248,0.32), transparent 72%)'
+                : 'radial-gradient(circle, rgba(125,211,252,0.24), transparent 72%)')));
         auraRingHtml = `<div class="lobby-cos-aura-ring" style="background:${ringBg};"></div>`;
       }
 
@@ -28699,7 +28903,7 @@
         localTarget.correctQ = tot > 0 ? Math.min(tot, cor + 1) : cor;
         localTarget.accuracy = tot > 0 ? Math.round((localTarget.correctQ / tot) * 100) : 100;
         localTarget.bankCoins = Number(localTarget.bankCoins || 0) + coinDelta;
-        localTarget.tier = calcStudentTier(localTarget.totalStars || 0, localTarget.unlockedStage || 1, localTarget.stageStars || {}, localTarget.accuracy);
+        localTarget.tier = calcStudentTier(localTarget.totalStars || 0, localTarget.unlockedStage || 1, localTarget.stageStars || {}, localTarget.accuracy, localTarget.correctQ || 0);
         saveLocalStudentDb(db);
       }
 
@@ -28717,7 +28921,7 @@
           currentStudent.correctQ = tot > 0 ? Math.min(tot, cor + 1) : cor;
           currentStudent.accuracy = tot > 0 ? Math.round((currentStudent.correctQ / tot) * 100) : 100;
           currentStudent.bankCoins = Number(currentStudent.bankCoins || 0) + coinDelta;
-          currentStudent.tier = calcStudentTier(currentStudent.totalStars || 0, currentStudent.unlockedStage || 1, currentStudent.stageStars || {}, currentStudent.accuracy);
+          currentStudent.tier = calcStudentTier(currentStudent.totalStars || 0, currentStudent.unlockedStage || 1, currentStudent.stageStars || {}, currentStudent.accuracy, currentStudent.correctQ || 0);
         }
         finalAcc = currentStudent.accuracy;
         finalTier = currentStudent.tier;
@@ -28782,7 +28986,7 @@
       const accVal = currentStudent ? Number(currentStudent.accuracy || 0) : 0;
       if (accEl) accEl.textContent = accVal + '%';
       if (tierEl && currentStudent) {
-        const tInfo = getStudentTierInfo(currentStudent.totalStars || 0, currentStudent.unlockedStage || 1, currentStudent.stageStars || {}, accVal);
+        const tInfo = getStudentTierInfo(currentStudent.totalStars || 0, currentStudent.unlockedStage || 1, currentStudent.stageStars || {}, accVal, currentStudent.correctQ || 0);
         tierEl.textContent = tInfo.name;
         tierEl.className = 'stu-tier-pill tier-' + tInfo.level;
       }
@@ -29602,31 +29806,34 @@
     }
 
     const RANK_TIERS = [
-      { level: 9, name: '👑 傳說王者',   minAcc: 95, minStars: 55, allowAllClear: true },
-      { level: 8, name: '🔥 璀璨宗師',   minAcc: 92, minStars: 45 },
-      { level: 7, name: '🌟 榮耀大師',   minAcc: 88, minStars: 35 },
-      { level: 6, name: '💎 璀璨鑽石',   minAcc: 85, minStars: 25 },
-      { level: 5, name: '💠 榮譽鉑金',   minAcc: 80, minStars: 18 },
-      { level: 4, name: '🥇 黃金英雄',   minAcc: 75, minStars: 12 },
-      { level: 3, name: '🥈 白銀勇者',   minAcc: 65, minStars: 6 },
-      { level: 2, name: '🥉 青銅戰士',   minAcc: 50, minStars: 3 },
-      { level: 1, name: '🛡️ 鐵牌新秀',   minAcc: 0,  minStars: 1 },
-      { level: 0, name: '🌱 向日葵見習生', minAcc: 0, minStars: 0 }
+      { level: 9, name: '👑 傳說王者',   minAcc: 96, minStars: 100, minCorrect: 500, requireFinalClear: true },
+      { level: 8, name: '🔥 璀璨宗師',   minAcc: 93, minStars: 85,  minCorrect: 380 },
+      { level: 7, name: '🌟 榮耀大師',   minAcc: 90, minStars: 70,  minCorrect: 280 },
+      { level: 6, name: '💎 璀璨鑽石',   minAcc: 86, minStars: 55,  minCorrect: 180 },
+      { level: 5, name: '💠 榮譽鉑金',   minAcc: 82, minStars: 40,  minCorrect: 110 },
+      { level: 4, name: '🥇 黃金英雄',   minAcc: 76, minStars: 28,  minCorrect: 65 },
+      { level: 3, name: '🥈 白銀勇者',   minAcc: 68, minStars: 16,  minCorrect: 35 },
+      { level: 2, name: '🥉 青銅戰士',   minAcc: 55, minStars: 8,   minCorrect: 15 },
+      { level: 1, name: '🛡️ 鐵牌新秀',   minAcc: 0,  minStars: 1,   minCorrect: 3 },
+      { level: 0, name: '🌱 向日葵見習生', minAcc: 0, minStars: 0,   minCorrect: 0 }
     ];
 
-    function getStudentTierInfo(totalStars, unlockedStage, starsObj, accuracyVal = 0) {
+    function getStudentTierInfo(totalStars, unlockedStage, starsObj, accuracyVal = 0, correctQVal = 0) {
       const stars = Math.max(0, Number(totalStars || 0));
       const acc = Math.max(0, Math.min(100, Number(accuracyVal || 0)));
-      const clearedAll = !!(starsObj && Number(starsObj['16'] || 0) > 0);
+      const cor = Math.max(0, Number(correctQVal || 0));
+      const clearedFinal = !!(starsObj && Number(starsObj[String(MAX_STAGE)] || 0) > 0);
       for (const t of RANK_TIERS) {
-        const starOk = stars >= t.minStars || (t.allowAllClear && clearedAll);
-        if (acc >= t.minAcc && starOk) return t;
+        const starOk = stars >= t.minStars;
+        const corOk = cor >= (t.minCorrect || 0);
+        const finalOk = !t.requireFinalClear || clearedFinal;
+        if (acc >= t.minAcc && starOk && corOk && finalOk) return t;
       }
       return RANK_TIERS[RANK_TIERS.length - 1];
     }
 
-    function calcStudentTier(totalStars, unlockedStage, starsObj, accuracyVal = 0) {
-      return getStudentTierInfo(totalStars, unlockedStage, starsObj, accuracyVal).name;
+    function calcStudentTier(totalStars, unlockedStage, starsObj, accuracyVal = 0, correctQVal = 0) {
+      return getStudentTierInfo(totalStars, unlockedStage, starsObj, accuracyVal, correctQVal).name;
     }
 
     function formatShortPlayTime(raw) {
@@ -29647,34 +29854,35 @@
       const reasons = ['✅ 成功通關 (+1★)'];
       const totalQ = qStats ? Number(qStats.total || 0) : 0;
       const correctQ = qStats ? Number(qStats.correct || 0) : 0;
-      const acc = totalQ > 0 ? Math.round((correctQ / totalQ) * 100) : 100;
+      const wrongQ = qStats ? Number(qStats.wrong || 0) : 0;
+      const acc = totalQ > 0 ? Math.round((correctQ / totalQ) * 100) : 0;
 
-      if (acc >= 80) {
+      if (correctQ >= 2 && acc >= 85) {
         stars++;
-        reasons.push(`✅ 答題率 ${acc}% (+1★)`);
+        reasons.push(`✅ 答對 ${correctQ} 題且正確率 ${acc}% (+1★)`);
       } else {
-        reasons.push(`⬜ 答題率達 80% 可再得 1★ (目前 ${acc}%)`);
+        reasons.push(`⬜ 至少答對 2 題且正確率 85%+ 可再得 1★ (目前 ${correctQ} 題 / ${acc}%)`);
       }
 
-      if (scoreVal >= 2000) {
+      if (scoreVal >= 3000) {
         stars++;
-        reasons.push('✅ 得分達 2000 分 (+1★)');
+        reasons.push('✅ 得分達 3000 分 (+1★)');
       } else {
-        reasons.push('⬜ 得分達 2000 分可再得 1★');
+        reasons.push('⬜ 得分達 3000 分可再得 1★');
       }
 
-      if (coinsVal >= 10 || timeLeftVal >= 120) {
+      if (coinsVal >= 18 && timeLeftVal >= 90) {
         stars++;
-        reasons.push(coinsVal >= 10 ? '✅ 收集 10 枚金幣 (+1★)' : '✅ 剩餘時間充裕 (+1★)');
+        reasons.push('✅ 收集 18 金幣且剩餘 90 秒以上 (+1★)');
       } else {
-        reasons.push('⬜ 收集 10 金幣或剩 120 秒可再得 1★');
+        reasons.push(`⬜ 收集 18 金幣且剩 90 秒以上可再得 1★ (目前 ${coinsVal} 幣 / ${Math.floor(timeLeftVal)} 秒)`);
       }
 
-      if ((totalQ > 0 && qStats.wrong === 0 && scoreVal >= 2500) || (acc >= 90 && scoreVal >= 3500)) {
+      if (totalQ >= 3 && wrongQ === 0 && scoreVal >= 4000) {
         stars++;
-        reasons.push('🌟 完美英雄表現 (+1★)');
+        reasons.push('🌟 零錯題學霸神操作 (+1★)');
       } else {
-        reasons.push('⬜ 零錯題高分通關可拿滿 5★');
+        reasons.push('⬜ 作答滿 3 題零錯題且達 4000 分可拿滿 5★');
       }
       return { stars: Math.max(1, Math.min(5, stars)), reasons };
     }
@@ -29801,10 +30009,11 @@
         const totalQ = Number(s.totalQ || 0);
         const correctQ = Number(s.correctQ || 0);
         const acc = s.accuracy !== undefined ? Number(s.accuracy || 0) : (totalQ > 0 ? Math.round((correctQ / totalQ) * 100) : 0);
-        const tInfo = getStudentTierInfo(stars, s.unlockedStage || 1, s.stageStars || {}, acc);
+        const tInfo = getStudentTierInfo(stars, s.unlockedStage || 1, s.stageStars || {}, acc, correctQ);
         return {
           ...s,
           totalStars: stars,
+          correctQ,
           accuracy: acc,
           tier: tInfo.name,
           tierLevel: tInfo.level,
@@ -29814,6 +30023,7 @@
       list.sort((a, b) => {
         if (b.tierLevel !== a.tierLevel) return b.tierLevel - a.tierLevel;
         if (b.accuracy !== a.accuracy) return b.accuracy - a.accuracy;
+        if ((b.correctQ || 0) !== (a.correctQ || 0)) return (b.correctQ || 0) - (a.correctQ || 0);
         if (b.totalStars !== a.totalStars) return b.totalStars - a.totalStars;
         return (b.bestScore || 0) - (a.bestScore || 0);
       });
@@ -29945,6 +30155,7 @@
       const nameEl = document.getElementById('stuWelcomeName');
       const tierEl = document.getElementById('stuTierBadge');
       const accEl = document.getElementById('stuAccuracy');
+      const corEl = document.getElementById('stuCorrectQ');
       const starsEl = document.getElementById('stuTotalStars');
       const bankEl = document.getElementById('stuBankCoins');
       const eqCntEl = document.getElementById('stuEquippedCount');
@@ -29956,6 +30167,7 @@
         if (nameEl) nameEl.textContent = '🎒 尚未登入';
         if (tierEl) { tierEl.textContent = '🌱 向日葵見習生'; tierEl.className = 'stu-tier-pill tier-0'; }
         if (accEl) accEl.textContent = '0%';
+        if (corEl) corEl.textContent = '0';
         if (starsEl) starsEl.textContent = '0';
         if (bankEl) bankEl.textContent = '0';
         if (eqCntEl) eqCntEl.textContent = '';
@@ -29966,11 +30178,12 @@
         const totalQ = Number(currentStudent.totalQ || 0);
         const correctQ = Number(currentStudent.correctQ || 0);
         const stuAcc = currentStudent.accuracy !== undefined ? Number(currentStudent.accuracy || 0) : (totalQ > 0 ? Math.round((correctQ / totalQ) * 100) : 0);
-        const tInfo = getStudentTierInfo(tStars, currentStudent.unlockedStage || 1, currentStudent.stageStars || {}, stuAcc);
+        const tInfo = getStudentTierInfo(tStars, currentStudent.unlockedStage || 1, currentStudent.stageStars || {}, stuAcc, correctQ);
         const rankStr = currentStudent.rank ? ` (#${currentStudent.rank})` : '';
         if (nameEl) nameEl.textContent = `🎒 ${currentStudent.name}${rankStr}`;
         if (tierEl) { tierEl.textContent = tInfo.name; tierEl.className = `stu-tier-pill tier-${tInfo.level}`; }
         if (accEl) accEl.textContent = `${stuAcc}%`;
+        if (corEl) corEl.textContent = String(correctQ);
         if (starsEl) starsEl.textContent = String(tStars);
         if (bankEl) bankEl.textContent = String(Number(currentStudent.bankCoins || 0));
         const eqLen = Array.isArray(currentStudent.equippedItems) ? currentStudent.equippedItems.length : 0;
@@ -30097,7 +30310,7 @@
       currentStudent.bestScore = Math.max(Number(currentStudent.bestScore || 0), Number(summary.pts || 0));
       currentStudent.totalPlaySec = Number(currentStudent.totalPlaySec || 0) + elapsedSec;
       currentStudent.lastPlayedAt = nowStr;
-      currentStudent.tier = calcStudentTier(currentStudent.totalStars, currentStudent.unlockedStage, currentStudent.stageStars, currentStudent.accuracy);
+      currentStudent.tier = calcStudentTier(currentStudent.totalStars, currentStudent.unlockedStage, currentStudent.stageStars, currentStudent.accuracy, currentStudent.correctQ);
       saveStudentSession(currentStudent);
       recordQuizHistoryToLocalStats(summary.quizHistory || [], currentStudent.name, currentStudent.account);
 
@@ -30157,7 +30370,8 @@
           <td style="font-weight:900;white-space:nowrap;">${escapeHtml(it.name)}${isMe ? ' <span style="color:#38bdf8;font-size:11px;">(我)</span>' : ''}</td>
           <td><span class="stu-tier-pill tier-${it.tierLevel || 0}" style="font-size:11.5px;">${escapeHtml(it.tier || '🌱 向日葵見習生')}</span></td>
           <td style="font-weight:900;color:${accColor};white-space:nowrap;">🎯 ${it.accuracy || 0}%</td>
-          <td style="font-weight:900;color:#facc15;white-space:nowrap;">⭐ ${it.totalStars || 0} / 80</td>
+          <td style="font-weight:900;color:#6ee7b7;white-space:nowrap;">✅ ${it.correctQ || 0} 題</td>
+          <td style="font-weight:900;color:#facc15;white-space:nowrap;">⭐ ${it.totalStars || 0} / 120</td>
           <td style="white-space:nowrap;">${stMeta.icon} ${stMeta.code}</td>
           <td style="font-weight:900;color:#86efac;">${it.bestScore || 0}</td>
           <td style="font-size:12px;color:#cbd5e1;white-space:nowrap;">${escapeHtml(it.totalPlayText || formatPlayDuration(it.totalPlaySec || 0))}</td>
@@ -30168,7 +30382,7 @@
       body.innerHTML = `<table class="rec-table">
         <thead>
           <tr>
-            <th>名次</th><th>同學姓名</th><th>排位段位</th><th>正確率</th><th>總星數</th><th>已解鎖</th><th>最高分</th><th>累計時間</th><th>上次遊玩</th>
+            <th>名次</th><th>同學姓名</th><th>排位段位</th><th>正確率</th><th>答對題數</th><th>總星數</th><th>已解鎖</th><th>最高分</th><th>累計時間</th><th>上次遊玩</th>
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>
@@ -30321,17 +30535,24 @@
         if (totalCb.spd) sumParts.push(`⚡+${totalCb.spd}`);
         if (totalCb.jump) sumParts.push(`🦘+${totalCb.jump}`);
         if (totalCb.allPct) sumParts.push(`🏆全+${totalCb.allPct}%`);
+        const xmasResHtml = totalCb.xmasCount >= 4
+          ? `<span style="color:#fef08a;font-weight:900;background:linear-gradient(90deg,#dc2626,#16a34a);border:1.5px solid #fde047;border-radius:999px;padding:2px 9px;">🌟 聖誕奇蹟(4/4全套共鳴)</span>`
+          : (totalCb.xmasCount >= 2
+            ? `<span style="color:#fecaca;font-weight:900;background:rgba(220,38,38,0.32);border:1.5px solid #f87171;border-radius:999px;padding:2px 9px;">🎄 聖誕祝福(${totalCb.xmasCount}/4共鳴)</span>`
+            : '');
         const sumHtml = sumParts.length
           ? `<span style="color:#4ade80;font-weight:900;background:rgba(22,163,74,0.2);border:1px solid rgba(74,222,128,0.5);border-radius:999px;padding:2px 8px;">戰力加成：${sumParts.join(' ')}</span>`
           : '';
         strip.innerHTML = (parts.length
-          ? `<span style="font-weight:900;color:#86efac;">👗 目前穿搭：</span>${parts.join('')}${sumHtml}`
+          ? `<span style="font-weight:900;color:#86efac;">👗 目前穿搭：</span>${parts.join('')}${xmasResHtml}${sumHtml}`
           : `<span style="color:#94a3b8;">👗 目前穿搭：尚未穿戴任何造型</span>`) + syncTag;
       }
 
       const list = activeWardrobeSlot === 'all'
         ? COSMETIC_ITEMS
-        : COSMETIC_ITEMS.filter((it) => it.slot === activeWardrobeSlot);
+        : (activeWardrobeSlot === 'xmas'
+          ? COSMETIC_ITEMS.filter((it) => it.setId === 'xmas')
+          : COSMETIC_ITEMS.filter((it) => it.slot === activeWardrobeSlot));
 
       grid.innerHTML = list.map((it) => {
         const isOwned = w.owned.includes(it.id);
