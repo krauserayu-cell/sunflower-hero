@@ -3913,7 +3913,7 @@
 
     .lobby-panel-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr auto;
       gap: 8px;
       background: rgba(9, 13, 22, 0.6);
       padding: 5px;
@@ -3921,6 +3921,49 @@
       border: 1.5px solid rgba(148, 163, 184, 0.2);
       flex-shrink: 0;
     }
+
+    .lobby-wardrobe-shortcut {
+      background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+      border: 2px solid rgba(233, 213, 255, 0.65);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 900;
+      font-family: inherit;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(147, 51, 234, 0.4);
+      transition: transform 0.12s, filter 0.15s, border-color 0.15s;
+    }
+    .lobby-wardrobe-shortcut:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      border-color: #fde047;
+    }
+    .lobby-wardrobe-shortcut:active { transform: translateY(1px); }
+
+    .coop-wardrobe-btn {
+      background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+      color: #ffffff;
+      border: 2px solid #e9d5ff;
+      border-radius: 999px;
+      padding: 4px 13px;
+      font-size: 12.5px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(147, 51, 234, 0.45);
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .coop-wardrobe-btn:hover { transform: translateY(-1px); filter: brightness(1.08); border-color: #fde047; }
 
     .lobby-tab-btn {
       background: transparent;
@@ -4196,6 +4239,7 @@
       .lobby-control-panel { padding: 8px 10px; border-radius: 16px; gap: 6px; }
       .lobby-panel-tabs { padding: 3px; }
       .lobby-tab-btn { padding: 5px 8px; font-size: 12px; }
+      .lobby-wardrobe-shortcut { padding: 5px 9px; font-size: 11.5px; }
       .chapter-tab-btn { padding: 4px 4px; border-radius: 9px; }
       .chapter-tab-title { font-size: 11px; }
       .chapter-tab-sub { font-size: 9.5px; }
@@ -4903,6 +4947,244 @@
       align-items: center;
       gap: 10px;
     }
+
+    /* ================================================================
+       紙娃娃造型衣櫃 ＆ 成就任務系統（Phase 1）
+       ================================================================ */
+    .shop-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .shop-tab-btn {
+      flex: 1;
+      min-width: 120px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 2.5px solid #475569;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    .shop-tab-btn:hover { border-color: #fde047; color: #fff; }
+    .shop-tab-btn.active {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #2a0a06;
+      border-color: #fef08a;
+      box-shadow: 0 3px 0 #78350f;
+    }
+    .shop-tab-dot {
+      display: none;
+      background: #ef4444;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1.5px solid #fff;
+    }
+    .shop-pane { display: none; flex-direction: column; flex: 1; min-height: 0; }
+    .shop-pane.active { display: flex; }
+
+    .wardrobe-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .wardrobe-slot-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .wardrobe-slot-btn {
+      background: #0f172a;
+      color: #cbd5e1;
+      border: 2px solid #475569;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .wardrobe-slot-btn.active {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #bae6fd;
+      font-weight: 900;
+    }
+    .wardrobe-outfit-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1.5px solid #334155;
+      border-radius: 12px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+    }
+    .outfit-chip {
+      background: rgba(30, 41, 59, 0.95);
+      border: 1.5px solid #475569;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .cosmetic-card {
+      position: relative;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 2.5px solid #475569;
+      border-radius: 16px;
+      padding: 12px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      text-align: center;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .cosmetic-card:hover { transform: translateY(-2px); }
+    .cosmetic-card.rarity-N { border-color: #22c55e; }
+    .cosmetic-card.rarity-R { border-color: #38bdf8; }
+    .cosmetic-card.rarity-SR { border-color: #c084fc; box-shadow: 0 0 12px rgba(192, 132, 252, 0.25); }
+    .cosmetic-card.rarity-SSR { border-color: #facc15; box-shadow: 0 0 16px rgba(250, 204, 21, 0.38); }
+    .cosmetic-card.wearing {
+      background: linear-gradient(180deg, #14532d 0%, #052e16 100%);
+      box-shadow: 0 0 16px rgba(74, 222, 128, 0.55);
+    }
+    .rarity-tag {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .rarity-tag.N { background: #16a34a; }
+    .rarity-tag.R { background: #0284c7; }
+    .rarity-tag.SR { background: linear-gradient(90deg, #a855f7, #ec4899); }
+    .rarity-tag.SSR { background: linear-gradient(90deg, #f59e0b, #ef4444); color: #fef08a; }
+    .slot-mini-tag {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #94a3b8;
+      border: 1px solid #334155;
+    }
+
+    .mission-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow-y: auto;
+      max-height: 54dvh;
+      padding-right: 4px;
+    }
+    .mission-card {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.94) 0%, rgba(15, 23, 42, 0.96) 100%);
+      border: 2px solid #475569;
+      border-radius: 16px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .mission-card.claimable {
+      border-color: #facc15;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.35);
+      background: linear-gradient(135deg, rgba(66, 32, 6, 0.85) 0%, rgba(30, 41, 59, 0.95) 100%);
+    }
+    .mission-card.claimed {
+      opacity: 0.72;
+      border-color: #16a34a;
+    }
+    .mission-info { flex: 1; min-width: 220px; text-align: left; }
+    .mission-title { font-size: 15px; font-weight: 900; color: #fde047; margin-bottom: 2px; }
+    .mission-desc { font-size: 12px; color: #cbd5e1; margin-bottom: 6px; }
+    .mission-prog-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #93c5fd;
+    }
+    .mission-prog-track {
+      flex: 1;
+      max-width: 220px;
+      height: 8px;
+      background: #090d16;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .mission-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
+      border-radius: 999px;
+    }
+    .mission-reward-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      min-width: 150px;
+    }
+    .mission-reward-lbl {
+      font-size: 12px;
+      font-weight: 900;
+      color: #e9d5ff;
+      text-align: right;
+    }
+    .mission-claim-btn {
+      border: 2.5px solid #2a0a06;
+      border-radius: 12px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      color: #2a0a06;
+      box-shadow: 0 3px 0 #2a0a06;
+    }
+    .mission-claim-btn.claimed {
+      background: #15803d;
+      color: #fff;
+      cursor: default;
+    }
+    .mission-claim-btn:disabled:not(.claimed) {
+      background: #334155;
+      color: #94a3b8;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
   </style>
 </head>
 <body>
@@ -5000,7 +5282,7 @@
         </div>
         <nav class="lobby-nav-btns">
           <button type="button" class="lobby-tool-btn tool-coop" id="btnOpenCoopLobby">🌐 連線組隊</button>
-          <button type="button" class="lobby-tool-btn tool-shop" id="btnOpenShop">🛍️ 商城</button>
+          <button type="button" class="lobby-tool-btn tool-shop" id="btnOpenShop">🛍️ 商城／衣櫃 <span id="lobbyMissionBadge" style="display:none;background:#ef4444;color:#fff;border-radius:999px;padding:0 6px;font-size:11px;margin-left:3px;"></span></button>
           <button type="button" class="lobby-tool-btn tool-rank" id="btnOpenClassRank">🏅 排位榜</button>
           <button type="button" class="lobby-tool-btn tool-bootcamp" id="btnOpenBootcamp">🎯 錯題特訓</button>
           <button type="button" class="lobby-tool-btn tool-rec" id="btnOpenRecStart">📋 錯題本</button>
@@ -5050,6 +5332,7 @@
           <div class="lobby-panel-tabs">
             <button type="button" class="lobby-tab-btn active" id="btnLobbyTabStage" data-ltab="stage">🗺️ 選擇關卡 <span class="lobby-tab-badge" id="tabStageBadge">1-1</span></button>
             <button type="button" class="lobby-tab-btn" id="btnLobbyTabHero" data-ltab="hero">🦸 選擇英雄 <span class="lobby-tab-badge" id="tabHeroBadge">小睿睿</span></button>
+            <button type="button" class="lobby-wardrobe-shortcut" id="btnLobbyQuickWardrobe" title="直接開啟紙娃娃造型衣櫃換裝">👕 換裝 <span class="lobby-tab-badge" id="tabWardrobeBadge">0件</span></button>
           </div>
 
           <!-- 分頁 1：章節式關卡選擇（4 章 × 4 張大卡片，徹底告別擁擠） -->
@@ -5148,9 +5431,12 @@
         <!-- 4 位隊員即時卡片 -->
         <div class="coop-slots-grid" id="coopSlotsGrid"></div>
 
-        <!-- 待機室內即時換角列 -->
+        <!-- 待機室內即時換角列 ＋ 快捷換裝 -->
         <div style="background:rgba(15,23,42,0.72);border:1.5px solid #334155;border-radius:14px;padding:8px 10px;">
-          <div style="font-size:12.5px;font-weight:900;color:#fde047;margin-bottom:6px;">🦸 選擇你的出戰英雄（點擊立即同步給全隊看）：</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <span style="font-size:12.5px;font-weight:900;color:#fde047;">🦸 選擇你的出戰英雄（點擊立即同步給全隊看）：</span>
+            <button type="button" class="coop-wardrobe-btn" id="btnCoopQuickWardrobe">👕 開啟衣櫃換裝 <span id="coopWardrobeBadge" style="background:rgba(15,23,42,0.7);color:#fde047;border-radius:999px;padding:0 6px;font-size:11px;">0件</span></button>
+          </div>
           <div class="coop-hero-strip" id="coopHeroStrip"></div>
         </div>
 
@@ -6025,23 +6311,60 @@
     </div>
   </div>
 
-  <!-- 6E. 向日葵道具商城彈窗 -->
+  <!-- 6E. 向日葵道具商城・造型衣櫃・成就任務彈窗 -->
   <div id="shopModal">
     <div class="shop-card">
       <div class="rec-header">
-        <h2>🛍️ 向日葵道具商城・開場神裝補給站</h2>
+        <h2>🛍️ 向日葵商城・造型衣櫃 ＆ 成就任務</h2>
         <button type="button" class="btn-modal secondary" id="btnCloseShop" style="padding:6px 14px;font-size:13px;">✖ 關閉</button>
       </div>
       <div class="shop-wallet-bar">
         <div>
           <span style="font-weight:900;color:#fde047;font-size:16px;">💰 我的錢包：<b id="shopWalletCoins">0</b> 金幣</span>
-          <span style="margin-left:10px;font-size:12px;color:#94a3b8;">（⚠️ 關卡必須<b>成功過關</b>，該局金幣才會入帳喔！）</span>
+          <span style="margin-left:10px;font-size:12px;color:#94a3b8;">（過關金幣與成就獎勵皆會存入錢包）</span>
         </div>
         <div id="shopEquippedSummary" style="font-size:12.5px;font-weight:900;color:#86efac;">🎒 下局已裝備：無</div>
       </div>
-      <div class="shop-grid" id="shopGrid"></div>
-      <div style="margin-top:10px;font-size:12px;color:#94a3b8;text-align:center;">
-        💡 購買的道具會自動裝備於「下一局開場」，按下「🚀 開始冒險！」時生效並消耗；進場前隨時可點擊取消並全額退還金幣！
+
+      <div class="shop-tabs" id="shopTabsBar">
+        <button type="button" class="shop-tab-btn active" data-shoptab="consumables">⚡ 開場道具</button>
+        <button type="button" class="shop-tab-btn" data-shoptab="wardrobe">👕 造型衣櫃（紙娃娃）</button>
+        <button type="button" class="shop-tab-btn" data-shoptab="missions">🎯 成就任務 <span class="shop-tab-dot" id="missionUnclaimedBadge">0</span></button>
+      </div>
+
+      <!-- 分頁 1：原本開場道具 -->
+      <div class="shop-pane active" id="shopPaneConsumables">
+        <div class="shop-grid" id="shopGrid"></div>
+        <div style="margin-top:10px;font-size:12px;color:#94a3b8;text-align:center;">
+          💡 開場道具會於按下「🚀 開始冒險！」時生效並消耗；進場前隨時可點擊退還金幣！
+        </div>
+      </div>
+
+      <!-- 分頁 2：紙娃娃造型衣櫃（永久擁有・12位主角通用） -->
+      <div class="shop-pane" id="shopPaneWardrobe">
+        <div class="wardrobe-filter-bar">
+          <div class="wardrobe-slot-pills" id="wardrobeSlotPills">
+            <button type="button" class="wardrobe-slot-btn active" data-slot="all">✨ 全部</button>
+            <button type="button" class="wardrobe-slot-btn" data-slot="hat">🎩 頭飾</button>
+            <button type="button" class="wardrobe-slot-btn" data-slot="back">🦸 背飾</button>
+            <button type="button" class="wardrobe-slot-btn" data-slot="aura">🌟 氣場足跡</button>
+            <button type="button" class="wardrobe-slot-btn" data-slot="style">👑 戰衣光效</button>
+          </div>
+          <button type="button" class="wardrobe-slot-btn" id="btnUnequipAllCosmetics" style="border-color:#fb7185;color:#fda4af;">🧹 一鍵卸下造型</button>
+        </div>
+        <div class="wardrobe-outfit-strip" id="wardrobeOutfitStrip">👗 目前穿搭：尚未穿戴造型</div>
+        <div class="shop-grid" id="wardrobeGrid"></div>
+        <div style="margin-top:8px;font-size:12px;color:#94a3b8;text-align:center;">
+          ✨ 所有造型「永久擁有、12 位主角通用」，進入關卡立即套用！（SR／SSR 稀有造型可透過「🎯 成就任務」免費解鎖！）
+        </div>
+      </div>
+
+      <!-- 分頁 3：成就任務（完成領金幣與限定造型） -->
+      <div class="shop-pane" id="shopPaneMissions">
+        <div class="mission-list" id="missionList"></div>
+        <div style="margin-top:8px;font-size:12px;color:#94a3b8;text-align:center;">
+          🎯 闖關拿星等、維持高答對率、去錯題特訓營救回錯題，就能免費領取 SR／SSR 傳說限定造型！
+        </div>
       </div>
     </div>
   </div>
@@ -8261,6 +8584,322 @@
       { id: 'star',       icon: '⭐', name: '開場無敵星星',   price: 45, desc: '開場立即獲得 10 秒無敵星衝刺（含專屬音樂），一路撞怪狂飆！' },
       { id: 'doubleCoin', icon: '🪙', name: '雙倍金幣加倍券', price: 50, desc: '本局成功過關結算時，獲得的金幣數量 × 2 倍存入錢包！' }
     ];
+
+    /* ================================================================
+       紙娃娃造型衣櫃（4 槽位 × 4 稀有度）＆ 成就任務資料
+       ================================================================ */
+    const WARDROBE_STORAGE_KEY = 'tsps_sunflower_wardrobe_v1';
+    const COSMETIC_SLOT_LABELS = { hat: '🎩頭飾', back: '🦸背飾', aura: '🌟氣場', style: '👑光效' };
+    const COSMETIC_RARITY_LABELS = { N: 'N 普通', R: 'R 稀有', SR: 'SR 史詩', SSR: 'SSR 傳說' };
+
+    const COSMETIC_ITEMS = [
+      // 🎩 頭飾（錨定於主角頭頂，戴竹蜻蜓時自動暫時讓位）
+      { id: 'hat_sunflower', slot: 'hat', rarity: 'N',   source: 'shop',    price: 30,  icon: '🌻', name: '向日葵花環',     desc: '頭頂綻放三朵陽光小向日葵，五乙向日葵班必備！' },
+      { id: 'hat_headband',  slot: 'hat', rarity: 'N',   source: 'shop',    price: 40,  icon: '🎀', name: '熱血勝利頭帶',   desc: '紅白熱血頭帶隨風飄揚，奔跑氣勢瞬間加倍！' },
+      { id: 'hat_bunny',     slot: 'hat', rarity: 'R',   source: 'shop',    price: 90,  icon: '🐰', name: '萌萌粉紅兔耳',   desc: '跳躍時會跟著擺動的可愛兔耳朵頭飾！' },
+      { id: 'hat_grad',      slot: 'hat', rarity: 'SR',  source: 'mission', price: 0,   icon: '🎓', name: '學霸博士帽',     desc: '【任務限定】戴上金穗博士帽，證明你的錯題特訓實力！' },
+      { id: 'hat_crown',     slot: 'hat', rarity: 'SSR', source: 'mission', price: 0,   icon: '👑', name: '傳說王者金冠',   desc: '【任務限定】鑲嵌藍紅寶石的閃耀王者皇冠，全班焦點！' },
+
+      // 🦸 背飾（繪製於主角背後，吃魔法翅膀時自動暫時讓位）
+      { id: 'back_bag',      slot: 'back', rarity: 'N',  source: 'shop',    price: 45,  icon: '🎒', name: '校園小書包',     desc: '揹著可愛黃色小書包上學去，充滿校園冒險感！' },
+      { id: 'back_cape',     slot: 'back', rarity: 'R',  source: 'shop',    price: 110, icon: '🦸', name: '英雄紅披風',     desc: '奔跑與跳躍時在身後翻飛的經典英雄披風！' },
+      { id: 'back_rainbow',  slot: 'back', rarity: 'R',  source: 'shop',    price: 150, icon: '🌈', name: '彩虹能量翼',     desc: '七彩半透明能量羽翼，跳躍時會輕輕拍動！' },
+      { id: 'back_starwing', slot: 'back', rarity: 'SR', source: 'mission', price: 0,   icon: '⭐', name: '友誼星芒光翼',   desc: '【任務限定】閃耀金藍星光的雙翼背飾，帥氣度破表！' },
+
+      // 🌟 氣場與足跡特效（純 Canvas 粒子，零圖檔超流暢）
+      { id: 'aura_bubble',   slot: 'aura', rarity: 'N',  source: 'shop',    price: 35,  icon: '🫧', name: '夢幻泡泡足跡',   desc: '奔跑與跳躍時身後飄出七彩透明小泡泡！' },
+      { id: 'aura_sakura',   slot: 'aura', rarity: 'R',  source: 'shop',    price: 100, icon: '🌸', name: '櫻花花瓣飄落',   desc: '每踏出一步都伴隨浪漫粉紅櫻花瓣飛舞！' },
+      { id: 'aura_rainbow',  slot: 'aura', rarity: 'R',  source: 'shop',    price: 140, icon: '🌈', name: '彩虹星塵拖尾',   desc: '身後拉出絢麗七彩星塵軌跡，全場最吸睛！' },
+      { id: 'aura_thunder',  slot: 'aura', rarity: 'SR', source: 'mission', price: 0,   icon: '⚡', name: '雷霆學霸氣場',   desc: '【任務限定】全身環繞青金閃電火花，氣場全開！' },
+
+      // 👑 戰衣光效造型（即時發光外環與神裝氣場）
+      { id: 'style_cyber',   slot: 'style', rarity: 'R',   source: 'shop',    price: 130, icon: '💠', name: '賽博霓虹光衣', desc: '為主角披上青藍科技霓虹光邊與脈動護環！' },
+      { id: 'style_prism',   slot: 'style', rarity: 'SR',  source: 'mission', price: 0,   icon: '🔮', name: '幻彩星光戰衣', desc: '【任務限定】周身流轉七彩幻光與星芒環繞！' },
+      { id: 'style_gold',    slot: 'style', rarity: 'SSR', source: 'mission', price: 0,   icon: '🏆', name: '黃金聖光戰衣', desc: '【任務限定】傳說級黃金聖光環身與浮動聖印，至高榮耀！' }
+    ];
+
+    const COSMETIC_MISSIONS = [
+      {
+        id: 'm_first_win', title: '🌱 初出茅廬', desc: '成功通關任意 1 個關卡',
+        rewardCoins: 25, rewardCosmeticId: null,
+        getProgress: (ctx) => ({ cur: Math.min(1, ctx.clearedCount), max: 1 })
+      },
+      {
+        id: 'm_five_star', title: '⭐ 五星完美挑戰', desc: '在任意 1 個關卡拿到 5 顆星評價',
+        rewardCoins: 40, rewardCosmeticId: null,
+        getProgress: (ctx) => ({ cur: Math.min(1, ctx.fiveStarCount), max: 1 })
+      },
+      {
+        id: 'm_stage8', title: '🔮 突破第二章（2-4 制霸）', desc: '通過第 8 關（2-4 烈焰城堡），解鎖第 9 關',
+        rewardCoins: 30, rewardCosmeticId: 'style_prism',
+        getProgress: (ctx) => ({ cur: Math.min(8, ctx.clearedMaxStage), max: 8 })
+      },
+      {
+        id: 'm_bootcamp', title: '🎓 錯題救星・學霸之路', desc: '於「錯題特訓營」累積救回 5 題（或累積答對 30 題）',
+        rewardCoins: 30, rewardCosmeticId: 'hat_grad',
+        getProgress: (ctx) => {
+          if (ctx.correctQ >= 30) return { cur: 5, max: 5 };
+          return { cur: Math.min(5, ctx.bootcampSaved), max: 5 };
+        }
+      },
+      {
+        id: 'm_accuracy', title: '⚡ 學霸之證（高正確率）', desc: '累積作答滿 20 題且總正確率達 85% 以上',
+        rewardCoins: 40, rewardCosmeticId: 'aura_thunder',
+        getProgress: (ctx) => {
+          const ok = ctx.totalQ >= 20 && ctx.accuracy >= 85;
+          return { cur: ok ? 85 : Math.min(84, ctx.totalQ < 20 ? Math.round((ctx.totalQ / 20) * 60) : ctx.accuracy), max: 85, label: `${ctx.totalQ}/20題｜${ctx.accuracy}%` };
+        }
+      },
+      {
+        id: 'm_stars20', title: '⭐ 星光友誼冒險家', desc: '全關卡累積 20 顆星星（或 2~4 人連線組隊通關 3 次）',
+        rewardCoins: 40, rewardCosmeticId: 'back_starwing',
+        getProgress: (ctx) => {
+          if (ctx.coopWins >= 3) return { cur: 20, max: 20, label: `🌐 連線通關 ${ctx.coopWins}/3` };
+          return { cur: Math.min(20, ctx.totalStars), max: 20, label: `⭐ ${ctx.totalStars}/20｜🌐 ${ctx.coopWins}/3` };
+        }
+      },
+      {
+        id: 'm_stars45', title: '👑 星光大制霸', desc: '全關卡累積獲得 45 顆星星（或通過第 16 關 4-4）',
+        rewardCoins: 60, rewardCosmeticId: 'hat_crown',
+        getProgress: (ctx) => ({ cur: ctx.clearedMaxStage >= 16 ? 45 : Math.min(45, ctx.totalStars), max: 45 })
+      },
+      {
+        id: 'm_legend', title: '🏆 終極傳說英雄', desc: '累積獲得 60 顆星星，或擊敗最終第 24 關（6-4 俊志主任）',
+        rewardCoins: 100, rewardCosmeticId: 'style_gold',
+        getProgress: (ctx) => ({ cur: ctx.clearedMaxStage >= 24 ? 60 : Math.min(60, ctx.totalStars), max: 60 })
+      }
+    ];
+
+    let activeShopTab = 'consumables';
+    let activeWardrobeSlot = 'all';
+    const cosmeticSpriteCache = {};
+
+    function getCosmeticOptionalSprite(id) {
+      if (!id) return null;
+      if (cosmeticSpriteCache[id] !== undefined) return cosmeticSpriteCache[id];
+      cosmeticSpriteCache[id] = null; // 標記為載入中，避免重複請求
+      const img = new Image();
+      img.onload = () => { cosmeticSpriteCache[id] = img; };
+      img.onerror = () => { cosmeticSpriteCache[id] = false; };
+      img.src = `img/cosmetics/${id}.png`;
+      return null;
+    }
+
+    function loadWardrobeStore() {
+      try {
+        const raw = localStorage.getItem(WARDROBE_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveWardrobeStore(store) {
+      try { localStorage.setItem(WARDROBE_STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+    }
+
+    function getStudentWardrobeKey(stu = currentStudent) {
+      return (stu && stu.account) ? String(stu.account).trim().toLowerCase() : 'guest';
+    }
+
+    function sanitizeFirebaseKey(raw) {
+      return String(raw || 'guest').trim().toLowerCase().replace(/[.#$\[\]\/\s]/g, '_') || 'guest';
+    }
+
+    function normalizeWardrobeObj(raw) {
+      const r = (raw && typeof raw === 'object') ? raw : {};
+      const owned = Array.isArray(r.owned) ? Array.from(new Set(r.owned.filter(Boolean).map(String))) : [];
+      const eq = (r.equipped && typeof r.equipped === 'object') ? r.equipped : {};
+      const claimed = Array.isArray(r.claimedMissions) ? Array.from(new Set(r.claimedMissions.filter(Boolean).map(String))) : [];
+      const st = (r.stats && typeof r.stats === 'object') ? r.stats : {};
+      return {
+        owned,
+        equipped: {
+          hat: String(eq.hat || ''),
+          back: String(eq.back || ''),
+          aura: String(eq.aura || ''),
+          style: String(eq.style || '')
+        },
+        claimedMissions: claimed,
+        stats: {
+          bootcampSaved: Math.max(0, Number(st.bootcampSaved || 0)),
+          coopWins: Math.max(0, Number(st.coopWins || 0))
+        },
+        updatedAt: Number(r.updatedAt || 0)
+      };
+    }
+
+    function mergeWardrobeData(localRaw, cloudRaw) {
+      const loc = normalizeWardrobeObj(localRaw);
+      const cld = normalizeWardrobeObj(cloudRaw);
+      const owned = Array.from(new Set([...loc.owned, ...cld.owned]));
+      const claimedMissions = Array.from(new Set([...loc.claimedMissions, ...cld.claimedMissions]));
+      const stats = {
+        bootcampSaved: Math.max(loc.stats.bootcampSaved, cld.stats.bootcampSaved),
+        coopWins: Math.max(loc.stats.coopWins, cld.stats.coopWins)
+      };
+      const useCloudEq = cld.updatedAt >= loc.updatedAt && (cld.updatedAt > 0 || Object.values(cld.equipped).some(Boolean));
+      const baseEq = useCloudEq ? cld.equipped : loc.equipped;
+      const equipped = {
+        hat: owned.includes(baseEq.hat) ? baseEq.hat : '',
+        back: owned.includes(baseEq.back) ? baseEq.back : '',
+        aura: owned.includes(baseEq.aura) ? baseEq.aura : '',
+        style: owned.includes(baseEq.style) ? baseEq.style : ''
+      };
+      return {
+        owned,
+        equipped,
+        claimedMissions,
+        stats,
+        updatedAt: Math.max(loc.updatedAt, cld.updatedAt, Date.now())
+      };
+    }
+
+    function formatCosmeticIconsHtml(cosObj) {
+      if (!cosObj || typeof cosObj !== 'object') return '';
+      const icons = [];
+      ['hat', 'back', 'aura', 'style'].forEach((sl) => {
+        const cid = cosObj[sl];
+        if (!cid) return;
+        const def = COSMETIC_ITEMS.find((x) => x.id === cid);
+        if (def) icons.push(`<span title="${def.name}">${def.icon}</span>`);
+      });
+      return icons.length
+        ? `<div style="display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px;background:rgba(15,23,42,0.75);border:1px solid #475569;border-radius:999px;padding:1px 8px;">${icons.join('')}</div>`
+        : '';
+    }
+
+    function getStudentWardrobe(stu = currentStudent) {
+      const key = getStudentWardrobeKey(stu);
+      const store = loadWardrobeStore();
+      return normalizeWardrobeObj(store[key] || {});
+    }
+
+    let wardrobeCloudSynced = false;
+
+    function updateWardrobeShortcutBadges() {
+      const w = getStudentWardrobe();
+      const eqIcons = [];
+      ['hat', 'back', 'aura', 'style'].forEach((sl) => {
+        const cid = w.equipped[sl];
+        if (!cid) return;
+        const def = COSMETIC_ITEMS.find((x) => x.id === cid);
+        if (def) eqIcons.push(def.icon);
+      });
+      const badgeTxt = eqIcons.length ? eqIcons.join('') : '未穿';
+      const lobB = document.getElementById('tabWardrobeBadge');
+      if (lobB) lobB.textContent = badgeTxt;
+      const coopB = document.getElementById('coopWardrobeBadge');
+      if (coopB) coopB.textContent = badgeTxt;
+    }
+
+    function pushWardrobeToCloud(wardrobe, stu = currentStudent) {
+      const cleanW = normalizeWardrobeObj({ ...wardrobe, updatedAt: Date.now() });
+      // 無論正式帳號或訪客，只要在連線待機室內換裝就立刻同步給全隊看！
+      if (onlineCoop.active && onlineCoop.memberRef) {
+        onlineCoop.memberRef.update({ cosmetics: cleanW.equipped }).catch(() => {});
+      }
+      if (!stu || !stu.account || stu.account === 'guest') return;
+      try {
+        if (!onlineCoop.ready && typeof initFirebaseCoop === 'function') initFirebaseCoop();
+        if (onlineCoop.db) {
+          const fbKey = sanitizeFirebaseKey(stu.account);
+          onlineCoop.db.ref('wardrobes/' + fbKey).set(cleanW).then(() => {
+            wardrobeCloudSynced = true;
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    async function pullWardrobeFromCloud(stu = currentStudent) {
+      if (!stu || !stu.account || stu.account === 'guest') return;
+      try {
+        if (!onlineCoop.ready && typeof initFirebaseCoop === 'function') initFirebaseCoop();
+        if (!onlineCoop.db) return;
+        const fbKey = sanitizeFirebaseKey(stu.account);
+        const snap = await onlineCoop.db.ref('wardrobes/' + fbKey).once('value');
+        const cloudVal = snap.val();
+        const localVal = getStudentWardrobe(stu);
+        if (cloudVal && typeof cloudVal === 'object') {
+          const merged = mergeWardrobeData(localVal, cloudVal);
+          saveStudentWardrobe(merged, stu, true);
+          wardrobeCloudSynced = true;
+          if (merged.owned.length > (Array.isArray(cloudVal.owned) ? cloudVal.owned.length : 0) ||
+              merged.claimedMissions.length > (Array.isArray(cloudVal.claimedMissions) ? cloudVal.claimedMissions.length : 0)) {
+            onlineCoop.db.ref('wardrobes/' + fbKey).set(merged).catch(() => {});
+          }
+          if (typeof updateMissionBadgeUI === 'function') updateMissionBadgeUI();
+          const shopModalEl = document.getElementById('shopModal');
+          if (shopModalEl && shopModalEl.style.display === 'flex') {
+            if (activeShopTab === 'wardrobe') renderWardrobePane();
+            else if (activeShopTab === 'missions') renderMissionsPane();
+          }
+        } else if (localVal.owned.length > 0 || localVal.claimedMissions.length > 0) {
+          pushWardrobeToCloud(localVal, stu);
+        }
+      } catch (e) {}
+    }
+
+    function saveStudentWardrobe(wardrobe, stu = currentStudent, skipCloudPush = false) {
+      const key = getStudentWardrobeKey(stu);
+      const normalized = normalizeWardrobeObj({ ...wardrobe, updatedAt: Date.now() });
+      const store = loadWardrobeStore();
+      store[key] = normalized;
+      saveWardrobeStore(store);
+      if (stu) {
+        stu.ownedCosmetics = normalized.owned.slice();
+        stu.equippedCosmetics = { ...normalized.equipped };
+      }
+      updateWardrobeShortcutBadges();
+      if (!skipCloudPush) {
+        pushWardrobeToCloud(normalized, stu);
+      }
+    }
+
+    function getMissionEvalContext() {
+      const stu = currentStudent || {};
+      const stStars = (stu.stageStars && typeof stu.stageStars === 'object') ? stu.stageStars : {};
+      const vals = Object.entries(stStars);
+      let clearedCount = 0, fiveStarCount = 0, clearedMaxStage = 0;
+      for (const [k, v] of vals) {
+        const st = Number(k);
+        const sv = Number(v || 0);
+        if (sv > 0) {
+          clearedCount++;
+          if (st > clearedMaxStage) clearedMaxStage = st;
+        }
+        if (sv >= 5) fiveStarCount++;
+      }
+      const totalStars = sumStudentStars(stStars);
+      const totalQ = Number(stu.totalQ || 0);
+      const correctQ = Number(stu.correctQ || 0);
+      const accuracy = stu.accuracy !== undefined ? Number(stu.accuracy || 0) : (totalQ > 0 ? Math.round((correctQ / totalQ) * 100) : 0);
+      const w = getStudentWardrobe(stu);
+      return {
+        clearedCount,
+        fiveStarCount,
+        clearedMaxStage,
+        totalStars,
+        totalQ,
+        correctQ,
+        accuracy,
+        bootcampSaved: Number(w.stats.bootcampSaved || 0),
+        coopWins: Number(w.stats.coopWins || 0)
+      };
+    }
+
+    function countClaimableMissions() {
+      const w = getStudentWardrobe();
+      const ctxInfo = getMissionEvalContext();
+      let cnt = 0;
+      for (const m of COSMETIC_MISSIONS) {
+        if (w.claimedMissions.includes(m.id)) continue;
+        const p = m.getProgress(ctxInfo);
+        if (p.cur >= p.max) cnt++;
+      }
+      return cnt;
+    }
     let rainbowBridges = [];
     let miniBots = [];
     let checkpoints = [];
@@ -8532,6 +9171,59 @@
 
     function getAlivePlayers() {
       return players.filter((p) => p && !p.koPlaying && !p.inBubble);
+    }
+
+    function emitCosmeticAuraParticles(p, dt) {
+      if (!p || !p.cosmetics || !p.cosmetics.aura || p.koPlaying || p.inBubble || p.spTimer > 0) return;
+      p.cosAuraCd = (p.cosAuraCd || 0) - dt;
+      const moving = Math.abs(p.vx) > 35 || !p.onGround;
+      const auraId = p.cosmetics.aura;
+      if (p.cosAuraCd > 0 || (!moving && auraId !== 'aura_thunder')) return;
+      p.cosAuraCd = IS_MOBILE_BROWSER ? 0.14 : 0.085;
+      if (particles.length >= (IS_MOBILE_BROWSER ? 130 : 220)) return;
+      const dCos = getPlayerDims(p);
+      if (auraId === 'aura_bubble') {
+        particles.push({
+          x: p.x - p.facing * 12 + (Math.random() - 0.5) * 20,
+          y: p.y - 10 - Math.random() * 24,
+          vx: -p.vx * 0.12 + (Math.random() - 0.5) * 24,
+          vy: -70 - Math.random() * 55,
+          size: 5 + Math.random() * 4,
+          color: Math.random() < 0.5 ? '#7dd3fc' : '#f0abfc',
+          life: 0.45, maxLife: 0.45
+        });
+      } else if (auraId === 'aura_sakura') {
+        particles.push({
+          x: p.x + (Math.random() - 0.5) * dCos.w * 0.9,
+          y: p.y - dCos.h * (0.25 + Math.random() * 0.65),
+          vx: -p.facing * (35 + Math.random() * 35),
+          vy: -30 - Math.random() * 40,
+          size: 5 + Math.random() * 3,
+          color: Math.random() < 0.5 ? '#f9a8d4' : '#fbcfe8',
+          life: 0.55, maxLife: 0.55
+        });
+      } else if (auraId === 'aura_rainbow') {
+        const rCols = ['#ef4444', '#f97316', '#facc15', '#4ade80', '#38bdf8', '#c084fc'];
+        particles.push({
+          x: p.x - p.facing * 16,
+          y: p.y - dCos.h * (0.2 + Math.random() * 0.5),
+          vx: -p.vx * 0.15,
+          vy: -20 + (Math.random() - 0.5) * 35,
+          size: 6,
+          color: rCols[Math.floor(Math.random() * rCols.length)],
+          life: 0.36, maxLife: 0.36
+        });
+      } else if (auraId === 'aura_thunder') {
+        particles.push({
+          x: p.x + (Math.random() - 0.5) * dCos.w * 1.1,
+          y: p.y - Math.random() * dCos.h * 0.9,
+          vx: (Math.random() - 0.5) * 80,
+          vy: -85 - Math.random() * 75,
+          size: 4 + Math.random() * 3,
+          color: Math.random() < 0.5 ? '#38bdf8' : '#fde047',
+          life: 0.28, maxLife: 0.28
+        });
+      }
     }
 
     function getLocalPlayer() {
@@ -14637,6 +15329,15 @@
           const pl = createPlayer(idx, m.heroIdx || 0, m.name || `隊員${idx + 1}`);
           pl.peerUid = m.uid || '';
           pl.isRemote = (m.uid !== onlineCoop.myUid);
+          if (m.cosmetics && typeof m.cosmetics === 'object') {
+            pl.cosmetics = {
+              hat: String(m.cosmetics.hat || ''),
+              back: String(m.cosmetics.back || ''),
+              aura: String(m.cosmetics.aura || ''),
+              style: String(m.cosmetics.style || '')
+            };
+            Object.values(pl.cosmetics).forEach((cid) => { if (cid) getCosmeticOptionalSprite(cid); });
+          }
           return pl;
         });
       } else {
@@ -14682,6 +15383,15 @@
         np.visualScale = np.targetScale;
       });
       player = getLocalPlayer() || players[0];
+      const _localWardrobe = getStudentWardrobe();
+      players.forEach((pl) => {
+        if (!pl.isRemote) {
+          pl.cosmetics = { ..._localWardrobe.equipped };
+          Object.values(pl.cosmetics).forEach((cid) => { if (cid) getCosmeticOptionalSprite(cid); });
+        } else if (!pl.cosmetics) {
+          pl.cosmetics = { hat: '', back: '', aura: '', style: '' };
+        }
+      });
       if (onlineCoop.inMatch) {
         startOnlineCoopMatchSync();
       }
@@ -18006,6 +18716,9 @@
             if (p.afterimages[ai].alpha <= 0) p.afterimages.splice(ai, 1);
           }
         }
+        // 紙娃娃氣場／足跡特效粒子（本地與連線隊友共用函式）
+        emitCosmeticAuraParticles(p, dt);
+
         if (p.spTimer > 0) {
           p.spTimer = Math.max(0, p.spTimer - dt);
           // 第二階段黃金覺醒：持續升騰金焰氣場粒子＋移動殘影
@@ -20171,9 +20884,11 @@
               }
             }
           }
+          let onFloor = false;
           if (!isOverPit(e.x) && prevEY <= GROUND_Y + 14 && e.y >= GROUND_Y) {
-            if (e.def.tier === 'boss' && prevEY < GROUND_Y - 8) {
-              e.landAnimTimer = 0.14;
+            onFloor = true;
+            if ((e.def.tier === 'boss' || e.def.tier === 'mid') && prevEY < GROUND_Y - 8) {
+              e.landAnimTimer = 0.16;
             }
             e.y = GROUND_Y;
             e.vy = 0;
@@ -20182,6 +20897,15 @@
               e.vx = -e.vx;
               e.facing = e.vx >= 0 ? 1 : -1;
             }
+          }
+          e.onGround = onPlatform || onFloor;
+          if (e.pounceAir && e.onGround) {
+            e.pounceAir = false;
+            e.landAnimTimer = 0.2;
+            e.vx = (e.facing || -1) * e.def.speed;
+            spawnParticles(e.x, e.y - 4, '#fb923c', 10, true);
+            shockwaves.push({ x: e.x, y: e.y - 4, r: 8, maxR: 86, alpha: 0.72, color: '#fb923c' });
+            playSfx('stomp');
           }
           if (e.y > GROUND_Y + 110 || e.y > VIEW_H + 40) {
             if (e.def.tier === 'boss' && !castleEnding.active) {
@@ -20366,7 +21090,107 @@
             const refX = aliveList.length ? aliveList[0].x : camX;
             if (Math.abs(e.x - refX) > 1300) e.dead = true;
           }
-          if (!(e.def.tier === 'boss' && (e.atkAnimTimer > 0 || e.superAnimTimer > 0)) && Math.abs(e.vx) > 2) e.facing = e.vx > 0 ? 1 : -1;
+          // 3 隻中怪（monster2/3/4）專屬跳躍與對空防空 AI（畫面外休眠節省效能）
+          if (e.def.tier === 'mid' && e.def.kind === 'normal' && !e.dying && !e.dead && !(e.stunTimer > 0)) {
+            const nearCam = (e.x > camX - 140 && e.x < camX + VIEW_W + 140);
+            if (nearCam) {
+              if (e.midJumpCd === undefined) e.midJumpCd = 1.6 + Math.random() * 1.4;
+              if (e.midAirCd === undefined) e.midAirCd = 1.2 + Math.random() * 0.8;
+              if (e.midJumpCd > 0) e.midJumpCd -= dt;
+              if (e.midAirCd > 0) e.midAirCd -= dt;
+
+              const targetP = getNearestAlivePlayer(e.x);
+              const tDims = targetP ? getPlayerDims(targetP) : { w: 48, h: 80 };
+              const dxP = targetP ? (targetP.x - e.x) : 9999;
+              const absDx = Math.abs(dxP);
+              const pAirHeight = targetP ? (e.y - targetP.y) : 0;
+
+              // (A) 蓄力前搖（0.45s 明顯預告：頭頂 ! ＋ 壓扁蓄力／瞄準線）
+              if (e.midChargeTimer > 0) {
+                e.midChargeTimer -= dt;
+                e.vx = 0;
+                if (targetP) {
+                  e.facing = targetP.x >= e.x ? 1 : -1;
+                  if (e.midChargeTimer > 0.16) {
+                    e.midTargetX = targetP.x;
+                    e.midTargetY = targetP.y - tDims.h * 0.52;
+                  }
+                }
+                if (e.midChargeTimer <= 0) {
+                  const tx = e.midTargetX ?? (e.x + e.facing * 180);
+                  const ty = e.midTargetY ?? (e.y - 160);
+                  if (e.typeKey === 'monster4') {
+                    // 圖1 裝甲戰士：鎖定斜向上發射防空電漿光彈
+                    const sx0 = e.x + e.facing * 16;
+                    const sy0 = e.y - e.h * 0.62;
+                    const ang = Math.atan2(ty - sy0, tx - sx0);
+                    if (bossAttacks.length < 40) {
+                      bossAttacks.push({
+                        kind: 'midPlasma', fromMid: true, attackerName: e.def.name,
+                        x: sx0, y: sy0,
+                        vx: Math.cos(ang) * 430, vy: Math.sin(ang) * 430,
+                        r: 11, life: 2.6
+                      });
+                    }
+                    playSfx('fireball');
+                    spawnParticles(sx0, sy0, '#38bdf8', 10, true);
+                    e.vx = e.facing * e.def.speed;
+                    e.midAirCd = 2.75;
+                  } else if (e.typeKey === 'monster2') {
+                    // 圖2 藍白運動服（搗蛋鬼）：爆發彈跳空中飛撲攔截！
+                    e.vy = -740;
+                    e.vx = Math.max(-245, Math.min(245, (tx - e.x) * 1.12));
+                    e.onGround = false;
+                    e.pounceAir = true;
+                    playSfx('jump');
+                    spawnParticles(e.x, e.y - 6, '#fb923c', 12, true);
+                    addFloatText(e.x, e.y - e.h - 24, '💥 飛撲攔截！', '#fb923c');
+                    e.midAirCd = 2.9;
+                  } else if (e.typeKey === 'monster3') {
+                    // 圖3 紅白運動服（懶惰鬼）：高拋能量球封空（竹蜻蜓可彈飛！）
+                    const count = currentStage >= 9 ? 2 : 1;
+                    const baseVx = Math.max(-250, Math.min(250, (tx - e.x) * 0.92));
+                    for (let k = 0; k < count; k++) {
+                      if (bossAttacks.length >= 40) break;
+                      const spread = count === 2 ? (k === 0 ? -55 : 55) : 0;
+                      bossAttacks.push({
+                        kind: 'midLob', fromMid: true, attackerName: e.def.name,
+                        x: e.x + e.facing * 12, y: e.y - e.h * 0.78,
+                        vx: baseVx + spread, vy: -650 - k * 45,
+                        r: 13, life: 3.0, rot: 0
+                      });
+                    }
+                    playSfx('fireball');
+                    spawnParticles(e.x, e.y - e.h * 0.78, '#c084fc', 10, true);
+                    e.vx = e.facing * e.def.speed;
+                    e.midAirCd = 2.85;
+                  }
+                }
+              } else {
+                // (B) 第 5 關（2-1 魔法翅膀登場）起解鎖對空感應防空！
+                const playerAirborne = !!(targetP && !targetP.onGround && (pAirHeight > 85 || targetP.hasWings || targetP.hasBamboo));
+                if (currentStage >= 5 && e.onGround && e.midAirCd <= 0 && playerAirborne && absDx < 360) {
+                  e.midChargeTimer = 0.45;
+                  e.vx = 0;
+                  e.facing = dxP >= 0 ? 1 : -1;
+                  e.midTargetX = targetP.x;
+                  e.midTargetY = targetP.y - tDims.h * 0.52;
+                  playSfx('shell');
+                } else if (e.onGround && e.midJumpCd <= 0 && absDx < 560) {
+                  // (C) 一般巡邏間歇小跳（避免跳進深淵，讓所有關卡的中怪都更有活力）
+                  const dirSign = Math.sign(e.vx || e.facing || -1);
+                  const safeAhead = !isOverPit(e.x + dirSign * 68) && !isOverPit(e.x + dirSign * 110);
+                  if (safeAhead) {
+                    e.vy = e.typeKey === 'monster2' ? -510 : -440;
+                    e.onGround = false;
+                  }
+                  e.midJumpCd = 1.9 + Math.random() * 1.4;
+                }
+              }
+            }
+          }
+
+          if (!(e.def.tier === 'boss' && (e.atkAnimTimer > 0 || e.superAnimTimer > 0)) && !(e.midChargeTimer > 0) && Math.abs(e.vx) > 2) e.facing = e.vx > 0 ? 1 : -1;
         }
 
         }
@@ -20522,6 +21346,14 @@
           ba.y += ba.vy * dt;
           ba.rot = (ba.rot || 0) + (ba.vx >= 0 ? 12 : -12) * dt;
           if (ba.y > VIEW_H + 60) { bossAttacks.splice(i, 1); continue; }
+        } else if (ba.kind === 'midPlasma') {
+          ba.y += (ba.vy || 0) * dt;
+          if (ba.y < -80 || ba.y > VIEW_H + 80) { bossAttacks.splice(i, 1); continue; }
+        } else if (ba.kind === 'midLob') {
+          ba.vy += GRAVITY * 0.68 * dt;
+          ba.y += ba.vy * dt;
+          ba.rot = (ba.rot || 0) + (ba.vx >= 0 ? 10 : -10) * dt;
+          if (ba.y > VIEW_H + 80) { bossAttacks.splice(i, 1); continue; }
         } else if (ba.kind === 'chalk') {
           ba.vy += GRAVITY * 0.55 * dt;
           ba.y += ba.vy * dt;
@@ -20530,7 +21362,12 @@
             ba.vy = -260;
           }
         }
-        if (ba.kind !== 'castleFire' && ba.kind !== 'hammer' && (ba.x < BOSS_ARENA_MIN_X - 180 || ba.x > BOSS_ARENA_MAX_X + 240)) {
+        if (ba.fromMid) {
+          if (ba.x < camX - 200 || ba.x > camX + VIEW_W + 240) {
+            bossAttacks.splice(i, 1);
+            continue;
+          }
+        } else if (ba.kind !== 'castleFire' && ba.kind !== 'hammer' && (ba.x < BOSS_ARENA_MIN_X - 180 || ba.x > BOSS_ARENA_MAX_X + 240)) {
           bossAttacks.splice(i, 1);
           continue;
         }
@@ -20543,16 +21380,17 @@
             if (p.spTimer > 0) {
               spawnParticles(ba.x, ba.y, '#fde047', 10);
               addFloatText(ba.x, ba.y - 20, '⚡ 巨人彈開！', '#fde047');
-            } else if (ba.kind === 'hammer' && p.hasBamboo && ba.y < p.y - pDims.h * 0.38) {
+            } else if ((ba.kind === 'hammer' || ba.kind === 'midLob') && p.hasBamboo && ba.y < p.y - pDims.h * 0.38) {
               score += 100;
               playSfx('shell');
               spawnParticles(ba.x, ba.y, '#fde047', 14, true);
               spawnParticles(ba.x, ba.y, '#ffffff', 8, true);
-              addFloatText(p.x, p.y - pDims.h - 28, '🚁 竹蜻蜓彈飛鐵鎚！+100', '#fde047');
+              addFloatText(p.x, p.y - pDims.h - 28, ba.kind === 'midLob' ? '🚁 竹蜻蜓彈飛高拋球！+100' : '🚁 竹蜻蜓彈飛鐵鎚！+100', '#fde047');
               updateHud();
             } else {
-              const attackerName = (bossRef && bossRef.def && bossRef.def.sheetKey === 'bigmonster2') ? '俊志主任' : '魔鬼教頭';
-              hurtPlayer(p, `被${attackerName}的攻擊擊中了！`);
+              const attackerName = ba.attackerName || ((bossRef && bossRef.def && bossRef.def.sheetKey === 'bigmonster2') ? '俊志主任' : '魔鬼教頭');
+              const atkType = ba.kind === 'midPlasma' ? '防空電漿' : (ba.kind === 'midLob' ? '高拋能量球' : '攻擊');
+              hurtPlayer(p, `被${attackerName}的${atkType}擊中了！`);
             }
             break;
           }
@@ -24367,7 +25205,19 @@
           const isSquash = e.dying && e.squashTimer > 0;
           const drawH = e.h * (e.def.kind === 'paratroopa' && !fr.cropped ? 2.0 : 1.15);
           const drawW = drawH * (fr.sw / fr.sh);
-          ctx.scale(e.facing, isSquash ? 0.35 : 1);
+          let sxMul = 1, syMul = isSquash ? 0.35 : 1, tiltAng = 0;
+          if (!isSquash && e.def.tier === 'mid' && e.def.kind === 'normal' && !e.dying) {
+            if (e.midChargeTimer > 0) {
+              sxMul = 1.14; syMul = 0.80;
+            } else if (e.landAnimTimer > 0) {
+              sxMul = 1.15; syMul = 0.85;
+            } else if (!e.onGround) {
+              sxMul = 0.92; syMul = 1.10;
+              tiltAng = e.facing * (e.vy < 0 ? -0.10 : 0.08);
+            }
+          }
+          if (tiltAng) ctx.rotate(tiltAng);
+          ctx.scale(e.facing * sxMul, syMul);
           ctx.drawImage(runSheet.img, fr.sx, fr.sy, fr.sw, fr.sh, -drawW / 2, -drawH, drawW, drawH);
         } else {
           const isSquash = e.dying && e.squashTimer > 0;
@@ -24400,6 +25250,50 @@
           ctx.restore();
         }
         if (e.def.tier === 'mid' && !e.dying) {
+          // 中怪對空蓄力前搖特效（瞄準線＋頭頂 ! 警告，讓空中玩家容易預判閃躲）
+          if (e.midChargeTimer > 0) {
+            ctx.save();
+            const pulse = 0.65 + Math.sin(nowSec * 28) * 0.35;
+            if (e.typeKey === 'monster4' && e.midTargetX !== undefined) {
+              const coreX = sx + e.facing * 14;
+              const coreY = e.y - e.h * 0.62;
+              const tgtSx = e.midTargetX - camX;
+              const tgtSy = e.midTargetY;
+              ctx.strokeStyle = `rgba(56, 189, 248, ${0.45 + pulse * 0.4})`;
+              ctx.lineWidth = 2.5;
+              ctx.setLineDash([8, 7]);
+              ctx.beginPath();
+              ctx.moveTo(coreX, coreY);
+              ctx.lineTo(tgtSx, tgtSy);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.fillStyle = `rgba(125, 211, 252, ${0.7 + pulse * 0.3})`;
+              ctx.beginPath();
+              ctx.arc(coreX, coreY, 9 + pulse * 4, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (e.typeKey === 'monster2') {
+              ctx.strokeStyle = `rgba(251, 146, 60, ${0.65 + pulse * 0.35})`;
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.ellipse(sx, e.y - 3, 28 + pulse * 8, 8, 0, 0, Math.PI * 2);
+              ctx.stroke();
+            } else if (e.typeKey === 'monster3') {
+              ctx.fillStyle = `rgba(192, 132, 252, ${0.7 + pulse * 0.3})`;
+              ctx.beginPath();
+              ctx.arc(sx + e.facing * 10, e.y - e.h * 0.82, 8 + pulse * 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            // 頭頂紅色驚嘆號警訊
+            ctx.fillStyle = '#ef4444';
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 3;
+            ctx.font = '900 26px "Microsoft JhengHei", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.strokeText('!', sx, e.y - e.h - 24);
+            ctx.fillText('!', sx, e.y - e.h - 24);
+            ctx.restore();
+          }
+
           for (let i = 0; i < e.maxHp; i++) {
             ctx.fillStyle = i < e.hp ? '#ef4444' : '#334155';
             ctx.strokeStyle = '#000';
@@ -24582,6 +25476,123 @@
           fIdx = 0;
         }
 
+        // 紙娃娃：戰衣光效外環（style_cyber / style_prism / style_gold）
+        if (p.cosmetics && p.cosmetics.style && !p.koPlaying && !p.inBubble && p.spTimer <= 0) {
+          const stId = p.cosmetics.style;
+          ctx.save();
+          const stPulse = 1 + Math.sin(nowSec * 6.5) * 0.05;
+          if (stId === 'style_cyber') {
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([8, 6]);
+            ctx.lineDashOffset = -nowSec * 55;
+            ctx.beginPath();
+            ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.74 * stPulse, dims.h * 0.62 * stPulse, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          } else if (stId === 'style_prism') {
+            const hue = (nowSec * 120) % 360;
+            const gPrism = ctx.createRadialGradient(0, -dims.h * 0.5, dims.w * 0.15, 0, -dims.h * 0.5, Math.max(dims.w, dims.h) * 0.78);
+            gPrism.addColorStop(0, `hsla(${hue}, 95%, 72%, 0.24)`);
+            gPrism.addColorStop(1, `hsla(${(hue + 90) % 360}, 95%, 65%, 0)`);
+            ctx.fillStyle = gPrism;
+            ctx.beginPath();
+            ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.88 * stPulse, dims.h * 0.7 * stPulse, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = `hsla(${hue}, 95%, 72%, 0.85)`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.74 * stPulse, dims.h * 0.6 * stPulse, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (stId === 'style_gold') {
+            const gGold = ctx.createRadialGradient(0, -dims.h * 0.5, dims.w * 0.1, 0, -dims.h * 0.5, Math.max(dims.w, dims.h) * 0.86);
+            gGold.addColorStop(0, 'rgba(254, 240, 138, 0.36)');
+            gGold.addColorStop(0.65, 'rgba(245, 158, 11, 0.18)');
+            gGold.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            ctx.fillStyle = gGold;
+            ctx.beginPath();
+            ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.94 * stPulse, dims.h * 0.74 * stPulse, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.78 * stPulse, dims.h * 0.63 * stPulse, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 紙娃娃：背飾／披風（繪製在主角背後；若裝備魔法翅膀則自動讓位）
+        if (p.cosmetics && p.cosmetics.back && !p.hasWings && !p.koPlaying) {
+          const bkId = p.cosmetics.back;
+          const bkImg = getCosmeticOptionalSprite(bkId);
+          ctx.save();
+          const bkY = usingCrouchSprite ? (-standDims.h * 0.42) : (-standDims.h * 0.6 * (1 - cLerp * 0.35));
+          const bkX = -p.facing * (standDims.w * 0.24);
+          ctx.translate(bkX, bkY);
+          ctx.scale(p.facing, 1);
+          if (bkImg) {
+            const isWingArt = (bkId === 'back_starwing' || bkId === 'back_rainbow');
+            const bh = standDims.h * (isWingArt ? 1.05 : 0.78);
+            const bw = bh * (bkImg.width / Math.max(1, bkImg.height));
+            if (isWingArt) {
+              const wingBob = Math.sin(nowSec * (p.onGround ? 4.5 : 11)) * 3.5;
+              ctx.translate(standDims.w * 0.14, wingBob);
+              if (!IS_MOBILE_BROWSER) {
+                ctx.shadowColor = bkId === 'back_starwing' ? 'rgba(250, 204, 21, 0.75)' : 'rgba(56, 189, 248, 0.65)';
+                ctx.shadowBlur = 12;
+              }
+            }
+            ctx.drawImage(bkImg, -bw / 2, -bh / 2, bw, bh);
+          } else if (bkId === 'back_bag') {
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(-18, -16, 22, 28, 7);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(-14, -4, 14, 10);
+          } else if (bkId === 'back_cape') {
+            const wave = Math.sin(nowSec * (Math.abs(p.vx) > 30 ? 15 : 5)) * 6;
+            ctx.fillStyle = '#dc2626';
+            ctx.strokeStyle = '#7f1d1d';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(4, -18);
+            ctx.quadraticCurveTo(-24, -6 + wave * 0.5, -34, 24 + wave);
+            ctx.lineTo(-8, 28 + wave * 0.6);
+            ctx.lineTo(6, -6);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+          } else if (bkId === 'back_rainbow' || bkId === 'back_starwing') {
+            const flap = Math.sin(nowSec * (p.onGround ? 5 : 14)) * 0.35;
+            const isStar = (bkId === 'back_starwing');
+            ctx.rotate(-0.25 + flap);
+            const gWing = ctx.createLinearGradient(-34, -22, 6, 18);
+            if (isStar) {
+              gWing.addColorStop(0, '#fef08a');
+              gWing.addColorStop(0.5, '#38bdf8');
+              gWing.addColorStop(1, '#6366f1');
+            } else {
+              gWing.addColorStop(0, '#f43f5e');
+              gWing.addColorStop(0.35, '#facc15');
+              gWing.addColorStop(0.7, '#4ade80');
+              gWing.addColorStop(1, '#38bdf8');
+            }
+            ctx.fillStyle = gWing;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(-18, -6, 26, 12, -0.35, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(-14, 8, 20, 9, 0.2, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
         // 魔法翅膀（img/sheets/wing.png 1×4 動態拍翅圖層，疊加在主角背後）
         if (p.hasWings && !p.koPlaying) {
           ctx.save();
@@ -24662,6 +25673,113 @@
           ctx.fillText(p.hero.icon, 0, -standDims.h * 0.35);
         }
         ctx.restore();
+
+        // 紙娃娃：頭飾／帽子（錨定在主角頭頂；戴竹蜻蜓時自動暫時讓位）
+        if (p.cosmetics && p.cosmetics.hat && !p.hasBamboo && !p.koPlaying) {
+          const htId = p.cosmetics.hat;
+          const htImg = getCosmeticOptionalSprite(htId);
+          ctx.save();
+          const hatY = usingCrouchSprite
+            ? (-standDims.h * 0.72)
+            : (-standDims.h * (1.14 - cLerp * 0.42));
+          const hatBob = Math.sin(nowSec * 6) * 1.5;
+          ctx.translate(0, hatY + hatBob);
+          ctx.scale(p.facing, 1);
+          if (htImg) {
+            const isCrown = (htId === 'hat_crown');
+            const hh = Math.max(isCrown ? 34 : 28, standDims.h * (isCrown ? 0.50 : 0.44));
+            const hw = hh * (htImg.width / Math.max(1, htImg.height));
+            if (isCrown && !IS_MOBILE_BROWSER) {
+              ctx.shadowColor = 'rgba(250, 204, 21, 0.85)';
+              ctx.shadowBlur = 14;
+            }
+            ctx.drawImage(htImg, -hw / 2, -hh + (isCrown ? 12 : 8), hw, hh);
+          } else if (htId === 'hat_sunflower') {
+            [-14, 0, 14].forEach((ox, idx) => {
+              const oy = idx === 1 ? -6 : -2;
+              const r = idx === 1 ? 9 : 7;
+              ctx.fillStyle = '#facc15';
+              ctx.strokeStyle = '#b45309';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.arc(ox, oy, r, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#78350f';
+              ctx.beginPath();
+              ctx.arc(ox, oy, r * 0.48, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          } else if (htId === 'hat_headband') {
+            ctx.fillStyle = '#ef4444';
+            ctx.strokeStyle = '#7f1d1d';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-20, -4, 40, 10, 4);
+            ctx.fill(); ctx.stroke();
+            const tailW = Math.sin(nowSec * 14) * 5;
+            ctx.beginPath();
+            ctx.moveTo(-18, 0);
+            ctx.lineTo(-34, -4 + tailW);
+            ctx.lineTo(-32, 6 + tailW);
+            ctx.closePath();
+            ctx.fill();
+          } else if (htId === 'hat_bunny') {
+            const earTilt = Math.sin(nowSec * 8) * 0.12;
+            [-10, 10].forEach((ox, idx) => {
+              ctx.save();
+              ctx.translate(ox, -2);
+              ctx.rotate((idx === 0 ? -0.18 : 0.18) + earTilt);
+              ctx.fillStyle = '#ffffff';
+              ctx.strokeStyle = '#f472b6';
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.ellipse(0, -14, 6.5, 16, 0, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#f9a8d4';
+              ctx.beginPath();
+              ctx.ellipse(0, -13, 3.2, 10, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            });
+          } else if (htId === 'hat_grad') {
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 2;
+            ctx.fillRect(-14, -10, 28, 12);
+            ctx.beginPath();
+            ctx.moveTo(-24, -10);
+            ctx.lineTo(0, -20);
+            ctx.lineTo(24, -10);
+            ctx.lineTo(0, -2);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(18, -9);
+            ctx.lineTo(22, 4);
+            ctx.stroke();
+          } else if (htId === 'hat_crown') {
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-19, 2);
+            ctx.lineTo(-22, -16);
+            ctx.lineTo(-9, -7);
+            ctx.lineTo(0, -21);
+            ctx.lineTo(9, -7);
+            ctx.lineTo(22, -16);
+            ctx.lineTo(19, 2);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.arc(0, -5, 3.8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.arc(-11, -3, 2.8, 0, Math.PI * 2); ctx.arc(11, -3, 2.8, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
 
         // 竹蜻蜓（img/sheets/bamboo.png 1×4 頭頂旋轉疊加＋電力條）
         if (p.hasBamboo && !p.koPlaying) {
@@ -24985,7 +26103,38 @@
         if (sx < -80 || sx > VIEW_W + 80) continue;
         ctx.save();
         ctx.translate(sx, ba.y);
-        if (ba.kind === 'spore') {
+        if (ba.kind === 'midPlasma') {
+          const ang = Math.atan2(ba.vy || 0, ba.vx || 1);
+          ctx.rotate(ang);
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.38)';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 22, 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#0ea5e9';
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 15, 7, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.ellipse(3, 0, 6, 3, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (ba.kind === 'midLob') {
+          ctx.rotate(ba.rot || nowSec * 10);
+          ctx.fillStyle = 'rgba(192, 132, 252, 0.38)';
+          ctx.beginPath();
+          ctx.arc(0, 0, ba.r * 1.45, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#9333ea';
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, ba.r, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(-5, -5, 10, 10);
+        } else if (ba.kind === 'spore') {
           const glow = 0.75 + Math.sin(nowSec * 12 + (ba.phase || 0)) * 0.25;
           ctx.fillStyle = `rgba(168, 85, 247, ${glow * 0.4})`;
           ctx.beginPath();
@@ -26891,6 +28040,11 @@
         );
 
         bootcampSavedCount++;
+      try {
+        const _wBc = getStudentWardrobe();
+        _wBc.stats.bootcampSaved = Number(_wBc.stats.bootcampSaved || 0) + 1;
+        saveStudentWardrobe(_wBc);
+      } catch (e) {}
         bootcampQueue.shift();
         if (item.wrongCount > 1) {
           // 若同一題以前錯過多次，減 1 次後排到隊伍最後讓學生能繼續救回
@@ -27925,6 +29079,13 @@
           stuNameInp.value = currentStudent.name;
         }
       }
+      const mBadge = document.getElementById('lobbyMissionBadge');
+      if (mBadge) {
+        const claimCnt = countClaimableMissions();
+        mBadge.style.display = claimCnt > 0 ? 'inline-block' : 'none';
+        mBadge.textContent = claimCnt > 0 ? `🎁${claimCnt}` : '';
+      }
+      updateWardrobeShortcutBadges();
       renderStudentStageBar();
       renderMiniRankTicker();
       renderHeroCards();
@@ -27962,7 +29123,12 @@
 
         if (res && res.ok && res.student) {
           if (Array.isArray(res.leaderboard)) classLeaderboard = normalizeAndSortLeaderboard(res.leaderboard);
+          if (res.student.wardrobe && typeof res.student.wardrobe === 'object') {
+            const mergedGas = mergeWardrobeData(getStudentWardrobe(res.student), res.student.wardrobe);
+            saveStudentWardrobe(mergedGas, res.student, true);
+          }
           saveStudentSession(res.student);
+          pullWardrobeFromCloud(res.student);
           document.getElementById('studentLoginModal').style.display = 'none';
           if (pwdInp) pwdInp.value = '';
           playSelectSfx();
@@ -28009,6 +29175,13 @@
       if (!currentStudent.stageStars) currentStudent.stageStars = {};
       const coinsEarned = summary.finished ? Math.max(0, Number(summary.earnedBankCoins ?? summary.kos ?? 0)) : 0;
       if (summary.finished) {
+        if (onlineCoop.inMatch) {
+          try {
+            const _wCoop = getStudentWardrobe(currentStudent);
+            _wCoop.stats.coopWins = Number(_wCoop.stats.coopWins || 0) + 1;
+            saveStudentWardrobe(_wCoop, currentStudent);
+          } catch (e) {}
+        }
         currentStudent.stageStars[String(stageNum)] = Math.max(prevStars, stars);
         currentStudent.bankCoins = Number(currentStudent.bankCoins || 0) + coinsEarned;
         if (stageNum < MAX_STAGE) {
@@ -28176,10 +29349,248 @@
       });
     }
 
-    function openShopModal() {
+
+    function switchShopTab(tabName) {
+      activeShopTab = tabName || 'consumables';
+      document.querySelectorAll('#shopTabsBar .shop-tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.shoptab === activeShopTab);
+      });
+      const pMap = {
+        consumables: document.getElementById('shopPaneConsumables'),
+        wardrobe: document.getElementById('shopPaneWardrobe'),
+        missions: document.getElementById('shopPaneMissions')
+      };
+      Object.entries(pMap).forEach(([k, el]) => {
+        if (el) el.classList.toggle('active', k === activeShopTab);
+      });
+      if (activeShopTab === 'wardrobe') renderWardrobePane();
+      else if (activeShopTab === 'missions') renderMissionsPane();
+      else renderShopModal();
+    }
+
+    function updateMissionBadgeUI() {
+      const cnt = countClaimableMissions();
+      const tabDot = document.getElementById('missionUnclaimedBadge');
+      if (tabDot) {
+        tabDot.style.display = cnt > 0 ? 'inline-block' : 'none';
+        tabDot.textContent = String(cnt);
+      }
+      const lobBadge = document.getElementById('lobbyMissionBadge');
+      if (lobBadge) {
+        lobBadge.style.display = cnt > 0 ? 'inline-block' : 'none';
+        lobBadge.textContent = cnt > 0 ? `🎁${cnt}` : '';
+      }
+    }
+
+    function renderWardrobePane() {
+      const grid = document.getElementById('wardrobeGrid');
+      const strip = document.getElementById('wardrobeOutfitStrip');
+      const walletEl = document.getElementById('shopWalletCoins');
+      if (!grid) return;
+
+      if (!currentStudent) {
+        currentStudent = {
+          account: 'guest', name: '訪客英雄', unlockedStage: 1, stageStars: {},
+          totalStars: 0, bankCoins: 0, equippedItems: [], bestScore: 0, totalPlaySec: 0, lastPlayedAt: '尚未遊玩'
+        };
+      }
+      const w = getStudentWardrobe();
+      const coinsBal = Math.max(0, Number(currentStudent.bankCoins || 0));
+      if (walletEl) walletEl.textContent = String(coinsBal);
+
+      if (strip) {
+        const parts = [];
+        ['hat', 'back', 'aura', 'style'].forEach((sl) => {
+          const cid = w.equipped[sl];
+          if (cid) {
+            const it = COSMETIC_ITEMS.find((x) => x.id === cid);
+            if (it) parts.push(`<span class="outfit-chip">${it.icon} ${it.name}</span>`);
+          }
+        });
+        const syncTag = (currentStudent && currentStudent.account && currentStudent.account !== 'guest')
+          ? `<span style="margin-left:auto;font-size:11px;font-weight:800;color:#38bdf8;">☁️ 跨裝置雲端存檔已啟用</span>`
+          : `<span style="margin-left:auto;font-size:11px;font-weight:800;color:#94a3b8;">💾 訪客模式（登入帳號可跨平板同步）</span>`;
+        strip.innerHTML = (parts.length
+          ? `<span style="font-weight:900;color:#86efac;">👗 目前穿搭：</span>${parts.join('')}`
+          : `<span style="color:#94a3b8;">👗 目前穿搭：尚未穿戴任何造型</span>`) + syncTag;
+      }
+
+      const list = activeWardrobeSlot === 'all'
+        ? COSMETIC_ITEMS
+        : COSMETIC_ITEMS.filter((it) => it.slot === activeWardrobeSlot);
+
+      grid.innerHTML = list.map((it) => {
+        const isOwned = w.owned.includes(it.id);
+        const isWearing = w.equipped[it.slot] === it.id;
+        const canAfford = coinsBal >= it.price;
+        let btnHtml = '';
+        if (isWearing) {
+          btnHtml = `<button type="button" class="shop-buy-btn equipped" data-cos-action="unequip" data-cos-id="${it.id}">✅ 穿戴中（點此卸下）</button>`;
+        } else if (isOwned) {
+          btnHtml = `<button type="button" class="shop-buy-btn" style="background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;" data-cos-action="equip" data-cos-id="${it.id}">👕 立即穿戴</button>`;
+        } else if (it.source === 'mission') {
+          btnHtml = `<button type="button" class="shop-buy-btn" style="background:linear-gradient(180deg,#a855f7,#7e22ce);color:#fff;" data-cos-action="gotoMission" data-cos-id="${it.id}">🎯 前往成就任務解鎖</button>`;
+        } else {
+          btnHtml = `<button type="button" class="shop-buy-btn" data-cos-action="buy" data-cos-id="${it.id}" ${!canAfford ? 'disabled' : ''}>${canAfford ? `💰 ${it.price} 幣永久購買` : `🔒 尚缺 ${it.price - coinsBal} 幣`}</button>`;
+        }
+        const priceLine = isOwned
+          ? `<div class="shop-item-price" style="color:#4ade80;">✨ 已永久擁有</div>`
+          : (it.source === 'mission'
+            ? `<div class="shop-item-price" style="color:#e9d5ff;">🎯 成就任務限定</div>`
+            : `<div class="shop-item-price">🪙 ${it.price} 金幣</div>`);
+
+        return `<div class="cosmetic-card rarity-${it.rarity} ${isWearing ? 'wearing' : ''}">
+          <span class="rarity-tag ${it.rarity}">${COSMETIC_RARITY_LABELS[it.rarity] || it.rarity}</span>
+          <span class="slot-mini-tag">${COSMETIC_SLOT_LABELS[it.slot] || ''}</span>
+          <div class="shop-item-ico" style="margin-top:14px;">${it.icon}</div>
+          <div class="shop-item-name">${it.name}</div>
+          <div class="shop-item-desc">${it.desc}</div>
+          ${priceLine}
+          ${btnHtml}
+        </div>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-cos-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const act = btn.dataset.cosAction;
+          const id = btn.dataset.cosId;
+          const it = COSMETIC_ITEMS.find((x) => x.id === id);
+          if (!it) return;
+          if (act === 'gotoMission') {
+            switchShopTab('missions');
+            return;
+          }
+          const curW = getStudentWardrobe();
+          if (act === 'buy') {
+            if (Number(currentStudent.bankCoins || 0) < it.price) return;
+            currentStudent.bankCoins = Number(currentStudent.bankCoins || 0) - it.price;
+            if (!curW.owned.includes(it.id)) curW.owned.push(it.id);
+            curW.equipped[it.slot] = it.id;
+            saveStudentWardrobe(curW);
+            saveStudentSession(currentStudent);
+            playSfx('powerup');
+            showToast(`👕 購買成功並已穿戴「${it.icon} ${it.name}」！`, 2400);
+            if (currentStudent.account && currentStudent.account !== 'guest') {
+              cloudStudentApi({
+                action: 'shopSync',
+                account: currentStudent.account,
+                bankCoins: Number(currentStudent.bankCoins || 0),
+                equippedItems: Array.isArray(currentStudent.equippedItems) ? currentStudent.equippedItems : [],
+                wardrobe: curW
+              }, 6000).catch(() => {});
+            }
+          } else if (act === 'equip') {
+            if (!curW.owned.includes(it.id)) return;
+            curW.equipped[it.slot] = it.id;
+            saveStudentWardrobe(curW);
+            playSfx('coin');
+            showToast(`✨ 已穿戴「${it.icon} ${it.name}」，進入關卡立刻亮相！`, 2000);
+          } else if (act === 'unequip') {
+            if (curW.equipped[it.slot] === it.id) curW.equipped[it.slot] = '';
+            saveStudentWardrobe(curW);
+            playSfx('shell');
+            showToast(`↩️ 已卸下「${it.name}」`, 1600);
+          }
+          renderWardrobePane();
+        });
+      });
+    }
+
+    function renderMissionsPane() {
+      const box = document.getElementById('missionList');
+      const walletEl = document.getElementById('shopWalletCoins');
+      if (!box) return;
+      const w = getStudentWardrobe();
+      const ctxInfo = getMissionEvalContext();
+      if (walletEl && currentStudent) walletEl.textContent = String(Math.max(0, Number(currentStudent.bankCoins || 0)));
+
+      box.innerHTML = COSMETIC_MISSIONS.map((m) => {
+        const prog = m.getProgress(ctxInfo);
+        const pct = Math.min(100, Math.round((prog.cur / Math.max(1, prog.max)) * 100));
+        const isClaimed = w.claimedMissions.includes(m.id);
+        const isDone = prog.cur >= prog.max;
+        const cosItem = m.rewardCosmeticId ? COSMETIC_ITEMS.find((x) => x.id === m.rewardCosmeticId) : null;
+        const rewardParts = [];
+        if (cosItem) rewardParts.push(`${cosItem.icon} ${cosItem.name} (${cosItem.rarity})`);
+        if (m.rewardCoins > 0) rewardParts.push(`🪙 +${m.rewardCoins} 幣`);
+        const progTxt = prog.label || `${prog.cur} / ${prog.max}`;
+
+        const btnHtml = isClaimed
+          ? `<button type="button" class="mission-claim-btn claimed" disabled>✅ 已領取</button>`
+          : (isDone
+            ? `<button type="button" class="mission-claim-btn" data-claim-mission="${m.id}">🎁 領取獎勵！</button>`
+            : `<button type="button" class="mission-claim-btn" disabled>⏳ 進行中 (${pct}%)</button>`);
+
+        return `<div class="mission-card ${isClaimed ? 'claimed' : (isDone ? 'claimable' : '')}">
+          <div class="mission-info">
+            <div class="mission-title">${m.title}</div>
+            <div class="mission-desc">${m.desc}</div>
+            <div class="mission-prog-wrap">
+              <div class="mission-prog-track"><div class="mission-prog-fill" style="width:${pct}%;"></div></div>
+              <span>${progTxt}</span>
+            </div>
+          </div>
+          <div class="mission-reward-box">
+            <div class="mission-reward-lbl">🎁 ${rewardParts.join(' ＋ ')}</div>
+            ${btnHtml}
+          </div>
+        </div>`;
+      }).join('');
+
+      box.querySelectorAll('[data-claim-mission]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mid = btn.dataset.claimMission;
+          const m = COSMETIC_MISSIONS.find((x) => x.id === mid);
+          if (!m) return;
+          const curW = getStudentWardrobe();
+          if (curW.claimedMissions.includes(mid)) return;
+          const prog = m.getProgress(getMissionEvalContext());
+          if (prog.cur < prog.max) return;
+
+          curW.claimedMissions.push(mid);
+          let rewardMsg = '';
+          if (m.rewardCosmeticId) {
+            const cos = COSMETIC_ITEMS.find((x) => x.id === m.rewardCosmeticId);
+            if (cos) {
+              if (!curW.owned.includes(cos.id)) curW.owned.push(cos.id);
+              curW.equipped[cos.slot] = cos.id; // 領取即自動試穿！
+              rewardMsg += `獲得並穿戴【${cos.icon} ${cos.name}】`;
+            }
+          }
+          if (!currentStudent) {
+            currentStudent = {
+              account: 'guest', name: '訪客英雄', unlockedStage: 1, stageStars: {},
+              totalStars: 0, bankCoins: 0, equippedItems: [], bestScore: 0, totalPlaySec: 0, lastPlayedAt: '尚未遊玩'
+            };
+          }
+          if (m.rewardCoins > 0) {
+            currentStudent.bankCoins = Number(currentStudent.bankCoins || 0) + m.rewardCoins;
+            rewardMsg += `${rewardMsg ? ' ＋ ' : ''}🪙 +${m.rewardCoins} 金幣`;
+          }
+          saveStudentWardrobe(curW);
+          saveStudentSession(currentStudent);
+          if (currentStudent.account && currentStudent.account !== 'guest') {
+            cloudStudentApi({
+              action: 'shopSync',
+              account: currentStudent.account,
+              bankCoins: Number(currentStudent.bankCoins || 0),
+              equippedItems: Array.isArray(currentStudent.equippedItems) ? currentStudent.equippedItems : [],
+              wardrobe: curW
+            }, 6000).catch(() => {});
+          }
+          playSfx('win');
+          showToast(`🎉 成就達成！${rewardMsg}！`, 3400);
+          updateMissionBadgeUI();
+          renderMissionsPane();
+        });
+      });
+    }
+
+    function openShopModal(defaultTab = 'consumables') {
       const modal = document.getElementById('shopModal');
       if (modal) modal.style.display = 'flex';
-      renderShopModal();
+      updateMissionBadgeUI();
+      switchShopTab(defaultTab);
     }
 
     function openClassRankModal() {
@@ -28200,6 +29611,8 @@
       fetchClassLeaderboard();
       if (!currentStudent) {
         openStudentLoginModal();
+      } else if (currentStudent.account && currentStudent.account !== 'guest') {
+        pullWardrobeFromCloud(currentStudent);
       }
     }
 
@@ -28273,7 +29686,44 @@
 
       const btnCloseShop = document.getElementById('btnCloseShop');
       const walletChip = document.getElementById('stuWalletChip');
-      if (btnShop) btnShop.addEventListener('click', openShopModal);
+      if (btnShop) btnShop.addEventListener('click', () => openShopModal('consumables'));
+      const btnLobbyQuickW = document.getElementById('btnLobbyQuickWardrobe');
+      if (btnLobbyQuickW) {
+        btnLobbyQuickW.addEventListener('click', () => {
+          playSelectSfx();
+          openShopModal('wardrobe');
+        });
+      }
+      const btnCoopQuickW = document.getElementById('btnCoopQuickWardrobe');
+      if (btnCoopQuickW) {
+        btnCoopQuickW.addEventListener('click', () => {
+          playSelectSfx();
+          openShopModal('wardrobe');
+        });
+      }
+      document.querySelectorAll('#shopTabsBar .shop-tab-btn').forEach((tb) => {
+        tb.addEventListener('click', () => switchShopTab(tb.dataset.shoptab));
+      });
+      document.querySelectorAll('#wardrobeSlotPills .wardrobe-slot-btn').forEach((sb) => {
+        sb.addEventListener('click', () => {
+          activeWardrobeSlot = sb.dataset.slot || 'all';
+          document.querySelectorAll('#wardrobeSlotPills .wardrobe-slot-btn').forEach((x) => {
+            x.classList.toggle('active', x.dataset.slot === activeWardrobeSlot);
+          });
+          renderWardrobePane();
+        });
+      });
+      const btnUnequipAll = document.getElementById('btnUnequipAllCosmetics');
+      if (btnUnequipAll) {
+        btnUnequipAll.addEventListener('click', () => {
+          const curW = getStudentWardrobe();
+          curW.equipped = { hat: '', back: '', aura: '', style: '' };
+          saveStudentWardrobe(curW);
+          playSfx('shell');
+          showToast('🧹 已卸下所有紙娃娃造型', 1800);
+          renderWardrobePane();
+        });
+      }
       if (walletChip) walletChip.addEventListener('click', openShopModal);
       if (btnCloseShop) btnCloseShop.addEventListener('click', () => {
         document.getElementById('shopModal').style.display = 'none';
@@ -28470,6 +29920,7 @@
               name: prof.name,
               account: prof.account,
               heroIdx: selectedHeroIdx,
+              cosmetics: getStudentWardrobe().equipped,
               ready: true,
               isHost: true,
               joinedAt: Date.now()
@@ -28544,6 +29995,7 @@
           name: prof.name,
           account: prof.account,
           heroIdx: selectedHeroIdx,
+          cosmetics: getStudentWardrobe().equipped,
           ready: false,
           isHost: false,
           joinedAt: Date.now()
@@ -28685,6 +30137,7 @@
             <div class="coop-slot-avatar">${avImg ? `<img src="${avImg.src}" alt="${h.name}">` : h.icon}</div>
             <div class="coop-slot-stu">${escapeHtml(m.name || '同學')}</div>
             <div class="coop-slot-hero">${h.icon} ${h.name}</div>
+            ${formatCosmeticIconsHtml(m.cosmetics)}
             <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;">
               <span class="coop-slot-status ${m.isHost || m.ready ? 'ready' : ''}">${statusTxt}</span>
               ${vBadge}
@@ -29114,9 +30567,10 @@
         ko: lp.koPlaying ? 1 : 0,
         qs: lp.quizShield ? 1 : 0,
         atk: lp.atkAnimTimer > 0 ? 1 : 0,
+        cos: lp.cosmetics ? `${lp.cosmetics.hat || ''}|${lp.cosmetics.back || ''}|${lp.cosmetics.aura || ''}|${lp.cosmetics.style || ''}` : '',
         ts: Date.now()
       };
-      const hash = `${payload.x},${payload.y},${payload.f},${payload.g},${payload.c},${payload.ps},${payload.sh},${payload.wg},${payload.bm},${payload.sp},${payload.st},${payload.ib},${payload.ko},${payload.qs},${payload.atk}`;
+      const hash = `${payload.x},${payload.y},${payload.f},${payload.g},${payload.c},${payload.ps},${payload.sh},${payload.wg},${payload.bm},${payload.sp},${payload.st},${payload.ib},${payload.ko},${payload.qs},${payload.atk},${payload.cos}`;
       if (hash !== onlineCoop.lastSentHash) {
         onlineCoop.lastSentHash = hash;
         onlineCoop.liveRef.child(onlineCoop.myUid).set(payload).catch(() => {});
@@ -29211,6 +30665,18 @@
       p.spTimer = t.sp ? Math.max(p.spTimer, 0.4) : 0;
       p.starTimer = t.st ? Math.max(p.starTimer, 0.4) : 0;
       if (t.atk && p.atkAnimTimer <= 0) p.atkAnimTimer = 0.22;
+      if (typeof t.cos === 'string' && p._lastCosStr !== t.cos) {
+        p._lastCosStr = t.cos;
+        const parts = t.cos.split('|');
+        p.cosmetics = {
+          hat: parts[0] || '',
+          back: parts[1] || '',
+          aura: parts[2] || '',
+          style: parts[3] || ''
+        };
+        Object.values(p.cosmetics).forEach((cid) => { if (cid) getCosmeticOptionalSprite(cid); });
+      }
+      emitCosmeticAuraParticles(p, dt);
 
       if (inUnderwaterSection) {
         p.swimAnimTime = (p.swimAnimTime || 0) + dt * (Math.abs(p.vx) > 20 || Math.abs(p.vy) > 20 ? 8.5 : 4.5);
