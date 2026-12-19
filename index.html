@@ -223,6 +223,46 @@
     .state-badge.wing { background: linear-gradient(90deg, #0ea5e9, #38bdf8); color: #ffffff; text-shadow: 0 1px 2px #0c4a6e; }
     .state-badge.bamboo { background: linear-gradient(90deg, #f59e0b, #facc15); color: #2a0a06; }
 
+    .hp-bar-wrap {
+      width: 160px;
+      height: 15px;
+      background: #1f2937;
+      border: 2px solid #2a0a06;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #hudHpFill, #hudHpFill2 {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444 0%, #22c55e 100%);
+      transition: width 0.16s ease;
+    }
+
+    #hudHpText, #hudHpText2 {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .hud-rpg-mini {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #cbd5e1;
+      display: flex;
+      gap: 6px;
+      line-height: 1.1;
+    }
+
+    .hud-rpg-mini b { color: #fde047; }
+
     .sp-bar-wrap {
       width: 160px;
       height: 14px;
@@ -1251,6 +1291,10 @@
       height: 76px;
       background: linear-gradient(180deg, #64748b 0%, #334155 100%);
       font-size: 13px;
+    }
+
+    #btnAtk.melee-ready {
+      background: linear-gradient(180deg, #38bdf8 0%, #2563eb 100%);
     }
 
     #btnAtk.fire-ready {
@@ -3801,6 +3845,111 @@
       animation: heroFloat 2.8s ease-in-out infinite alternate;
     }
 
+
+    /* 大廳角色即時換裝疊加層 */
+    .lobby-hero-stage-box {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px 2px;
+      border-radius: 18px;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .lobby-hero-stage-box.style-cyber {
+      box-shadow: inset 0 0 0 2.5px rgba(56, 189, 248, 0.85), 0 0 22px rgba(56, 189, 248, 0.45);
+    }
+    .lobby-hero-stage-box.style-prism {
+      box-shadow: inset 0 0 0 2.5px rgba(192, 132, 252, 0.9), 0 0 24px rgba(236, 72, 153, 0.45);
+    }
+    .lobby-hero-stage-box.style-gold {
+      box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.95), 0 0 28px rgba(250, 204, 21, 0.55);
+    }
+    .lobby-hero-stage-box .lobby-hero-img {
+      max-height: 100%;
+      max-width: 100%;
+      position: relative;
+      z-index: 2;
+    }
+    .lobby-cos-back {
+      position: absolute;
+      left: 50%;
+      top: 54%;
+      transform: translate(-64%, -50%);
+      width: 68%;
+      max-height: 62%;
+      object-fit: contain;
+      z-index: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+    }
+    .lobby-cos-back.mirrored {
+      transform: translate(-36%, -50%) scaleX(-1);
+    }
+    .lobby-cos-back-badge {
+      position: absolute;
+      left: 6%;
+      top: 38%;
+      z-index: 3;
+      font-size: 32px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 2px solid rgba(250, 204, 21, 0.75);
+      border-radius: 14px;
+      padding: 4px 8px;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+    .lobby-cos-hat {
+      position: absolute;
+      left: 50%;
+      top: -6%;
+      transform: translateX(-50%);
+      width: 58%;
+      max-height: 28%;
+      object-fit: contain;
+      z-index: 4;
+      pointer-events: none;
+      filter: drop-shadow(0 5px 12px rgba(250, 204, 21, 0.6));
+    }
+    .lobby-cos-hat-badge {
+      position: absolute;
+      left: 50%;
+      top: -8px;
+      transform: translateX(-50%);
+      z-index: 4;
+      font-size: 34px;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+    }
+    .lobby-cos-aura-ring {
+      position: absolute;
+      inset: 6%;
+      border-radius: 22px;
+      z-index: 0;
+      pointer-events: none;
+      animation: auraPulse 2.4s ease-in-out infinite alternate;
+    }
+    .lobby-cos-chip-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .lobby-cos-pill {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fde047;
+    }
+
     .lobby-hero-visual.dual .lobby-hero-img {
       max-width: 44%;
       max-height: 92%;
@@ -3833,6 +3982,71 @@
       font-size: 11.5px;
       font-weight: 800;
       color: #7dd3fc;
+    }
+
+
+    .lobby-rpg-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 7px;
+    }
+    .lobby-rpg-cell {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      border-radius: 10px;
+      padding: 4px 5px;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .lobby-rpg-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      color: #94a3b8;
+      display: block;
+    }
+    .lobby-rpg-val {
+      font-size: 13px;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+    .lobby-rpg-bonus {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #4ade80;
+      margin-left: 2px;
+    }
+    .cos-stat-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      margin: 2px 0 3px;
+    }
+    .cos-stat-tag {
+      background: rgba(22, 163, 74, 0.22);
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      color: #86efac;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .cos-stat-tag.passive {
+      background: rgba(168, 85, 247, 0.24);
+      border-color: rgba(216, 180, 254, 0.6);
+      color: #e9d5ff;
+    }
+    .coop-slot-power {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #86efac;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 8px;
+      padding: 1px 7px;
+      white-space: nowrap;
     }
 
     .lobby-mini-stats {
@@ -5217,10 +5431,15 @@
           <span class="state-badge wing" id="hudWingBadge" style="display:none;">🪽 飛翔</span>
           <span class="state-badge bamboo" id="hudBambooBadge" style="display:none;">🚁 100%</span>
         </div>
+        <div class="hp-bar-wrap">
+          <div id="hudHpFill"></div>
+          <div id="hudHpText">❤️ 110 / 110</div>
+        </div>
         <div class="sp-bar-wrap">
           <div id="hudSpFill"></div>
           <div id="hudSpText">絕招 50%</div>
         </div>
+        <div class="hud-rpg-mini" id="hudRpgMini"><span>⚔️<b id="hudAtkVal">18</b></span><span>🛡️<b id="hudDefVal">6</b></span></div>
       </div>
     </div>
 
@@ -5254,10 +5473,15 @@
             <span class="state-badge wing" id="hudWingBadge2" style="display:none;">🪽 飛翔</span>
             <span class="state-badge bamboo" id="hudBambooBadge2" style="display:none;">🚁 100%</span>
           </div>
+          <div class="hp-bar-wrap">
+            <div id="hudHpFill2"></div>
+            <div id="hudHpText2">❤️ 100 / 100</div>
+          </div>
           <div class="sp-bar-wrap">
             <div id="hudSpFill2" style="height:100%;width:50%;background:linear-gradient(90deg,#f472b6,#fde047);transition:width 0.15s ease;"></div>
             <div id="hudSpText2" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;">絕招 50%</div>
           </div>
+          <div class="hud-rpg-mini" id="hudRpgMini2"><span>⚔️<b id="hudAtkVal2">21</b></span><span>🛡️<b id="hudDefVal2">5</b></span></div>
         </div>
       </div>
       <button class="hud-icon-btn" id="btnVoicePttHud" style="display:none;width:auto;padding:0 12px;font-size:13px;gap:4px;" title="按住說話（或按住 V 鍵）">🗣️ 按住說話</button>
@@ -8594,28 +8818,28 @@
 
     const COSMETIC_ITEMS = [
       // 🎩 頭飾（錨定於主角頭頂，戴竹蜻蜓時自動暫時讓位）
-      { id: 'hat_sunflower', slot: 'hat', rarity: 'N',   source: 'shop',    price: 30,  icon: '🌻', name: '向日葵花環',     desc: '頭頂綻放三朵陽光小向日葵，五乙向日葵班必備！' },
-      { id: 'hat_headband',  slot: 'hat', rarity: 'N',   source: 'shop',    price: 40,  icon: '🎀', name: '熱血勝利頭帶',   desc: '紅白熱血頭帶隨風飄揚，奔跑氣勢瞬間加倍！' },
-      { id: 'hat_bunny',     slot: 'hat', rarity: 'R',   source: 'shop',    price: 90,  icon: '🐰', name: '萌萌粉紅兔耳',   desc: '跳躍時會跟著擺動的可愛兔耳朵頭飾！' },
-      { id: 'hat_grad',      slot: 'hat', rarity: 'SR',  source: 'mission', price: 0,   icon: '🎓', name: '學霸博士帽',     desc: '【任務限定】戴上金穗博士帽，證明你的錯題特訓實力！' },
-      { id: 'hat_crown',     slot: 'hat', rarity: 'SSR', source: 'mission', price: 0,   icon: '👑', name: '傳說王者金冠',   desc: '【任務限定】鑲嵌藍紅寶石的閃耀王者皇冠，全班焦點！' },
+      { id: 'hat_sunflower', slot: 'hat', rarity: 'N',   source: 'shop',    price: 30,  icon: '🌻', name: '向日葵花環',     desc: '頭頂綻放三朵陽光小向日葵，五乙向日葵班必備！',         bonus: { hp: 15, def: 2 } },
+      { id: 'hat_headband',  slot: 'hat', rarity: 'N',   source: 'shop',    price: 40,  icon: '🎀', name: '熱血勝利頭帶',   desc: '紅白熱血頭帶隨風飄揚，奔跑氣勢瞬間加倍！',             bonus: { atk: 2, spd: 14 } },
+      { id: 'hat_bunny',     slot: 'hat', rarity: 'R',   source: 'shop',    price: 90,  icon: '🐰', name: '萌萌粉紅兔耳',   desc: '跳躍時會跟著擺動的可愛兔耳朵頭飾！',                   bonus: { hp: 20, jump: 36, crit: 4 } },
+      { id: 'hat_grad',      slot: 'hat', rarity: 'SR',  source: 'mission', price: 0,   icon: '🎓', name: '學霸博士帽',     desc: '【任務限定】戴上金穗博士帽，答題額外充能絕招！',       bonus: { hp: 30, def: 6, quizEnergy: 20 }, passiveLabel: '🎓答題能量+20%' },
+      { id: 'hat_crown',     slot: 'hat', rarity: 'SSR', source: 'mission', price: 0,   icon: '👑', name: '傳說王者金冠',   desc: '【任務限定】鑲嵌藍紅寶石的閃耀王者皇冠，全班焦點！',   bonus: { hp: 60, atk: 8, def: 10, crit: 8 } },
 
       // 🦸 背飾（繪製於主角背後，吃魔法翅膀時自動暫時讓位）
-      { id: 'back_bag',      slot: 'back', rarity: 'N',  source: 'shop',    price: 45,  icon: '🎒', name: '校園小書包',     desc: '揹著可愛黃色小書包上學去，充滿校園冒險感！' },
-      { id: 'back_cape',     slot: 'back', rarity: 'R',  source: 'shop',    price: 110, icon: '🦸', name: '英雄紅披風',     desc: '奔跑與跳躍時在身後翻飛的經典英雄披風！' },
-      { id: 'back_rainbow',  slot: 'back', rarity: 'R',  source: 'shop',    price: 150, icon: '🌈', name: '彩虹能量翼',     desc: '七彩半透明能量羽翼，跳躍時會輕輕拍動！' },
-      { id: 'back_starwing', slot: 'back', rarity: 'SR', source: 'mission', price: 0,   icon: '⭐', name: '友誼星芒光翼',   desc: '【任務限定】閃耀金藍星光的雙翼背飾，帥氣度破表！' },
+      { id: 'back_bag',      slot: 'back', rarity: 'N',  source: 'shop',    price: 45,  icon: '🎒', name: '校園小書包',     desc: '揹著可愛黃色小書包上學去，充滿校園冒險感！',           bonus: { hp: 20, def: 2 } },
+      { id: 'back_cape',     slot: 'back', rarity: 'R',  source: 'shop',    price: 110, icon: '🦸', name: '英雄紅披風',     desc: '奔跑與跳躍時在身後翻飛的經典英雄披風！',               bonus: { atk: 5, def: 3, spd: 16 } },
+      { id: 'back_rainbow',  slot: 'back', rarity: 'R',  source: 'shop',    price: 150, icon: '🌈', name: '彩虹能量翼',     desc: '七彩半透明能量羽翼，跳躍高度大幅強化！',               bonus: { atk: 6, jump: 42, crit: 4 } },
+      { id: 'back_starwing', slot: 'back', rarity: 'SR', source: 'mission', price: 0,   icon: '⭐', name: '友誼星芒光翼',   desc: '【任務限定】閃耀金藍星光的雙翼背飾，高躍強攻！',       bonus: { hp: 25, atk: 10, jump: 55 }, passiveLabel: '🦘星芒高躍' },
 
       // 🌟 氣場與足跡特效（純 Canvas 粒子，零圖檔超流暢）
-      { id: 'aura_bubble',   slot: 'aura', rarity: 'N',  source: 'shop',    price: 35,  icon: '🫧', name: '夢幻泡泡足跡',   desc: '奔跑與跳躍時身後飄出七彩透明小泡泡！' },
-      { id: 'aura_sakura',   slot: 'aura', rarity: 'R',  source: 'shop',    price: 100, icon: '🌸', name: '櫻花花瓣飄落',   desc: '每踏出一步都伴隨浪漫粉紅櫻花瓣飛舞！' },
-      { id: 'aura_rainbow',  slot: 'aura', rarity: 'R',  source: 'shop',    price: 140, icon: '🌈', name: '彩虹星塵拖尾',   desc: '身後拉出絢麗七彩星塵軌跡，全場最吸睛！' },
-      { id: 'aura_thunder',  slot: 'aura', rarity: 'SR', source: 'mission', price: 0,   icon: '⚡', name: '雷霆學霸氣場',   desc: '【任務限定】全身環繞青金閃電火花，氣場全開！' },
+      { id: 'aura_bubble',   slot: 'aura', rarity: 'N',  source: 'shop',    price: 35,  icon: '🫧', name: '夢幻泡泡足跡',   desc: '奔跑與跳躍時身後飄出七彩透明小泡泡！',                 bonus: { hp: 12, spd: 12 } },
+      { id: 'aura_sakura',   slot: 'aura', rarity: 'R',  source: 'shop',    price: 100, icon: '🌸', name: '櫻花花瓣飄落',   desc: '每踏出一步都伴隨浪漫粉紅櫻花瓣飛舞！',                 bonus: { hp: 15, atk: 4, crit: 6 } },
+      { id: 'aura_rainbow',  slot: 'aura', rarity: 'R',  source: 'shop',    price: 140, icon: '🌈', name: '彩虹星塵拖尾',   desc: '身後拉出絢麗七彩星塵軌跡，疾速奔馳！',                 bonus: { atk: 5, spd: 22, crit: 8 } },
+      { id: 'aura_thunder',  slot: 'aura', rarity: 'SR', source: 'mission', price: 0,   icon: '⚡', name: '雷霆學霸氣場',   desc: '【任務限定】全身環繞青金閃電火花，暴擊率暴衝！',       bonus: { atk: 8, crit: 15, spd: 18 }, passiveLabel: '⚡雷霆暴擊' },
 
       // 👑 戰衣光效造型（即時發光外環與神裝氣場）
-      { id: 'style_cyber',   slot: 'style', rarity: 'R',   source: 'shop',    price: 130, icon: '💠', name: '賽博霓虹光衣', desc: '為主角披上青藍科技霓虹光邊與脈動護環！' },
-      { id: 'style_prism',   slot: 'style', rarity: 'SR',  source: 'mission', price: 0,   icon: '🔮', name: '幻彩星光戰衣', desc: '【任務限定】周身流轉七彩幻光與星芒環繞！' },
-      { id: 'style_gold',    slot: 'style', rarity: 'SSR', source: 'mission', price: 0,   icon: '🏆', name: '黃金聖光戰衣', desc: '【任務限定】傳說級黃金聖光環身與浮動聖印，至高榮耀！' }
+      { id: 'style_cyber',   slot: 'style', rarity: 'R',   source: 'shop',    price: 130, icon: '💠', name: '賽博霓虹光衣', desc: '為主角披上青藍科技霓虹光邊與脈動護環！',               bonus: { hp: 25, atk: 5, def: 5, crit: 5 } },
+      { id: 'style_prism',   slot: 'style', rarity: 'SR',  source: 'mission', price: 0,   icon: '🔮', name: '幻彩星光戰衣', desc: '【任務限定】周身流轉七彩幻光，答題與戰力雙升級！',     bonus: { hp: 40, atk: 7, def: 7, crit: 10, quizEnergy: 15 }, passiveLabel: '🔮答題能量+15%' },
+      { id: 'style_gold',    slot: 'style', rarity: 'SSR', source: 'mission', price: 0,   icon: '🏆', name: '黃金聖光戰衣', desc: '【任務限定】傳說級黃金聖光！全能力+15%且每5秒回血！',  bonus: { hp: 50, atk: 10, def: 10, crit: 12, allPct: 15, regen: 6 }, passiveLabel: '🏆全能力+15%・每5秒回血' }
     ];
 
     const COSMETIC_MISSIONS = [
@@ -8852,6 +9076,7 @@
         stu.equippedCosmetics = { ...normalized.equipped };
       }
       updateWardrobeShortcutBadges();
+      if (typeof renderHeroShowcase === 'function') renderHeroShowcase();
       if (!skipCloudPush) {
         pushWardrobeToCloud(normalized, stu);
       }
@@ -9096,10 +9321,162 @@
       toastTimer = setTimeout(() => box.classList.remove('show'), duration);
     }
 
+
+    /* ================================================================
+       動作 RPG 戰鬥核心：12 英雄與全敵人 HP / ATK / DEF / 暴擊數值系統
+       ================================================================ */
+    const HERO_RPG_BASE = {
+      hero1:  { hp: 110, atk: 18, def: 6,  crit: 12 },
+      hero2:  { hp: 100, atk: 21, def: 5,  crit: 16 },
+      hero3:  { hp: 110, atk: 17, def: 7,  crit: 14 },
+      hero4:  { hp: 95,  atk: 23, def: 5,  crit: 18 },
+      hero5:  { hp: 105, atk: 19, def: 6,  crit: 15 },
+      hero6:  { hp: 105, atk: 18, def: 7,  crit: 12 },
+      hero7:  { hp: 105, atk: 18, def: 6,  crit: 15 },
+      hero8:  { hp: 130, atk: 16, def: 10, crit: 10 },
+      hero9:  { hp: 115, atk: 21, def: 8,  crit: 15 },
+      hero10: { hp: 115, atk: 22, def: 8,  crit: 16 },
+      hero11: { hp: 120, atk: 23, def: 9,  crit: 18 },
+      hero12: { hp: 120, atk: 24, def: 9,  crit: 20 }
+    };
+
+    let meleeSlashes = [];
+
+    function getHeroBaseRpgStats(heroOrKey) {
+      const key = typeof heroOrKey === 'string' ? heroOrKey : (heroOrKey && heroOrKey.key ? heroOrKey.key : 'hero1');
+      return HERO_RPG_BASE[key] || { hp: 105, atk: 18, def: 6, crit: 12 };
+    }
+
+    function getCosmeticBonuses(cosObj) {
+      const sum = { hp: 0, atk: 0, def: 0, crit: 0, spd: 0, jump: 0, quizEnergy: 0, allPct: 0, regen: 0, passives: [] };
+      if (!cosObj || typeof cosObj !== 'object') return sum;
+      ['hat', 'back', 'aura', 'style'].forEach((sl) => {
+        const cid = cosObj[sl];
+        if (!cid) return;
+        const it = COSMETIC_ITEMS.find((x) => x.id === cid);
+        if (!it || !it.bonus) return;
+        const b = it.bonus;
+        if (b.hp) sum.hp += b.hp;
+        if (b.atk) sum.atk += b.atk;
+        if (b.def) sum.def += b.def;
+        if (b.crit) sum.crit += b.crit;
+        if (b.spd) sum.spd += b.spd;
+        if (b.jump) sum.jump += b.jump;
+        if (b.quizEnergy) sum.quizEnergy += b.quizEnergy;
+        if (b.allPct) sum.allPct += b.allPct;
+        if (b.regen) sum.regen += b.regen;
+        if (it.passiveLabel) sum.passives.push(it.passiveLabel);
+      });
+      return sum;
+    }
+
+    function formatCosmeticBonusTagsHtml(it) {
+      if (!it || !it.bonus) return '';
+      const b = it.bonus;
+      const tags = [];
+      if (b.hp) tags.push(`<span class="cos-stat-tag">❤️+${b.hp}</span>`);
+      if (b.atk) tags.push(`<span class="cos-stat-tag">⚔️+${b.atk}</span>`);
+      if (b.def) tags.push(`<span class="cos-stat-tag">🛡️+${b.def}</span>`);
+      if (b.crit) tags.push(`<span class="cos-stat-tag">💥+${b.crit}%</span>`);
+      if (b.spd) tags.push(`<span class="cos-stat-tag">⚡+${b.spd}</span>`);
+      if (b.jump) tags.push(`<span class="cos-stat-tag">🦘+${b.jump}</span>`);
+      if (it.passiveLabel) tags.push(`<span class="cos-stat-tag passive">${it.passiveLabel}</span>`);
+      return tags.length ? `<div class="cos-stat-badges">${tags.join('')}</div>` : '';
+    }
+
+    function getPlayerCombatStats(p, overrideCosmetics = null) {
+      const heroKey = typeof p === 'string' ? p : (p && p.hero ? p.hero.key : (p && p.key ? p.key : 'hero1'));
+      const base = getHeroBaseRpgStats(heroKey);
+      const isPlayerObj = !!(p && typeof p === 'object' && p.hero);
+      const cosObj = overrideCosmetics || (isPlayerObj && p.cosmetics ? p.cosmetics : null);
+      const cb = getCosmeticBonuses(cosObj);
+
+      const ps = isPlayerObj ? Number(p.powerState || 0) : 0;
+      const sunBuff = (isPlayerObj && p.sunflowerBuffTimer > 0) ? 1 : 0;
+      const giantBuff = (isPlayerObj && p.spTimer > 0) ? 1 : 0;
+      const pctMult = 1 + (cb.allPct || 0) / 100;
+
+      const rawHp = base.hp + cb.hp;
+      const rawAtk = base.atk + cb.atk + (ps >= 1 ? 4 : 0) + (ps >= 2 ? 4 : 0) + (sunBuff ? 5 : 0) + (giantBuff ? 12 : 0);
+      const rawDef = base.def + cb.def + (ps >= 1 ? 3 : 0) + (sunBuff ? 4 : 0) + (giantBuff ? 8 : 0);
+
+      const maxHp = Math.round(rawHp * pctMult);
+      const atk = Math.round(rawAtk * pctMult);
+      const def = Math.round(rawDef * pctMult);
+      const crit = Math.min(80, Math.round(base.crit + cb.crit + (ps >= 2 ? 5 : 0) + (giantBuff ? 15 : 0)));
+
+      return {
+        maxHp, atk, def, crit,
+        baseHp: base.hp, baseAtk: base.atk, baseDef: base.def, baseCrit: base.crit,
+        bonusHp: maxHp - base.hp,
+        bonusAtk: atk - base.atk,
+        bonusDef: def - base.def,
+        bonusCrit: crit - base.crit,
+        spdBonus: cb.spd || 0,
+        jumpBonus: cb.jump || 0,
+        quizEnergy: cb.quizEnergy || 0,
+        regen: cb.regen || 0,
+        passives: cb.passives
+      };
+    }
+
+    function ensureEnemyRpgStats(e) {
+      if (!e) return { rpgMaxHp: 20, atk: 14, def: 2 };
+      if (!e._rpgInit) {
+        const chapter = Math.max(1, Math.min(6, Math.ceil((currentStage || 1) / 4)));
+        const tier = (e.def && e.def.tier) || 'small';
+        const baseMax = Math.max(1, Number(e.maxHp || (e.def && e.def.hp) || 1));
+        if (tier === 'boss') {
+          e.rpgMaxHp = Math.round(baseMax * 10);
+          e.atk = Math.round(20 + chapter * 4);
+          e.defVal = Math.round(5 + chapter * 2);
+        } else if (tier === 'mid') {
+          e.rpgMaxHp = Math.round(Math.max(baseMax * 14, 52 + chapter * 10));
+          e.atk = Math.round(16 + chapter * 3);
+          e.defVal = Math.round(4 + chapter * 1.5);
+        } else {
+          e.rpgMaxHp = Math.round(16 + chapter * 4);
+          e.atk = Math.round(11 + chapter * 2);
+          e.defVal = Math.round(1 + chapter);
+        }
+        const curRatio = Math.max(0, Math.min(1, Number(e.hp || baseMax) / baseMax));
+        e.rpgHp = Math.max(1, Math.round(e.rpgMaxHp * curRatio));
+        e._rpgInit = true;
+      }
+      return { rpgMaxHp: e.rpgMaxHp, atk: e.atk, def: e.defVal };
+    }
+
+    function calcRpgDamage(rawAtk, targetDef, critRate = 0) {
+      const variance = 0.92 + Math.random() * 0.16;
+      const isCrit = critRate > 0 && (Math.random() * 100 < critRate);
+      const baseDmg = Math.max(2, Math.round((rawAtk - targetDef * 0.65) * variance));
+      const dmg = isCrit ? Math.max(3, Math.round(baseDmg * 1.55)) : baseDmg;
+      return { dmg, isCrit };
+    }
+
+    function healPlayer(p, amount, label = '') {
+      if (!p || p.koPlaying) return 0;
+      const stats = getPlayerCombatStats(p);
+      p.maxHp = stats.maxHp;
+      const before = Number(p.hp ?? stats.maxHp);
+      p.hp = Math.min(stats.maxHp, before + Math.max(1, Math.round(amount)));
+      const gained = Math.round(p.hp - before);
+      if (gained > 0) {
+        addFloatText(p.x, p.y - getPlayerDims(p).h - 22, label || `💚 +${gained} HP`, '#4ade80');
+      }
+      return gained;
+    }
+
     function createPlayer(slot = 0, heroIdx = 0, displayName = '') {
       const meta = PLAYER_SLOT_META[slot] || PLAYER_SLOT_META[0];
       const hero = HEROES[heroIdx] || HEROES[0];
+      const rpgBase = getHeroBaseRpgStats(hero.key);
       return {
+        hp: rpgBase.hp,
+        maxHp: rpgBase.hp,
+        meleeCooldown: 0,
+        sunflowerBuffTimer: 0,
+        headbuttCd: 0,
         slot,
         label: meta.label,
         displayName: displayName || '',
@@ -9282,6 +9659,7 @@
 
     function buildLevel() {
       pickStageLandmarks(currentStage);
+      meleeSlashes = [];
       ceilingBlocks = [];
       piranhaPlants = [];
       elevators = [];
@@ -10171,7 +10549,7 @@
         { x: 5140, y: 422, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'hiddenCoin', hidden: true, revealed: false, used: false, broken: false, bumpY: 0 },
         { x: 5300, y: 422, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'hiddenCoin', hidden: true, revealed: false, used: false, broken: false, bumpY: 0 },
         // 熔岩橋競技場補給問號磚
-        { x: 7902, y: 278, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0, comeback: true }
+        { x: 7902, y: 258, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0, comeback: true }
       ];
 
       // 經典旋轉火棒（Fire Bars）：含石座與順/逆時針旋轉火球鏈
@@ -11126,9 +11504,9 @@
       }
 
       // 5. 2-3 經典單顆問號方塊（00:20）＋ 魔王決戰「3 座黃金答題砲台磚」
-      const cannon1 = { x: 7560, y: 432, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossCannon: true, cannonIdx: 0, cannonActive: false, used: true, broken: false, bumpY: 0 };
-      const cannon2 = { x: 7932, y: 432, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossCannon: true, cannonIdx: 1, cannonActive: true,  used: false, broken: false, bumpY: 0 };
-      const cannon3 = { x: 8280, y: 432, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossCannon: true, cannonIdx: 2, cannonActive: false, used: true, broken: false, bumpY: 0 };
+      const cannon1 = { x: 7560, y: 392, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossCannon: true, cannonIdx: 0, cannonActive: false, used: true, broken: false, bumpY: 0 };
+      const cannon2 = { x: 7932, y: 392, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossCannon: true, cannonIdx: 1, cannonActive: true,  used: false, broken: false, bumpY: 0 };
+      const cannon3 = { x: 8280, y: 392, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossCannon: true, cannonIdx: 2, cannonActive: false, used: true, broken: false, bumpY: 0 };
       w2_3CannonBlocks = [cannon1, cannon2, cannon3];
       w2_3ActiveCannonIdx = 1;
 
@@ -11331,7 +11709,7 @@
         // 00:08 開場熔岩中島正上方的招牌道具問號磚
         { x: 1078, y: 266, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
         // 00:34 金幣火球室中央磚塊（上方 3 金幣、下方 3 金幣）
-        { x: 4680, y: 466, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        { x: 4680, y: 408, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
         // 魔王前補給問號磚
         { x: 7120, y: 400, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
         seal1, seal2, seal3
@@ -15215,8 +15593,8 @@
       movingPlatforms = [];
 
       // 5. 00:08 雙熔岩中央唯一問號道具磚 ＋ 競技場左右 2 座「🛡️ 磁力鐵砧答題磚」
-      const anv1 = { x: 7660, y: 422, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossAnvil: true, anvilIdx: 0, anvilActive: true,  used: false, broken: false, bumpY: 0 };
-      const anv2 = { x: 8112, y: 422, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossAnvil: true, anvilIdx: 1, anvilActive: false, used: true,  broken: false, bumpY: 0 };
+      const anv1 = { x: 7660, y: 396, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossAnvil: true, anvilIdx: 0, anvilActive: true,  used: false, broken: false, bumpY: 0 };
+      const anv2 = { x: 8112, y: 396, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossAnvil: true, anvilIdx: 1, anvilActive: false, used: true,  broken: false, bumpY: 0 };
       w6_4AnvilBlocks = [anv1, anv2];
 
       blocks = [
@@ -15391,6 +15769,10 @@
         } else if (!pl.cosmetics) {
           pl.cosmetics = { hat: '', back: '', aura: '', style: '' };
         }
+        const initCombat = getPlayerCombatStats(pl);
+        pl.maxHp = initCombat.maxHp;
+        pl.hp = initCombat.maxHp;
+        pl.regenTimer = 5.0;
       });
       if (onlineCoop.inMatch) {
         startOnlineCoopMatchSync();
@@ -15832,15 +16214,17 @@
         return;
       }
       wrap.style.display = 'block';
-      const hp = Math.max(0, bossRef.hp);
-      const pct = Math.max(0, Math.min(100, (hp / bossRef.maxHp) * 100));
-      const ultTag = currentStage >= 2 ? `｜絕招剩 ${bossUltsRemaining} 次` : '';
+      const bStats = ensureEnemyRpgStats(bossRef);
+      const rpgHp = Math.max(0, Math.round(bossRef.rpgHp ?? (bossRef.hp * 10)));
+      const rpgMax = Math.max(1, Math.round(bStats.rpgMaxHp || (bossRef.maxHp * 10)));
+      const pct = Math.max(0, Math.min(100, (rpgHp / rpgMax) * 100));
+      const ultTag = currentStage >= 2 ? `｜絕招${bossUltsRemaining}` : '';
       const titleEl = getCachedEl('bossHpTitle');
       const fillEl = getCachedEl('bossHpFill');
       if (titleEl) {
         titleEl.textContent = bossPhase2
-          ? `🔥 暴走・${bossRef.def.name}（剩餘 ${hp} / ${bossRef.maxHp} 格${ultTag}）`
-          : `👹 ${bossRef.def.name}（剩餘 ${hp} / ${bossRef.maxHp} 格${ultTag}）`;
+          ? `🔥 暴走・${bossRef.def.name}（HP ${rpgHp}/${rpgMax}｜⚔️${bStats.atk} 🛡️${bStats.def}${ultTag}）`
+          : `👹 ${bossRef.def.name}（HP ${rpgHp}/${rpgMax}｜⚔️${bStats.atk} 🛡️${bStats.def}${ultTag}）`;
       }
       if (fillEl) fillEl.style.width = pct + '%';
     }
@@ -15908,6 +16292,30 @@
           }
         }
 
+        const cStats = getPlayerCombatStats(p);
+        p.maxHp = cStats.maxHp;
+        if (p.hp === undefined || p.hp === null) p.hp = cStats.maxHp;
+        const curHp = Math.max(0, Math.round(p.hp));
+        const pctHp = Math.max(0, Math.min(100, (curHp / Math.max(1, cStats.maxHp)) * 100));
+        const hpFill = getCachedEl('hudHpFill' + suffix);
+        const hpText = getCachedEl('hudHpText' + suffix);
+        if (hpFill) {
+          const wantHpW = pctHp + '%';
+          if (hpFill.style.width !== wantHpW) hpFill.style.width = wantHpW;
+          hpFill.style.background = pctHp <= 30
+            ? 'linear-gradient(90deg, #dc2626, #f97316)'
+            : (pctHp <= 60 ? 'linear-gradient(90deg, #f59e0b, #eab308)' : 'linear-gradient(90deg, #16a34a, #4ade80)');
+        }
+        if (hpText) {
+          const buffTag = p.sunflowerBuffTimer > 0 ? ' 🌻增益' : '';
+          const wantHpTxt = `❤️ ${curHp} / ${cStats.maxHp}${buffTag}`;
+          if (hpText.textContent !== wantHpTxt) hpText.textContent = wantHpTxt;
+        }
+        const atkEl = getCachedEl('hudAtkVal' + suffix);
+        if (atkEl && atkEl.textContent !== String(cStats.atk)) atkEl.textContent = String(cStats.atk);
+        const defEl = getCachedEl('hudDefVal' + suffix);
+        if (defEl && defEl.textContent !== String(cStats.def)) defEl.textContent = String(cStats.def);
+
         const pctSp = Math.min(100, Math.floor(p.energy));
         const spFill = getCachedEl('hudSpFill' + suffix);
         const spText = getCachedEl('hudSpText' + suffix);
@@ -15948,11 +16356,11 @@
         } else if (p.powerState === 2) {
           btnAtk.className = 'touch-btn fire-ready';
           btnAtkIco.textContent = '🔥';
-          btnAtkTxt.textContent = '火球';
+          btnAtkTxt.textContent = '遠程';
         } else {
-          btnAtk.className = 'touch-btn';
-          btnAtkIco.textContent = '🔒';
-          btnAtkTxt.textContent = '火球';
+          btnAtk.className = 'touch-btn melee-ready';
+          btnAtkIco.textContent = '⚔️';
+          btnAtkTxt.textContent = '普攻';
         }
         btnSp.classList.toggle('sp-ready', p.energy >= 100 && p.spTimer <= 0 && !(p.ultCooldown > 0) && !p.inBubble);
       }
@@ -16243,6 +16651,19 @@
         }
         if (gameState === 'quiz') gameState = 'playing';
         updateBgmVolume();
+
+        // 裝備被動：答題正確額外獲得絕招能量（學霸博士帽／幻彩星光戰衣）
+        if (isCorrect) {
+          const qActor = quiz.actor || getLocalPlayer() || players[0];
+          if (qActor && !qActor.koPlaying) {
+            const qStats = getPlayerCombatStats(qActor);
+            if (qStats.quizEnergy > 0) {
+              const extraE = Math.max(2, Math.round(12 * (qStats.quizEnergy / 100)));
+              qActor.energy = Math.min(100, qActor.energy + extraE);
+              addFloatText(qActor.x, qActor.y - getPlayerDims(qActor).h - 26, `🎓 學霸裝備能量 +${extraE}%`, '#c084fc');
+            }
+          }
+        }
 
         // 連勝 3 題獎勵：全隊送護盾（若已有護盾則絕招直接補滿 100%）
         if (hitStreakBonus) {
@@ -16933,8 +17354,9 @@
         return;
       }
       const canGroundJump = p.onGround || p.coyoteTimer > 0;
+      const jumpCosBonus = getPlayerCombatStats(p).jumpBonus || 0;
       if (canGroundJump) {
-        p.vy = p.hero.jumpVy || -675;
+        p.vy = (p.hero.jumpVy || -675) - jumpCosBonus;
         p.onGround = false;
         p.coyoteTimer = 0;
         p.jumpBufferTimer = 0;
@@ -17011,11 +17433,21 @@
         return;
       }
 
+      // 隨時可用的近距離普通攻擊（播放 atkr 動作＋前方光弧斬擊判定）
+      let didMelee = false;
+      if ((p.meleeCooldown || 0) <= 0) {
+        performMeleeAttack(p);
+        didMelee = true;
+      }
+
+      // 吃到火焰花後額外解鎖遠距離攻擊！
       if (p.powerState === 2 && p.fireCooldown <= 0) {
         if (countActiveFireShots(p) >= MAX_FIRE_SHOTS) {
-          p.fireCooldown = 0.20;
-          addFloatText(p.x, p.y - getPlayerDims(p).h - 14, `🔥 最多同時 ${MAX_FIRE_SHOTS} 枚火焰！`, '#fb923c');
-          syncFireAmmoBadge(p);
+          if (!didMelee) {
+            p.fireCooldown = 0.20;
+            addFloatText(p.x, p.y - getPlayerDims(p).h - 14, `🔥 最多同時 ${MAX_FIRE_SHOTS} 枚火焰！`, '#fb923c');
+            syncFireAmmoBadge(p);
+          }
           return;
         }
         p.fireCooldown = 0.28;
@@ -17031,8 +17463,85 @@
             hk: p.hero.key
           });
         }
-      } else if (p.powerState < 2) {
-        showToast(`💡 ${p.hero.name} 要先吃向日葵長大，再吃火焰花才能發射火球喔！`, 1800);
+      }
+    }
+
+    function performMeleeAttack(p) {
+      if (!p || p.koPlaying || p.inBubble) return;
+      const dims = getPlayerDims(p);
+      const dir = p.facing >= 0 ? 1 : -1;
+      const stats = getPlayerCombatStats(p);
+      p.meleeCooldown = 0.30;
+      p.atkAnimTimer = 0.24;
+
+      const reach = dims.w * 0.55 + 76;
+      const slashCx = p.x + dir * (dims.w * 0.35 + 34);
+      const slashCy = p.y - dims.h * 0.52;
+      meleeSlashes.push({
+        x: slashCx,
+        y: slashCy,
+        dir,
+        r: 46 + (p.spTimer > 0 ? 22 : 0),
+        color: p.hero.color || '#38bdf8',
+        life: 0.18,
+        maxLife: 0.18
+      });
+      playSfx('shell');
+
+      // 1. 揮擊命中食人花
+      for (const pp of piranhaPlants) {
+        if (pp.dead || pp.rise <= 0.15) continue;
+        const topY = pp.baseY - pp.h * pp.rise;
+        const dx = (pp.x - p.x) * dir;
+        if (dx >= -18 && dx <= reach + pp.w * 0.45 && pp.baseY > p.y - dims.h - 16 && topY < p.y + 12) {
+          pp.dead = true;
+          score += 200;
+          p.energy = Math.min(100, p.energy + 6);
+          playSfx('stomp');
+          spawnParticles(pp.x, topY + 20, '#ef4444', 12, true);
+          addFloatText(pp.x, topY, '⚔️ 斬除食人花 +200', '#fde047');
+          updateHud();
+        }
+      }
+
+      // 2. 揮擊命中敵人與大魔王（依主角 ATK vs 敵人 DEF 與暴擊率結算）
+      let hitCount = 0;
+      for (const e of enemies) {
+        if (e.dead || e.dying || e.shellState === 'carried' || e.inWarpPipe) continue;
+        const dx = (e.x - p.x) * dir;
+        const hitRangeX = reach + e.w * 0.52;
+        const inY = e.y > p.y - dims.h - 22 && (e.y - e.h) < p.y + 14;
+        if (dx >= -22 && dx <= hitRangeX && inY) {
+          if (e.def.kind === 'shadowClone') {
+            playSfx('wrong');
+            addFloatText(e.x, e.y - e.h - 14, '👻 這是假分身！快頂發光星光磚！', '#e879f9');
+            continue;
+          }
+          if (e.shellState === 'idle') {
+            e.shellState = 'sliding';
+            e.shellOwner = p;
+            e.vx = dir * 520;
+            playSfx('shell');
+            addFloatText(e.x, e.y - 36, '⚔️ 擊飛龜殼！', '#4ade80');
+            hitCount++;
+            continue;
+          }
+          const eStats = ensureEnemyRpgStats(e);
+          const { dmg, isCrit } = calcRpgDamage(stats.atk, eStats.def, stats.crit);
+          const hitLbl = isCrit ? `💥 暴擊 -${dmg}!` : `⚔️ -${dmg}`;
+          damageEnemy(e, 1, hitLbl, p, false, { rpgDmg: dmg, isCrit, source: 'melee' });
+          spawnParticles(e.x - dir * (e.w * 0.3), e.y - e.h * 0.5, isCrit ? '#fde047' : (p.hero.color || '#38bdf8'), isCrit ? 14 : 8, true);
+          if (e.def.tier !== 'boss' && !e.dead && !e.dying) {
+            e.x += dir * 24;
+            e.vy = Math.min(e.vy, -170);
+          }
+          p.energy = Math.min(100, p.energy + 4);
+          hitCount++;
+        }
+      }
+      if (hitCount > 0) {
+        hitStopTimer = Math.max(hitStopTimer, 0.032);
+        updateHud();
       }
     }
 
@@ -17174,14 +17683,14 @@
       openQuiz('ultAwaken', null, p);
     }
 
-    function hurtPlayer(p, reason = '被敵人撞到了！') {
+    function hurtPlayer(p, reason = '被敵人撞到了！', rawAtk = null) {
       if (!p || p.isRemote || p.quizShield || p.koPlaying || p.inBubble || p.invulnTimer > 0 || p.spTimer > 0 || p.starTimer > 0) return;
 
       if (p.hasBamboo) {
         p.hasBamboo = false;
         p.bambooFlying = false;
         p.bambooFuel = 0;
-        p.invulnTimer = 1.8;
+        p.invulnTimer = 1.6;
         shakeTime = 0.22;
         playSfx('shrink');
         spawnParticles(p.x, p.y - 76, '#facc15', 18, true);
@@ -17195,7 +17704,7 @@
         p.hasWings = false;
         p.wingFlapTimer = 0;
         p.wingHoldCd = 0;
-        p.invulnTimer = 1.8;
+        p.invulnTimer = 1.6;
         shakeTime = 0.22;
         playSfx('shrink');
         spawnParticles(p.x, p.y - 52, '#38bdf8', 18, true);
@@ -17207,38 +17716,32 @@
 
       if (p.hasShield) {
         p.hasShield = false;
-        p.invulnTimer = 1.6;
+        p.invulnTimer = 1.4;
         shakeTime = 0.18;
         playSfx('shrink');
-        addFloatText(p.x, p.y - 70, '🛡️ 護盾抵擋傷害！', '#38bdf8');
+        addFloatText(p.x, p.y - 70, '🛡️ 護盾完美格擋！', '#38bdf8');
         updateHud();
         return;
       }
 
-      if (p.powerState === 2) {
-        p.powerState = 1;
-        p.energy = Math.max(0, p.energy - 15);
-        p.invulnTimer = 1.8;
-        shakeTime = 0.22;
-        playSfx('shrink');
-        addFloatText(p.x, p.y - 75, '失去火焰之力！(-15% 能量)', '#fb923c');
-        updateHud();
-        return;
-      }
+      // 動作 RPG 血條結算：只扣血量不縮小，HP 歸零才倒地！
+      const stats = getPlayerCombatStats(p);
+      p.maxHp = stats.maxHp;
+      if (p.hp === undefined || p.hp === null) p.hp = stats.maxHp;
+      const chapter = Math.max(1, Math.min(6, Math.ceil((currentStage || 1) / 4)));
+      const incomingAtk = (typeof rawAtk === 'number' && rawAtk > 0) ? rawAtk : (16 + chapter * 3);
+      const actualDmg = Math.max(3, Math.round(incomingAtk - stats.def * 0.75));
+      p.hp = Math.max(0, Math.round(p.hp - actualDmg));
+      p.invulnTimer = 1.25;
+      shakeTime = 0.24;
+      playSfx('shrink');
+      spawnParticles(p.x, p.y - getPlayerDims(p).h * 0.5, '#ef4444', 12, true);
+      addFloatText(p.x, p.y - getPlayerDims(p).h - 16, `💔 -${actualDmg} HP`, '#fb7185');
+      updateHud();
 
-      if (p.powerState === 1) {
-        p.powerState = 0;
-        p.energy = Math.max(0, p.energy - 15);
-        p.targetScale = SCALE_SMALL;
-        p.invulnTimer = 1.8;
-        shakeTime = 0.24;
-        playSfx('shrink');
-        addFloatText(p.x, p.y - 68, '身體縮小了！(-15% 能量)', '#fde047');
-        updateHud();
-        return;
+      if (p.hp <= 0) {
+        triggerPlayerKO(p, reason);
       }
-
-      triggerPlayerKO(p, reason);
     }
 
     function triggerPlayerKO(p, reason) {
@@ -17618,8 +18121,9 @@
       showToast(`🚩 從「${activeCheckpoint.label}」原地復活！繼續衝刺！`);
     }
 
-    function damageEnemy(e, dmg = 1, label = '', attacker = players[0], fromRemote = false) {
+    function damageEnemy(e, dmg = 1, label = '', attacker = players[0], fromRemote = false, opts = null) {
       if (!e || e.dead || e.dying) return;
+      const eStats = ensureEnemyRpgStats(e);
       if (e.shielded) {
         e.hitFlash = 0.14;
         playSfx('shell');
@@ -17692,9 +18196,17 @@
         addFloatText(e.x, e.y - e.h - 14, '🔥 熔岩鐵鎚結界！快頂發光磁力鐵砧磚反彈鐵鎚破盾！', '#fdba74');
         return;
       }
-      e.hp -= dmg;
+      const isRpgCall = !!(opts && typeof opts.rpgDmg === 'number');
+      const rpgDmg = isRpgCall
+        ? Math.max(1, Math.round(opts.rpgDmg))
+        : (e.def.tier === 'boss' ? Math.max(1, Math.round(dmg * 10)) : Math.max(1, Math.round(dmg * (eStats.rpgMaxHp / Math.max(1, e.maxHp)))));
+      e.rpgHp = Math.max(0, Math.round((e.rpgHp ?? eStats.rpgMaxHp) - rpgDmg));
+      e.hp = e.rpgHp <= 0 ? 0 : Math.max(1, Math.ceil((e.rpgHp / Math.max(1, e.rpgMaxHp)) * e.maxHp));
       e.hitFlash = 0.22;
       playSfx('stomp');
+      if (isRpgCall && !label) {
+        addFloatText(e.x, e.y - e.h - 14, opts.isCrit ? `💥 暴擊 -${rpgDmg}!` : `-${rpgDmg}`, opts.isCrit ? '#fde047' : '#ffffff');
+      }
       if (onlineCoop.inMatch && !fromRemote && (e._syncIdx !== undefined || e === bossRef)) {
         broadcastCoopAction('eHit', {
           idx: e._syncIdx !== undefined ? e._syncIdx : -1,
@@ -17786,7 +18298,7 @@
           if (currentStage >= 2 && !bossSupply20Spawned && e.hp <= 20) {
             bossSupply20Spawned = true;
             sunflowerSpawnsLeft = Math.max(1, sunflowerSpawnsLeft);
-            blocks.push({ x: 7884, y: 312, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: -10, comeback: true });
+            blocks.push({ x: 7884, y: 264, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: -10, comeback: true });
             spawnParticles(7908, 336, '#fde047', 18, true);
             showToast('📦 上方出現「補給問號磚」，答題可補充道具！', 2800);
           }
@@ -17794,7 +18306,7 @@
             bossSupply10Spawned = true;
             sunflowerSpawnsLeft = Math.max(1, sunflowerSpawnsLeft);
             fireFlowerSpawnsLeft = Math.max(1, fireFlowerSpawnsLeft);
-            blocks.push({ x: 7980, y: 312, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: -10, comeback: true });
+            blocks.push({ x: 7980, y: 264, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: -10, comeback: true });
             spawnParticles(8004, 336, '#fde047', 18, true);
             showToast('📦 最終補給問號磚出現！答題拿火焰花決戰吧！', 2800);
           }
@@ -17812,7 +18324,7 @@
             if (currentStage === 1) {
               sunflowerSpawnsLeft = Math.max(1, sunflowerSpawnsLeft);
               blocks.push({
-                x: 7932, y: 312, w: BLOCK_SIZE, h: BLOCK_SIZE,
+                x: 7932, y: 264, w: BLOCK_SIZE, h: BLOCK_SIZE,
                 type: 'qblock', used: false, broken: false, bumpY: -10, comeback: true
               });
               spawnParticles(7956, 336, '#fde047', 20, true);
@@ -18669,6 +19181,9 @@
           const autoPop = p.bubbleTimer <= 0 && !isOverPit(ally.x);
           if (touched || autoPop) {
             p.inBubble = false;
+            const resStats = getPlayerCombatStats(p);
+            p.maxHp = resStats.maxHp;
+            p.hp = Math.max(Math.round(resStats.maxHp * 0.7), Number(p.hp || 0));
             p.x = ally.x;
             p.y = Math.min(GROUND_Y, ally.y - 20);
             p.vy = -240;
@@ -18697,6 +19212,12 @@
         }
         if (p.stompGraceTimer > 0) p.stompGraceTimer = Math.max(0, p.stompGraceTimer - dt);
         if (p.fireCooldown > 0) p.fireCooldown = Math.max(0, p.fireCooldown - dt);
+        if (p.meleeCooldown > 0) p.meleeCooldown = Math.max(0, p.meleeCooldown - dt);
+        if (p.headbuttCd > 0) p.headbuttCd = Math.max(0, p.headbuttCd - dt);
+        if (p.sunflowerBuffTimer > 0) {
+          p.sunflowerBuffTimer = Math.max(0, p.sunflowerBuffTimer - dt);
+          if (p.sunflowerBuffTimer === 0) updateHud();
+        }
         if (p.ultCooldown > 0) {
           const prevSec = Math.ceil(p.ultCooldown);
           p.ultCooldown = Math.max(0, p.ultCooldown - dt);
@@ -18757,7 +19278,16 @@
         const holdingDown = p.quizShield ? false : !!(pk.down || pj.y > 0.55);
         const moveAxis = p.quizShield ? 0 : ((pk.right ? 1 : 0) - (pk.left ? 1 : 0) + (Math.abs(pj.x) > 0.15 ? pj.x : 0));
         const clampedMove = Math.max(-1, Math.min(1, moveAxis));
-        const heroBase = p.hero.speed || 345;
+        const pCosCombat = getPlayerCombatStats(p);
+        if (pCosCombat.regen > 0 && !p.koPlaying && !p.inBubble && p.hp < pCosCombat.maxHp) {
+          p.regenTimer = (p.regenTimer ?? 5.0) - dt;
+          if (p.regenTimer <= 0) {
+            p.regenTimer = 5.0;
+            healPlayer(p, pCosCombat.regen, `🏆 聖光回血 +${pCosCombat.regen}`);
+            updateHud();
+          }
+        }
+        const heroBase = (p.hero.speed || 345) + (pCosCombat.spdBonus || 0);
         const baseSpd = p.starTimer > 0 ? Math.max(450, heroBase + 85) : heroBase;
         const rawMaxSpeed = p.spTimer > 0 ? (p.hero.key === 'hero5' ? 510 : Math.max(440, heroBase + 75)) : baseSpd;
         const maxSpeed = inUnderwaterSection ? Math.round(rawMaxSpeed * 0.74) : rawMaxSpeed;
@@ -18817,9 +19347,14 @@
         if (p.x < minX) p.x = minX;
         if (p.x > maxX) p.x = maxX;
 
+        const bumpH = Math.min(dims.h, 96);
         for (const s of solids) {
-          // 磚塊下方走過寬容：若玩家頭頂只比磚塊底緣高出不到 12px 且正在走過，允許順暢通過不卡側邊
-          const isBrickUnderpass = (s.type === 'brick' || s.type === 'qblock' || s.type === 'hiddenCoin') && ((p.y - dims.h) >= s.y + s.h - 16);
+          // 磚塊下方走過寬容：只要角色腳底位於磚塊底緣下方（含變大／巨人狀態），皆可順暢走入磚塊底下不卡側邊
+          const isQOrBrick = (s.type === 'brick' || s.type === 'qblock' || s.type === 'hiddenCoin');
+          const isBrickUnderpass = isQOrBrick && (
+            (p.y - bumpH) >= s.y + s.h - 24 ||
+            p.y >= s.y + s.h + 48
+          );
           if (!isBrickUnderpass && p.y > s.y + 10 && (p.y - dims.h) < s.y + s.h - 10) {
             if (p.x + dims.w * 0.45 > s.x && p.x - dims.w * 0.45 < s.x + s.w) {
               if (prevX <= s.x) p.x = s.x - dims.w * 0.45;
@@ -19040,13 +19575,16 @@
           }
         }
 
-        // 頂到空中隱藏金幣磚（僅從下方往上頂時觸發）
+        // 頂到空中隱藏金幣磚（相容變大／巨人與偏低磚塊）
         if (p.vy < 0) {
           for (const blk of blocks) {
             if (!blk.hidden || blk.revealed || blk.broken) continue;
-            if (p.x + dims.w * 0.42 > blk.x && p.x - dims.w * 0.42 < blk.x + blk.w) {
-              if ((prevY - dims.h) >= blk.y + blk.h - 14 && (p.y - dims.h) <= blk.y + blk.h) {
-                p.y = blk.y + blk.h + dims.h;
+            if (p.x + dims.w * 0.46 > blk.x && p.x - dims.w * 0.46 < blk.x + blk.w) {
+              const stdHit = (prevY - bumpH) >= blk.y + blk.h - 26 && (p.y - bumpH) <= blk.y + blk.h + 4;
+              const lowHit = prevY >= blk.y + blk.h + 18 && (p.y - dims.h) <= blk.y + blk.h + 6 && p.y > blk.y + 8;
+              if (stdHit || lowHit) {
+                const safePushY = blk.y + blk.h + bumpH;
+                p.y = (!isOverPit(p.x) && safePushY > GROUND_Y) ? GROUND_Y : Math.max(p.y, safePushY);
                 p.vy = 60;
                 hitBlockFromBelow(blk, p);
               }
@@ -19055,16 +19593,24 @@
         }
 
         for (const s of solids) {
-          if (p.x + dims.w * 0.42 > s.x && p.x - dims.w * 0.42 < s.x + s.w) {
+          const hitHalfW = (s.type === 'qblock' || s.type === 'brick') ? dims.w * 0.46 : dims.w * 0.42;
+          if (p.x + hitHalfW > s.x && p.x - hitHalfW < s.x + s.w) {
             if (p.vy >= 0 && prevY <= s.y + 14 && p.y >= s.y) {
               p.y = s.y;
               p.vy = 0;
               p.onGround = true;
-            } else if (p.vy < 0 && (prevY - dims.h) >= s.y + s.h - 14 && (p.y - dims.h) <= s.y + s.h) {
-              p.y = s.y + s.h + dims.h;
-              p.vy = 60;
-              if (s.type === 'qblock' || s.type === 'brick') {
-                hitBlockFromBelow(s, p);
+            } else if (p.vy < 0) {
+              const isInteractiveBlock = (s.type === 'qblock' || s.type === 'brick');
+              const isActiveQBlock = (s.type === 'qblock' && (!s.used || s.comeback || s.bossCannon || s.bossSealKey || s.bossRevealStar || s.bossWeightQuiz || s.bossFrostSwitch || s.bossLightning || s.bossWarpJam || s.bossWindFan || s.bossMazeRune || s.bossRadar || s.bossSpringSlam || s.bossSkyBeacon || s.bossClockReverse || s.bossMirrorLight || s.bossValve || s.bossCoil || s.bossAnvil));
+              const stdHeadBump = (prevY - bumpH) >= s.y + s.h - (isInteractiveBlock ? 26 : 16) && (p.y - bumpH) <= s.y + s.h + (isInteractiveBlock ? 4 : 0);
+              const lowQBlockBump = isActiveQBlock && prevY >= s.y + s.h + 18 && (p.y - dims.h) <= s.y + s.h + 6 && p.y > s.y + 8;
+              if (stdHeadBump || lowQBlockBump) {
+                const safePushY = s.y + s.h + bumpH;
+                p.y = (!isOverPit(p.x) && safePushY > GROUND_Y) ? GROUND_Y : Math.max(p.y, safePushY);
+                p.vy = 60;
+                if (isInteractiveBlock) {
+                  hitBlockFromBelow(s, p);
+                }
               }
             }
           }
@@ -19399,12 +19945,18 @@
               playSfx('growth');
               p.powerState = Math.max(1, p.powerState);
               p.targetScale = SCALE_BIG;
-              addFloatText(p.x, p.y - 80, `🌻 ${p.hero.name} 變大了！`, '#fde047');
+              p.sunflowerBuffTimer = 15.0;
+              const sHeal = Math.round(getPlayerCombatStats(p).maxHp * 0.4);
+              healPlayer(p, sHeal, `🌻 回復 +${sHeal} HP！攻防強化 15 秒！`);
+              showToast(`🌻 ${p.hero.name} 吃下向日葵！補血 +${sHeal} HP、ATK+5、DEF+4！`, 2600);
             } else if (pw.type === 'fireflower') {
               playSfx('growth');
               p.powerState = 2;
               p.targetScale = SCALE_BIG;
-              addFloatText(p.x, p.y - 80, `🔥 ${p.hero.name} 獲得火焰球！`, '#fb923c');
+              const fHeal = Math.round(getPlayerCombatStats(p).maxHp * 0.25);
+              healPlayer(p, fHeal);
+              addFloatText(p.x, p.y - 86, `🔥 解鎖遠程攻擊！ATK+4！`, '#fb923c');
+              showToast(`🔥 ${p.hero.name} 吃下火焰花！解鎖遠距離攻擊並提升攻擊力！`, 2600);
             } else if (pw.type === 'shield') {
               playSfx('growth');
               p.hasShield = true;
@@ -21306,12 +21858,32 @@
                 shockwaves.push({ x: e.x, y: e.y - e.h * 0.5, r: 18, maxR: 240, alpha: 0.95, color: '#f59e0b' });
                 damageEnemy(e, 5, '💥 天降流星扣殺 -5！', p);
               } else {
-                const stompDmg = (e.def.tier === 'boss' && currentStage >= 2) ? 2 : 1;
-                damageEnemy(e, stompDmg, stompDmg > 1 ? '💥 重踩暴擊 -2！' : '', p);
+                const pStompStats = getPlayerCombatStats(p);
+                const eStompStats = ensureEnemyRpgStats(e);
+                const comboBonus = 1.15 + Math.min(0.6, ((p.stompCombo || 1) - 1) * 0.15);
+                const { dmg: stompRpgDmg, isCrit: stompCrit } = calcRpgDamage(pStompStats.atk * comboBonus, eStompStats.def, pStompStats.crit + ((p.stompCombo || 1) >= 2 ? 12 : 0));
+                damageEnemy(e, 1, stompCrit ? `💥 暴擊踩踏 -${stompRpgDmg}!` : `👟 踩踏 -${stompRpgDmg}`, p, false, { rpgDmg: stompRpgDmg, isCrit: stompCrit, source: 'stomp' });
               }
             }
+          } else if (p.vy < -40 && (p.headbuttCd || 0) <= 0 && !e.def.spiky && e.def.kind !== 'shadowClone' && (p.y - pDims.h) >= (e.y - e.h * 0.55) && (p.y - pDims.h) <= e.y + 18) {
+            // 💥 頭撞攻擊：從下方跳起撞擊空中／跳躍中的敵人，改為造成頭撞傷害並彈飛敵人！
+            p.headbuttCd = 0.28;
+            p.stompGraceTimer = 0.25;
+            p.vy = 110;
+            const hbStats = getPlayerCombatStats(p);
+            const eHbStats = ensureEnemyRpgStats(e);
+            const { dmg: hbDmg, isCrit: hbCrit } = calcRpgDamage(hbStats.atk * 0.92, eHbStats.def, hbStats.crit);
+            damageEnemy(e, 1, hbCrit ? `💥 鐵頭暴擊 -${hbDmg}!` : `💥 頭撞 -${hbDmg}`, p, false, { rpgDmg: hbDmg, isCrit: hbCrit, source: 'headbutt' });
+            spawnParticles(p.x, p.y - pDims.h, '#fde047', 12, true);
+            if (e.def.tier !== 'boss' && !e.dead && !e.dying) {
+              e.vy = -260;
+              e.vx = (e.x >= p.x ? 1 : -1) * 180;
+            }
+            p.energy = Math.min(100, p.energy + 5);
+            updateHud();
           } else if (p.stompGraceTimer <= 0 && !(e.stunTimer > 0)) {
-            hurtPlayer(p, `被 ${e.def.name} 撞到了！`);
+            const eHitStats = ensureEnemyRpgStats(e);
+            hurtPlayer(p, `被 ${e.def.name} 撞到了！`, eHitStats.atk);
           }
         }
       }
@@ -21390,7 +21962,7 @@
             } else {
               const attackerName = ba.attackerName || ((bossRef && bossRef.def && bossRef.def.sheetKey === 'bigmonster2') ? '俊志主任' : '魔鬼教頭');
               const atkType = ba.kind === 'midPlasma' ? '防空電漿' : (ba.kind === 'midLob' ? '高拋能量球' : '攻擊');
-              hurtPlayer(p, `被${attackerName}的${atkType}擊中了！`);
+              hurtPlayer(p, `被${attackerName}的${atkType}擊中了！`, bossRef ? ensureEnemyRpgStats(bossRef).atk : (22 + Math.ceil((currentStage || 1) / 4) * 4));
             }
             break;
           }
@@ -21524,14 +22096,16 @@
               hit = true;
               break;
             }
-            const baseProjDmg = (e.def.tier === 'boss' && currentStage >= 2) ? 2 : 1;
-            const projDmg = baseProjDmg + (pr.bonusDmg || 0);
+            const pProjStats = getPlayerCombatStats(pr.owner || players[0]);
+            const eProjStats = ensureEnemyRpgStats(e);
+            const skillMult = pr.isUltMegaCoin ? 1.8 : (pr.isGiantCoin ? 1.45 : (pr.kind === 'laser' ? 1.15 : (pr.isVolleyBall ? 1.2 : 1.05)));
+            const { dmg: projRpgDmg, isCrit: projCrit } = calcRpgDamage(pProjStats.atk * skillMult + (pr.bonusDmg || 0) * 6, eProjStats.def, pProjStats.crit);
             const hitLabel = pr.kind === 'magicCoin'
-              ? (pr.isUltMegaCoin ? '🪙⚡ 巨型六芒星貫穿！' : (pr.isGiantCoin ? '🪙✨ 六芒星暴擊！' : '🪙 魔法硬幣命中！'))
-              : (pr.kind === 'laser' ? '⚡ 雷射貫穿！'
-                : (pr.kind === 'beam' ? '🧲 磁力反擊！' : (pr.isVolleyBall ? '🏐🔥 烈焰殺球！' : '🔥 火焰命中！')));
+              ? (pr.isUltMegaCoin ? `🪙⚡ 巨幣貫穿 -${projRpgDmg}!` : (pr.isGiantCoin ? `🪙✨ 暴擊巨幣 -${projRpgDmg}!` : `🪙 -${projRpgDmg}`))
+              : (pr.kind === 'laser' ? `🖌️ -${projRpgDmg}`
+                : (pr.kind === 'beam' ? `🧲 -${projRpgDmg}` : (pr.isVolleyBall ? `🏐🔥 -${projRpgDmg}` : (projCrit ? `🔥 暴擊 -${projRpgDmg}!` : `🔥 -${projRpgDmg}`))));
             const wasAlive = !e.dead && !e.dying;
-            damageEnemy(e, projDmg, hitLabel, pr.owner);
+            damageEnemy(e, 1, hitLabel, pr.owner, false, { rpgDmg: projRpgDmg, isCrit: projCrit, source: 'ranged' });
             spawnParticles(pr.x, pr.y, pr.color || '#f97316', pr.isUltMegaCoin ? 16 : 10, true);
 
             // 小晴六芒星魔法硬幣專屬效果：巨幣衝擊波＋點石成金掉幣＋自動鎖敵跳彈！
@@ -21827,11 +22401,12 @@
 
         // 秘密金庫中的問號磚
         const blk = bonusRoom.qblock;
-        if (blk && p.x + dims.w * 0.42 > blk.x && p.x - dims.w * 0.42 < blk.x + blk.w) {
+        if (blk && p.x + dims.w * 0.46 > blk.x && p.x - dims.w * 0.46 < blk.x + blk.w) {
+          const bBumpH = Math.min(dims.h, 96);
           if (p.vy >= 0 && prevY <= blk.y + 14 && p.y >= blk.y) {
             p.y = blk.y; p.vy = 0; p.onGround = true;
-          } else if (p.vy < 0 && (prevY - dims.h) >= blk.y + blk.h - 14 && (p.y - dims.h) <= blk.y + blk.h) {
-            p.y = blk.y + blk.h + dims.h; p.vy = 60;
+          } else if (p.vy < 0 && (((prevY - bBumpH) >= blk.y + blk.h - 26 && (p.y - bBumpH) <= blk.y + blk.h + 4) || (!blk.used && prevY >= blk.y + blk.h + 18 && (p.y - dims.h) <= blk.y + blk.h + 6))) {
+            p.y = Math.min(GROUND_Y, blk.y + blk.h + bBumpH); p.vy = 60;
             hitBlockFromBelow(blk, p);
           }
         }
@@ -25294,13 +25869,23 @@
             ctx.restore();
           }
 
-          for (let i = 0; i < e.maxHp; i++) {
-            ctx.fillStyle = i < e.hp ? '#ef4444' : '#334155';
-            ctx.strokeStyle = '#000';
-            ctx.lineWidth = 1.5;
-            ctx.fillRect(sx - 21 + i * 15, e.y - e.h - 16, 12, 7);
-            ctx.strokeRect(sx - 21 + i * 15, e.y - e.h - 16, 12, 7);
-          }
+          const eBarStats = ensureEnemyRpgStats(e);
+          const eCurHp = Math.max(0, Math.round(e.rpgHp ?? eBarStats.rpgMaxHp));
+          const eMaxHp = Math.max(1, Math.round(eBarStats.rpgMaxHp));
+          const bw = 46;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.fillRect(sx - bw / 2, e.y - e.h - 16, bw, 7);
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(sx - bw / 2 + 1, e.y - e.h - 15, Math.max(0, (bw - 2) * (eCurHp / eMaxHp)), 5);
+          ctx.strokeStyle = '#000';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(sx - bw / 2, e.y - e.h - 16, bw, 7);
+        } else if (e.def.tier === 'small' && e._rpgInit && e.rpgHp < e.rpgMaxHp && e.rpgHp > 0 && !e.shellState) {
+          const bw = 36;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.fillRect(sx - bw / 2, e.y - e.h - 12, bw, 5);
+          ctx.fillStyle = '#f97316';
+          ctx.fillRect(sx - bw / 2 + 1, e.y - e.h - 11, Math.max(0, (bw - 2) * (e.rpgHp / Math.max(1, e.rpgMaxHp))), 3);
         }
       }
     }
@@ -26210,6 +26795,31 @@
         ctx.restore();
       }
 
+      // 3.8 近戰普通攻擊光弧斬擊特效
+      for (let mi = meleeSlashes.length - 1; mi >= 0; mi--) {
+        const ms = meleeSlashes[mi];
+        ms.life -= 0.016;
+        if (ms.life <= 0) { meleeSlashes.splice(mi, 1); continue; }
+        const prog = 1 - (ms.life / ms.maxLife);
+        const mx = ms.x - camX;
+        ctx.save();
+        ctx.translate(mx, ms.y);
+        ctx.scale(ms.dir, 1);
+        ctx.globalAlpha = Math.max(0, ms.life / ms.maxLife);
+        ctx.strokeStyle = ms.color || '#38bdf8';
+        ctx.lineWidth = 9 * (1 - prog * 0.4);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(-10, 0, ms.r + prog * 14, -Math.PI * 0.45, Math.PI * 0.42);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4 * (1 - prog * 0.4);
+        ctx.beginPath();
+        ctx.arc(-6, 0, ms.r + prog * 14 - 4, -Math.PI * 0.36, Math.PI * 0.34);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // 4. 擴散衝擊波
       for (const sw of shockwaves) {
         const sx = sw.x - camX;
@@ -26771,28 +27381,32 @@
           </div>
         `;
       }
-      const st = h.stats || { speed: 80, jump: 80, power: 80, ult: 85 };
-      const standImg = (spriteCache.fullBody && spriteCache.fullBody[h.key]) || spriteCache.avatars[h.key];
-      const barCol = isP2 ? 'linear-gradient(90deg,#f472b6,#fde047)' : 'linear-gradient(90deg,#38bdf8,#fde047)';
-      const artHtml = standImg
-        ? `<img class="lobby-hero-img" src="${standImg.src}" alt="${h.name}">`
-        : `<div style="font-size:110px;line-height:1;">${h.icon}</div>`;
+      const eq = getStudentWardrobe().equipped;
+      const rpg = getPlayerCombatStats(h.key, eq);
+      const bHp = rpg.bonusHp > 0 ? `<span class="lobby-rpg-bonus">+${rpg.bonusHp}</span>` : '';
+      const bAtk = rpg.bonusAtk > 0 ? `<span class="lobby-rpg-bonus">+${rpg.bonusAtk}</span>` : '';
+      const bDef = rpg.bonusDef > 0 ? `<span class="lobby-rpg-bonus">+${rpg.bonusDef}</span>` : '';
+      const bCrit = rpg.bonusCrit > 0 ? `<span class="lobby-rpg-bonus">+${rpg.bonusCrit}%</span>` : '';
+      const passiveHtml = rpg.passives.length
+        ? `<div class="cos-stat-badges" style="margin:0 0 6px;">${rpg.passives.map((t) => `<span class="cos-stat-tag passive">${t}</span>`).join('')}</div>`
+        : '';
       return `
         <div class="lobby-hero-visual">
           <div class="lobby-hero-aura" style="background:${h.color};"></div>
-          ${artHtml}
+          ${buildLobbyHeroStageHTML(h, eq, isP2)}
         </div>
         <div class="lobby-hero-info-card">
           <div class="lobby-hero-head">
             <span class="lobby-hero-title">${h.icon} ${h.name}</span>
             <span class="lobby-hero-role">${h.roleTitle || h.skill}</span>
           </div>
-          <div class="lobby-mini-stats">
-            <div class="lobby-mini-stat"><span>⚡速度</span><div class="lobby-mini-bar"><div style="width:${st.speed}%;background:${barCol};"></div></div></div>
-            <div class="lobby-mini-stat"><span>🦘跳躍</span><div class="lobby-mini-bar"><div style="width:${st.jump}%;background:${barCol};"></div></div></div>
-            <div class="lobby-mini-stat"><span>💥威力</span><div class="lobby-mini-bar"><div style="width:${st.power}%;background:${barCol};"></div></div></div>
-            <div class="lobby-mini-stat"><span>🌟絕招</span><div class="lobby-mini-bar"><div style="width:${st.ult}%;background:${barCol};"></div></div></div>
+          <div class="lobby-rpg-grid">
+            <div class="lobby-rpg-cell"><span class="lobby-rpg-lbl">❤️ 生命</span><span class="lobby-rpg-val">${rpg.baseHp}${bHp}</span></div>
+            <div class="lobby-rpg-cell"><span class="lobby-rpg-lbl">⚔️ 攻擊</span><span class="lobby-rpg-val">${rpg.baseAtk}${bAtk}</span></div>
+            <div class="lobby-rpg-cell"><span class="lobby-rpg-lbl">🛡️ 防禦</span><span class="lobby-rpg-val">${rpg.baseDef}${bDef}</span></div>
+            <div class="lobby-rpg-cell"><span class="lobby-rpg-lbl">💥 暴擊</span><span class="lobby-rpg-val">${rpg.baseCrit}%${bCrit}</span></div>
           </div>
+          ${passiveHtml}
           <div class="lobby-hero-ult"><b>🔥 ${h.ultName}：</b>${h.talent || h.ultDesc}</div>
         </div>
       `;
@@ -26813,6 +27427,59 @@
       }
     }
 
+    function buildLobbyCosmeticChipsHTML(eq) {
+      if (!eq || typeof eq !== 'object') return '';
+      const pills = [];
+      ['hat', 'back', 'aura', 'style'].forEach((sl) => {
+        const cid = eq[sl];
+        if (!cid) return;
+        const it = COSMETIC_ITEMS.find((x) => x.id === cid);
+        if (it) pills.push(`<span class="lobby-cos-pill">${it.icon} ${escapeHtml(it.name)}</span>`);
+      });
+      return pills.length ? `<div class="lobby-cos-chip-row">${pills.join('')}</div>` : '';
+    }
+
+    function buildLobbyHeroStageHTML(hero, eq, mirror = false) {
+      const img = (spriteCache.fullBody && spriteCache.fullBody[hero.key]) || spriteCache.avatars[hero.key];
+      const safeEq = (eq && typeof eq === 'object') ? eq : {};
+      const hatItem = safeEq.hat ? COSMETIC_ITEMS.find((x) => x.id === safeEq.hat) : null;
+      const backItem = safeEq.back ? COSMETIC_ITEMS.find((x) => x.id === safeEq.back) : null;
+      const auraItem = safeEq.aura ? COSMETIC_ITEMS.find((x) => x.id === safeEq.aura) : null;
+      const styleId = safeEq.style || '';
+      const styleCls = styleId === 'style_cyber' ? 'style-cyber' : (styleId === 'style_prism' ? 'style-prism' : (styleId === 'style_gold' ? 'style-gold' : ''));
+
+      let auraRingHtml = '';
+      if (auraItem) {
+        const ringBg = auraItem.id === 'aura_rainbow'
+          ? 'radial-gradient(circle, rgba(250,204,21,0.22), rgba(56,189,248,0.18), transparent 72%)'
+          : (auraItem.id === 'aura_sakura'
+            ? 'radial-gradient(circle, rgba(244,114,182,0.28), transparent 72%)'
+            : (auraItem.id === 'aura_thunder'
+              ? 'radial-gradient(circle, rgba(56,189,248,0.32), transparent 72%)'
+              : 'radial-gradient(circle, rgba(125,211,252,0.24), transparent 72%)'));
+        auraRingHtml = `<div class="lobby-cos-aura-ring" style="background:${ringBg};"></div>`;
+      }
+
+      const backHtml = backItem
+        ? `<img class="lobby-cos-back ${mirror ? 'mirrored' : ''}" src="img/cosmetics/${backItem.id}.png" alt="${escapeHtml(backItem.name)}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';"><div class="lobby-cos-back-badge" style="display:none;">${backItem.icon}</div>`
+        : '';
+
+      const hatHtml = hatItem
+        ? `<img class="lobby-cos-hat" src="img/cosmetics/${hatItem.id}.png" alt="${escapeHtml(hatItem.name)}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';"><div class="lobby-cos-hat-badge" style="display:none;">${hatItem.icon}</div>`
+        : '';
+
+      const heroImgHtml = img
+        ? `<img class="lobby-hero-img" src="${img.src}" alt="${escapeHtml(hero.name)}" style="${mirror ? 'transform:scaleX(-1);' : ''}">`
+        : `<div style="font-size:86px;position:relative;z-index:2;">${hero.icon}</div>`;
+
+      return `<div class="lobby-hero-stage-box ${styleCls}">
+        ${auraRingHtml}
+        ${backHtml}
+        ${heroImgHtml}
+        ${hatHtml}
+      </div>`;
+    }
+
     function renderHeroShowcase() {
       const layer = document.getElementById('showcaseLayer');
       if (!layer) return;
@@ -26821,29 +27488,38 @@
         layer.innerHTML = buildLobbyHeroCardHTML(HEROES[previewLockedHeroIdx], false);
         return;
       }
+      const eq = getStudentWardrobe().equipped;
+      const chipsHtml = buildLobbyCosmeticChipsHTML(eq);
       if (gameMode === 2) {
         const h1 = HEROES[selectedHeroIdx] || HEROES[0];
         const h2 = HEROES[selectedHeroIdx2] || HEROES[1];
-        const img1 = (spriteCache.fullBody && spriteCache.fullBody[h1.key]) || spriteCache.avatars[h1.key];
-        const img2 = (spriteCache.fullBody && spriteCache.fullBody[h2.key]) || spriteCache.avatars[h2.key];
         layer.innerHTML = `
           <div class="lobby-hero-visual dual">
             <div class="lobby-hero-aura" style="background:linear-gradient(90deg,${h1.color},${h2.color});"></div>
-            ${img1 ? `<img class="lobby-hero-img" src="${img1.src}" alt="${h1.name}">` : `<div style="font-size:86px;">${h1.icon}</div>`}
-            ${img2 ? `<img class="lobby-hero-img" src="${img2.src}" alt="${h2.name}" style="transform:scaleX(-1);">` : `<div style="font-size:86px;">${h2.icon}</div>`}
+            ${buildLobbyHeroStageHTML(h1, eq, false)}
+            ${buildLobbyHeroStageHTML(h2, eq, true)}
           </div>
           <div class="lobby-hero-info-card">
             <div class="lobby-hero-head">
               <span class="lobby-hero-title">🔵 ${h1.name} × 🩷 ${h2.name}</span>
               <span class="lobby-hero-role">雙人協力出擊</span>
             </div>
+            ${chipsHtml}
             <div class="lobby-hero-ult" style="margin-bottom:5px;"><b>🔵 1P：</b>${h1.ultName}（${h1.talent}）</div>
             <div class="lobby-hero-ult" style="border-left-color:#f472b6;background:rgba(244,114,182,0.12);"><b>🩷 2P：</b>${h2.ultName}（${h2.talent}）</div>
           </div>
         `;
       } else {
         const h1 = HEROES[selectedHeroIdx] || HEROES[0];
-        layer.innerHTML = buildLobbyHeroCardHTML(h1, false);
+        const baseHtml = buildLobbyHeroCardHTML(h1, false);
+        if (chipsHtml) {
+          layer.innerHTML = baseHtml.replace(
+            '<div class="lobby-hero-info-card">',
+            `<div class="lobby-hero-info-card">${chipsHtml}`
+          );
+        } else {
+          layer.innerHTML = baseHtml;
+        }
       }
     }
 
@@ -29410,8 +30086,20 @@
         const syncTag = (currentStudent && currentStudent.account && currentStudent.account !== 'guest')
           ? `<span style="margin-left:auto;font-size:11px;font-weight:800;color:#38bdf8;">☁️ 跨裝置雲端存檔已啟用</span>`
           : `<span style="margin-left:auto;font-size:11px;font-weight:800;color:#94a3b8;">💾 訪客模式（登入帳號可跨平板同步）</span>`;
+        const totalCb = getCosmeticBonuses(w.equipped);
+        const sumParts = [];
+        if (totalCb.hp) sumParts.push(`❤️+${totalCb.hp}`);
+        if (totalCb.atk) sumParts.push(`⚔️+${totalCb.atk}`);
+        if (totalCb.def) sumParts.push(`🛡️+${totalCb.def}`);
+        if (totalCb.crit) sumParts.push(`💥+${totalCb.crit}%`);
+        if (totalCb.spd) sumParts.push(`⚡+${totalCb.spd}`);
+        if (totalCb.jump) sumParts.push(`🦘+${totalCb.jump}`);
+        if (totalCb.allPct) sumParts.push(`🏆全+${totalCb.allPct}%`);
+        const sumHtml = sumParts.length
+          ? `<span style="color:#4ade80;font-weight:900;background:rgba(22,163,74,0.2);border:1px solid rgba(74,222,128,0.5);border-radius:999px;padding:2px 8px;">戰力加成：${sumParts.join(' ')}</span>`
+          : '';
         strip.innerHTML = (parts.length
-          ? `<span style="font-weight:900;color:#86efac;">👗 目前穿搭：</span>${parts.join('')}`
+          ? `<span style="font-weight:900;color:#86efac;">👗 目前穿搭：</span>${parts.join('')}${sumHtml}`
           : `<span style="color:#94a3b8;">👗 目前穿搭：尚未穿戴任何造型</span>`) + syncTag;
       }
 
@@ -29444,6 +30132,7 @@
           <span class="slot-mini-tag">${COSMETIC_SLOT_LABELS[it.slot] || ''}</span>
           <div class="shop-item-ico" style="margin-top:14px;">${it.icon}</div>
           <div class="shop-item-name">${it.name}</div>
+          ${formatCosmeticBonusTagsHtml(it)}
           <div class="shop-item-desc">${it.desc}</div>
           ${priceLine}
           ${btnHtml}
@@ -29727,6 +30416,7 @@
       if (walletChip) walletChip.addEventListener('click', openShopModal);
       if (btnCloseShop) btnCloseShop.addEventListener('click', () => {
         document.getElementById('shopModal').style.display = 'none';
+        if (typeof renderHeroShowcase === 'function') renderHeroShowcase();
       });
 
       const lobbyTabs = document.querySelectorAll('.lobby-tab-btn');
@@ -30137,6 +30827,7 @@
             <div class="coop-slot-avatar">${avImg ? `<img src="${avImg.src}" alt="${h.name}">` : h.icon}</div>
             <div class="coop-slot-stu">${escapeHtml(m.name || '同學')}</div>
             <div class="coop-slot-hero">${h.icon} ${h.name}</div>
+            ${(() => { const cs = getPlayerCombatStats(h.key, m.cosmetics); return `<div class="coop-slot-power">❤️${cs.maxHp} ⚔️${cs.atk} 🛡️${cs.def}</div>`; })()}
             ${formatCosmeticIconsHtml(m.cosmetics)}
             <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;">
               <span class="coop-slot-status ${m.isHost || m.ready ? 'ready' : ''}">${statusTxt}</span>
@@ -30348,6 +31039,8 @@
               damageEnemy(bossRef, Math.max(1, diff), '🏆 團隊擊倒大魔王！', null, true);
             } else {
               bossRef.hp = bs.hp;
+              if (typeof bs.rpgHp === 'number') bossRef.rpgHp = bs.rpgHp;
+              if (typeof bs.rpgMaxHp === 'number') bossRef.rpgMaxHp = bs.rpgMaxHp;
               updateBossHud();
             }
           }
@@ -30567,10 +31260,12 @@
         ko: lp.koPlaying ? 1 : 0,
         qs: lp.quizShield ? 1 : 0,
         atk: lp.atkAnimTimer > 0 ? 1 : 0,
+        hp: Math.max(0, Math.round(lp.hp ?? 100)),
+        mhp: Math.max(1, Math.round(lp.maxHp ?? 100)),
         cos: lp.cosmetics ? `${lp.cosmetics.hat || ''}|${lp.cosmetics.back || ''}|${lp.cosmetics.aura || ''}|${lp.cosmetics.style || ''}` : '',
         ts: Date.now()
       };
-      const hash = `${payload.x},${payload.y},${payload.f},${payload.g},${payload.c},${payload.ps},${payload.sh},${payload.wg},${payload.bm},${payload.sp},${payload.st},${payload.ib},${payload.ko},${payload.qs},${payload.atk},${payload.cos}`;
+      const hash = `${payload.x},${payload.y},${payload.f},${payload.g},${payload.c},${payload.ps},${payload.sh},${payload.wg},${payload.bm},${payload.sp},${payload.st},${payload.ib},${payload.ko},${payload.qs},${payload.atk},${payload.hp},${payload.mhp},${payload.cos}`;
       if (hash !== onlineCoop.lastSentHash) {
         onlineCoop.lastSentHash = hash;
         onlineCoop.liveRef.child(onlineCoop.myUid).set(payload).catch(() => {});
@@ -30587,6 +31282,8 @@
             y: Math.round(bossRef.y),
             hp: Math.max(0, Math.round(bossRef.hp)),
             maxHp: Math.round(bossRef.maxHp),
+            rpgHp: Math.max(0, Math.round(bossRef.rpgHp ?? (bossRef.hp * 10))),
+            rpgMaxHp: Math.max(1, Math.round(bossRef.rpgMaxHp ?? (bossRef.maxHp * 10))),
             f: bossRef.facing >= 0 ? 1 : -1,
             dead: !!bossRef.dead,
             dying: !!bossRef.dying,
@@ -30665,6 +31362,8 @@
       p.spTimer = t.sp ? Math.max(p.spTimer, 0.4) : 0;
       p.starTimer = t.st ? Math.max(p.starTimer, 0.4) : 0;
       if (t.atk && p.atkAnimTimer <= 0) p.atkAnimTimer = 0.22;
+      if (typeof t.hp === 'number') p.hp = t.hp;
+      if (typeof t.mhp === 'number') p.maxHp = t.mhp;
       if (typeof t.cos === 'string' && p._lastCosStr !== t.cos) {
         p._lastCosStr = t.cos;
         const parts = t.cos.split('|');
