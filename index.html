@@ -6094,6 +6094,17 @@
 
         <div class="t-option-row">
           <div>
+            <div class="t-option-label">⚔️ 魔王房與大招答題節奏</div>
+            <div class="t-option-sub">預設「純爽打」：跑圖答題存能量與學霸 Buff，進魔王房 0 答題、大招滿格直接放！</div>
+          </div>
+          <div class="t-pill-group" id="grpBossQuizMode">
+            <button type="button" class="t-pill active" data-val="action">⚔️ 魔王房 0 答題・純爽打（預設）</button>
+            <button type="button" class="t-pill" data-val="classic">📚 傳統魔王答題特訓</button>
+          </div>
+        </div>
+
+        <div class="t-option-row">
+          <div>
             <div class="t-option-label">🌱 英雄開局初始形態</div>
             <div class="t-option-sub">可讓低年級或初學者開局直接變大或擁有火焰能力</div>
           </div>
@@ -8602,6 +8613,7 @@
         customQuestions: [],
         timeLimit: 300,
         quizEnabled: true,
+        bossQuizMode: 'action',   // 'action' (魔王房0答題+大招免答題) | 'classic'
         startPower: 0,            // 0 | 1 | 2
         bossHpMult: 1,            // 0.5 | 1 | 1.5
         hideTouch: 'auto',        // 'auto' | false | true
@@ -8626,6 +8638,10 @@
     selectedQuizMode = teacherSettings.quizMode || 'all';
     let teacherUnlocked = false;
     let pinEntryBuffer = '';
+
+    function isBossActionMode() {
+      return !teacherSettings.quizEnabled || (teacherSettings.bossQuizMode || 'action') === 'action';
+    }
 
     function saveTeacherSettings() {
       try {
@@ -9419,9 +9435,11 @@
       const rawAtk = base.atk + cb.atk + (ps >= 1 ? 4 : 0) + (ps >= 2 ? 4 : 0) + (sunBuff ? 5 : 0) + (giantBuff ? 12 : 0);
       const rawDef = base.def + cb.def + (ps >= 1 ? 3 : 0) + (sunBuff ? 4 : 0) + (giantBuff ? 8 : 0);
 
+      const schAtkMult = isPlayerObj && p.scholarAtkPct ? (1 + p.scholarAtkPct / 100) : 1;
+      const schDefMult = isPlayerObj && p.scholarDefPct ? (1 + p.scholarDefPct / 100) : 1;
       const maxHp = Math.round(rawHp * pctMult);
-      const atk = Math.round(rawAtk * pctMult);
-      const def = Math.round(rawDef * pctMult);
+      const atk = Math.round(rawAtk * pctMult * schAtkMult);
+      const def = Math.round(rawDef * pctMult * schDefMult);
       const crit = Math.min(80, Math.round(base.crit + cb.crit + (ps >= 2 ? 5 : 0) + (giantBuff ? 15 : 0)));
 
       return {
@@ -9496,6 +9514,8 @@
         meleeCooldown: 0,
         sunflowerBuffTimer: 0,
         headbuttCd: 0,
+        scholarAtkPct: 0,
+        scholarDefPct: 0,
         slot,
         label: meta.label,
         displayName: displayName || '',
@@ -16340,7 +16360,8 @@
         const spText = getCachedEl('hudSpText' + suffix);
         const wantSpW = pctSp + '%';
         if (spFill && spFill.style.width !== wantSpW) spFill.style.width = wantSpW;
-        const wantSpTxt = p.spTimer > 0 ? '⚡ 巨人無敵!' : (p.ultCooldown > 0 ? `⏳ 冷卻 ${Math.ceil(p.ultCooldown)}s` : (pctSp >= 100 ? '⚡ 絕招就緒(答題覺醒)' : `絕招 ${pctSp}%`));
+        const readySpLabel = isBossActionMode() ? '⚡ 絕招就緒！直接釋放' : '⚡ 絕招就緒(答題覺醒)';
+        const wantSpTxt = p.spTimer > 0 ? '⚡ 巨人無敵!' : (p.ultCooldown > 0 ? `⏳ 冷卻 ${Math.ceil(p.ultCooldown)}s` : (pctSp >= 100 ? readySpLabel : `絕招 ${pctSp}%`));
         if (spText && spText.textContent !== wantSpTxt) spText.textContent = wantSpTxt;
       }
 
@@ -16390,14 +16411,111 @@
         syncActionBtns(players[1], 'btnAtkP2', 'btnAtkIcoP2', 'btnAtkTxtP2', 'btnSpP2');
       }
     }
+    function applyPreBossScholarBuff() {
+      const correctCnt = Number((runQuizStats && runQuizStats.correct) || 0);
+      if (correctCnt <= 0) return;
+      const atkPct = Math.min(35, correctCnt * 5);
+      const defPct = Math.min(25, correctCnt * 4);
+      const isAwakened = correctCnt >= 3;
+      for (const p of players) {
+        if (!p || p.koPlaying) continue;
+        p.scholarAtkPct = atkPct;
+        p.scholarDefPct = defPct;
+        const st = getPlayerCombatStats(p);
+        p.maxHp = st.maxHp;
+        if (isAwakened) {
+          p.hp = st.maxHp;
+          p.energy = 100;
+          shockwaves.push({ x: p.x, y: p.y - 45, r: 18, maxR: 220, alpha: 0.9, color: '#fde047' });
+          spawnParticles(p.x, p.y - 45, '#fde047', 18, true);
+          addFloatText(p.x, p.y - getPlayerDims(p).h - 28, `🎓 學霸覺醒！滿血＋滿格大招＋ATK+${atkPct}%！`, '#fde047');
+        } else {
+          const healAmt = Math.round(st.maxHp * 0.25 * correctCnt);
+          p.hp = Math.min(st.maxHp, Number(p.hp || st.maxHp) + healAmt);
+          p.energy = Math.min(100, Number(p.energy || 0) + correctCnt * 25);
+          addFloatText(p.x, p.y - getPlayerDims(p).h - 24, `🎓 學霸增益！ATK+${atkPct}%・能量+${correctCnt * 25}%`, '#86efac');
+        }
+      }
+      if (isAwakened) {
+        playSfx('powerup');
+        showToast(`🎓 跑圖答對 ${correctCnt} 題！啟動【學霸覺醒光環】：滿血＋絕招 100%＋ATK+${atkPct}%・DEF+${defPct}%，全力打王！`, 4000);
+      } else {
+        showToast(`🎓 跑圖答對 ${correctCnt} 題！獲得戰前增益：ATK+${atkPct}%・DEF+${defPct}%！全力攻打大魔王！`, 3400);
+      }
+      updateHud();
+    }
+
+    function launchBossActionUltimate() {
+      if (!bossRef || bossRef.dead || bossRef.dying) return;
+      const bName = (bossRef.def && bossRef.def.sheetKey === 'bigmonster2') ? '俊志主任' : '魔鬼教頭';
+      const target = getNearestAlivePlayer(bossRef.x);
+      const dir = target && target.x > bossRef.x ? 1 : -1;
+      shakeTime = 0.4;
+      flashAlpha = 0.45;
+      shockwaves.push({ x: bossRef.x, y: bossRef.y - bossRef.h * 0.5, r: 24, maxR: 320, alpha: 0.95, color: '#ef4444' });
+      spawnParticles(bossRef.x, bossRef.y - bossRef.h * 0.5, '#f97316', 24, true);
+
+      // 純動作閃避彈幕：依階段噴射可跳躍／蹲下／護盾／大招無敵躲避的必殺彈幕！
+      const count = bossPhase2 ? 5 : 4;
+      for (let k = 0; k < count; k++) {
+        if (activeBossUltType === 2) {
+          // 空中落下的考卷／粉筆雨（留出閃避空隙）
+          bossAttacks.push({
+            kind: 'chalk',
+            x: BOSS_ARENA_MIN_X + 110 + k * 175,
+            y: 120,
+            vx: (k % 2 === 0 ? 1 : -1) * 85,
+            vy: 60 + k * 18,
+            r: 15,
+            life: 3.4,
+            attackerName: bName
+          });
+        } else {
+          // 扇形火球／迴旋能量彈
+          const angleOffset = (k - (count - 1) / 2) * 0.16;
+          const spd = 330 + k * 24;
+          bossAttacks.push({
+            kind: 'fire',
+            x: bossRef.x + dir * 24,
+            y: bossRef.y - bossRef.h * 0.52,
+            vx: dir * Math.cos(angleOffset) * spd,
+            vy: Math.sin(angleOffset) * spd - 40,
+            r: 16,
+            life: 3.2,
+            attackerName: bName
+          });
+        }
+      }
+      // 貼心回饋：魔王開大招時同步送玩家 +15% 反擊能量，讓學生更容易開大招硬剛！
+      for (const p of getAlivePlayers()) {
+        p.energy = Math.min(100, p.energy + 15);
+      }
+      addFloatText(bossRef.x, bossRef.y - bossRef.h - 28, '🔥 魔王大招彈幕來襲！快閃避或開大招反擊！', '#fde047');
+      showToast(`🔥 ${bName} 施放必殺彈幕！快跳躍、蹲下或按下【⚡ 絕招】無敵反擊！`, 2800);
+      updateHud();
+    }
+
     function openQuiz(source, blockRef = null, actor = null) {
-      if (!teacherSettings.quizEnabled) {
+      const isBossRoomSource = !!(
+        source === 'bossUlt' || source === 'bossCannon' || source === 'bossSealKey' ||
+        source === 'bossRevealStar' || source === 'bossStarCharge' || source === 'bossWeightQuiz' ||
+        source === 'bossFrostSwitch' || source === 'bossLightning' || source === 'bossWarpJam' ||
+        source === 'bossWindFan' || source === 'bossMazeRune' || source === 'bossRadar' ||
+        source === 'bossSpringSlam' || source === 'bossSkyBeacon' || source === 'bossClockReverse' ||
+        source === 'bossMirrorLight' || source === 'bossValve' || source === 'bossCoil' ||
+        source === 'bossAnvil' || bossArenaLocked || (blockRef && blockRef.comeback)
+      );
+      if (!teacherSettings.quizEnabled || (isBossActionMode() && isBossRoomSource)) {
         if (source === 'bossUlt') {
-          for (const p of getAlivePlayers()) {
-            p.invulnTimer = Math.max(p.invulnTimer, 2.0);
-            shockwaves.push({ x: p.x, y: p.y - 36, r: 20, maxR: 220, alpha: 0.95, color: '#38bdf8' });
+          if (!teacherSettings.quizEnabled) {
+            for (const p of getAlivePlayers()) {
+              p.invulnTimer = Math.max(p.invulnTimer, 2.0);
+              shockwaves.push({ x: p.x, y: p.y - 36, r: 20, maxR: 220, alpha: 0.95, color: '#38bdf8' });
+            }
+            showToast('⚡ 純動作模式：自動展開護盾擋下魔王絕招！');
+          } else {
+            launchBossActionUltimate();
           }
-          showToast('⚡ 純動作模式：自動展開護盾擋下魔王絕招！');
         } else if (source === 'bossCannon') {
           fireSunflowerMegaCannon(blockRef, actor || players[0]);
         } else if (source === 'bossSealKey') {
@@ -16434,11 +16552,24 @@
           triggerW63VoltOverload(blockRef, actor || players[0]);
         } else if (source === 'bossAnvil') {
           triggerW64MagnetAnvil(blockRef, actor || players[0]);
+        } else if (source === 'midBossReward') {
+          const rAct = actor || players[0];
+          const randomItems = ['sunflower', 'fireflower', 'shield', 'star'];
+          const pickedItem = randomItems[Math.floor(Math.random() * randomItems.length)];
+          if (rAct) {
+            rAct.energy = Math.min(100, rAct.energy + 20);
+            powerups.push({ type: pickedItem, x: rAct.x, y: rAct.y - getPlayerDims(rAct).h - 42, vx: 0, vy: -220, r: 21 });
+            addFloatText(rAct.x, rAct.y - 95, '🎁 擊倒中怪！掉落戰利品＋能量+20%！', '#fde047');
+          }
+          playSfx('powerup');
+          score += 200;
         } else {
+          const bAct = actor || players[0];
           if (blockRef) blockRef.used = true;
           playSfx('powerup');
           score += 150;
-          spawnBlockReward(blockRef, actor || players[0]);
+          if (bAct) bAct.energy = Math.min(100, bAct.energy + 18);
+          spawnBlockReward(blockRef, bAct);
         }
         updateHud();
         return;
@@ -17240,7 +17371,13 @@
 
         if (isCorrect) {
           score += 150;
-          if (actor) actor.energy = Math.min(100, actor.energy + 10);
+          const qGain = isBossActionMode() ? 30 : 12;
+          if (actor) {
+            actor.energy = Math.min(100, actor.energy + qGain);
+            if (isBossActionMode()) {
+              addFloatText(actor.x, actor.y - getPlayerDims(actor).h - 42, `⚡ 答對充能 +${qGain}%！`, '#fde047');
+            }
+          }
           spawnBlockReward(blk, actor);
         } else {
           if (blk) addFloatText(blk.x + blk.w / 2, blk.y - 12, `正解：${correctText}`, '#fb7185');
@@ -17696,7 +17833,7 @@
         showToast(`⚡ 絕招能量尚未集滿（目前 ${Math.floor(p.energy)}%）`, 1400);
         return;
       }
-      if (!teacherSettings.quizEnabled) {
+      if (isBossActionMode()) {
         launchUltimateCutIn(p);
         return;
       }
@@ -18231,6 +18368,9 @@
       e.hp = e.rpgHp <= 0 ? 0 : Math.max(1, Math.ceil((e.rpgHp / Math.max(1, e.rpgMaxHp)) * e.maxHp));
       e.hitFlash = 0.22;
       playSfx('stomp');
+      if (e.def && e.def.tier === 'boss' && attacker && !attacker.koPlaying && !(attacker.spTimer > 0)) {
+        attacker.energy = Math.min(100, (attacker.energy || 0) + (isBossActionMode() ? 6 : 3));
+      }
       if (isRpgCall && !label) {
         addFloatText(e.x, e.y - e.h - 14, opts.isCrit ? `💥 暴擊 -${rpgDmg}!` : `-${rpgDmg}`, opts.isCrit ? '#fde047' : '#ffffff');
       }
@@ -18269,6 +18409,10 @@
         }
 
         if (e.def.tier === 'mid' && teacherSettings.quizEnabled) {
+          if (bossArenaLocked && isBossActionMode()) {
+            const rewardActor = attacker || getNearestAlivePlayer(e.x) || players[0];
+            openQuiz('midBossReward', e, rewardActor);
+          } else {
           const rewardActor = attacker || getNearestAlivePlayer(e.x) || players[0];
           if (gameState === 'playing' && !activeQuiz) {
             setTimeout(() => {
@@ -18278,6 +18422,7 @@
             }, 240);
           } else {
             midBossQuizQueue.push({ enemy: e, actor: rewardActor });
+          }
           }
         }
 
@@ -19003,6 +19148,7 @@
         bossIntroTimer -= dt;
         if (bossIntroTimer <= 0) {
           gameState = 'playing';
+          if (isBossActionMode()) applyPreBossScholarBuff();
           updateBgmVolume();
           updateBossHud();
         }
@@ -29119,6 +29265,10 @@
       document.querySelectorAll('#grpQuizEnabled .t-pill').forEach((btn) => {
         btn.classList.toggle('active', (btn.dataset.val === '1') === !!teacherSettings.quizEnabled);
       });
+      const bqmVal = teacherSettings.bossQuizMode || 'action';
+      document.querySelectorAll('#grpBossQuizMode .t-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.val === bqmVal);
+      });
       document.querySelectorAll('#grpStartPower .t-pill').forEach((btn) => {
         btn.classList.toggle('active', Number(btn.dataset.val) === Number(teacherSettings.startPower));
       });
@@ -29269,6 +29419,7 @@
       bindPillGroup('grpMixCustom', (b) => { teacherSettings.mixCustomInAll = (b.dataset.val === '1'); });
       bindPillGroup('grpTimeLimit', (b) => { teacherSettings.timeLimit = Number(b.dataset.val); });
       bindPillGroup('grpQuizEnabled', (b) => { teacherSettings.quizEnabled = (b.dataset.val === '1'); });
+      bindPillGroup('grpBossQuizMode', (b) => { teacherSettings.bossQuizMode = b.dataset.val; });
       bindPillGroup('grpStartPower', (b) => { teacherSettings.startPower = Number(b.dataset.val); });
       bindPillGroup('grpBossHpMult', (b) => { teacherSettings.bossHpMult = Number(b.dataset.val); });
       bindPillGroup('grpHideTouch', (b) => {
