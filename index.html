@@ -221,6 +221,7 @@
     .state-badge.fire { background: #ef4444; color: #fff; }
     .state-badge.shield { background: #38bdf8; color: #0f172a; }
     .state-badge.wing { background: linear-gradient(90deg, #0ea5e9, #38bdf8); color: #ffffff; text-shadow: 0 1px 2px #0c4a6e; }
+    .state-badge.bamboo { background: linear-gradient(90deg, #f59e0b, #facc15); color: #2a0a06; }
 
     .sp-bar-wrap {
       width: 160px;
@@ -4932,6 +4933,7 @@
           <span class="state-badge" id="hudPowerBadge">🌱 小小</span>
           <span class="state-badge shield" id="hudShieldBadge" style="display:none;">🛡️ 護盾</span>
           <span class="state-badge wing" id="hudWingBadge" style="display:none;">🪽 飛翔</span>
+          <span class="state-badge bamboo" id="hudBambooBadge" style="display:none;">🚁 100%</span>
         </div>
         <div class="sp-bar-wrap">
           <div id="hudSpFill"></div>
@@ -4968,6 +4970,7 @@
             <span class="state-badge" id="hudPowerBadge2">🌱 小小</span>
             <span class="state-badge shield" id="hudShieldBadge2" style="display:none;">🛡️ 護盾</span>
             <span class="state-badge wing" id="hudWingBadge2" style="display:none;">🪽 飛翔</span>
+            <span class="state-badge bamboo" id="hudBambooBadge2" style="display:none;">🚁 100%</span>
           </div>
           <div class="sp-bar-wrap">
             <div id="hudSpFill2" style="height:100%;width:50%;background:linear-gradient(90deg,#f472b6,#fde047);transition:width 0.15s ease;"></div>
@@ -6238,10 +6241,10 @@
         quote: '「向日葵班大亂鬥，看我的——飛天俯衝！🌻」'
       },
       {
-        key: 'hero2', name: '小晴', roleTitle: '遠程火力型・科技戰警',
-        skill: '墨鏡鐵拳', ultName: '雙子魔法槍・光束齊射',
-        talent: '大招召喚雙台光束機器人自動清怪 10 秒',
-        ultDesc: '召喚一高一低雙台光束機器人，自動發射穿透雷射掃蕩前方！',
+        key: 'hero2', name: '小晴', roleTitle: '遠程火力型・魔法槍戰警',
+        skill: '六芒星魔法硬幣', ultName: '小睿睿浮游機甲・魔法硬幣風暴',
+        talent: '火焰升級跳彈魔法硬幣（第3發巨幣暴擊＋擊殺掉幣）',
+        ultDesc: '轟出巨型貫穿六芒星硬幣清除彈幕，召喚雙台小睿睿浮游機甲連射魔法硬幣 10 秒並發動終結巨幣！',
         speed: 345, jumpVy: -675, doubleJumpVy: -610, maxJumps: 2, ultDuration: 7.5,
         stats: { speed: 78, jump: 80, power: 95, ult: 94 },
         avatar: 'img/hero2.png', fullBody: 'img/hero2_full.png', icon: '🕶️', color: '#ef4444',
@@ -6594,7 +6597,10 @@
       hero11Full: null,
       hero12Full: null,
       hero12Ball: null,
+      hero2Coin: null,
+      hero2Robot: null,
       wing: null,
+      bamboo: null,
       clouds: [],
       avatars: {},
       stand: {},
@@ -7646,7 +7652,38 @@
           gain.gain.setValueAtTime(0.11, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
           osc.start(now); osc.stop(now + 0.13);
+        } else if (type === 'bamboo') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(195, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.055);
+          osc.frequency.exponentialRampToValueAtTime(185, now + 0.11);
+          gain.gain.setValueAtTime(0.075, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now); osc.stop(now + 0.125);
         }
+      } catch (e) {}
+    }
+
+    // 小晴魔法硬幣專屬金屬「叮！」漸升音階（Do → Mi → Sol → 高音 Do）
+    function playCoinPingSfx(step = 0) {
+      if (isMuted) return;
+      ensureAudioCtx();
+      if (!audioCtx) return;
+      try {
+        const notes = [1046.5, 1318.5, 1568.0, 2093.0];
+        const freq = notes[Math.min(notes.length - 1, Math.max(0, step))];
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.48, now + 0.035);
+        gain.gain.setValueAtTime(0.13, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
       } catch (e) {}
     }
 
@@ -7738,6 +7775,33 @@
           spriteCache.wing = analyzeSpriteSheet(img, cols);
         }
         updateProgress('載入魔法翅膀 1×4 精靈圖...');
+      });
+
+      tasks.push(async () => {
+        const img = await loadImagePaths(['img/sheets/bamboo.png', '/img/sheets/bamboo.png']);
+        if (img) {
+          const cols = (img.width / Math.max(1, img.height)) >= 2.2 ? 4 : 1;
+          spriteCache.bamboo = analyzeSpriteSheet(img, cols);
+        }
+        updateProgress('載入竹蜻蜓 1×4 精靈圖...');
+      });
+
+      tasks.push(async () => {
+        const img = await loadImagePaths(['img/sheets/hero2_coin.png', '/img/sheets/hero2_coin.png']);
+        if (img) {
+          const cols = (img.width / Math.max(1, img.height)) >= 2.2 ? 4 : 1;
+          spriteCache.hero2Coin = analyzeSpriteSheet(img, cols);
+        }
+        updateProgress('載入小晴六芒星魔法硬幣 1×4 精靈圖...');
+      });
+
+      tasks.push(async () => {
+        const img = await loadImagePaths(['img/sheets/hero2_robot.png', '/img/sheets/hero2_robot.png']);
+        if (img) {
+          const cols = (img.width / Math.max(1, img.height)) >= 2.2 ? 4 : 1;
+          spriteCache.hero2Robot = analyzeSpriteSheet(img, cols);
+        }
+        updateProgress('載入小睿睿浮游機甲 1×4 精靈圖...');
       });
 
       ['cloud_1.png', 'cloud_2.png'].forEach((cname, cIdx) => {
@@ -8142,6 +8206,49 @@
     let runQuizStats = { total: 0, correct: 0, wrong: 0, wrongs: [], history: [] };
     let lastRunSummary = null;
     let activeRunBuffs = { magnet: false, doubleCoin: false };
+    const MAX_FIRE_SHOTS = 3;
+    const FIRE_SHOT_LIFETIME = 3.0;
+    let carriedStageItems = null; // 過關後保存之道具裝備（下一關開局延續；中途退出或死亡自動清空）
+
+    function countActiveFireShots(p) {
+      if (!p) return 0;
+      let cnt = 0;
+      for (let i = 0; i < projectiles.length; i++) {
+        const pr = projectiles[i];
+        if (pr && pr.fromFireFlower && pr.owner === p) cnt++;
+      }
+      return cnt;
+    }
+
+    function formatCarriedItemLabels(slotData) {
+      if (!slotData) return [];
+      const labels = [];
+      if (slotData.powerState >= 2) labels.push('🔥 火焰花');
+      else if (slotData.powerState === 1) labels.push('🌻 變大向日葵');
+      if (slotData.hasShield) labels.push('🛡️ 護盾');
+      if (slotData.hasBamboo) labels.push('🚁 竹蜻蜓');
+      else if (slotData.hasWings) labels.push('🪽 魔法翅膀');
+      return labels;
+    }
+
+    function saveCarriedStageItems() {
+      const slots = players.map((p) => ({
+        peerUid: p.peerUid || '',
+        powerState: p.koPlaying ? 0 : (p.powerState || 0),
+        hasShield: !p.koPlaying && !!p.hasShield,
+        hasWings: !p.koPlaying && !!p.hasWings && !p.hasBamboo,
+        hasBamboo: !p.koPlaying && !!p.hasBamboo,
+        energy: p.koPlaying ? 0 : Math.min(100, Number(p.energy || 0))
+      }));
+      carriedStageItems = { active: true, fromStage: currentStage, slots };
+      const lp = getLocalPlayer() || players[0];
+      const lpSlot = lp ? slots[lp.slot] : slots[0];
+      return formatCarriedItemLabels(lpSlot);
+    }
+
+    function clearCarriedStageItems() {
+      carriedStageItems = null;
+    }
     let ultQuizCountdown = null;
 
     const SHOP_ITEMS = [
@@ -8387,6 +8494,12 @@
         wingAnimTime: 0,
         wingFlapTimer: 0,
         wingHoldCd: 0,
+        hasBamboo: false,
+        bambooDropUsed: false,
+        bambooFuel: 100,
+        bambooAnimTime: 0,
+        bambooFlying: false,
+        bambooSfxCd: 0,
         visualScale: SCALE_SMALL,
         targetScale: SCALE_SMALL,
         invulnTimer: 0,
@@ -8403,6 +8516,9 @@
         _captureAfterimage: false,
         atkAnimTimer: 0,
         fireCooldown: 0,
+        coinShotCounter: 0,
+        coinBonusEarned: 0,
+        coinBossHits: 0,
         carryingShell: null,
         runTime: 0,
         inBubble: false,
@@ -14530,12 +14646,35 @@
       }
 
       const initPow = Number(teacherSettings.startPower || 0);
+      const savedCarry = (carriedStageItems && carriedStageItems.active) ? carriedStageItems : null;
+      // 一旦進入新關卡即消耗暫存，若本關中途退出或死亡就不會保留
+      carriedStageItems = null;
+      let carriedLabelsToast = [];
       players.forEach((np, i) => {
-        if (keepProgress && prevPlayers[i]) {
+        const savedSlot = savedCarry
+          ? ((np.peerUid && savedCarry.slots.find((s) => s.peerUid && s.peerUid === np.peerUid)) || savedCarry.slots[i] || null)
+          : null;
+        if (savedSlot) {
+          np.powerState = Math.max(initPow, Number(savedSlot.powerState || 0));
+          np.hasShield = !!savedSlot.hasShield || (np.hero.key === 'hero8');
+          np.hasBamboo = !!savedSlot.hasBamboo;
+          np.hasWings = !!savedSlot.hasWings && !np.hasBamboo;
+          if (np.hasBamboo) np.bambooFuel = 100;
+          np.energy = Math.min(100, Number(savedSlot.energy || 0));
+          if (!np.isRemote && carriedLabelsToast.length === 0) {
+            carriedLabelsToast = formatCarriedItemLabels(savedSlot);
+          }
+        } else if (keepProgress && prevPlayers[i]) {
           const op = prevPlayers[i];
           np.powerState = Math.max(initPow, op.powerState);
           np.hasShield = op.hasShield || (np.hero.key === 'hero8');
+          np.hasBamboo = !!op.hasBamboo;
+          np.hasWings = !!op.hasWings && !np.hasBamboo;
+          if (np.hasBamboo) np.bambooFuel = 100;
           np.energy = Math.min(100, Number(op.energy || 0));
+          if (!np.isRemote && carriedLabelsToast.length === 0) {
+            carriedLabelsToast = formatCarriedItemLabels(op);
+          }
         } else {
           np.powerState = initPow;
         }
@@ -14825,6 +14964,11 @@
       }
       updateHud();
       playBgm(true);
+      if (carriedLabelsToast.length > 0) {
+        setTimeout(() => {
+          showToast(`🎒 延續上一關過關裝備：${carriedLabelsToast.join('、')}！`, 3600);
+        }, shopAppliedNames.length > 0 ? 1100 : 450);
+      }
       if (shopAppliedNames.length > 0) {
         setTimeout(() => {
           showToast(`🛍️ 開場神裝已啟動：${shopAppliedNames.join('、')}！`, 3600);
@@ -14991,6 +15135,18 @@
       if (fillEl) fillEl.style.width = pct + '%';
     }
 
+    function syncFireAmmoBadge(p) {
+      if (!p || p.powerState !== 2) return;
+      const hudMainP = getLocalPlayer() || players[0];
+      const suffix = (p === hudMainP) ? '' : ((gameMode === 2 && p === players[1]) ? '2' : null);
+      if (suffix === null) return;
+      const pBadge = getCachedEl('hudPowerBadge' + suffix);
+      if (!pBadge || p.inBubble) return;
+      const remain = Math.max(0, MAX_FIRE_SHOTS - countActiveFireShots(p));
+      const wantTxt = `🔥 火焰 ${remain}/${MAX_FIRE_SHOTS}`;
+      if (pBadge.textContent !== wantTxt) pBadge.textContent = wantTxt;
+    }
+
     let _hudLastScore = -1, _hudLastCoins = -1;
     function updateHud() {
       if (!players.length) return;
@@ -15015,21 +15171,40 @@
 
         const pBadge = getCachedEl('hudPowerBadge' + suffix);
         if (pBadge) {
-          const wantTxt = p.inBubble ? '🫧 泡泡救援' : (p.powerState === 0 ? '🌱 小小' : (p.powerState === 1 ? '🌻 變大' : '🔥 火焰'));
+          const fireRemain = p.powerState === 2 ? Math.max(0, MAX_FIRE_SHOTS - countActiveFireShots(p)) : 0;
+          const wantTxt = p.inBubble ? '🫧 泡泡救援' : (p.powerState === 0 ? '🌱 小小' : (p.powerState === 1 ? '🌻 變大' : `🔥 火焰 ${fireRemain}/${MAX_FIRE_SHOTS}`));
           const wantCls = p.inBubble ? 'state-badge shield' : (p.powerState === 0 ? 'state-badge' : (p.powerState === 1 ? 'state-badge big' : 'state-badge fire'));
           if (pBadge.textContent !== wantTxt) pBadge.textContent = wantTxt;
           if (pBadge.className !== wantCls) pBadge.className = wantCls;
         }
         const shEl = getCachedEl('hudShieldBadge' + suffix);
-        if (shEl) shEl.style.display = p.hasShield ? 'inline-block' : 'none';
+        if (shEl) {
+          const wantSh = p.hasShield ? 'inline-block' : 'none';
+          if (shEl.style.display !== wantSh) shEl.style.display = wantSh;
+        }
         const wgEl = getCachedEl('hudWingBadge' + suffix);
-        if (wgEl) wgEl.style.display = p.hasWings ? 'inline-block' : 'none';
+        if (wgEl) {
+          const wantWg = p.hasWings ? 'inline-block' : 'none';
+          if (wgEl.style.display !== wantWg) wgEl.style.display = wantWg;
+        }
+        const bmEl = getCachedEl('hudBambooBadge' + suffix);
+        if (bmEl) {
+          const wantBmDisp = p.hasBamboo ? 'inline-block' : 'none';
+          if (bmEl.style.display !== wantBmDisp) bmEl.style.display = wantBmDisp;
+          if (p.hasBamboo) {
+            const bmPct = Math.round(p.bambooFuel ?? 100);
+            const wantBmTxt = `🚁 ${bmPct}%`;
+            if (bmEl.textContent !== wantBmTxt) bmEl.textContent = wantBmTxt;
+          }
+        }
 
         const pctSp = Math.min(100, Math.floor(p.energy));
         const spFill = getCachedEl('hudSpFill' + suffix);
         const spText = getCachedEl('hudSpText' + suffix);
-        if (spFill) spFill.style.width = pctSp + '%';
-        if (spText) spText.textContent = p.spTimer > 0 ? '⚡ 巨人無敵!' : (p.ultCooldown > 0 ? `⏳ 冷卻 ${Math.ceil(p.ultCooldown)}s` : (pctSp >= 100 ? '⚡ 絕招就緒(答題覺醒)' : `絕招 ${pctSp}%`));
+        const wantSpW = pctSp + '%';
+        if (spFill && spFill.style.width !== wantSpW) spFill.style.width = wantSpW;
+        const wantSpTxt = p.spTimer > 0 ? '⚡ 巨人無敵!' : (p.ultCooldown > 0 ? `⏳ 冷卻 ${Math.ceil(p.ultCooldown)}s` : (pctSp >= 100 ? '⚡ 絕招就緒(答題覺醒)' : `絕招 ${pctSp}%`));
+        if (spText && spText.textContent !== wantSpTxt) spText.textContent = wantSpTxt;
       }
 
       const hudMainP = getLocalPlayer() || players[0];
@@ -15985,12 +16160,18 @@
       }
       const pState = actor ? actor.powerState : 0;
 
-      const canDropWing = !!(currentStage >= 5 && actor && !actor.wingDropUsed && !actor.hasWings);
+      const canDropBamboo = !!(currentStage >= 9 && actor && !actor.bambooDropUsed && !actor.hasBamboo);
+      const canDropWing = !!(currentStage >= 5 && actor && !actor.wingDropUsed && !actor.hasWings && !actor.hasBamboo);
       if (pState === 0 && sunflowerSpawnsLeft > 0) {
         sunflowerSpawnsLeft--;
         playSfx('find');
         powerups.push({ type: 'sunflower', x: cx, y: cy, vx: 85, vy: -220, r: 20 });
         addFloatText(cx, cy - 16, `🌻 向日葵出現！(剩 ${sunflowerSpawnsLeft} 次)`, '#fde047');
+      } else if (canDropBamboo && (pState >= 2 || fireFlowerSpawnsLeft <= 0 || actor.hasWings || Math.random() < 0.6)) {
+        actor.bambooDropUsed = true;
+        playSfx('find');
+        powerups.push({ type: 'bamboo', x: cx, y: cy - 6, vx: 62, vy: -220, r: 22, floatTime: 0, bambooOwnerSlot: actor.slot });
+        addFloatText(cx, cy - 20, '🚁 竹蜻蜓出現！(本局限定 1 次)', '#facc15');
       } else if (canDropWing && (pState >= 2 || fireFlowerSpawnsLeft <= 0 || Math.random() < 0.55)) {
         actor.wingDropUsed = true;
         playSfx('find');
@@ -16054,6 +16235,19 @@
         }
         playSfx('jump');
         spawnParticles(p.x, p.y, p.hasWings ? '#38bdf8' : '#e2e8f0', 6);
+      } else if (p.hasBamboo) {
+        // 竹蜻蜓飛翔：空中按住跳躍即可平穩升空（受電力條控制）
+        if ((p.bambooFuel ?? 0) > 4) {
+          p.vy = Math.min(p.vy, -280);
+          p.onGround = false;
+          p.jumpBufferTimer = 0;
+          p.bambooFlying = true;
+          playSfx('bamboo');
+          const bDims = getPlayerDims(p);
+          spawnParticles(p.x, p.y - bDims.h - 10, '#fef08a', 4);
+        } else {
+          p.jumpBufferTimer = 0.12;
+        }
       } else if (p.hasWings) {
         // 魔法翅膀飛翔：空中持續按跳躍即可拍翅升空
         p.vy = -445;
@@ -16108,10 +16302,17 @@
       }
 
       if (p.powerState === 2 && p.fireCooldown <= 0) {
+        if (countActiveFireShots(p) >= MAX_FIRE_SHOTS) {
+          p.fireCooldown = 0.20;
+          addFloatText(p.x, p.y - getPlayerDims(p).h - 14, `🔥 最多同時 ${MAX_FIRE_SHOTS} 枚火焰！`, '#fb923c');
+          syncFireAmmoBadge(p);
+          return;
+        }
         p.fireCooldown = 0.28;
         p.atkAnimTimer = 0.26;
         spawnHeroProjectile(p, p.hero.key, p.x, p.y, p.facing, true);
-        playSfx('fireball');
+        syncFireAmmoBadge(p);
+        if (p.hero.key !== 'hero2') playSfx('fireball');
         if (onlineCoop.inMatch && !p.isRemote) {
           broadcastCoopAction('fire', {
             x: Math.round(p.x),
@@ -16128,11 +16329,38 @@
     function spawnHeroProjectile(owner, heroKey, x, y, facing, showText = false) {
       const dims = getPlayerDims(owner);
       const dir = facing >= 0 ? 1 : -1;
-      if (heroKey === 'hero4') {
-        // 喬喬專屬天賦：貫穿七彩繪筆光束
+      if (heroKey === 'hero2') {
+        // 小晴專屬天賦：六芒星魔法硬幣（自動鎖敵跳彈 2 次＋每第 3 發升級紫金暴擊巨幣＋擊殺額外掉金幣）
+        if (owner) owner.coinShotCounter = (owner.coinShotCounter || 0) + 1;
+        const isGiant = !!(owner && owner.coinShotCounter % 3 === 0);
+        if (projectiles.length >= 45) projectiles.shift();
+        projectiles.push({
+          kind: 'magicCoin',
+          fromFireFlower: true,
+          isGiantCoin: isGiant,
+          ricochetsLeft: 2,
+          hitIds: new Set(),
+          bonusDmg: isGiant ? 1 : 0,
+          owner,
+          x: x + dir * (dims.w * 0.58),
+          y: y - dims.h * 0.62,
+          vx: dir * (isGiant ? 685 : 615),
+          vy: 0,
+          r: isGiant ? 22 : 15,
+          color: isGiant ? '#c084fc' : '#facc15',
+          bounces: 4,
+          life: FIRE_SHOT_LIFETIME,
+          animTime: 0,
+          pingStep: isGiant ? 2 : 0
+        });
+        playCoinPingSfx(isGiant ? 2 : 0);
+        if (showText && isGiant) addFloatText(x, y - dims.h - 14, '🪙✨ 六芒星暴擊巨幣！', '#e879f9');
+      } else if (heroKey === 'hero4') {
+        // 喬喬專屬天賦：貫穿七彩繪筆光束（同享場上最多 3 枚・最長維持 3 秒）
         projectiles.push({
           kind: 'laser',
           pierce: true,
+          fromFireFlower: true,
           hitIds: new Set(),
           owner,
           x: x + dir * (dims.w * 0.6),
@@ -16142,14 +16370,15 @@
           r: 13,
           color: '#facc15',
           bounces: 99,
-          life: 1.4
+          life: FIRE_SHOT_LIFETIME
         });
         if (showText) addFloatText(x, y - dims.h - 14, '🖌️ 七彩繪筆光束！', '#fde047');
       } else if (heroKey === 'hero12') {
-        // 翊（排球王牌）專屬天賦：高速彈地火焰排球（/img/sheets/hero12_ball.png 1×2 精靈圖）
+        // 翊（排球王牌）專屬天賦：高速彈地火焰排球（場上最多 3 枚・每枚維持 3 秒）
         projectiles.push({
           kind: 'fireball',
           isVolleyBall: true,
+          fromFireFlower: true,
           owner,
           x: x + dir * (dims.w * 0.6),
           y: y - dims.h * 0.58,
@@ -16158,13 +16387,14 @@
           r: 20,
           color: '#f97316',
           bounces: 6,
-          life: 3.0,
+          life: FIRE_SHOT_LIFETIME,
           animTime: 0
         });
         if (showText) addFloatText(x, y - dims.h - 14, '🏐🔥 烈焰排球殺球！', '#fde047');
       } else {
         projectiles.push({
           kind: 'fireball',
+          fromFireFlower: true,
           owner,
           x: x + dir * (dims.w * 0.55),
           y: y - dims.h * 0.55,
@@ -16172,8 +16402,8 @@
           vy: -120,
           r: 12,
           color: '#f97316',
-          bounces: 4,
-          life: 2.6
+          bounces: 6,
+          life: FIRE_SHOT_LIFETIME
         });
       }
     }
@@ -16236,6 +16466,20 @@
 
     function hurtPlayer(p, reason = '被敵人撞到了！') {
       if (!p || p.isRemote || p.quizShield || p.koPlaying || p.inBubble || p.invulnTimer > 0 || p.spTimer > 0 || p.starTimer > 0) return;
+
+      if (p.hasBamboo) {
+        p.hasBamboo = false;
+        p.bambooFlying = false;
+        p.bambooFuel = 0;
+        p.invulnTimer = 1.8;
+        shakeTime = 0.22;
+        playSfx('shrink');
+        spawnParticles(p.x, p.y - 76, '#facc15', 18, true);
+        spawnParticles(p.x, p.y - 76, '#fef08a', 12, true);
+        addFloatText(p.x, p.y - 82, '🚁 竹蜻蜓受擊消散了！', '#fde047');
+        updateHud();
+        return;
+      }
 
       if (p.hasWings) {
         p.hasWings = false;
@@ -16301,6 +16545,8 @@
         p.visualScale = SCALE_SMALL;
         p.hasShield = false;
         p.hasWings = false;
+        p.hasBamboo = false;
+        p.bambooFlying = false;
         p.vx = 0;
         p.vy = 0;
         p.x = aliveAlly.x - aliveAlly.facing * 60;
@@ -16361,6 +16607,13 @@
         wrongs: runQuizStats.wrongs.slice()
       };
 
+      let carriedSavedLabels = [];
+      if (isWin) {
+        carriedSavedLabels = saveCarriedStageItems();
+      } else {
+        clearCarriedStageItems();
+      }
+
       const sumEl = document.getElementById('endQuizSummary');
       if (sumEl) {
         const accStr = runQuizStats.total > 0
@@ -16380,7 +16633,12 @@
             ? `<div style="margin-top:6px;padding:7px 10px;border-radius:10px;background:#ecfeff;border:2px solid #0284c7;color:#0c4a6e;font-weight:900;">🌐 連線組隊全隊勝利（房號 ${onlineCoop.roomCode}）！<br><span style="font-size:12px;font-weight:800;">隊員：${coopRosterNames}<br>✨ 全隊所有人的個人帳號已各自獲得星等、金幣${currentStage < MAX_STAGE ? `並同步解鎖第 ${currentStage + 1} 關` : `並完成全 ${MAX_STAGE} 關大制霸`}！</span></div>`
             : `<div style="margin-top:6px;padding:6px 10px;border-radius:10px;background:#fff1f2;border:1.5px solid #fb7185;color:#9f1239;font-weight:800;">🌐 連線組隊（房號 ${onlineCoop.roomCode}）｜隊員：${coopRosterNames}</div>`)
           : '';
-        sumEl.innerHTML = `<div>📊 耗時 <b>${elapsedSec} 秒</b> ｜ 答題正確率：${accStr}</div>${coinBankHtml}${coopHtml}${wrongHtml}`;
+        const carryHtml = isWin
+          ? (carriedSavedLabels.length
+            ? `<div style="color:#0369a1;font-weight:900;margin-top:4px;">🎒 過關裝備已保存（下一關開局繼續使用）：<b>${carriedSavedLabels.join('、')}</b></div>`
+            : '')
+          : `<div style="color:#9f1239;font-size:12px;margin-top:4px;">💨 挑戰失敗，本局身上的暫時道具已清空。</div>`;
+        sumEl.innerHTML = `<div>📊 耗時 <b>${elapsedSec} 秒</b> ｜ 答題正確率：${accStr}</div>${coinBankHtml}${carryHtml}${coopHtml}${wrongHtml}`;
       }
       const stEl = document.getElementById('saveStatus');
       if (stEl) stEl.textContent = '';
@@ -16602,6 +16860,7 @@
 
     function reviveFromCheckpoint() {
       if (!activeCheckpoint) return;
+      clearCarriedStageItems();
       stopGameOverMusic();
       score = Math.max(0, score - 300);
       bossAttacks = [];
@@ -16629,6 +16888,12 @@
         p.targetScale = SCALE_SMALL;
         p.visualScale = SCALE_SMALL;
         p.hasShield = p.hero.key === 'hero8';
+        p.hasWings = false;
+        p.wingFlapTimer = 0;
+        p.wingHoldCd = 0;
+        p.hasBamboo = false;
+        p.bambooFlying = false;
+        p.bambooFuel = 0;
         p.invulnTimer = 2.6;
         p.carryingShell = null;
         p.springSlamReady = false;
@@ -17280,10 +17545,36 @@
               }
               showToast('🦸 小睿睿發動飛天俯衝！流星火雨轟炸前方並展開 8 秒巨人無敵！');
             } else if (hk === 'hero2') {
-              // 小晴：召喚一高一低雙台光束機器人助陣 10 秒
-              miniBots.push({ owner: actor, offsetX: 54, offsetY: -18, x: actor.x + actor.facing * 54, y: actor.y - 84, life: 10.0, fireCd: 0.25 });
-              miniBots.push({ owner: actor, offsetX: 88, offsetY: 22, x: actor.x + actor.facing * 88, y: actor.y - 44, life: 10.0, fireCd: 0.55 });
-              showToast('🤖 小晴召喚雙子光束機器人！高低雙雷射自動掃蕩 10 秒！');
+              // 小晴大招：開場巨型貫穿六芒星硬幣（清彈幕）＋召喚雙台「小睿睿浮游機甲」連射魔法硬幣 10 秒
+              const uDims = getPlayerDims(actor);
+              projectiles.push({
+                kind: 'magicCoin',
+                isUltMegaCoin: true,
+                pierce: true,
+                clearsBossAttacks: true,
+                hitIds: new Set(),
+                bonusDmg: 2,
+                owner: actor,
+                x: actor.x + actor.facing * (uDims.w * 0.65),
+                y: actor.y - uDims.h * 0.6,
+                vx: actor.facing * 720,
+                vy: 0,
+                r: 34,
+                color: '#fde047',
+                bounces: 99,
+                life: 2.2,
+                animTime: 0,
+                pingStep: 3
+              });
+              playCoinPingSfx(3);
+              shockwaves.push({ x: actor.x + actor.facing * 40, y: actor.y - uDims.h * 0.6, r: 16, maxR: 220, alpha: 0.95, color: '#facc15' });
+              const bot1 = { owner: actor, isRuiRuiBot: true, isLeadBot: true, offsetX: 58, offsetY: -22, x: actor.x + actor.facing * 58, y: actor.y - 140, life: 10.0, maxLife: 10.0, fireCd: 0.28, animTime: 0, fireAnimTimer: 0, finaleFired: false };
+              const bot2 = { owner: actor, isRuiRuiBot: true, isLeadBot: false, offsetX: 98, offsetY: 22, x: actor.x + actor.facing * 98, y: actor.y - 110, life: 10.0, maxLife: 10.0, fireCd: 0.54, animTime: 1.5, fireAnimTimer: 0, finaleFired: false };
+              miniBots.push(bot1, bot2);
+              spawnParticles(bot1.x, bot1.y, '#38bdf8', 14, true);
+              spawnParticles(bot2.x, bot2.y, '#38bdf8', 14, true);
+              addFloatText(actor.x, actor.y - uDims.h - 26, '🤖 小睿睿浮游機甲出擊！', '#38bdf8');
+              showToast('🤖🪙 小晴發射超電磁六芒星巨幣，並召喚雙台「小睿睿浮游機甲」連射魔法硬幣 10 秒！', 3800);
             } else if (hk === 'hero3') {
               // 呈呈：愛情玫瑰花魅力風暴（震飛周圍怪物並灑出向日葵金幣雨）
               for (const e of enemies) {
@@ -17843,7 +18134,44 @@
           }
         } else {
           p.vy += GRAVITY * dt;
-          if (p.hasWings) {
+          if (p.hasBamboo) {
+            if (p.bambooSfxCd > 0) p.bambooSfxCd = Math.max(0, p.bambooSfxCd - dt);
+            if (p.onGround) {
+              p.bambooFlying = false;
+              if ((p.bambooFuel ?? 100) < 100) {
+                p.bambooFuel = Math.min(100, (p.bambooFuel ?? 0) + 68 * dt);
+              }
+            } else {
+              if (p.isHoldingJump && (p.bambooFuel ?? 0) > 0) {
+                p.bambooFlying = true;
+                // 按住跳躍平穩等速上升，容易精準控制高度
+                p.vy += (-265 - p.vy) * Math.min(1, dt * 11.5);
+                p.bambooFuel = Math.max(0, (p.bambooFuel ?? 100) - 25 * dt);
+                if (p.bambooSfxCd <= 0) {
+                  p.bambooSfxCd = 0.16;
+                  playSfx('bamboo');
+                }
+                if (Math.random() < 0.32) {
+                  spawnParticles(p.x + (Math.random() - 0.5) * 32, p.y - dims.h - 14, '#fef08a', 1);
+                }
+              } else {
+                p.bambooFlying = false;
+                // 沒按跳躍或電力耗盡時緩緩降落（電量歸零時略快一點提醒落地充電）
+                const maxDescend = holdingDown ? 275 : ((p.bambooFuel ?? 0) > 0 ? 132 : 178);
+                if (p.vy > maxDescend) p.vy = maxDescend;
+              }
+            }
+            const bmSpd = p.bambooFlying ? 22 : (!p.onGround ? 12 : 5.5);
+            p.bambooAnimTime = (p.bambooAnimTime || 0) + dt * bmSpd;
+            if (p === (getLocalPlayer() || players[0])) {
+              const bmEl = getCachedEl('hudBambooBadge');
+              if (bmEl) {
+                const bmPct = Math.round(p.bambooFuel ?? 100);
+                const wantBmTxt = `🚁 ${bmPct}%`;
+                if (bmEl.textContent !== wantBmTxt) bmEl.textContent = wantBmTxt;
+              }
+            }
+          } else if (p.hasWings) {
             if (p.wingFlapTimer > 0) p.wingFlapTimer = Math.max(0, p.wingFlapTimer - dt);
             if (p.wingHoldCd > 0) p.wingHoldCd = Math.max(0, p.wingHoldCd - dt);
             if (!p.onGround) {
@@ -17879,7 +18207,7 @@
             p.y = waterTopLimit;
             if (p.vy < 0) p.vy = 0;
           }
-        } else if (p.hasWings) {
+        } else if (p.hasWings || p.hasBamboo) {
           const skyTopLimit = inUndergroundSection ? (140 + dims.h) : (48 + dims.h);
           if (p.y < skyTopLimit) {
             p.y = skyTopLimit;
@@ -18318,7 +18646,7 @@
       for (let i = powerups.length - 1; i >= 0; i--) {
         const pw = powerups[i];
         const prevPwY = pw.y;
-        if (pw.type === 'wing') {
+        if (pw.type === 'wing' || pw.type === 'bamboo') {
           pw.floatTime = (pw.floatTime || 0) + dt;
           if (pw.floatTime < 0.35) {
             pw.vy += GRAVITY * 0.45 * dt;
@@ -18370,13 +18698,40 @@
               addFloatText(p.x, p.y - 80, `🛡️ ${p.hero.name} 獲得護盾！`, '#38bdf8');
             } else if (pw.type === 'wing') {
               playSfx('powerup');
-              p.hasWings = true;
-              p.wingDropUsed = true;
-              p.wingFlapTimer = 0.45;
-              spawnParticles(p.x, p.y - 54, '#38bdf8', 22, true);
-              spawnParticles(p.x, p.y - 54, '#bae6fd', 14, true);
-              addFloatText(p.x, p.y - 88, `🪽 ${p.hero.name} 獲得魔法翅膀！連按跳躍飛翔！`, '#38bdf8');
-              showToast(`🪽 ${p.hero.name} 裝備魔法翅膀！一直按跳躍即可空中飛翔，放開會緩緩降落！`, 3400);
+              if (p.hasBamboo) {
+                score += 200;
+                p.bambooFuel = 100;
+                spawnParticles(p.x, p.y - 54, '#fde047', 18, true);
+                addFloatText(p.x, p.y - 88, `🚁 已裝備竹蜻蜓！翅膀轉化 +200分＆電力充飽！`, '#fde047');
+                showToast(`🚁 ${p.hero.name} 已裝備更進階的竹蜻蜓！魔法翅膀自動轉化為 +200 分並充飽電力！`, 3200);
+              } else {
+                p.hasWings = true;
+                p.wingDropUsed = true;
+                p.wingFlapTimer = 0.45;
+                spawnParticles(p.x, p.y - 54, '#38bdf8', 22, true);
+                spawnParticles(p.x, p.y - 54, '#bae6fd', 14, true);
+                addFloatText(p.x, p.y - 88, `🪽 ${p.hero.name} 獲得魔法翅膀！連按跳躍飛翔！`, '#38bdf8');
+                showToast(`🪽 ${p.hero.name} 裝備魔法翅膀！一直按跳躍即可空中飛翔，放開會緩緩降落！`, 3400);
+              }
+            } else if (pw.type === 'bamboo') {
+              playSfx('powerup');
+              const upgradedFromWings = !!p.hasWings;
+              p.hasWings = false;
+              p.wingFlapTimer = 0;
+              p.wingHoldCd = 0;
+              p.hasBamboo = true;
+              p.bambooDropUsed = true;
+              p.bambooFuel = 100;
+              spawnParticles(p.x, p.y - 76, '#facc15', 22, true);
+              spawnParticles(p.x, p.y - 76, '#fef08a', 14, true);
+              if (upgradedFromWings) {
+                score += 200;
+                addFloatText(p.x, p.y - 92, `🚁 魔法翅膀升級為竹蜻蜓！+200分！`, '#fde047');
+                showToast(`🚁 ${p.hero.name} 的魔法翅膀升級替換為「竹蜻蜓」（額外 +200 分）！按住跳躍平穩飛行、落地自動充電、頭頂還可彈飛鐵鎚與刺刺蛋！`, 4200);
+              } else {
+                addFloatText(p.x, p.y - 92, `🚁 ${p.hero.name} 戴上竹蜻蜓！按住跳躍飛翔！`, '#fde047');
+                showToast(`🚁 ${p.hero.name} 戴上竹蜻蜓！按住跳躍鍵平穩飛翔（落地自動回充），頭頂還能彈飛鐵鎚與刺刺蛋！`, 4000);
+              }
             } else if (pw.type === 'star') {
               playSfx('powerup');
               p.starTimer = 8.5;
@@ -18402,36 +18757,81 @@
         if (rainbowBridges[i].life <= 0) rainbowBridges.splice(i, 1);
       }
 
-      // 更新小晴召喚的迷你光束機器人
+      // 更新小晴召喚的「小睿睿浮游機甲」
       for (let i = miniBots.length - 1; i >= 0; i--) {
         const bot = miniBots[i];
         bot.life -= dt;
         if (bot.life <= 0 || !bot.owner || bot.owner.koPlaying) {
+          spawnParticles(bot.x, bot.y, '#38bdf8', 10, true);
           miniBots.splice(i, 1);
           continue;
         }
-        const tx = bot.owner.x + bot.owner.facing * (bot.offsetX || 52);
-        const ty = bot.owner.y - getPlayerDims(bot.owner).h + (bot.offsetY ?? -18);
-        bot.x += (tx - bot.x) * Math.min(1, dt * 8);
-        bot.y += (ty - bot.y) * Math.min(1, dt * 8);
-        bot.fireCd -= dt;
-        if (bot.fireCd <= 0) {
-          bot.fireCd = 0.65;
+        const dir = bot.owner.facing >= 0 ? 1 : -1;
+        const tx = bot.owner.x + dir * (bot.offsetX || 58);
+        const ty = bot.owner.y - getPlayerDims(bot.owner).h + (bot.offsetY ?? -22);
+        bot.x += (tx - bot.x) * Math.min(1, dt * 8.5);
+        bot.y += (ty - bot.y) * Math.min(1, dt * 8.5);
+        bot.animTime = (bot.animTime || 0) + dt * 7;
+        if (bot.fireAnimTimer > 0) bot.fireAnimTimer = Math.max(0, bot.fireAnimTimer - dt);
+
+        // 噴射推進器青藍粒子
+        if (Math.random() < (IS_MOBILE_BROWSER ? 0.14 : 0.28)) {
+          spawnParticles(bot.x - dir * 4, bot.y + 26, '#38bdf8', 1);
+        }
+
+        // 大招收尾最後 0.75 秒：合體發射終結巨型六芒星硬幣！
+        if (bot.isLeadBot && !bot.finaleFired && bot.life <= 0.75) {
+          bot.finaleFired = true;
+          bot.fireAnimTimer = 0.45;
           projectiles.push({
-            kind: 'laser',
+            kind: 'magicCoin',
+            isUltMegaCoin: true,
             pierce: true,
+            clearsBossAttacks: true,
             hitIds: new Set(),
+            bonusDmg: 2,
             owner: bot.owner,
-            x: bot.x + bot.owner.facing * 18,
-            y: bot.y,
-            vx: bot.owner.facing * 720,
+            x: bot.x + dir * 28,
+            y: bot.y + 4,
+            vx: dir * 760,
             vy: 0,
-            r: 10,
-            color: '#38bdf8',
+            r: 32,
+            color: '#e879f9',
             bounces: 99,
-            life: 1.2
+            life: 2.2,
+            animTime: 0,
+            pingStep: 3
           });
-          playSfx('fireball');
+          playCoinPingSfx(3);
+          shockwaves.push({ x: bot.x + dir * 24, y: bot.y, r: 12, maxR: 160, alpha: 0.9, color: '#e879f9' });
+          addFloatText(bot.x, bot.y - 34, '🪙⚡ 小睿睿機甲・終結巨幣！', '#fde047');
+        }
+
+        bot.fireCd -= dt;
+        if (bot.fireCd <= 0 && bot.life > 0.75) {
+          bot.fireCd = 0.48;
+          bot.fireAnimTimer = 0.22;
+          if (projectiles.length < 45) {
+            projectiles.push({
+              kind: 'magicCoin',
+              fromBot: true,
+              ricochetsLeft: 1,
+              hitIds: new Set(),
+              bonusDmg: 0,
+              owner: bot.owner,
+              x: bot.x + dir * 26,
+              y: bot.y + 2,
+              vx: dir * 660,
+              vy: 0,
+              r: 14,
+              color: '#facc15',
+              bounces: 2,
+              life: 1.5,
+              animTime: 0,
+              pingStep: 1
+            });
+          }
+          playCoinPingSfx(bot.isLeadBot ? 0 : 1);
         }
       }
 
@@ -20006,6 +20406,18 @@
             continue;
           }
 
+          // 竹蜻蜓彩蛋：頭頂高速旋轉葉片直接彈飛落下的刺刺蛋！
+          if (e.def.kind === 'spinyEgg' && p.hasBamboo && (e.y - e.h * 0.45) < p.y - pDims.h * 0.32) {
+            e.dead = true;
+            score += 100;
+            playSfx('shell');
+            spawnParticles(e.x, e.y - 16, '#fde047', 14, true);
+            spawnParticles(e.x, e.y - 16, '#ef4444', 8, true);
+            addFloatText(p.x, p.y - pDims.h - 28, '🚁 竹蜻蜓彈飛刺刺蛋！+100', '#fde047');
+            updateHud();
+            continue;
+          }
+
           const prevBottom = p.y - p.vy * dt;
           const isStomp = p.vy > 0 && (prevBottom <= (e.y - e.h * 0.32) || p.y <= (e.y - e.h * 0.45));
           if (isStomp && e.def.spiky) {
@@ -20131,6 +20543,13 @@
             if (p.spTimer > 0) {
               spawnParticles(ba.x, ba.y, '#fde047', 10);
               addFloatText(ba.x, ba.y - 20, '⚡ 巨人彈開！', '#fde047');
+            } else if (ba.kind === 'hammer' && p.hasBamboo && ba.y < p.y - pDims.h * 0.38) {
+              score += 100;
+              playSfx('shell');
+              spawnParticles(ba.x, ba.y, '#fde047', 14, true);
+              spawnParticles(ba.x, ba.y, '#ffffff', 8, true);
+              addFloatText(p.x, p.y - pDims.h - 28, '🚁 竹蜻蜓彈飛鐵鎚！+100', '#fde047');
+              updateHud();
             } else {
               const attackerName = (bossRef && bossRef.def && bossRef.def.sheetKey === 'bigmonster2') ? '俊志主任' : '魔鬼教頭';
               hurtPlayer(p, `被${attackerName}的攻擊擊中了！`);
@@ -20145,9 +20564,47 @@
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const pr = projectiles[i];
         pr.life -= dt;
-        if (pr.kind === 'laser' || pr.kind === 'beam') {
+        if (pr.kind === 'laser' || pr.kind === 'beam' || pr.kind === 'magicCoin') {
           pr.x += pr.vx * dt;
           pr.y += (pr.vy || 0) * dt;
+          if (pr.kind === 'magicCoin') {
+            pr.animTime = (pr.animTime || 0) + dt;
+            if (particles.length < (IS_MOBILE_BROWSER ? 130 : 220) && Math.random() < (pr.isUltMegaCoin ? 0.5 : 0.28)) {
+              particles.push({
+                x: pr.x - Math.sign(pr.vx || 1) * 10,
+                y: pr.y + (Math.random() - 0.5) * 12,
+                vx: -pr.vx * 0.1,
+                vy: -18 - Math.random() * 20,
+                size: pr.isUltMegaCoin ? 7 : 5,
+                color: (pr.isGiantCoin || pr.isUltMegaCoin) ? (Math.random() < 0.5 ? '#e879f9' : '#fde047') : '#fde047',
+                life: 0.22, maxLife: 0.22
+              });
+            }
+            // 大招巨型硬幣可清除沿途魔王彈幕！
+            if (pr.clearsBossAttacks && bossAttacks.length > 0) {
+              for (let bi = bossAttacks.length - 1; bi >= 0; bi--) {
+                const ba = bossAttacks[bi];
+                if (Math.hypot(pr.x - ba.x, pr.y - ba.y) < pr.r + (ba.r || 14) + 8) {
+                  bossAttacks.splice(bi, 1);
+                  score += 50;
+                  spawnParticles(ba.x, ba.y, '#fde047', 8, true);
+                }
+              }
+            }
+            // 水管反彈跳彈（非貫穿型硬幣）
+            if (!pr.pierce) {
+              for (const p of pipes) {
+                if (pr.y > GROUND_Y - p.h && pr.x + pr.r > p.x && pr.x - pr.r < p.x + p.w) {
+                  pr.vx = -pr.vx;
+                  pr.x = pr.vx > 0 ? (p.x + p.w + pr.r + 2) : (p.x - pr.r - 2);
+                  pr.bounces--;
+                  pr.pingStep = (pr.pingStep || 0) + 1;
+                  playCoinPingSfx(pr.pingStep);
+                  spawnParticles(pr.x, pr.y, '#fde047', 6);
+                }
+              }
+            }
+          }
         } else {
           pr.vy += GRAVITY * 0.72 * dt;
           pr.x += pr.vx * dt;
@@ -20219,7 +20676,7 @@
 
         if (!hit) for (const e of enemies) {
           if (e.dead || e.dying || e.shellState === 'carried' || e.inWarpPipe) continue;
-          if (pr.pierce && pr.hitIds && pr.hitIds.has(e.id)) continue;
+          if (pr.hitIds && pr.hitIds.has(e.id)) continue;
           if (Math.abs(pr.x - e.x) < e.w * 0.55 + pr.r && pr.y > e.y - e.h && pr.y < e.y) {
             const isFireproof = (e.def.fireproof || (e.fireproofArmor && w4_2ArmorBreakTimer <= 0));
             if (isFireproof && pr.kind === 'fireball' && !pr.pierce) {
@@ -20229,13 +20686,72 @@
               hit = true;
               break;
             }
-            const projDmg = (e.def.tier === 'boss' && currentStage >= 2) ? 2 : 1;
-            const hitLabel = pr.kind === 'laser' ? '⚡ 雷射貫穿！'
-              : (pr.kind === 'beam' ? '🧲 磁力反擊！' : (pr.isVolleyBall ? '🏐🔥 烈焰殺球！' : '🔥 火焰命中！'));
+            const baseProjDmg = (e.def.tier === 'boss' && currentStage >= 2) ? 2 : 1;
+            const projDmg = baseProjDmg + (pr.bonusDmg || 0);
+            const hitLabel = pr.kind === 'magicCoin'
+              ? (pr.isUltMegaCoin ? '🪙⚡ 巨型六芒星貫穿！' : (pr.isGiantCoin ? '🪙✨ 六芒星暴擊！' : '🪙 魔法硬幣命中！'))
+              : (pr.kind === 'laser' ? '⚡ 雷射貫穿！'
+                : (pr.kind === 'beam' ? '🧲 磁力反擊！' : (pr.isVolleyBall ? '🏐🔥 烈焰殺球！' : '🔥 火焰命中！')));
+            const wasAlive = !e.dead && !e.dying;
             damageEnemy(e, projDmg, hitLabel, pr.owner);
-            spawnParticles(pr.x, pr.y, pr.color || '#f97316', 10, true);
+            spawnParticles(pr.x, pr.y, pr.color || '#f97316', pr.isUltMegaCoin ? 16 : 10, true);
+
+            // 小晴六芒星魔法硬幣專屬效果：巨幣衝擊波＋點石成金掉幣＋自動鎖敵跳彈！
+            if (pr.kind === 'magicCoin') {
+              if (pr.isGiantCoin || pr.isUltMegaCoin) {
+                shockwaves.push({ x: pr.x, y: pr.y, r: 10, maxR: pr.isUltMegaCoin ? 120 : 88, alpha: 0.85, color: pr.isUltMegaCoin ? '#fde047' : '#c084fc' });
+              }
+              const coinOwner = pr.owner;
+              if (coinOwner && (coinOwner.coinBonusEarned || 0) < 25) {
+                if (wasAlive && (e.dead || e.dying)) {
+                  coinOwner.coinBonusEarned = (coinOwner.coinBonusEarned || 0) + 1;
+                  coinCount++;
+                  addFloatText(e.x, e.y - e.h - 24, '🪙 點石成金 +1 幣！', '#fde047');
+                  updateHud();
+                } else if (e.def.tier === 'boss') {
+                  coinOwner.coinBossHits = (coinOwner.coinBossHits || 0) + 1;
+                  if (coinOwner.coinBossHits % 5 === 0) {
+                    coinOwner.coinBonusEarned = (coinOwner.coinBonusEarned || 0) + 1;
+                    coinCount++;
+                    addFloatText(e.x, e.y - e.h - 28, '🪙 震落魔王金幣 +1！', '#fde047');
+                    updateHud();
+                  }
+                }
+              }
+            }
+
             if (pr.pierce && pr.hitIds) {
               pr.hitIds.add(e.id);
+            } else if (pr.kind === 'magicCoin' && (pr.ricochetsLeft || 0) > 0) {
+              if (!pr.hitIds) pr.hitIds = new Set();
+              pr.hitIds.add(e.id);
+              pr.ricochetsLeft--;
+              pr.pingStep = (pr.pingStep || 0) + 1;
+              playCoinPingSfx(pr.pingStep);
+              // 鎖定最近下一隻未命中的敵人進行彈射
+              let nextTarget = null;
+              let bestDist = 440;
+              for (const other of enemies) {
+                if (!other || other === e || other.dead || other.dying || other.shellState === 'carried' || other.inWarpPipe) continue;
+                if (pr.hitIds.has(other.id)) continue;
+                const d = Math.hypot(other.x - pr.x, (other.y - other.h * 0.5) - pr.y);
+                if (d < bestDist) {
+                  bestDist = d;
+                  nextTarget = other;
+                }
+              }
+              if (nextTarget) {
+                const ang = Math.atan2((nextTarget.y - nextTarget.h * 0.5) - pr.y, nextTarget.x - pr.x);
+                const spd = Math.max(580, Math.hypot(pr.vx, pr.vy || 0));
+                pr.vx = Math.cos(ang) * spd;
+                pr.vy = Math.sin(ang) * spd;
+                addFloatText(pr.x, pr.y - 18, '✨ 跳彈！', '#fde047');
+              } else {
+                // 附近無其他敵人則斜向反彈繼續巡航
+                pr.vx = -pr.vx * 0.92;
+                pr.vy = -120;
+              }
+              break;
             } else {
               hit = true;
               break;
@@ -20243,8 +20759,12 @@
           }
         }
 
-        if (hit || pr.life <= 0 || pr.bounces < 0 || pr.y > VIEW_H + 80) {
+        const offScreen = (pr.x < camX - 180 || pr.x > camX + VIEW_W + 220);
+        if (hit || pr.life <= 0 || pr.bounces < 0 || pr.y > VIEW_H + 80 || offScreen) {
+          const needAmmoSync = !!pr.fromFireFlower;
+          const ammoOwner = pr.owner;
           projectiles.splice(i, 1);
+          if (needAmmoSync && ammoOwner) syncFireAmmoBadge(ammoOwner);
         }
       }
     }
@@ -23182,7 +23702,28 @@
         if (sx < -50 || sx > VIEW_W + 50) continue;
         ctx.save();
         ctx.translate(sx, pw.y);
-        if (pw.type === 'wing') {
+        if (pw.type === 'bamboo') {
+          const bSheet = spriteCache.bamboo;
+          const bobY = Math.sin(nowSec * 7.2) * 4.5;
+          const halo = ctx.createRadialGradient(0, bobY, 4, 0, bobY, 34);
+          halo.addColorStop(0, 'rgba(254, 240, 138, 0.8)');
+          halo.addColorStop(0.6, 'rgba(250, 204, 21, 0.35)');
+          halo.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(0, bobY, 34, 0, Math.PI * 2);
+          ctx.fill();
+          if (bSheet && bSheet.frames && bSheet.frames.length) {
+            const bf = bSheet.frames[Math.floor(nowSec * 14) % bSheet.frames.length];
+            const dh = 46;
+            const dw = dh * (bf.sw / Math.max(1, bf.sh));
+            ctx.drawImage(bSheet.img, bf.sx, bf.sy, bf.sw, bf.sh, -dw / 2, bobY - dh / 2, dw, dh);
+          } else {
+            ctx.font = '32px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🚁', 0, bobY + 11);
+          }
+        } else if (pw.type === 'wing') {
           const wSheet = spriteCache.wing;
           const bobY = Math.sin(nowSec * 6.5) * 4;
           const halo = ctx.createRadialGradient(0, bobY, 4, 0, bobY, 34);
@@ -24122,6 +24663,61 @@
         }
         ctx.restore();
 
+        // 竹蜻蜓（img/sheets/bamboo.png 1×4 頭頂旋轉疊加＋電力條）
+        if (p.hasBamboo && !p.koPlaying) {
+          ctx.save();
+          const bSheet = spriteCache.bamboo;
+          const headY = usingCrouchSprite
+            ? (-standDims.h * 0.72)
+            : (-standDims.h * (1.16 - cLerp * 0.42));
+          const flyTilt = (p.bambooFlying && Math.abs(p.vx) > 25) ? (p.facing * 0.12) : 0;
+          ctx.translate(0, headY);
+          ctx.rotate(flyTilt);
+          if (bSheet && bSheet.frames && bSheet.frames.length) {
+            const bIdx = Math.floor(p.bambooAnimTime || (nowSec * 12)) % bSheet.frames.length;
+            const bf = bSheet.frames[bIdx];
+            const bmH = Math.max(30, standDims.h * 0.44);
+            const bmW = bmH * (bf.sw / Math.max(1, bf.sh));
+            if (p.bambooFlying) {
+              ctx.shadowColor = 'rgba(250, 204, 21, 0.9)';
+              ctx.shadowBlur = 14;
+            }
+            ctx.drawImage(bSheet.img, bf.sx, bf.sy, bf.sw, bf.sh, -bmW / 2, -bmH + 8, bmW, bmH);
+          } else {
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(0, 6);
+            ctx.lineTo(0, -18);
+            ctx.moveTo(-22 * Math.cos(nowSec * 24), -18);
+            ctx.lineTo(22 * Math.cos(nowSec * 24), -18);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 電力條（飛行中或落地充電未滿 100% 時顯示在頭頂）
+          const fuelPct = Math.max(0, Math.min(100, p.bambooFuel ?? 100)) / 100;
+          if (!p.onGround || fuelPct < 0.995) {
+            ctx.save();
+            const barW = 54;
+            const barH = 7;
+            const barY = headY - Math.max(30, standDims.h * 0.44) - 6;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-barW / 2, barY, barW, barH, 4);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = fuelPct > 0.45 ? '#4ade80' : (fuelPct > 0.2 ? '#facc15' : '#ef4444');
+            if (fuelPct > 0.02) {
+              ctx.beginPath();
+              ctx.roundRect(-barW / 2 + 1, barY + 1, (barW - 2) * fuelPct, barH - 2, 3);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
         // 雙人泡泡救援外罩
         if (p.inBubble) {
           const bob = Math.sin(nowSec * 6) * 4;
@@ -24233,25 +24829,54 @@
         ctx.restore();
       }
 
-      // 1C. 小晴召喚的迷你光束機器人
+      // 1C. 小晴召喚的「小睿睿浮游機甲」（img/sheets/hero2_robot.png 1×4 精靈圖）
       for (const bot of miniBots) {
         const sx = bot.x - camX;
-        const bob = Math.sin(nowSec * 9) * 5;
+        if (sx < -100 || sx > VIEW_W + 100) continue;
+        const bob = Math.sin(nowSec * 8 + (bot.isLeadBot ? 0 : 1.8)) * 5.5;
+        const dir = (bot.owner && bot.owner.facing < 0) ? -1 : 1;
+        const rSheet = spriteCache.hero2Robot;
         ctx.save();
         ctx.translate(sx, bot.y + bob);
-        ctx.fillStyle = '#38bdf8';
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 3;
+        // 腳底噴射推進器光暈
+        const jetGrad = ctx.createRadialGradient(0, 26, 2, 0, 26, 20);
+        jetGrad.addColorStop(0, 'rgba(186, 230, 253, 0.85)');
+        jetGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.45)');
+        jetGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = jetGrad;
         ctx.beginPath();
-        ctx.roundRect(-18, -16, 36, 32, 10);
+        ctx.arc(0, 26, 20, 0, Math.PI * 2);
         ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#fef08a';
-        ctx.fillRect(-10, -6, 20, 10);
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath();
-        ctx.arc(0, -22, 5, 0, Math.PI * 2);
-        ctx.fill();
+
+        ctx.scale(dir, 1);
+        if (rSheet && rSheet.frames && rSheet.frames.length > 0) {
+          let fIdx = 0;
+          if (bot.fireAnimTimer > 0) {
+            fIdx = (Math.floor(nowSec * 18) % 2 === 0) ? 1 : Math.min(3, rSheet.frames.length - 1);
+          } else if (bot.owner && Math.abs(bot.owner.vx) > 60) {
+            fIdx = Math.min(2, rSheet.frames.length - 1);
+          } else {
+            fIdx = 0;
+          }
+          const fr = rSheet.frames[fIdx];
+          const drawH = 74;
+          const drawW = drawH * (fr.sw / Math.max(1, fr.sh));
+          if (!IS_MOBILE_BROWSER) {
+            ctx.shadowColor = bot.life <= 1.2 ? 'rgba(250, 204, 21, 0.9)' : 'rgba(56, 189, 248, 0.7)';
+            ctx.shadowBlur = bot.life <= 1.2 ? 16 : 10;
+          }
+          ctx.drawImage(rSheet.img, fr.sx, fr.sy, fr.sw, fr.sh, -drawW / 2, -drawH / 2, drawW, drawH);
+        } else {
+          ctx.fillStyle = '#38bdf8';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(-20, -20, 40, 40, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(-10, -6, 20, 10);
+        }
         ctx.restore();
       }
 
@@ -24260,7 +24885,44 @@
         const sx = pr.x - camX;
         if (sx < -80 || sx > VIEW_W + 80) continue;
         ctx.save();
-        if (pr.kind === 'laser') {
+        if (pr.kind === 'magicCoin') {
+          const cSheet = spriteCache.hero2Coin;
+          ctx.translate(sx, pr.y);
+          const glowR = pr.r * (pr.isUltMegaCoin ? 1.85 : (pr.isGiantCoin ? 1.7 : 1.45));
+          const cGrad = ctx.createRadialGradient(0, 0, pr.r * 0.25, 0, 0, glowR);
+          if (pr.isUltMegaCoin || pr.isGiantCoin) {
+            cGrad.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
+            cGrad.addColorStop(0.55, 'rgba(192, 132, 252, 0.45)');
+            cGrad.addColorStop(1, 'rgba(192, 132, 252, 0)');
+          } else {
+            cGrad.addColorStop(0, 'rgba(254, 240, 138, 0.65)');
+            cGrad.addColorStop(0.6, 'rgba(250, 204, 21, 0.28)');
+            cGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          }
+          ctx.fillStyle = cGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (cSheet && cSheet.frames && cSheet.frames.length > 0) {
+            const fIdx = Math.floor((pr.animTime || nowSec) * (pr.isUltMegaCoin ? 22 : 17)) % cSheet.frames.length;
+            const fr = cSheet.frames[fIdx];
+            const drawH = pr.r * 2.35;
+            const drawW = drawH * (fr.sw / Math.max(1, fr.sh));
+            if (!IS_MOBILE_BROWSER && (pr.isGiantCoin || pr.isUltMegaCoin)) {
+              ctx.shadowColor = pr.isUltMegaCoin ? '#fde047' : '#c084fc';
+              ctx.shadowBlur = 16;
+            }
+            ctx.drawImage(cSheet.img, fr.sx, fr.sy, fr.sw, fr.sh, -drawW / 2, -drawH / 2, drawW, drawH);
+          } else {
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, pr.r, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+          }
+        } else if (pr.kind === 'laser') {
           ctx.fillStyle = pr.color;
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 2.5;
@@ -25214,6 +25876,7 @@
       document.getElementById('btnNextStage').addEventListener('click', startStage2);
       document.getElementById('btnReviveCheckpoint').addEventListener('click', reviveFromCheckpoint);
       document.getElementById('btnRetry').addEventListener('click', () => {
+        if (gameState !== 'win') clearCarriedStageItems();
         if (onlineCoop.inMatch) {
           if (!onlineCoop.isHost) {
             showToast('⏳ 請等待房主（1P）發起全隊重新挑戰！', 2200);
@@ -25225,6 +25888,7 @@
         resetGame(false);
       });
       document.getElementById('btnBackSelect').addEventListener('click', () => {
+        if (gameState !== 'win') clearCarriedStageItems();
         const wasCoopHost = onlineCoop.inMatch && onlineCoop.isHost && onlineCoop.roomRef;
         const wasCoopMember = onlineCoop.inMatch && !onlineCoop.isHost;
         if (wasCoopHost) {
@@ -28443,6 +29107,7 @@
         ps: lp.powerState || 0,
         sh: lp.hasShield ? 1 : 0,
         wg: lp.hasWings ? 1 : 0,
+        bm: lp.hasBamboo ? 1 : 0,
         sp: lp.spTimer > 0 ? 1 : 0,
         st: lp.starTimer > 0 ? 1 : 0,
         ib: lp.inBubble ? 1 : 0,
@@ -28451,7 +29116,7 @@
         atk: lp.atkAnimTimer > 0 ? 1 : 0,
         ts: Date.now()
       };
-      const hash = `${payload.x},${payload.y},${payload.f},${payload.g},${payload.c},${payload.ps},${payload.sh},${payload.wg},${payload.sp},${payload.st},${payload.ib},${payload.ko},${payload.qs},${payload.atk}`;
+      const hash = `${payload.x},${payload.y},${payload.f},${payload.g},${payload.c},${payload.ps},${payload.sh},${payload.wg},${payload.bm},${payload.sp},${payload.st},${payload.ib},${payload.ko},${payload.qs},${payload.atk}`;
       if (hash !== onlineCoop.lastSentHash) {
         onlineCoop.lastSentHash = hash;
         onlineCoop.liveRef.child(onlineCoop.myUid).set(payload).catch(() => {});
@@ -28534,6 +29199,11 @@
       p.hasWings = !!t.wg;
       if (p.hasWings) {
         p.wingAnimTime = (p.wingAnimTime || 0) + dt * (p.onGround ? 4 : (p.vy < -40 ? 13 : 7.5));
+      }
+      p.hasBamboo = !!t.bm;
+      if (p.hasBamboo) {
+        p.bambooFlying = !p.onGround && p.vy < -20;
+        p.bambooAnimTime = (p.bambooAnimTime || 0) + dt * (p.bambooFlying ? 22 : (!p.onGround ? 12 : 5.5));
       }
       p.inBubble = !!t.ib;
       p.koPlaying = !!t.ko;
