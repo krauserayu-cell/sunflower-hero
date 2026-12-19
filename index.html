@@ -350,6 +350,17 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
     }
 
+    #bossHpWrap.boss-berserk {
+      background: rgba(127, 29, 29, 0.95);
+      border-color: #f87171;
+      animation: bossBerserkPulse 0.65s infinite alternate;
+    }
+
+    @keyframes bossBerserkPulse {
+      from { box-shadow: 0 0 10px rgba(239, 68, 68, 0.75); }
+      to   { box-shadow: 0 0 24px rgba(250, 204, 21, 0.95), 0 0 8px rgba(239, 68, 68, 0.95); }
+    }
+
     #bossHpTitle {
       color: #fde047;
       font-size: 12px;
@@ -9348,6 +9359,7 @@
     let exitPipe = null;
     let secretRoofWarp = null;
     let bossPhase2 = false;
+    let bossReviveUsed = false;
     let bossSummonCd = 0;
     let bossUltsRemaining = 1;
     let bossUltNextHp = 6;
@@ -9549,29 +9561,41 @@
     }
 
     function ensureEnemyRpgStats(e) {
-      if (!e) return { rpgMaxHp: 20, atk: 14, def: 2 };
+      if (!e) return { rpgMaxHp: 20, atk: 14, def: 2, speedMult: 1 };
       if (!e._rpgInit) {
-        const chapter = Math.max(1, Math.min(6, Math.ceil((currentStage || 1) / 4)));
+        const st = Math.max(1, Math.min(MAX_STAGE, Number(currentStage || 1)));
+        const chapter = Math.max(1, Math.min(6, Math.ceil(st / 4)));
         const tier = (e.def && e.def.tier) || 'small';
         const baseMax = Math.max(1, Number(e.maxHp || (e.def && e.def.hp) || 1));
         if (tier === 'boss') {
-          e.rpgMaxHp = Math.round(baseMax * 10);
-          e.atk = Math.round(20 + chapter * 4);
-          e.defVal = Math.round(5 + chapter * 2);
+          const isCastleBoss = isCastleStage(st);
+          const stageHpMult = 1 + (st - 1) * 0.085 + (isCastleBoss ? 0.18 : 0);
+          e.rpgMaxHp = Math.round(baseMax * 10 * stageHpMult);
+          e.baseAtk = Math.round(22 + (st - 1) * 2.2 + (isCastleBoss ? 4 : 0));
+          e.atk = e.baseAtk;
+          e.defVal = Math.round(6 + (st - 1) * 1.0 + (isCastleBoss ? 2 : 0));
+          e.speedMult = 1 + (st - 1) * 0.015 + (isCastleBoss ? 0.05 : 0);
         } else if (tier === 'mid') {
           e.rpgMaxHp = Math.round(Math.max(baseMax * 14, 52 + chapter * 10));
-          e.atk = Math.round(16 + chapter * 3);
+          e.baseAtk = Math.round(16 + chapter * 3);
+          e.atk = e.baseAtk;
           e.defVal = Math.round(4 + chapter * 1.5);
+          e.speedMult = 1;
         } else {
           e.rpgMaxHp = Math.round(16 + chapter * 4);
-          e.atk = Math.round(11 + chapter * 2);
+          e.baseAtk = Math.round(11 + chapter * 2);
+          e.atk = e.baseAtk;
           e.defVal = Math.round(1 + chapter);
+          e.speedMult = 1;
         }
         const curRatio = Math.max(0, Math.min(1, Number(e.hp || baseMax) / baseMax));
         e.rpgHp = Math.max(1, Math.round(e.rpgMaxHp * curRatio));
         e._rpgInit = true;
       }
-      return { rpgMaxHp: e.rpgMaxHp, atk: e.atk, def: e.defVal };
+      const isBossBerserk = !!(bossPhase2 && e.def && e.def.tier === 'boss');
+      const dynamicAtk = isBossBerserk ? Math.round((e.baseAtk || e.atk || 24) * 1.3) : (e.baseAtk || e.atk || 14);
+      e.atk = dynamicAtk;
+      return { rpgMaxHp: e.rpgMaxHp, atk: dynamicAtk, def: e.defVal, speedMult: e.speedMult || 1 };
     }
 
     function calcRpgDamage(rawAtk, targetDef, critRate = 0) {
@@ -15943,6 +15967,7 @@
       miniBots = [];
       activeCheckpoint = null;
       bossPhase2 = false;
+      bossReviveUsed = false;
       bossSummonCd = 0;
       bossSupply20Spawned = false;
       bossSupply10Spawned = false;
@@ -16365,12 +16390,18 @@
       const ultTag = currentStage >= 2 ? `｜絕招${bossUltsRemaining}` : '';
       const titleEl = getCachedEl('bossHpTitle');
       const fillEl = getCachedEl('bossHpFill');
+      wrap.classList.toggle('boss-berserk', !!bossPhase2);
       if (titleEl) {
         titleEl.textContent = bossPhase2
-          ? `🔥 暴走・${bossRef.def.name}（HP ${rpgHp}/${rpgMax}｜⚔️${bStats.atk} 🛡️${bStats.def}${ultTag}）`
+          ? `🔥 狂暴中・${bossRef.def.name}（HP ${rpgHp}/${rpgMax}｜⚔️${bStats.atk} 🛡️${bStats.def}${ultTag}）`
           : `👹 ${bossRef.def.name}（HP ${rpgHp}/${rpgMax}｜⚔️${bStats.atk} 🛡️${bStats.def}${ultTag}）`;
       }
-      if (fillEl) fillEl.style.width = pct + '%';
+      if (fillEl) {
+        fillEl.style.width = pct + '%';
+        fillEl.style.background = bossPhase2
+          ? 'linear-gradient(90deg, #dc2626, #facc15)'
+          : 'linear-gradient(90deg, #ef4444, #f97316)';
+      }
     }
 
     function syncFireAmmoBadge(p) {
@@ -16601,7 +16632,7 @@
     }
 
     function openQuiz(source, blockRef = null, actor = null) {
-      const isBossRoomSource = !!(
+      const isBossRoomSource = source !== 'bossRevive' && !!(
         source === 'bossUlt' || source === 'bossCannon' || source === 'bossSealKey' ||
         source === 'bossRevealStar' || source === 'bossStarCharge' || source === 'bossWeightQuiz' ||
         source === 'bossFrostSwitch' || source === 'bossLightning' || source === 'bossWarpJam' ||
@@ -16708,7 +16739,10 @@
       updateBgmVolume();
 
       const badge = document.getElementById('quizBadgeTop');
-      if (source === 'bossUlt') {
+      if (source === 'bossRevive') {
+        badge.style.background = 'linear-gradient(90deg, #ec4899, #f59e0b)';
+        badge.textContent = '💖 絕境反擊！答對這 1 題立即 100% 滿血復活（本場限 1 次）！';
+      } else if (source === 'bossUlt') {
         badge.style.background = '#dc2626';
         const qStep = bossUltQuizState.active ? Math.min(3, bossUltQuizState.streak + 1) : 1;
         badge.textContent = gameMode === 2
@@ -16932,6 +16966,69 @@
             }
           }
           showToast(`🔥 連續答對 ${quizStreak} 題！全隊獲得連勝大獎勵！`);
+        }
+
+        if (quiz.source === 'bossRevive') {
+          const revActor = quiz.actor || getLocalPlayer() || players[0];
+          if (isCorrect && revActor) {
+            playSfx('powerup');
+            flashAlpha = 0.72;
+            shakeTime = 0.35;
+            bossAttacks = [];
+            const reviveList = (gameMode === 2) ? players : [revActor];
+            for (const rp of reviveList) {
+              if (!rp || rp.isRemote) continue;
+              rp.koPlaying = false;
+              rp.koTimer = 0;
+              rp.inBubble = false;
+              rp.bubbleTimer = 0;
+              const rSt = getPlayerCombatStats(rp);
+              rp.maxHp = rSt.maxHp;
+              rp.hp = rSt.maxHp;
+              rp.hasShield = true;
+              rp.invulnTimer = 3.2;
+              rp.energy = Math.min(100, (rp.energy || 0) + 50);
+              rp.vx = 0;
+              rp.vy = -260;
+              // 確保復活位置在魔王競技場安全地面（避免掉入岩漿坑）
+              let safeX = Math.max(BOSS_ARENA_MIN_X + 75, Math.min(BOSS_ARENA_MAX_X - 75, rp.x || (BOSS_ARENA_MIN_X + 110)));
+              if (isOverPit(safeX)) {
+                safeX = (castleBridge && castleBridge.intact) ? (castleBridge.x + 80) : (BOSS_ARENA_MIN_X + 95);
+              }
+              rp.x = safeX;
+              rp.y = GROUND_Y - 12;
+              shockwaves.push({ x: rp.x, y: rp.y - 45, r: 22, maxR: 280, alpha: 1, color: '#fde047' });
+              spawnParticles(rp.x, rp.y - 45, '#fde047', 26, true);
+              addFloatText(rp.x, rp.y - getPlayerDims(rp).h - 28, '💖 奇蹟復活！100% 滿血＋護盾＋能量+50%！', '#fde047');
+            }
+            if (bossRef && !bossRef.dead && !bossRef.dying && Math.abs(bossRef.x - revActor.x) < 220) {
+              bossRef.vx = (bossRef.x >= revActor.x ? 1 : -1) * 260;
+              bossRef.vy = -240;
+            }
+            showToast('💖 答題奇蹟復活成功！100% 滿血＋3秒無敵＋護盾＋能量+50%，快反殺大魔王！', 3800);
+            playBgm(false);
+            updateHud();
+          } else if (revActor) {
+            const failReason = revActor._pendingKoReason || '被大魔王擊倒了！';
+            revActor.hp = 0;
+            revActor.koPlaying = true;
+            revActor.koTimer = 0.9;
+            revActor.koReason = failReason;
+            revActor.vx = 0;
+            revActor.vy = -260;
+            for (const other of players) {
+              if (other !== revActor && other.inBubble) {
+                other.inBubble = false;
+                other.koPlaying = true;
+                other.koTimer = 0.9;
+              }
+            }
+            playGameOverMusic();
+            addFloatText(revActor.x, revActor.y - 60, '😵 ' + failReason, '#fb7185');
+            showToast(`💔 答錯了（正解：${correctText}），復活失敗……再挑戰一次一定行！`, 3000);
+            updateHud();
+          }
+          return;
         }
 
         if (quiz.source === 'ultAwaken') {
@@ -18033,6 +18130,19 @@
         return;
       }
 
+      // 魔王房絕境奇蹟復活（每場限 1 次，答對 1 題立即 100% 滿血復活！）
+      if (bossArenaLocked && !bossReviveUsed && teacherSettings.quizEnabled && !activeQuiz && (!onlineCoop.inMatch || !p.isRemote)) {
+        bossReviveUsed = true;
+        p._pendingKoReason = reason;
+        p.hp = 1;
+        p.vx = 0;
+        p.vy = 0;
+        playSfx('bossWarn');
+        openQuiz('bossRevive', null, p);
+        updateHud();
+        return;
+      }
+
       // 單人模式或雙方皆倒下：觸發正式結束
       p.koPlaying = true;
       p.koTimer = 0.9;
@@ -18338,6 +18448,7 @@
       clearCarriedStageItems();
       stopGameOverMusic();
       score = Math.max(0, score - 300);
+      bossReviveUsed = false;
       bossAttacks = [];
       bulletBills = [];
       if (activeCheckpoint.x < BOSS_ARENA_MIN_X) {
@@ -18590,16 +18701,24 @@
             showToast('📦 最終補給問號磚出現！答題拿火焰花決戰吧！', 2800);
           }
 
-          // 魔鬼教頭進入暴走二階段（第1關 <=5 格；第2關 <=12 格）
-          const phase2Threshold = (currentStage === 4 || currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage >= 17) ? 21 : (currentStage >= 2 ? 12 : 5);
-          if (!bossPhase2 && e.hp <= phase2Threshold) {
+          // 血條剩一半（HP <= 50%）觸發【🔥 狂暴模式】：ATK+30%、移速+28%、出招冷卻縮短 30%！
+          const curBossRpg = Number(e.rpgHp ?? (e.hp * 10));
+          const maxBossRpg = Math.max(1, Number(e.rpgMaxHp ?? (e.maxHp * 10)));
+          const isHalfHp = (curBossRpg <= maxBossRpg * 0.5) || (e.hp <= Math.ceil(e.maxHp * 0.5));
+          if (!bossPhase2 && isHalfHp) {
             bossPhase2 = true;
             bossSummonCd = 3.2;
-            shakeTime = 0.5;
-            flashAlpha = 0.7;
+            shakeTime = 0.58;
+            flashAlpha = 0.78;
             playSfx('bossWarn');
-            shockwaves.push({ x: e.x, y: e.y - e.h * 0.5, r: 24, maxR: 340, alpha: 1, color: '#ef4444' });
-            addFloatText(e.x, e.y - e.h - 52, '🔥 暴走二階段！貧僧要認真改考卷了！', '#fde047');
+            shockwaves.push({ x: e.x, y: e.y - e.h * 0.5, r: 26, maxR: 380, alpha: 1, color: '#ef4444' });
+            spawnParticles(e.x, e.y - e.h * 0.5, '#ef4444', 32, true);
+            spawnParticles(e.x, e.y - e.h * 0.5, '#fde047', 18, true);
+            const berserkLine = (e.def && e.def.sheetKey === 'bigmonster2')
+              ? '🔥 狂暴模式！俊志主任巡堂全速啟動！'
+              : '🔥 狂暴模式！貧僧要全力改考卷了！';
+            addFloatText(e.x, e.y - e.h - 52, berserkLine, '#fde047');
+            showToast(`🔥 ${e.def.name} 血量低於 50%，進入【狂暴模式】！ATK+30%・移速與攻速大幅提升！`, 3400);
             if (currentStage === 1) {
               sunflowerSpawnsLeft = Math.max(1, sunflowerSpawnsLeft);
               blocks.push({
@@ -21812,17 +21931,32 @@
 
             if (e.x < minBossX) { e.x = minBossX; e.vx = Math.abs(e.vx); }
             if (e.x > maxBossX) { e.x = maxBossX; e.vx = -Math.abs(e.vx); }
-            const maxBossSpd = bossPhase2 ? 255 : 205;
+            const bRpg = ensureEnemyRpgStats(e);
+            const bSpdMult = (bRpg.speedMult || 1) * (bossPhase2 ? 1.28 : 1);
+            const bCdMult = (1 / Math.max(1, bRpg.speedMult || 1)) * (bossPhase2 ? 0.72 : 1);
+            const maxBossSpd = Math.round(205 * bSpdMult);
             if (targetP && Math.abs(targetP.x - e.x) < 650 && e.dodgeCooldown <= 0.4) {
               const dir = targetP.x < e.x ? -1 : 1;
-              e.vx += dir * (bossPhase2 ? 340 : 270) * dt;
+              e.vx += dir * Math.round(270 * bSpdMult) * dt;
               e.vx = Math.max(-maxBossSpd, Math.min(maxBossSpd, e.vx));
+            }
+
+            if (bossPhase2 && !e.dying && Math.random() < (IS_MOBILE_BROWSER ? 0.16 : 0.32) && particles.length < 220) {
+              particles.push({
+                x: e.x + (Math.random() - 0.5) * e.w * 0.9,
+                y: e.y - Math.random() * e.h * 0.85,
+                vx: (Math.random() - 0.5) * 60,
+                vy: -70 - Math.random() * 80,
+                size: 5 + Math.random() * 4,
+                color: Math.random() < 0.65 ? '#ef4444' : '#facc15',
+                life: 0.38, maxLife: 0.38
+              });
             }
 
             e.bossJumpTimer -= dt;
             if (e.bossJumpTimer <= 0 && e.y >= GROUND_Y - 2) {
-              e.vy = bossPhase2 ? -610 : -575;
-              e.bossJumpTimer = (bossPhase2 ? 1.45 : 1.85) + Math.random() * 1.0;
+              e.vy = bossPhase2 ? -625 : -575;
+              e.bossJumpTimer = (1.85 + Math.random() * 0.9) * bCdMult;
             }
 
             // 二階段定時召喚 1 隻作業小怪（場上最多同時 1 隻召喚怪）
@@ -21854,7 +21988,7 @@
               e.facing = aimDir;
               const isCounter = !!e.counterPending;
               e.counterPending = false;
-              e.attackCooldown = isCounter ? 1.35 : ((bossPhase2 ? 1.55 : 1.95) + Math.random() * 0.65);
+              e.attackCooldown = (isCounter ? 1.35 : (1.95 + Math.random() * 0.65)) * bCdMult;
               triggerBossAnim(e, isCounter ? 'super' : 'atkr', isCounter ? 0.75 : 0.56);
 
               if (!isCounter && Math.abs(targetP.x - e.x) < 230 && e.y >= GROUND_Y - 6) {
