@@ -220,6 +220,7 @@
     .state-badge.big { background: #eab308; color: #2a0a06; }
     .state-badge.fire { background: #ef4444; color: #fff; }
     .state-badge.shield { background: #38bdf8; color: #0f172a; }
+    .state-badge.wing { background: linear-gradient(90deg, #0ea5e9, #38bdf8); color: #ffffff; text-shadow: 0 1px 2px #0c4a6e; }
 
     .sp-bar-wrap {
       width: 160px;
@@ -4930,6 +4931,7 @@
           <span id="hudHeroName">小睿睿</span>
           <span class="state-badge" id="hudPowerBadge">🌱 小小</span>
           <span class="state-badge shield" id="hudShieldBadge" style="display:none;">🛡️ 護盾</span>
+          <span class="state-badge wing" id="hudWingBadge" style="display:none;">🪽 飛翔</span>
         </div>
         <div class="sp-bar-wrap">
           <div id="hudSpFill"></div>
@@ -4965,6 +4967,7 @@
             <span id="hudHeroName2">小晴</span>
             <span class="state-badge" id="hudPowerBadge2">🌱 小小</span>
             <span class="state-badge shield" id="hudShieldBadge2" style="display:none;">🛡️ 護盾</span>
+            <span class="state-badge wing" id="hudWingBadge2" style="display:none;">🪽 飛翔</span>
           </div>
           <div class="sp-bar-wrap">
             <div id="hudSpFill2" style="height:100%;width:50%;background:linear-gradient(90deg,#f472b6,#fde047);transition:width 0.15s ease;"></div>
@@ -6591,6 +6594,7 @@
       hero11Full: null,
       hero12Full: null,
       hero12Ball: null,
+      wing: null,
       clouds: [],
       avatars: {},
       stand: {},
@@ -7727,6 +7731,15 @@
         updateProgress('載入翊的火焰排球 1×2 精靈圖...');
       });
 
+      tasks.push(async () => {
+        const img = await loadImagePaths(['img/sheets/wing.png', '/img/sheets/wing.png']);
+        if (img) {
+          const cols = (img.width / Math.max(1, img.height)) >= 2.2 ? 4 : 1;
+          spriteCache.wing = analyzeSpriteSheet(img, cols);
+        }
+        updateProgress('載入魔法翅膀 1×4 精靈圖...');
+      });
+
       ['cloud_1.png', 'cloud_2.png'].forEach((cname, cIdx) => {
         tasks.push(async () => {
           const img = await loadImagePaths([
@@ -8369,6 +8382,11 @@
         swimStrokeTimer: 0,
         powerState: 0, // 0: 小小, 1: 變大, 2: 火焰
         hasShield: hero.key === 'hero8',
+        hasWings: false,
+        wingDropUsed: false,
+        wingAnimTime: 0,
+        wingFlapTimer: 0,
+        wingHoldCd: 0,
         visualScale: SCALE_SMALL,
         targetScale: SCALE_SMALL,
         invulnTimer: 0,
@@ -15004,6 +15022,8 @@
         }
         const shEl = getCachedEl('hudShieldBadge' + suffix);
         if (shEl) shEl.style.display = p.hasShield ? 'inline-block' : 'none';
+        const wgEl = getCachedEl('hudWingBadge' + suffix);
+        if (wgEl) wgEl.style.display = p.hasWings ? 'inline-block' : 'none';
 
         const pctSp = Math.min(100, Math.floor(p.energy));
         const spFill = getCachedEl('hudSpFill' + suffix);
@@ -15965,11 +15985,17 @@
       }
       const pState = actor ? actor.powerState : 0;
 
+      const canDropWing = !!(currentStage >= 5 && actor && !actor.wingDropUsed && !actor.hasWings);
       if (pState === 0 && sunflowerSpawnsLeft > 0) {
         sunflowerSpawnsLeft--;
         playSfx('find');
         powerups.push({ type: 'sunflower', x: cx, y: cy, vx: 85, vy: -220, r: 20 });
         addFloatText(cx, cy - 16, `🌻 向日葵出現！(剩 ${sunflowerSpawnsLeft} 次)`, '#fde047');
+      } else if (canDropWing && (pState >= 2 || fireFlowerSpawnsLeft <= 0 || Math.random() < 0.55)) {
+        actor.wingDropUsed = true;
+        playSfx('find');
+        powerups.push({ type: 'wing', x: cx, y: cy - 6, vx: 68, vy: -230, r: 22, floatTime: 0, wingOwnerSlot: actor.slot });
+        addFloatText(cx, cy - 20, '🪽 魔法翅膀出現！(本局限定 1 次)', '#38bdf8');
       } else if (pState === 1 && fireFlowerSpawnsLeft > 0) {
         fireFlowerSpawnsLeft--;
         playSfx('find');
@@ -16022,8 +16048,23 @@
         p.coyoteTimer = 0;
         p.jumpBufferTimer = 0;
         p.jumpsLeft = Math.max(0, p.maxJumps - 1);
+        if (p.hasWings) {
+          p.wingFlapTimer = 0.28;
+          p.wingHoldCd = 0.22;
+        }
         playSfx('jump');
-        spawnParticles(p.x, p.y, '#e2e8f0', 6);
+        spawnParticles(p.x, p.y, p.hasWings ? '#38bdf8' : '#e2e8f0', 6);
+      } else if (p.hasWings) {
+        // 魔法翅膀飛翔：空中持續按跳躍即可拍翅升空
+        p.vy = -445;
+        p.onGround = false;
+        p.jumpBufferTimer = 0;
+        p.wingFlapTimer = 0.30;
+        p.wingHoldCd = 0.22;
+        playSfx('jump');
+        const wDims = getPlayerDims(p);
+        spawnParticles(p.x - p.facing * 10, p.y - wDims.h * 0.55, '#38bdf8', 5);
+        spawnParticles(p.x + p.facing * 8, p.y - wDims.h * 0.45, '#bae6fd', 3);
       } else if (p.jumpsLeft > 0) {
         const dJump = p.hero.doubleJumpVy || -610;
         p.vy = p.hero.key === 'hero1' && p.jumpsLeft === 1 ? Math.round(dJump * 0.92) : dJump;
@@ -16196,6 +16237,20 @@
     function hurtPlayer(p, reason = '被敵人撞到了！') {
       if (!p || p.isRemote || p.quizShield || p.koPlaying || p.inBubble || p.invulnTimer > 0 || p.spTimer > 0 || p.starTimer > 0) return;
 
+      if (p.hasWings) {
+        p.hasWings = false;
+        p.wingFlapTimer = 0;
+        p.wingHoldCd = 0;
+        p.invulnTimer = 1.8;
+        shakeTime = 0.22;
+        playSfx('shrink');
+        spawnParticles(p.x, p.y - 52, '#38bdf8', 18, true);
+        spawnParticles(p.x, p.y - 52, '#bae6fd', 12, true);
+        addFloatText(p.x, p.y - 76, '🪽 魔法翅膀受擊消散了！', '#38bdf8');
+        updateHud();
+        return;
+      }
+
       if (p.hasShield) {
         p.hasShield = false;
         p.invulnTimer = 1.6;
@@ -16245,6 +16300,7 @@
         p.targetScale = SCALE_SMALL;
         p.visualScale = SCALE_SMALL;
         p.hasShield = false;
+        p.hasWings = false;
         p.vx = 0;
         p.vy = 0;
         p.x = aliveAlly.x - aliveAlly.facing * 60;
@@ -17787,17 +17843,46 @@
           }
         } else {
           p.vy += GRAVITY * dt;
-          // 小睿睿天賦：空中長按跳躍鍵可紅色披風緩降滑翔
-          if (p.hero.key === 'hero1' && !p.onGround && p.vy > 150 && p.isHoldingJump) {
+          if (p.hasWings) {
+            if (p.wingFlapTimer > 0) p.wingFlapTimer = Math.max(0, p.wingFlapTimer - dt);
+            if (p.wingHoldCd > 0) p.wingHoldCd = Math.max(0, p.wingHoldCd - dt);
+            if (!p.onGround) {
+              // 持續按住跳躍鍵也會規律自動拍翅飛翔（兼顧連點與觸控長按）
+              if (p.isHoldingJump && p.wingHoldCd <= 0 && p.vy > -180) {
+                p.vy = -410;
+                p.wingFlapTimer = 0.26;
+                p.wingHoldCd = 0.22;
+                playSfx('jump');
+                spawnParticles(p.x - p.facing * 10, p.y - dims.h * 0.55, '#38bdf8', 4);
+              }
+              // 沒按跳躍時：魔法翅膀自動張開緩緩降落
+              const maxGlideVy = holdingDown ? 260 : 125;
+              if (p.vy > maxGlideVy) {
+                p.vy = maxGlideVy;
+                if (Math.random() < 0.22) spawnParticles(p.x + (Math.random() - 0.5) * 26, p.y - dims.h * 0.55, '#bae6fd', 1);
+              }
+            }
+          } else if (p.hero.key === 'hero1' && !p.onGround && p.vy > 150 && p.isHoldingJump) {
+            // 小睿睿天賦：空中長按跳躍鍵可紅色披風緩降滑翔
             p.vy = Math.min(p.vy, 175);
             if (Math.random() < 0.25) spawnParticles(p.x - p.facing * 14, p.y - dims.h * 0.5, '#38bdf8', 1);
           }
+        }
+        if (p.hasWings) {
+          const wingAnimSpeed = (p.wingFlapTimer > 0 || (!p.onGround && p.vy < -60)) ? 14 : (!p.onGround ? 7.5 : 3.8);
+          p.wingAnimTime = (p.wingAnimTime || 0) + dt * wingAnimSpeed;
         }
         p.y += p.vy * dt;
         if (inUnderwaterSection) {
           const waterTopLimit = 114 + dims.h;
           if (p.y < waterTopLimit) {
             p.y = waterTopLimit;
+            if (p.vy < 0) p.vy = 0;
+          }
+        } else if (p.hasWings) {
+          const skyTopLimit = inUndergroundSection ? (140 + dims.h) : (48 + dims.h);
+          if (p.y < skyTopLimit) {
+            p.y = skyTopLimit;
             if (p.vy < 0) p.vy = 0;
           }
         }
@@ -18233,9 +18318,23 @@
       for (let i = powerups.length - 1; i >= 0; i--) {
         const pw = powerups[i];
         const prevPwY = pw.y;
-        pw.vy += GRAVITY * 0.7 * dt;
-        pw.x += pw.vx * dt;
-        pw.y += pw.vy * dt;
+        if (pw.type === 'wing') {
+          pw.floatTime = (pw.floatTime || 0) + dt;
+          if (pw.floatTime < 0.35) {
+            pw.vy += GRAVITY * 0.45 * dt;
+          } else {
+            pw.vy = Math.sin(pw.floatTime * 5.2) * 52;
+            pw.vx *= Math.pow(0.88, dt * 10);
+            if (Math.abs(pw.vx) < 28) pw.vx = 28;
+          }
+          pw.x += pw.vx * dt;
+          pw.y += pw.vy * dt;
+          if (pw.y > GROUND_Y - 46) pw.y = GROUND_Y - 46;
+        } else {
+          pw.vy += GRAVITY * 0.7 * dt;
+          pw.x += pw.vx * dt;
+          pw.y += pw.vy * dt;
+        }
         if (!isOverPit(pw.x) && prevPwY + pw.r <= GROUND_Y + 14 && pw.y + pw.r >= GROUND_Y) {
           pw.y = GROUND_Y - pw.r;
           pw.vy = 0;
@@ -18269,6 +18368,15 @@
               playSfx('growth');
               p.hasShield = true;
               addFloatText(p.x, p.y - 80, `🛡️ ${p.hero.name} 獲得護盾！`, '#38bdf8');
+            } else if (pw.type === 'wing') {
+              playSfx('powerup');
+              p.hasWings = true;
+              p.wingDropUsed = true;
+              p.wingFlapTimer = 0.45;
+              spawnParticles(p.x, p.y - 54, '#38bdf8', 22, true);
+              spawnParticles(p.x, p.y - 54, '#bae6fd', 14, true);
+              addFloatText(p.x, p.y - 88, `🪽 ${p.hero.name} 獲得魔法翅膀！連按跳躍飛翔！`, '#38bdf8');
+              showToast(`🪽 ${p.hero.name} 裝備魔法翅膀！一直按跳躍即可空中飛翔，放開會緩緩降落！`, 3400);
             } else if (pw.type === 'star') {
               playSfx('powerup');
               p.starTimer = 8.5;
@@ -23074,7 +23182,28 @@
         if (sx < -50 || sx > VIEW_W + 50) continue;
         ctx.save();
         ctx.translate(sx, pw.y);
-        if (pw.type === 'star') {
+        if (pw.type === 'wing') {
+          const wSheet = spriteCache.wing;
+          const bobY = Math.sin(nowSec * 6.5) * 4;
+          const halo = ctx.createRadialGradient(0, bobY, 4, 0, bobY, 34);
+          halo.addColorStop(0, 'rgba(186, 230, 253, 0.72)');
+          halo.addColorStop(0.6, 'rgba(56, 189, 248, 0.35)');
+          halo.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(0, bobY, 34, 0, Math.PI * 2);
+          ctx.fill();
+          if (wSheet && wSheet.frames && wSheet.frames.length) {
+            const wf = wSheet.frames[Math.floor(nowSec * 8.5) % wSheet.frames.length];
+            const dh = 46;
+            const dw = dh * (wf.sw / Math.max(1, wf.sh));
+            ctx.drawImage(wSheet.img, wf.sx, wf.sy, wf.sw, wf.sh, -dw / 2, bobY - dh / 2, dw, dh);
+          } else {
+            ctx.font = '32px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🪽', 0, bobY + 11);
+          }
+        } else if (pw.type === 'star') {
           ctx.rotate(nowSec * 5);
           ctx.fillStyle = '#fde047';
           ctx.strokeStyle = '#2a0a06';
@@ -23910,6 +24039,42 @@
         const scaleY = 1 - cLerp * 0.46;
         if (p.crouching && (sheet === spriteCache.run[hk] || sheet === spriteCache.stand[hk])) {
           fIdx = 0;
+        }
+
+        // 魔法翅膀（img/sheets/wing.png 1×4 動態拍翅圖層，疊加在主角背後）
+        if (p.hasWings && !p.koPlaying) {
+          ctx.save();
+          const wSheet = spriteCache.wing;
+          const wBaseY = usingCrouchSprite ? (-standDims.h * 0.42) : (-standDims.h * 0.64 * (1 - cLerp * 0.38));
+          const flapBob = (p.wingFlapTimer > 0 || !p.onGround)
+            ? Math.sin((p.wingAnimTime || nowSec * 10) * 1.4) * 5
+            : Math.sin(nowSec * 3.8) * 2.5;
+          const backOffX = -p.facing * (standDims.w * 0.14);
+          ctx.translate(backOffX, wBaseY + flapBob);
+          if (wSheet && wSheet.frames && wSheet.frames.length) {
+            const wIdx = Math.floor(p.wingAnimTime || (nowSec * 6)) % wSheet.frames.length;
+            const wf = wSheet.frames[wIdx];
+            const wingH = standDims.h * (usingCrouchSprite ? 0.78 : 1.06);
+            const wingW = wingH * (wf.sw / Math.max(1, wf.sh));
+            ctx.shadowColor = 'rgba(56, 189, 248, 0.85)';
+            ctx.shadowBlur = (p.wingFlapTimer > 0 || !p.onGround) ? 18 : 10;
+            ctx.drawImage(wSheet.img, wf.sx, wf.sy, wf.sw, wf.sh, -wingW / 2, -wingH / 2, wingW, wingH);
+          } else {
+            const flapAng = Math.sin(nowSec * (p.onGround ? 5 : 14)) * 0.45;
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.88)';
+            ctx.strokeStyle = '#0c4a6e';
+            ctx.lineWidth = 2.5;
+            [-1, 1].forEach((side) => {
+              ctx.save();
+              ctx.scale(side, 1);
+              ctx.rotate(-0.35 + flapAng);
+              ctx.beginPath();
+              ctx.ellipse(26, -6, 30, 14, -0.25, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+              ctx.restore();
+            });
+          }
+          ctx.restore();
         }
 
         ctx.save();
@@ -28277,6 +28442,7 @@
         c: lp.crouching ? 1 : 0,
         ps: lp.powerState || 0,
         sh: lp.hasShield ? 1 : 0,
+        wg: lp.hasWings ? 1 : 0,
         sp: lp.spTimer > 0 ? 1 : 0,
         st: lp.starTimer > 0 ? 1 : 0,
         ib: lp.inBubble ? 1 : 0,
@@ -28285,7 +28451,7 @@
         atk: lp.atkAnimTimer > 0 ? 1 : 0,
         ts: Date.now()
       };
-      const hash = `${payload.x},${payload.y},${payload.f},${payload.g},${payload.c},${payload.ps},${payload.sh},${payload.sp},${payload.st},${payload.ib},${payload.ko},${payload.qs},${payload.atk}`;
+      const hash = `${payload.x},${payload.y},${payload.f},${payload.g},${payload.c},${payload.ps},${payload.sh},${payload.wg},${payload.sp},${payload.st},${payload.ib},${payload.ko},${payload.qs},${payload.atk}`;
       if (hash !== onlineCoop.lastSentHash) {
         onlineCoop.lastSentHash = hash;
         onlineCoop.liveRef.child(onlineCoop.myUid).set(payload).catch(() => {});
@@ -28365,6 +28531,10 @@
       p.targetScale = p.powerState >= 1 ? SCALE_BIG : SCALE_SMALL;
       p.visualScale += (p.targetScale - p.visualScale) * Math.min(1, dt * 10);
       p.hasShield = !!t.sh;
+      p.hasWings = !!t.wg;
+      if (p.hasWings) {
+        p.wingAnimTime = (p.wingAnimTime || 0) + dt * (p.onGround ? 4 : (p.vy < -40 ? 13 : 7.5));
+      }
       p.inBubble = !!t.ib;
       p.koPlaying = !!t.ko;
       p.quizShield = !!t.qs;
