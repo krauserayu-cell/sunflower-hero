@@ -1293,16 +1293,16 @@
       font-size: 13px;
     }
 
-    #btnAtk.melee-ready {
-      background: linear-gradient(180deg, #38bdf8 0%, #2563eb 100%);
+    .touch-btn.melee-ready {
+      background: linear-gradient(180deg, #38bdf8 0%, #2563eb 100%) !important;
     }
 
-    #btnAtk.fire-ready {
-      background: linear-gradient(180deg, #fb923c 0%, #dc2626 100%);
+    .touch-btn.fire-ready {
+      background: linear-gradient(180deg, #fb923c 0%, #dc2626 100%) !important;
     }
 
-    #btnAtk.shell-ready {
-      background: linear-gradient(180deg, #4ade80 0%, #15803d 100%);
+    .touch-btn.shell-ready {
+      background: linear-gradient(180deg, #4ade80 0%, #15803d 100%) !important;
     }
 
     #btnSp {
@@ -7148,6 +7148,8 @@
       hero2Robot: null,
       wing: null,
       bamboo: null,
+      sunflower: null,
+      fireflower: null,
       clouds: [],
       avatars: {},
       stand: {},
@@ -8334,6 +8336,22 @@
       });
 
       tasks.push(async () => {
+        const img = await loadImagePaths(['img/sheets/tools_sunflower.png', '/img/sheets/tools_sunflower.png']);
+        if (img) {
+          spriteCache.sunflower = analyzeSpriteSheet(img, 2);
+        }
+        updateProgress('載入向日葵道具 1×2 精靈圖...');
+      });
+
+      tasks.push(async () => {
+        const img = await loadImagePaths(['img/sheets/tools_fireflower.png', '/img/sheets/tools_fireflower.png']);
+        if (img) {
+          spriteCache.fireflower = analyzeSpriteSheet(img, 2);
+        }
+        updateProgress('載入火焰花道具 1×2 精靈圖...');
+      });
+
+      tasks.push(async () => {
         const img = await loadImagePaths(['img/sheets/hero2_coin.png', '/img/sheets/hero2_coin.png']);
         if (img) {
           const cols = (img.width / Math.max(1, img.height)) >= 2.2 ? 4 : 1;
@@ -8841,6 +8859,7 @@
       { id: 'style_prism',   slot: 'style', rarity: 'SR',  source: 'mission', price: 0,   icon: '🔮', name: '幻彩星光戰衣', desc: '【任務限定】周身流轉七彩幻光，答題與戰力雙升級！',     bonus: { hp: 40, atk: 7, def: 7, crit: 10, quizEnergy: 15 }, passiveLabel: '🔮答題能量+15%' },
       { id: 'style_gold',    slot: 'style', rarity: 'SSR', source: 'mission', price: 0,   icon: '🏆', name: '黃金聖光戰衣', desc: '【任務限定】傳說級黃金聖光！全能力+15%且每5秒回血！',  bonus: { hp: 50, atk: 10, def: 10, crit: 12, allPct: 15, regen: 6 }, passiveLabel: '🏆全能力+15%・每5秒回血' }
     ];
+    const COSMETIC_BY_ID = Object.fromEntries(COSMETIC_ITEMS.map((x) => [x.id, x]));
 
     const COSMETIC_MISSIONS = [
       {
@@ -8986,7 +9005,7 @@
       ['hat', 'back', 'aura', 'style'].forEach((sl) => {
         const cid = cosObj[sl];
         if (!cid) return;
-        const def = COSMETIC_ITEMS.find((x) => x.id === cid);
+        const def = COSMETIC_BY_ID[cid];
         if (def) icons.push(`<span title="${def.name}">${def.icon}</span>`);
       });
       return icons.length
@@ -9008,7 +9027,7 @@
       ['hat', 'back', 'aura', 'style'].forEach((sl) => {
         const cid = w.equipped[sl];
         if (!cid) return;
-        const def = COSMETIC_ITEMS.find((x) => x.id === cid);
+        const def = COSMETIC_BY_ID[cid];
         if (def) eqIcons.push(def.icon);
       });
       const badgeTxt = eqIcons.length ? eqIcons.join('') : '未穿';
@@ -9353,7 +9372,7 @@
       ['hat', 'back', 'aura', 'style'].forEach((sl) => {
         const cid = cosObj[sl];
         if (!cid) return;
-        const it = COSMETIC_ITEMS.find((x) => x.id === cid);
+        const it = COSMETIC_BY_ID[cid];
         if (!it || !it.bonus) return;
         const b = it.bonus;
         if (b.hp) sum.hp += b.hp;
@@ -17293,7 +17312,8 @@
 
       const canDropBamboo = !!(currentStage >= 9 && actor && !actor.bambooDropUsed && !actor.hasBamboo);
       const canDropWing = !!(currentStage >= 5 && actor && !actor.wingDropUsed && !actor.hasWings && !actor.hasBamboo);
-      if (pState === 0 && sunflowerSpawnsLeft > 0) {
+      const needSunflowerHeal = !!(actor && typeof actor.hp === 'number' && actor.maxHp > 0 && actor.hp < actor.maxHp * 0.72);
+      if ((pState === 0 || needSunflowerHeal) && sunflowerSpawnsLeft > 0) {
         sunflowerSpawnsLeft--;
         playSfx('find');
         powerups.push({ type: 'sunflower', x: cx, y: cy, vx: 85, vy: -220, r: 20 });
@@ -18110,6 +18130,13 @@
         p.invulnTimer = 2.6;
         p.carryingShell = null;
         p.springSlamReady = false;
+        p.sunflowerBuffTimer = 0;
+        p.meleeCooldown = 0;
+        p.headbuttCd = 0;
+        p.regenTimer = 5.0;
+        const revStats = getPlayerCombatStats(p);
+        p.maxHp = revStats.maxHp;
+        p.hp = revStats.maxHp;
       });
       camX = Math.max(0, Math.min(LEVEL_WIDTH - VIEW_W, activeCheckpoint.x - VIEW_W * 0.35));
       document.getElementById('endModal').style.display = 'none';
@@ -18212,7 +18239,9 @@
           idx: e._syncIdx !== undefined ? e._syncIdx : -1,
           isBoss: e === bossRef,
           dmg: dmg,
+          rpgDmg: rpgDmg,
           hpAfter: Math.max(0, e.hp),
+          rpgHpAfter: Math.max(0, Math.round(e.rpgHp || 0)),
           label: label || ''
         });
       }
@@ -19936,6 +19965,12 @@
             pw.vy = 0;
           }
         }
+        for (const plat of platforms) {
+          if (pw.x > plat.x && pw.x < plat.x + plat.w && pw.vy >= 0 && prevPwY + pw.r <= plat.y + 14 && pw.y + pw.r >= plat.y) {
+            pw.y = plat.y - pw.r;
+            pw.vy = 0;
+          }
+        }
         let picked = false;
         for (const p of aliveList) {
           const pDims = getPlayerDims(p);
@@ -19947,8 +19982,13 @@
               p.targetScale = SCALE_BIG;
               p.sunflowerBuffTimer = 15.0;
               const sHeal = Math.round(getPlayerCombatStats(p).maxHp * 0.4);
-              healPlayer(p, sHeal, `🌻 回復 +${sHeal} HP！攻防強化 15 秒！`);
-              showToast(`🌻 ${p.hero.name} 吃下向日葵！補血 +${sHeal} HP、ATK+5、DEF+4！`, 2600);
+              const sGained = healPlayer(p, sHeal, `🌻 回復 +${sHeal} HP！攻防強化 15 秒！`);
+              if (sGained <= 0) {
+                addFloatText(p.x, p.y - getPlayerDims(p).h - 22, '🌻 滿血強化！ATK+5・DEF+4 (15秒)', '#fde047');
+              }
+              showToast(sGained > 0
+                ? `🌻 ${p.hero.name} 吃下向日葵！補血 +${sGained} HP、ATK+5、DEF+4！`
+                : `🌻 ${p.hero.name} 吃下向日葵！ATK+5、DEF+4 強化 15 秒！`, 2600);
             } else if (pw.type === 'fireflower') {
               playSfx('growth');
               p.powerState = 2;
@@ -22182,6 +22222,10 @@
     }
 
     function updateParticlesAndTexts(dt) {
+      for (let i = meleeSlashes.length - 1; i >= 0; i--) {
+        meleeSlashes[i].life -= dt;
+        if (meleeSlashes[i].life <= 0) meleeSlashes.splice(i, 1);
+      }
       for (let i = shockwaves.length - 1; i >= 0; i--) {
         const sw = shockwaves[i];
         sw.r += 420 * dt;
@@ -25171,6 +25215,22 @@
           }
           ctx.closePath();
           ctx.fill(); ctx.stroke();
+        } else if (pw.type === 'fireflower' && spriteCache.fireflower && spriteCache.fireflower.frames && spriteCache.fireflower.frames.length) {
+          const fSheet = spriteCache.fireflower;
+          const ff = fSheet.frames[Math.floor(nowSec * 4.5) % fSheet.frames.length];
+          const bobY = Math.sin(nowSec * 5.8) * 2.5;
+          const halo = ctx.createRadialGradient(0, -12 + bobY, 4, 0, -12 + bobY, 38);
+          halo.addColorStop(0, 'rgba(254, 240, 138, 0.78)');
+          halo.addColorStop(0.55, 'rgba(249, 115, 22, 0.36)');
+          halo.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(0, -12 + bobY, 38, 0, Math.PI * 2);
+          ctx.fill();
+          const dh = 60;
+          const dw = dh * (ff.sw / Math.max(1, ff.sh));
+          // 花莖底部貼齊道具底部 (pw.r)，立於地面或磚塊上方
+          ctx.drawImage(fSheet.img, ff.sx, ff.sy, ff.sw, ff.sh, -dw / 2, pw.r - dh + bobY + 3, dw, dh);
         } else if (pw.type === 'fireflower') {
           ctx.fillStyle = '#22c55e';
           ctx.fillRect(-4, 6, 8, 14);
@@ -25195,6 +25255,22 @@
           ctx.fillStyle = '#2a0a06';
           ctx.fillRect(-4, -7, 2.5, 6);
           ctx.fillRect(1.5, -7, 2.5, 6);
+        } else if (pw.type === 'sunflower' && spriteCache.sunflower && spriteCache.sunflower.frames && spriteCache.sunflower.frames.length) {
+          const sSheet = spriteCache.sunflower;
+          const sf = sSheet.frames[Math.floor(nowSec * 3.6) % sSheet.frames.length];
+          const bobY = Math.sin(nowSec * 5.2) * 2.5;
+          const halo = ctx.createRadialGradient(0, -14 + bobY, 4, 0, -14 + bobY, 36);
+          halo.addColorStop(0, 'rgba(254, 240, 138, 0.72)');
+          halo.addColorStop(0.6, 'rgba(250, 204, 21, 0.28)');
+          halo.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(0, -14 + bobY, 36, 0, Math.PI * 2);
+          ctx.fill();
+          const dh = 62;
+          const dw = dh * (sf.sw / Math.max(1, sf.sh));
+          // 草地底座貼齊道具底部 (pw.r)，站立在地面或磚塊上更自然
+          ctx.drawImage(sSheet.img, sf.sx, sf.sy, sf.sw, sf.sh, -dw / 2, pw.r - dh + bobY + 3, dw, dh);
         } else {
           const ringColor = pw.type === 'shield' ? '#38bdf8' : '#facc15';
           ctx.fillStyle = ringColor;
@@ -26796,10 +26872,9 @@
       }
 
       // 3.8 近戰普通攻擊光弧斬擊特效
-      for (let mi = meleeSlashes.length - 1; mi >= 0; mi--) {
+      for (let mi = 0; mi < meleeSlashes.length; mi++) {
         const ms = meleeSlashes[mi];
-        ms.life -= 0.016;
-        if (ms.life <= 0) { meleeSlashes.splice(mi, 1); continue; }
+        if (ms.life <= 0) continue;
         const prog = 1 - (ms.life / ms.maxLife);
         const mx = ms.x - camX;
         ctx.save();
@@ -27433,7 +27508,7 @@
       ['hat', 'back', 'aura', 'style'].forEach((sl) => {
         const cid = eq[sl];
         if (!cid) return;
-        const it = COSMETIC_ITEMS.find((x) => x.id === cid);
+        const it = COSMETIC_BY_ID[cid];
         if (it) pills.push(`<span class="lobby-cos-pill">${it.icon} ${escapeHtml(it.name)}</span>`);
       });
       return pills.length ? `<div class="lobby-cos-chip-row">${pills.join('')}</div>` : '';
@@ -27442,9 +27517,9 @@
     function buildLobbyHeroStageHTML(hero, eq, mirror = false) {
       const img = (spriteCache.fullBody && spriteCache.fullBody[hero.key]) || spriteCache.avatars[hero.key];
       const safeEq = (eq && typeof eq === 'object') ? eq : {};
-      const hatItem = safeEq.hat ? COSMETIC_ITEMS.find((x) => x.id === safeEq.hat) : null;
-      const backItem = safeEq.back ? COSMETIC_ITEMS.find((x) => x.id === safeEq.back) : null;
-      const auraItem = safeEq.aura ? COSMETIC_ITEMS.find((x) => x.id === safeEq.aura) : null;
+      const hatItem = safeEq.hat ? COSMETIC_BY_ID[safeEq.hat] : null;
+      const backItem = safeEq.back ? COSMETIC_BY_ID[safeEq.back] : null;
+      const auraItem = safeEq.aura ? COSMETIC_BY_ID[safeEq.aura] : null;
       const styleId = safeEq.style || '';
       const styleCls = styleId === 'style_cyber' ? 'style-cyber' : (styleId === 'style_prism' ? 'style-prism' : (styleId === 'style_gold' ? 'style-gold' : ''));
 
@@ -30079,7 +30154,7 @@
         ['hat', 'back', 'aura', 'style'].forEach((sl) => {
           const cid = w.equipped[sl];
           if (cid) {
-            const it = COSMETIC_ITEMS.find((x) => x.id === cid);
+            const it = COSMETIC_BY_ID[cid];
             if (it) parts.push(`<span class="outfit-chip">${it.icon} ${it.name}</span>`);
           }
         });
@@ -30143,7 +30218,7 @@
         btn.addEventListener('click', () => {
           const act = btn.dataset.cosAction;
           const id = btn.dataset.cosId;
-          const it = COSMETIC_ITEMS.find((x) => x.id === id);
+          const it = COSMETIC_BY_ID[id];
           if (!it) return;
           if (act === 'gotoMission') {
             switchShopTab('missions');
@@ -30198,7 +30273,7 @@
         const pct = Math.min(100, Math.round((prog.cur / Math.max(1, prog.max)) * 100));
         const isClaimed = w.claimedMissions.includes(m.id);
         const isDone = prog.cur >= prog.max;
-        const cosItem = m.rewardCosmeticId ? COSMETIC_ITEMS.find((x) => x.id === m.rewardCosmeticId) : null;
+        const cosItem = m.rewardCosmeticId ? COSMETIC_BY_ID[m.rewardCosmeticId] : null;
         const rewardParts = [];
         if (cosItem) rewardParts.push(`${cosItem.icon} ${cosItem.name} (${cosItem.rarity})`);
         if (m.rewardCoins > 0) rewardParts.push(`🪙 +${m.rewardCoins} 幣`);
@@ -30239,7 +30314,7 @@
           curW.claimedMissions.push(mid);
           let rewardMsg = '';
           if (m.rewardCosmeticId) {
-            const cos = COSMETIC_ITEMS.find((x) => x.id === m.rewardCosmeticId);
+            const cos = COSMETIC_BY_ID[m.rewardCosmeticId];
             if (cos) {
               if (!curW.owned.includes(cos.id)) curW.owned.push(cos.id);
               curW.equipped[cos.slot] = cos.id; // 領取即自動試穿！
@@ -31116,9 +31191,15 @@
           const targetE = ev.isBoss ? bossRef : (ev.idx >= 0 ? enemies[ev.idx] : null);
           if (targetE && !targetE.dead && !targetE.dying) {
             const dmgVal = Math.max(1, Number(ev.dmg || 1));
-            damageEnemy(targetE, dmgVal, ev.label || `🤝 ${actor.label} 命中`, actor, true);
-            if (typeof ev.hpAfter === 'number' && ev.hpAfter < targetE.hp && !targetE.dead && !targetE.dying) {
-              targetE.hp = ev.hpAfter;
+            const remoteOpts = (typeof ev.rpgDmg === 'number' && ev.rpgDmg > 0) ? { rpgDmg: ev.rpgDmg, source: 'remote' } : null;
+            damageEnemy(targetE, dmgVal, ev.label || `🤝 ${actor.label} 命中`, actor, true, remoteOpts);
+            if (!targetE.dead && !targetE.dying) {
+              if (typeof ev.rpgHpAfter === 'number' && ev.rpgHpAfter < (targetE.rpgHp ?? 99999)) {
+                targetE.rpgHp = ev.rpgHpAfter;
+              }
+              if (typeof ev.hpAfter === 'number' && ev.hpAfter < targetE.hp) {
+                targetE.hp = ev.hpAfter;
+              }
               if (targetE === bossRef) updateBossHud();
             }
           }
