@@ -1185,8 +1185,122 @@
           const target = tab.dataset.ttab;
           document.querySelectorAll('.t-tab').forEach((t) => t.classList.toggle('active', t === tab));
           document.querySelectorAll('.t-pane').forEach((p) => p.classList.toggle('active', p.id === 'tPane_' + target));
+          if (target === 'gift') loadTeacherGiftStudentList();
         });
       });
+
+      const TEACHER_GIFT_PACKS = {
+        phoenix: {
+          title: '🔥 彩虹鳳凰・絕版 SSR 榮譽 4 件套',
+          items: ['hat_phoenix', 'back_phoenix', 'aura_phoenix', 'style_phoenix'],
+          equipped: { hat: 'hat_phoenix', back: 'back_phoenix', aura: 'aura_phoenix', style: 'style_phoenix' }
+        },
+        gold: {
+          title: '🏆 黃金傳說神裝 4 件組',
+          items: ['hat_crown', 'back_starwing', 'aura_thunder', 'style_gold'],
+          equipped: { hat: 'hat_crown', back: 'back_starwing', aura: 'aura_thunder', style: 'style_gold' }
+        },
+        xmas: {
+          title: '🎄 聖誕奇蹟限定 4 件全套',
+          items: ['hat_santa', 'back_xmas', 'aura_xmas', 'style_xmas'],
+          equipped: { hat: 'hat_santa', back: 'back_xmas', aura: 'aura_xmas', style: 'style_xmas' }
+        }
+      };
+
+      async function loadTeacherGiftStudentList(forceRefresh = false) {
+        const listEl = document.getElementById('teacherGiftStudentList');
+        const lblEl = document.getElementById('giftStuCountLabel');
+        if (!listEl) return;
+        listEl.innerHTML = '<div style="color:#fde047;font-size:13px;">⏳ 正在讀取全班學生名單...</div>';
+        let stuList = Array.isArray(classLeaderboard) && classLeaderboard.length ? classLeaderboard : [];
+        if (forceRefresh || stuList.length === 0) {
+          const res = await cloudStudentApi({ action: 'leaderboard' }, 7000);
+          if (res && res.ok && Array.isArray(res.leaderboard)) {
+            classLeaderboard = normalizeAndSortLeaderboard(res.leaderboard);
+            stuList = classLeaderboard;
+          }
+        }
+        const sorted = stuList.slice().sort((a, b) => Number(a.seat || 999) - Number(b.seat || 999));
+        if (!sorted.length) {
+          listEl.innerHTML = '<div style="color:#fb7185;font-size:13px;">⚠️ 尚未讀取到班級學生名單，請確認試算表連線或先點「重新載入」。</div>';
+          return;
+        }
+        if (lblEl) lblEl.textContent = `📋 勾選要獎勵的學生（共 ${sorted.length} 位）：`;
+        listEl.innerHTML = sorted.map((s) => {
+          const seatTag = s.seat ? `${s.seat}號 ` : '';
+          return `<label style="display:flex;align-items:center;gap:7px;padding:7px 10px;background:#1e293b;border:2px solid #475569;border-radius:11px;cursor:pointer;font-size:13px;font-weight:800;color:#f8fafc;">
+            <input type="checkbox" class="gift-stu-chk" value="${escapeHtml(s.account)}" data-name="${escapeHtml(s.name)}" style="width:17px;height:17px;accent-color:#f59e0b;" />
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(seatTag + s.name)}</span>
+          </label>`;
+        }).join('');
+      }
+
+      const btnGiftRefresh = document.getElementById('btnGiftRefreshList');
+      if (btnGiftRefresh) btnGiftRefresh.addEventListener('click', () => loadTeacherGiftStudentList(true));
+      const btnGiftAll = document.getElementById('btnGiftSelectAll');
+      if (btnGiftAll) btnGiftAll.addEventListener('click', () => {
+        document.querySelectorAll('.gift-stu-chk').forEach((c) => { c.checked = true; });
+      });
+      const btnGiftClear = document.getElementById('btnGiftClearAll');
+      if (btnGiftClear) btnGiftClear.addEventListener('click', () => {
+        document.querySelectorAll('.gift-stu-chk').forEach((c) => { c.checked = false; });
+      });
+
+      const btnSendGift = document.getElementById('btnSendTeacherGift');
+      if (btnSendGift) {
+        btnSendGift.addEventListener('click', async () => {
+          const checked = Array.from(document.querySelectorAll('.gift-stu-chk:checked'));
+          const stEl = document.getElementById('teacherGiftStatus');
+          if (!checked.length) {
+            if (stEl) { stEl.style.color = '#fb7185'; stEl.textContent = '⚠️ 請先勾選至少 1 位要獎勵的學生！'; }
+            return;
+          }
+          const packKey = (document.getElementById('selTeacherGiftPack') || {}).value || 'phoenix';
+          const pack = TEACHER_GIFT_PACKS[packKey] || TEACHER_GIFT_PACKS.phoenix;
+          const note = ((document.getElementById('inpTeacherGiftNote') || {}).value || '老師獎勵你認真寫功課，表現超棒！').trim();
+          const autoEquip = !!((document.getElementById('chkGiftAutoEquip') || {}).checked);
+
+          if (!onlineCoop.ready && typeof initFirebaseCoop === 'function') initFirebaseCoop();
+          if (!onlineCoop.db) {
+            if (stEl) { stEl.style.color = '#fb7185'; stEl.textContent = '❌ Firebase 雲端衣櫃尚未連線，請確認網路後再試！'; }
+            return;
+          }
+
+          btnSendGift.disabled = true;
+          if (stEl) { stEl.style.color = '#fde047'; stEl.textContent = `⏳ 正在頒發【${pack.title}】給 ${checked.length} 位學生...`; }
+          let okCnt = 0;
+          for (const chk of checked) {
+            const acc = chk.value;
+            const fbKey = sanitizeFirebaseKey(acc);
+            try {
+              const ref = onlineCoop.db.ref('wardrobes/' + fbKey);
+              const snap = await ref.once('value');
+              const cur = normalizeWardrobeObj(snap.val() || {});
+              cur.owned = Array.from(new Set([...cur.owned, ...pack.items]));
+              if (autoEquip) {
+                cur.equipped = { ...cur.equipped, ...pack.equipped };
+              }
+              cur.updatedAt = Date.now();
+              const payload = {
+                ...cur,
+                pendingGift: { title: pack.title, note: note, sentAt: Date.now() }
+              };
+              await ref.set(payload);
+              if (currentStudent && String(currentStudent.account || '').trim().toLowerCase() === String(acc).trim().toLowerCase()) {
+                saveStudentWardrobe(cur, currentStudent, true);
+              }
+              okCnt++;
+            } catch (e) {}
+          }
+          btnSendGift.disabled = false;
+          if (stEl) {
+            stEl.style.color = '#4ade80';
+            stEl.textContent = `✅ 已成功頒發【${pack.title}】給 ${okCnt} / ${checked.length} 位同學！學生登入即可收到驚喜並穿戴！`;
+          }
+          playSfx('win');
+          showToast(`🎁 成功頒發傳說套裝給 ${okCnt} 位認真寫功課的同學！`, 3600);
+        });
+      }
 
       // 跳關卡片選擇
       document.querySelectorAll('#jumpPresetGrid .jump-card').forEach((card) => {
@@ -2196,7 +2310,9 @@
         ? COSMETIC_ITEMS
         : (activeWardrobeSlot === 'xmas'
           ? COSMETIC_ITEMS.filter((it) => it.setId === 'xmas')
-          : COSMETIC_ITEMS.filter((it) => it.slot === activeWardrobeSlot));
+          : (activeWardrobeSlot === 'phoenix'
+            ? COSMETIC_ITEMS.filter((it) => it.setId === 'phoenix')
+            : COSMETIC_ITEMS.filter((it) => it.slot === activeWardrobeSlot)));
 
       grid.innerHTML = list.map((it) => {
         const isOwned = w.owned.includes(it.id);
@@ -2207,6 +2323,8 @@
           btnHtml = `<button type="button" class="shop-buy-btn equipped" data-cos-action="unequip" data-cos-id="${it.id}">✅ 穿戴中（點此卸下）</button>`;
         } else if (isOwned) {
           btnHtml = `<button type="button" class="shop-buy-btn" style="background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;" data-cos-action="equip" data-cos-id="${it.id}">👕 立即穿戴</button>`;
+        } else if (it.source === 'teacher') {
+          btnHtml = `<button type="button" class="shop-buy-btn" disabled style="background:linear-gradient(90deg,#9a3412,#7e22ce);color:#fde047;opacity:0.88;">🎁 認真寫功課・老師親頒</button>`;
         } else if (it.source === 'mission') {
           btnHtml = `<button type="button" class="shop-buy-btn" style="background:linear-gradient(180deg,#a855f7,#7e22ce);color:#fff;" data-cos-action="gotoMission" data-cos-id="${it.id}">🎯 前往成就任務解鎖</button>`;
         } else {
@@ -2214,9 +2332,11 @@
         }
         const priceLine = isOwned
           ? `<div class="shop-item-price" style="color:#4ade80;">✨ 已永久擁有</div>`
-          : (it.source === 'mission'
-            ? `<div class="shop-item-price" style="color:#e9d5ff;">🎯 成就任務限定</div>`
-            : `<div class="shop-item-price">🪙 ${it.price} 金幣</div>`);
+          : (it.source === 'teacher'
+            ? `<div class="shop-item-price" style="color:#fde047;">🔥 老師親頒絕版 SSR</div>`
+            : (it.source === 'mission'
+              ? `<div class="shop-item-price" style="color:#e9d5ff;">🎯 成就任務限定</div>`
+              : `<div class="shop-item-price">🪙 ${it.price} 金幣</div>`));
 
         return `<div class="cosmetic-card rarity-${it.rarity} ${isWearing ? 'wearing' : ''}">
           <span class="rarity-tag ${it.rarity}">${COSMETIC_RARITY_LABELS[it.rarity] || it.rarity}</span>
