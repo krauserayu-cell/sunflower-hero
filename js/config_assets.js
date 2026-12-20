@@ -557,6 +557,7 @@
       bamboo: null,
       sunflower: null,
       fireflower: null,
+      star: null,
       clouds: [],
       avatars: {},
       stand: {},
@@ -1783,6 +1784,18 @@
           spriteCache.fireflower = analyzeSpriteSheet(img, 2);
         }
         updateProgress('載入火焰花道具 1×2 精靈圖...');
+      });
+
+      tasks.push(async () => {
+        const img = await loadImagePaths([
+          'img/sheets/tools_star.png', '/img/sheets/tools_star.png',
+          'img/sheets/star.png', '/img/sheets/star.png'
+        ]);
+        if (img) {
+          const cols = (img.width / Math.max(1, img.height)) >= 1.5 ? 2 : 1;
+          spriteCache.star = analyzeSpriteSheet(img, cols);
+        }
+        updateProgress('載入無敵星星道具 1×2 精靈圖...');
       });
 
       tasks.push(async () => {
