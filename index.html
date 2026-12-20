@@ -7477,6 +7477,25 @@
       }
     ];
 
+    /* ================================================================
+       13 位主角火焰花專屬武器統一設定表（1×4 去背精靈圖）
+       ================================================================ */
+    const HERO_WEAPONS = {
+      hero1:  { name: '向日葵太陽能光輪', file: 'hero1_weapon.png',  icon: '🌻', mode: 'arcBomb',    speed: 455, vy: -340, mult: 1.18, r: 22, cd: 0.34, pierce: false, aoeRadius: 128, color: '#facc15', label: '🌻 太陽能光輪！' },
+      hero2:  { name: '六芒星魔法硬幣',   file: 'hero2_weapon.png',  fallback: 'hero2_coin.png', icon: '🪙', mode: 'magicCoin', cd: 0.25, color: '#facc15' },
+      hero3:  { name: '魅惑紅玫瑰飛鏢',   file: 'hero3_weapon.png',  icon: '🌹', mode: 'sineWave',   speed: 545, vy: 0,    mult: 1.08, r: 20, cd: 0.28, pierce: false, waveAmp: 56, waveFreq: 11, charmSec: 2.0, bonusSp: 5, color: '#f43f5e', label: '🌹 魅惑紅玫瑰！' },
+      hero4:  { name: '彩虹重砲蠟筆火箭', file: 'hero4_weapon.png',  icon: '🖍️', mode: 'heavyBreak', speed: 740, vy: 0,    mult: 1.35, r: 24, cd: 0.35, pierce: true,  breakShield: true, knockback: 28, color: '#ec4899', label: '🖍️ 彩虹重砲破盾！' },
+      hero5:  { name: '翡翠綠能智慧光盾', file: 'hero5_weapon.png',  icon: '⌚', mode: 'boomerang',  speed: 580, vy: 0,    mult: 1.12, r: 24, cd: 0.36, pierce: true,  blockBullets: true, maxDist: 430, catchSp: 8, color: '#22c55e', label: '⌚ 翡翠智慧光盾！' },
+      hero6:  { name: '畫龍點睛・星彩墨龍', file: 'hero6_weapon.png', icon: '🐉', mode: 'homing',    speed: 505, vy: 0,    mult: 1.18, r: 24, cd: 0.32, pierce: true,  turnRate: 5.5, color: '#38bdf8', label: '🐉 星彩墨龍！' },
+      hero7:  { name: '紫電重低音聲波環', file: 'hero7_weapon.png',  icon: '🎵', mode: 'expandWave', speed: 470, vy: 0,    mult: 1.15, r: 22, cd: 0.34, pierce: true,  maxScale: 1.9, stunSec: 0.5, knockback: 34, color: '#a855f7', label: '🎵 重低音聲波！' },
+      hero8:  { name: '聖盾萌熊愛心環',   file: 'hero8_weapon.png',  icon: '💖', mode: 'shieldWall', speed: 250, vy: 0,    mult: 0.95, r: 28, cd: 0.40, pierce: true,  blockBullets: true, tickSec: 0.45, life: 2.8, color: '#f472b6', label: '💖 萌熊愛心聖盾！' },
+      hero9:  { name: '雙辮星菇連環球',   file: 'hero9_weapon.png',  icon: '✌️', mode: 'dualHelix',  speed: 560, vy: 0,    mult: 0.86, r: 17, cd: 0.26, pierce: false, waveAmp: 38, waveFreq: 14, color: '#fb7185', label: '✌️ 雙辮星菇連擊！' },
+      hero10: { name: '薰衣草幻紫迴旋菇', file: 'hero10_weapon.png', icon: '💜', mode: 'boomerang',  speed: 565, vy: 0,    mult: 1.12, r: 23, cd: 0.34, pierce: true,  maxDist: 450, petalTrail: true, color: '#c084fc', label: '💜 幻紫迴旋菇！' },
+      hero11: { name: '皇家星鑽公主冠冕', file: 'hero11_weapon.png', icon: '👑', mode: 'hoverBoom',  speed: 580, vy: 0,    mult: 1.16, r: 26, cd: 0.36, pierce: true,  maxDist: 420, hoverSec: 0.5, tickSec: 0.22, color: '#facc15', label: '👑 皇家星鑽冠冕！' },
+      hero12: { name: '火焰排球',         file: 'hero12_weapon.png', fallback: 'hero12_ball.png', icon: '🏐', mode: 'volleyball', cd: 0.28, color: '#f97316' },
+      hero13: { name: '蒼雷接力棒',       file: 'hero13_weapon.png', icon: '⚡', mode: 'relayBaton', cd: 0.30, color: '#38bdf8' }
+    };
+
     const ENEMY_DEFS = {
       small1:      { name: '蘑菇怪',   tier: 'small', hp: 1,  w: 44, h: 44, speed: 95,  score: 100, sheetKey: 'small1',      color: '#92400e', kind: 'goomba' },
       small2:      { name: '綠殼烏龜', tier: 'small', hp: 1,  w: 46, h: 58, speed: 100, score: 120, sheetKey: 'small2',      color: '#16a34a', kind: 'koopa' },
@@ -7723,6 +7742,7 @@
       hero13Weapon: null,
       hero2Coin: null,
       hero2Robot: null,
+      weapons: {},
       wing: null,
       bamboo: null,
       sunflower: null,
@@ -8900,22 +8920,25 @@
         updateProgress('載入 7-4 田徑飛毛腿－宸...');
       });
 
-      tasks.push(async () => {
-        const img = await loadImagePaths(['img/sheets/hero12_ball.png', '/img/sheets/hero12_ball.png']);
-        if (img) {
-          const cols = (img.width / Math.max(1, img.height)) >= 1.5 ? 2 : 1;
-          spriteCache.hero12Ball = analyzeSpriteSheet(img, cols);
-        }
-        updateProgress('載入翊的火焰排球 1×2 精靈圖...');
-      });
-
-      tasks.push(async () => {
-        const img = await loadImagePaths(['img/sheets/hero13_weapon.png', '/img/sheets/hero13_weapon.png']);
-        if (img) {
-          const cols = (img.width / Math.max(1, img.height)) >= 2.2 ? 4 : 1;
-          spriteCache.hero13Weapon = analyzeSpriteSheet(img, cols);
-        }
-        updateProgress('載入宸的蒼雷接力棒 1×4 精靈圖...');
+      // 統一預載 13 位主角專屬武器 1×4 去背精靈圖（含舊檔名自動相容與保底）
+      HEROES.forEach((h) => {
+        const wCfg = HERO_WEAPONS[h.key];
+        if (!wCfg) return;
+        tasks.push(async () => {
+          const paths = [`img/sheets/${wCfg.file}`, `/img/sheets/${wCfg.file}`];
+          if (wCfg.fallback) paths.push(`img/sheets/${wCfg.fallback}`, `/img/sheets/${wCfg.fallback}`);
+          const img = await loadImagePaths(paths);
+          if (img) {
+            const ratio = img.width / Math.max(1, img.height);
+            const cols = ratio >= 2.2 ? 4 : (ratio >= 1.5 ? 2 : 1);
+            const parsed = analyzeSpriteSheet(img, cols);
+            spriteCache.weapons[h.key] = parsed;
+            if (h.key === 'hero2') spriteCache.hero2Coin = parsed;
+            if (h.key === 'hero12') spriteCache.hero12Ball = parsed;
+            if (h.key === 'hero13') spriteCache.hero13Weapon = parsed;
+          }
+          updateProgress(`載入 ${h.name} 專屬武器：${wCfg.name}...`);
+        });
       });
 
       tasks.push(async () => {
@@ -8950,15 +8973,6 @@
           spriteCache.fireflower = analyzeSpriteSheet(img, 2);
         }
         updateProgress('載入火焰花道具 1×2 精靈圖...');
-      });
-
-      tasks.push(async () => {
-        const img = await loadImagePaths(['img/sheets/hero2_coin.png', '/img/sheets/hero2_coin.png']);
-        if (img) {
-          const cols = (img.width / Math.max(1, img.height)) >= 2.2 ? 4 : 1;
-          spriteCache.hero2Coin = analyzeSpriteSheet(img, cols);
-        }
-        updateProgress('載入小晴六芒星魔法硬幣 1×4 精靈圖...');
       });
 
       tasks.push(async () => {
@@ -19827,7 +19841,7 @@
           }
           return;
         }
-        p.fireCooldown = 0.28;
+        p.fireCooldown = (HERO_WEAPONS[p.hero.key] && HERO_WEAPONS[p.hero.key].cd) || 0.28;
         p.atkAnimTimer = 0.26;
         spawnHeroProjectile(p, p.hero.key, p.x, p.y, p.facing, true);
         syncFireAmmoBadge(p);
@@ -19985,24 +19999,6 @@
         });
         playCoinPingSfx(isGiant ? 2 : 0);
         if (showText && isGiant) addFloatText(x, y - dims.h - 14, '🪙✨ 六芒星暴擊巨幣！', '#e879f9');
-      } else if (heroKey === 'hero4') {
-        // 喬喬專屬天賦：貫穿七彩繪筆光束（同享場上最多 3 枚・最長維持 3 秒）
-        projectiles.push({
-          kind: 'laser',
-          pierce: true,
-          fromFireFlower: true,
-          hitIds: new Set(),
-          owner,
-          x: x + dir * (dims.w * 0.6),
-          y: y - dims.h * 0.68,
-          vx: dir * 780,
-          vy: 0,
-          r: 13,
-          color: '#facc15',
-          bounces: 99,
-          life: FIRE_SHOT_LIFETIME
-        });
-        if (showText) addFloatText(x, y - dims.h - 14, '🖌️ 七彩繪筆光束！', '#fde047');
       } else if (heroKey === 'hero12') {
         // 翊（排球王牌）專屬天賦：高速彈地火焰排球（場上最多 3 枚・每枚維持 3 秒）
         projectiles.push({
@@ -20058,19 +20054,48 @@
         });
         if (showText) addFloatText(x, y - dims.h - 14, isUltBoost ? '⚡🔥 巨大化蒼雷接力棒！' : '⚡ 蒼雷接力棒！', isUltBoost ? '#fde047' : '#7dd3fc');
       } else {
-        projectiles.push({
-          kind: 'fireball',
-          fromFireFlower: true,
+        const cfg = HERO_WEAPONS[heroKey] || HERO_WEAPONS.hero1;
+        const startX = x + dir * (dims.w * 0.56);
+        const startY = y - dims.h * 0.58;
+        const makeWeaponProj = (extra = {}) => ({
+          kind: cfg.mode === 'arcBomb' ? 'fireball' : 'laser',
+          weaponKey: heroKey,
+          weaponMode: cfg.mode,
+          weaponCfg: cfg,
+          fromFireFlower: !extra.isTwin,
+          pierce: !!cfg.pierce,
+          breakShield: !!cfg.breakShield,
+          blockBullets: !!cfg.blockBullets,
+          hitIds: new Set(),
           owner,
-          x: x + dir * (dims.w * 0.55),
-          y: y - dims.h * 0.55,
-          vx: dir * 520,
-          vy: -120,
-          r: 12,
-          color: '#f97316',
+          dir,
+          originX: startX,
+          originY: startY,
+          x: startX,
+          y: startY,
+          vx: dir * cfg.speed,
+          vy: cfg.vy || 0,
+          r: cfg.r || 20,
+          baseR: cfg.r || 20,
+          scale: 1,
+          color: cfg.color || '#facc15',
           bounces: 6,
-          life: FIRE_SHOT_LIFETIME
+          life: cfg.life || FIRE_SHOT_LIFETIME,
+          age: 0,
+          animTime: 0,
+          returnPhase: false,
+          hoverTimer: 0,
+          tickTimer: 0,
+          ...extra
         });
+
+        if (cfg.mode === 'dualHelix') {
+          projectiles.push(makeWeaponProj({ phaseOffset: 0 }));
+          projectiles.push(makeWeaponProj({ phaseOffset: Math.PI, isTwin: true }));
+        } else {
+          projectiles.push(makeWeaponProj());
+        }
+        if (showText && cfg.label) addFloatText(x, y - dims.h - 14, cfg.label, cfg.color || '#fde047');
       }
     }
 
@@ -20772,13 +20797,19 @@
       const isMeleeHit = (srcType === 'melee');
       const isCounterStrike = !!(e.def.tier === 'boss' && e.flashRecoverTimer > 0 && (isMeleeHit || isRangedHit || !opts));
 
-      // (A) 小怪／裝甲戰士正面舉盾格擋遠程攻擊（繞背、踩頭、近戰破盾或宸的接力棒回程背刺可破！）
-      if (!fromRemote && e.hasFrontShield && isRangedHit && !(e.stunTimer > 0) && !(opts && opts.fromBehind)) {
+      // (A) 小怪／裝甲戰士正面舉盾格擋遠程攻擊（喬喬彩虹重砲正面破盾、繞背、踩頭、近戰或宸的接力棒回程背刺可破！）
+      if (!fromRemote && e.hasFrontShield && isRangedHit && !(e.stunTimer > 0) && !(opts && (opts.fromBehind || opts.breakShield))) {
         e.hitFlash = 0.14;
         playSfx('shell');
         spawnParticles(e.x + (e.facing || 1) * (e.w * 0.45), e.y - e.h * 0.5, '#cbd5e1', 8, true);
         addFloatText(e.x, e.y - e.h - 14, '🛡️ 正面舉盾格擋！繞背或踩頭！', '#bae6fd');
         return;
+      }
+      if (!fromRemote && e.hasFrontShield && opts && opts.breakShield) {
+        e.hasFrontShield = false;
+        shockwaves.push({ x: e.x, y: e.y - e.h * 0.5, r: 12, maxR: 112, alpha: 0.9, color: '#ec4899' });
+        spawnParticles(e.x, e.y - e.h * 0.5, '#f472b6', 14, true);
+        addFloatText(e.x, e.y - e.h - 22, '🖍️💥 彩虹重砲轟碎護盾！', '#f472b6');
       }
 
       // (B) 中怪紫光反擊架式：期間硬砍會被震退格擋
@@ -24498,6 +24529,7 @@
           continue;
         }
 
+        const _preCharmX = e.x;
         if (e.stunTimer > 0) {
           e.stunTimer = Math.max(0, e.stunTimer - dt);
           e.vx = 0;
@@ -25130,6 +25162,13 @@
         }
 
         }
+        if (e.charmTimer > 0) {
+          e.charmTimer = Math.max(0, e.charmTimer - dt);
+          e.x = _preCharmX + (e.x - _preCharmX) * 0.45;
+          if (Math.random() < 0.14 && particles.length < 200) {
+            particles.push({ x: e.x + (Math.random() - 0.5) * 24, y: e.y - e.h - 6, vx: 0, vy: -35, size: 5, color: '#f43f5e', life: 0.35, maxLife: 0.35 });
+          }
+        }
         // 與所有存活玩家進行碰撞判定
         for (const p of aliveList) {
           if (e.dead || e.dying || e.shellState === 'carried') break;
@@ -25523,12 +25562,129 @@
       }
     }
 
+    function triggerHero1SolarBlast(pr, excludeEnemy = null) {
+      if (pr._blasted) return;
+      pr._blasted = true;
+      const rad = (pr.weaponCfg && pr.weaponCfg.aoeRadius) || 128;
+      shockwaves.push({ x: pr.x, y: pr.y, r: 16, maxR: rad, alpha: 0.9, color: '#facc15' });
+      spawnParticles(pr.x, pr.y, '#fde047', 16, true);
+      playSfx('brick');
+      const pSt = getPlayerCombatStats(pr.owner || players[0]);
+      for (const en of enemies) {
+        if (!en || en === excludeEnemy || en.dead || en.dying || en.shellState === 'carried' || en.inWarpPipe) continue;
+        if (Math.hypot(en.x - pr.x, (en.y - en.h * 0.5) - pr.y) <= rad + en.w * 0.4) {
+          const eSt = ensureEnemyRpgStats(en);
+          const { dmg, isCrit } = calcRpgDamage(pSt.atk * 1.15, eSt.def, pSt.crit);
+          damageEnemy(en, 1, `🌻💥 -${dmg}`, pr.owner, false, { rpgDmg: dmg, isCrit, source: 'ranged' });
+        }
+      }
+    }
+
     function updateProjectiles(dt) {
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const pr = projectiles[i];
         pr.life -= dt;
         let caughtByOwner = false;
-        if (pr.kind === 'laser' || pr.kind === 'beam' || pr.kind === 'magicCoin') {
+        if (pr.weaponMode) {
+          const cfg = pr.weaponCfg;
+          pr.age = (pr.age || 0) + dt;
+          pr.animTime = (pr.animTime || 0) + dt;
+
+          if (pr.weaponMode === 'arcBomb') {
+            pr.vy += GRAVITY * 0.7 * dt;
+            pr.x += pr.vx * dt;
+            pr.y += pr.vy * dt;
+            const hitFloor = (!isOverPit(pr.x) && pr.y + pr.r >= GROUND_Y) ||
+              platforms.some((pl) => pr.x > pl.x && pr.x < pl.x + pl.w && pr.vy > 0 && pr.y + pr.r >= pl.y && pr.y < pl.y + 18);
+            if (hitFloor) {
+              triggerHero1SolarBlast(pr);
+              pr.life = 0;
+            }
+          } else if (pr.weaponMode === 'sineWave' || pr.weaponMode === 'dualHelix') {
+            pr.x += pr.vx * dt;
+            pr.y = pr.originY + Math.sin(pr.age * cfg.waveFreq + (pr.phaseOffset || 0)) * cfg.waveAmp;
+          } else if (pr.weaponMode === 'homing') {
+            let target = null, bestD = 540;
+            for (const en of enemies) {
+              if (!en || en.dead || en.dying || en.shellState === 'carried' || en.inWarpPipe) continue;
+              const d = Math.hypot(en.x - pr.x, (en.y - en.h * 0.5) - pr.y);
+              if (d < bestD) { bestD = d; target = en; }
+            }
+            if (target) {
+              const want = Math.atan2((target.y - target.h * 0.5) - pr.y, target.x - pr.x);
+              const cur = Math.atan2(pr.vy, pr.vx);
+              let diff = want - cur;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              const nextA = cur + Math.max(-cfg.turnRate * dt, Math.min(cfg.turnRate * dt, diff));
+              pr.vx = Math.cos(nextA) * cfg.speed;
+              pr.vy = Math.sin(nextA) * cfg.speed;
+            }
+            pr.x += pr.vx * dt;
+            pr.y += pr.vy * dt;
+          } else if (pr.weaponMode === 'expandWave') {
+            pr.x += pr.vx * dt;
+            pr.scale = Math.min(cfg.maxScale || 1.9, 1 + pr.age * 1.15);
+            pr.r = (pr.baseR || 22) * pr.scale;
+          } else if (pr.weaponMode === 'boomerang' || pr.weaponMode === 'hoverBoom') {
+            const dist = Math.abs(pr.x - pr.originX);
+            if (!pr.returnPhase) {
+              if (dist >= (cfg.maxDist || 420)) {
+                if (pr.weaponMode === 'hoverBoom' && pr.hoverTimer < (cfg.hoverSec || 0.5)) {
+                  pr.hoverTimer += dt;
+                  pr.tickTimer += dt;
+                  if (pr.tickTimer >= (cfg.tickSec || 0.22)) { pr.tickTimer = 0; pr.hitIds.clear(); }
+                } else {
+                  pr.returnPhase = true;
+                  pr.hitIds.clear();
+                }
+              } else {
+                pr.x += pr.vx * dt;
+              }
+            } else if (pr.owner && !pr.owner.koPlaying) {
+              const ow = pr.owner;
+              const dx = ow.x - pr.x, dy = (ow.y - 44) - pr.y;
+              const d = Math.hypot(dx, dy) || 1;
+              pr.vx = (dx / d) * cfg.speed * 1.18;
+              pr.vy = (dy / d) * cfg.speed * 1.18;
+              pr.x += pr.vx * dt;
+              pr.y += pr.vy * dt;
+              if (d < 36) {
+                caughtByOwner = true;
+                if (cfg.catchSp) {
+                  ow.energy = Math.min(100, (ow.energy || 0) + cfg.catchSp);
+                  addFloatText(ow.x, ow.y - 84, `⌚ 接盾充能 +${cfg.catchSp}%`, '#4ade80');
+                  updateHud();
+                }
+              }
+            }
+            if (cfg.petalTrail && particles.length < (IS_MOBILE_BROWSER ? 130 : 200) && Math.random() < 0.35) {
+              particles.push({ x: pr.x, y: pr.y + (Math.random() - 0.5) * 18, vx: -pr.vx * 0.08, vy: 28, size: 5, color: '#c084fc', life: 0.32, maxLife: 0.32 });
+            }
+          } else {
+            // heavyBreak (喬喬) / shieldWall (榕妹妹)
+            pr.x += pr.vx * dt;
+            pr.y += (pr.vy || 0) * dt;
+            if (cfg.tickSec) {
+              pr.tickTimer += dt;
+              if (pr.tickTimer >= cfg.tickSec) { pr.tickTimer = 0; pr.hitIds.clear(); }
+            }
+          }
+
+          // 佑佑光盾 & 榕妹妹愛心環：抵消敵方彈幕
+          if (pr.blockBullets && bossAttacks.length > 0) {
+            for (let bi = bossAttacks.length - 1; bi >= 0; bi--) {
+              const ba = bossAttacks[bi];
+              if (ba.kind === 'goldFish' || ba.kind === 'goldBubble') continue;
+              if (Math.hypot(pr.x - ba.x, pr.y - ba.y) < pr.r + (ba.r || 14) + 12) {
+                bossAttacks.splice(bi, 1);
+                score += 40;
+                spawnParticles(ba.x, ba.y, cfg.color || '#38bdf8', 8, true);
+                addFloatText(ba.x, ba.y - 16, '🛡️ 擋彈！', '#7dd3fc');
+              }
+            }
+          }
+        } else if (pr.kind === 'laser' || pr.kind === 'beam' || pr.kind === 'magicCoin') {
           if (pr.isRelayBaton) {
             pr.animTime = (pr.animTime || 0) + dt;
             pr.orbitTime = (pr.orbitTime || 0) + dt;
@@ -25735,16 +25891,36 @@
             }
             const pProjStats = getPlayerCombatStats(pr.owner || players[0]);
             const eProjStats = ensureEnemyRpgStats(e);
-            const skillMult = pr.isUltMegaCoin ? 1.8 : (pr.isUltMegaBaton ? (pr.returnPhase ? 1.85 : 1.65) : (pr.isUltBaton ? (pr.returnPhase ? 1.52 : 1.38) : (pr.isGiantCoin ? 1.45 : (pr.isRelayBaton ? (pr.returnPhase ? (pr.isGiantBaton ? 1.42 : 1.28) : (pr.isGiantBaton ? 1.28 : 1.16)) : (pr.isSonicBolt ? 1.22 : (pr.kind === 'laser' ? 1.15 : (pr.isVolleyBall ? 1.2 : 1.05)))))));
+            const skillMult = pr.weaponCfg ? (pr.weaponCfg.mult || 1.1) : (pr.isUltMegaCoin ? 1.8 : (pr.isUltMegaBaton ? (pr.returnPhase ? 1.85 : 1.65) : (pr.isUltBaton ? (pr.returnPhase ? 1.52 : 1.38) : (pr.isGiantCoin ? 1.45 : (pr.isRelayBaton ? (pr.returnPhase ? (pr.isGiantBaton ? 1.42 : 1.28) : (pr.isGiantBaton ? 1.28 : 1.16)) : (pr.isSonicBolt ? 1.22 : (pr.kind === 'laser' ? 1.15 : (pr.isVolleyBall ? 1.2 : 1.05))))))));
             const { dmg: projRpgDmg, isCrit: projCrit } = calcRpgDamage(pProjStats.atk * skillMult + (pr.bonusDmg || 0) * 6, eProjStats.def, pProjStats.crit);
-            const hitLabel = pr.kind === 'magicCoin'
-              ? (pr.isUltMegaCoin ? `🪙⚡ 巨幣貫穿 -${projRpgDmg}!` : (pr.isGiantCoin ? `🪙✨ 暴擊巨幣 -${projRpgDmg}!` : `🪙 -${projRpgDmg}`))
-              : (pr.isRelayBaton ? (pr.isUltMegaBaton ? `⚡💥 巨棒貫穿 -${projRpgDmg}!` : (pr.returnPhase ? `⚡🔁 迴旋 -${projRpgDmg}` : `⚡ 接力 -${projRpgDmg}`)) : (pr.isSonicBolt ? `⚡ -${projRpgDmg}` : (pr.kind === 'laser' ? `🖌️ -${projRpgDmg}`
-                : (pr.kind === 'beam' ? `🧲 -${projRpgDmg}` : (pr.isVolleyBall ? `🏐🔥 -${projRpgDmg}` : (projCrit ? `🔥 暴擊 -${projRpgDmg}!` : `🔥 -${projRpgDmg}`))))));
+            const hitLabel = pr.weaponCfg
+              ? `${pr.weaponCfg.icon || '✨'}${projCrit ? '💥' : ''} -${projRpgDmg}`
+              : (pr.kind === 'magicCoin'
+                ? (pr.isUltMegaCoin ? `🪙⚡ 巨幣貫穿 -${projRpgDmg}!` : (pr.isGiantCoin ? `🪙✨ 暴擊巨幣 -${projRpgDmg}!` : `🪙 -${projRpgDmg}`))
+                : (pr.isRelayBaton ? (pr.isUltMegaBaton ? `⚡💥 巨棒貫穿 -${projRpgDmg}!` : (pr.returnPhase ? `⚡🔁 迴旋 -${projRpgDmg}` : `⚡ 接力 -${projRpgDmg}`)) : (pr.isSonicBolt ? `⚡ -${projRpgDmg}` : (pr.kind === 'laser' ? `🖌️ -${projRpgDmg}`
+                  : (pr.kind === 'beam' ? `🧲 -${projRpgDmg}` : (pr.isVolleyBall ? `🏐🔥 -${projRpgDmg}` : (projCrit ? `🔥 暴擊 -${projRpgDmg}!` : `🔥 -${projRpgDmg}`)))))));
             const wasAlive = !e.dead && !e.dying;
-            const hitFromBehind = (pr.isRelayBaton && pr.returnPhase) || (Math.sign(pr.vx || 1) === Math.sign(e.facing || 1));
-            damageEnemy(e, 1, hitLabel, pr.owner, false, { rpgDmg: projRpgDmg, isCrit: projCrit, source: 'ranged', fromBehind: hitFromBehind });
+            const hitFromBehind = ((pr.isRelayBaton || pr.weaponMode === 'boomerang' || pr.weaponMode === 'hoverBoom') && pr.returnPhase) || (Math.sign(pr.vx || 1) === Math.sign(e.facing || 1));
+            damageEnemy(e, 1, hitLabel, pr.owner, false, { rpgDmg: projRpgDmg, isCrit: projCrit, source: 'ranged', fromBehind: hitFromBehind, breakShield: !!pr.breakShield });
             spawnParticles(pr.x, pr.y, pr.color || '#f97316', pr.isUltMegaCoin ? 16 : 10, true);
+
+            if (pr.weaponCfg) {
+              const wCfg = pr.weaponCfg;
+              if (wCfg.aoeRadius) triggerHero1SolarBlast(pr, e);
+              if (wCfg.charmSec && !e.dead && !e.dying) {
+                e.charmTimer = Math.max(e.charmTimer || 0, wCfg.charmSec);
+                if (pr.owner && wCfg.bonusSp) {
+                  pr.owner.energy = Math.min(100, (pr.owner.energy || 0) + wCfg.bonusSp);
+                  updateHud();
+                }
+              }
+              if (wCfg.stunSec && !e.dead && !e.dying) {
+                e.stunTimer = Math.max(e.stunTimer || 0, wCfg.stunSec);
+              }
+              if (wCfg.knockback && e.def.tier !== 'boss' && !e.dead && !e.dying) {
+                e.x += Math.sign(pr.vx || pr.dir || 1) * wCfg.knockback;
+              }
+            }
 
             // 宸巨大化蒼雷接力棒命中敵人時炸出藍金雷電衝擊波！
             if (pr.isRelayBaton && (pr.isUltMegaBaton || pr.isUltBaton || pr.isGiantBaton)) {
@@ -25820,8 +25996,9 @@
           }
         }
 
-        const offMarginL = pr.isRelayBaton ? 320 : 180;
-        const offMarginR = pr.isRelayBaton ? 420 : 220;
+        const isBoomProj = !!(pr.isRelayBaton || pr.weaponMode === 'boomerang' || pr.weaponMode === 'hoverBoom');
+        const offMarginL = isBoomProj ? 320 : 180;
+        const offMarginR = isBoomProj ? 420 : 220;
         const offScreen = (pr.x < camX - offMarginL || pr.x > camX + VIEW_W + offMarginR);
         if (caughtByOwner || hit || pr.life <= 0 || pr.bounces < 0 || pr.y > VIEW_H + 80 || offScreen) {
           const needAmmoSync = !!pr.fromFireFlower;
@@ -30868,12 +31045,43 @@
         ctx.restore();
       }
 
-      // 2. 主角火焰球與貫穿雷射
+      // 2. 主角火焰花專屬武器與投射物
       for (const pr of projectiles) {
         const sx = pr.x - camX;
         if (sx < -160 || sx > VIEW_W + 160) continue;
         ctx.save();
-        if (pr.kind === 'magicCoin') {
+        if (pr.weaponKey) {
+          const wSheet = spriteCache.weapons && spriteCache.weapons[pr.weaponKey];
+          const wCfg = pr.weaponCfg || {};
+          const dirX = (pr.vx || pr.dir || 1) < 0 ? -1 : 1;
+          ctx.translate(sx, pr.y);
+          const glowR = pr.r * 1.55;
+          const gGrad = ctx.createRadialGradient(0, 0, pr.r * 0.2, 0, 0, glowR);
+          gGrad.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+          gGrad.addColorStop(0.55, (wCfg.color || '#facc15') + '55');
+          gGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = gGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (wSheet && wSheet.frames && wSheet.frames.length > 0) {
+            const fIdx = Math.floor((pr.animTime || nowSec) * 14) % wSheet.frames.length;
+            const fr = wSheet.frames[fIdx];
+            if (dirX < 0) ctx.scale(-1, 1);
+            const drawH = pr.r * 2.65;
+            const drawW = drawH * (fr.sw / Math.max(1, fr.sh));
+            ctx.drawImage(wSheet.img, fr.sx, fr.sy, fr.sw, fr.sh, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+          } else {
+            ctx.fillStyle = wCfg.color || '#facc15';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, pr.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        } else if (pr.kind === 'magicCoin') {
           const cSheet = spriteCache.hero2Coin;
           ctx.translate(sx, pr.y);
           const glowR = pr.r * (pr.isUltMegaCoin ? 1.85 : (pr.isGiantCoin ? 1.7 : 1.45));
