@@ -6644,6 +6644,18 @@
 
         <div class="t-option-row">
           <div>
+            <div class="t-option-label">⚔️ 戰鬥平衡難度模式（小怪／中怪／魔王 AI 升級）</div>
+            <div class="t-option-sub">標準挑戰含魔王防秒殺、閃身步與高低段斬擊；魔鬼特訓再加舉盾、殘影地雷與遠程反彈盾！</div>
+          </div>
+          <div class="t-pill-group" id="grpDifficultyMode">
+            <button type="button" class="t-pill" data-val="easy">🌱 輕鬆同樂</button>
+            <button type="button" class="t-pill active" data-val="standard">⚔️ 標準挑戰（預設）</button>
+            <button type="button" class="t-pill" data-val="demon">🔥 魔鬼特訓（被虐模式）</button>
+          </div>
+        </div>
+
+        <div class="t-option-row">
+          <div>
             <div class="t-option-label">👹 大魔王血量難度倍率</div>
             <div class="t-option-sub">調整第 1 關（10血）與第 2 關巨大教頭（30血）的耐打度</div>
           </div>
@@ -7454,8 +7466,8 @@
       {
         key: 'hero13', name: '宸', roleTitle: '極速雷霆型・田徑飛毛腿',
         skill: '蒼雷閃電拳', ultName: '超音速・蒼雷疾走',
-        talent: '全場最快衝刺（408）＋火焰擲出迴旋「蒼雷接力棒」（去回雙段貫穿）',
-        ultDesc: '突破音障釋放 6 支迴旋蒼雷接力棒、震暈敵人 3.5 秒並將彈幕化為金幣雨，同時展開 9 秒 540 極速雷電無敵衝刺（撞碎紅磚＋全隊補護盾）！',
+        talent: '全場最快衝刺（408）＋火焰擲出遠程橢圓迴旋「蒼雷接力棒」（去回雙段貫穿）',
+        ultDesc: '突破音障釋放 3 支超巨大化橢圓迴旋蒼雷巨棒（清彈幕＋雙段雷爆）、震暈敵人 3.5 秒，同時展開 9 秒 540 極速雷電無敵衝刺（全隊補護盾＋接力棒同步巨大化）！',
         speed: 408, jumpVy: -720, doubleJumpVy: -660, maxJumps: 3, ultDuration: 9.0,
         stats: { speed: 100, jump: 96, power: 95, ult: 100 },
         avatar: 'img/hero13.png', fullBody: 'img/hero13_full.png', icon: '⚡', color: '#2563eb',
@@ -9196,6 +9208,7 @@
         quizEnabled: true,
         bossQuizMode: 'action',   // 'action' (魔王房0答題+大招免答題) | 'classic'
         startPower: 0,            // 0 | 1 | 2
+        difficultyMode: 'standard', // 'easy' | 'standard' | 'demon'
         bossHpMult: 1,            // 0.5 | 1 | 1.5
         hideTouch: 'auto',        // 'auto' | false | true
         cloudUrl: DEFAULT_CLOUD_URL
@@ -10219,6 +10232,58 @@
       };
     }
 
+    function getDifficultyConfig() {
+      const mode = (teacherSettings && teacherSettings.difficultyMode) || 'standard';
+      if (mode === 'easy') {
+        return {
+          mode: 'easy', label: '🌱輕鬆',
+          bossHitCap: 0.28, burstMit: 1.0,
+          enableFlashStep: false, flashStepCd: 99,
+          enableHighLow: false, enableRangedShield: false, enableShadowMine: false,
+          enableMidCounter: false, enableMidOrb: false, enableSmallDash: false,
+          enableFrontShield: false, enableSmallLob: false,
+          hpScale: 1.0, defScale: 1.0, atkScale: 0.92
+        };
+      }
+      if (mode === 'demon') {
+        return {
+          mode: 'demon', label: '🔥魔鬼',
+          bossHitCap: 0.08, burstMit: 0.42,
+          enableFlashStep: true, flashStepCd: 3.9,
+          enableHighLow: true, enableRangedShield: true, enableShadowMine: true,
+          enableMidCounter: true, enableMidOrb: true, enableSmallDash: true,
+          enableFrontShield: true, enableSmallLob: true,
+          hpScale: 1.38, defScale: 1.25, atkScale: 1.18
+        };
+      }
+      return {
+        mode: 'standard', label: '⚔️標準',
+        bossHitCap: 0.10, burstMit: 0.50,
+        enableFlashStep: true, flashStepCd: 5.4,
+        enableHighLow: true, enableRangedShield: false, enableShadowMine: false,
+        enableMidCounter: true, enableMidOrb: true, enableSmallDash: true,
+        enableFrontShield: false, enableSmallLob: false,
+        hpScale: 1.15, defScale: 1.10, atkScale: 1.0
+      };
+    }
+
+    function getTeamPowerScale() {
+      const pList = Array.isArray(players) && players.length ? players : [];
+      if (!pList.length) return { hpMult: 1, defMult: 1 };
+      let avgGearRatio = 0;
+      for (const pl of pList) {
+        const st = getPlayerCombatStats(pl);
+        const gearBonus = Math.max(0, (st.bonusAtk || 0) / Math.max(1, st.baseAtk || 18));
+        avgGearRatio += Math.min(1.2, gearBonus);
+      }
+      avgGearRatio /= pList.length;
+      const coopExtra = Math.max(0, pList.length - 1) * 0.28;
+      return {
+        hpMult: 1 + avgGearRatio * 0.48 + coopExtra,
+        defMult: 1 + avgGearRatio * 0.22
+      };
+    }
+
     function ensureEnemyRpgStats(e) {
       if (!e) return { rpgMaxHp: 20, atk: 14, def: 2, speedMult: 1 };
       if (!e._rpgInit) {
@@ -10226,26 +10291,32 @@
         const chapter = Math.max(1, Math.min(MAX_CHAPTER, Math.ceil(st / 4)));
         const tier = (e.def && e.def.tier) || 'small';
         const baseMax = Math.max(1, Number(e.maxHp || (e.def && e.def.hp) || 1));
+        const dCfg = getDifficultyConfig();
+        const tScale = dCfg.mode === 'easy' ? { hpMult: 1, defMult: 1 } : getTeamPowerScale();
         if (tier === 'boss') {
           const isCastleBoss = isCastleStage(st);
           const stageHpMult = 1 + (st - 1) * 0.085 + (isCastleBoss ? 0.18 : 0);
-          e.rpgMaxHp = Math.round(baseMax * 10 * stageHpMult);
-          e.baseAtk = Math.round(22 + (st - 1) * 2.2 + (isCastleBoss ? 4 : 0));
+          e.rpgMaxHp = Math.round(baseMax * 10 * stageHpMult * dCfg.hpScale * tScale.hpMult);
+          e.baseAtk = Math.round((22 + (st - 1) * 2.2 + (isCastleBoss ? 4 : 0)) * dCfg.atkScale);
           e.atk = e.baseAtk;
-          e.defVal = Math.round(6 + (st - 1) * 1.0 + (isCastleBoss ? 2 : 0));
-          e.speedMult = 1 + (st - 1) * 0.015 + (isCastleBoss ? 0.05 : 0);
+          e.defVal = Math.round((6 + (st - 1) * 1.0 + (isCastleBoss ? 2 : 0)) * dCfg.defScale * tScale.defMult);
+          e.speedMult = (1 + (st - 1) * 0.015 + (isCastleBoss ? 0.05 : 0)) * (dCfg.mode === 'demon' ? 1.08 : 1);
         } else if (tier === 'mid') {
-          e.rpgMaxHp = Math.round(Math.max(baseMax * 14, 52 + chapter * 10));
-          e.baseAtk = Math.round(16 + chapter * 3);
+          e.rpgMaxHp = Math.round(Math.max(baseMax * 14, 52 + chapter * 10) * dCfg.hpScale * (1 + (tScale.hpMult - 1) * 0.65));
+          e.baseAtk = Math.round((16 + chapter * 3) * dCfg.atkScale);
           e.atk = e.baseAtk;
-          e.defVal = Math.round(4 + chapter * 1.5);
+          e.defVal = Math.round((4 + chapter * 1.5) * dCfg.defScale);
           e.speedMult = 1;
+          if (e.typeKey === 'monster4' && dCfg.mode !== 'easy') e.hasFrontShield = true;
         } else {
-          e.rpgMaxHp = Math.round(16 + chapter * 4);
-          e.baseAtk = Math.round(11 + chapter * 2);
+          e.rpgMaxHp = Math.round((16 + chapter * 4) * (dCfg.mode === 'demon' ? 1.25 : 1));
+          e.baseAtk = Math.round((11 + chapter * 2) * dCfg.atkScale);
           e.atk = e.baseAtk;
-          e.defVal = Math.round(1 + chapter);
+          e.defVal = Math.round((1 + chapter) * dCfg.defScale);
           e.speedMult = 1;
+          if (dCfg.enableFrontShield && (e.typeKey === 'monster1' || e.typeKey === 'small2' || e.typeKey === 'small5')) {
+            e.hasFrontShield = true;
+          }
         }
         const curRatio = Math.max(0, Math.min(1, Number(e.hp || baseMax) / baseMax));
         e.rpgHp = Math.max(1, Math.round(e.rpgMaxHp * curRatio));
@@ -18053,8 +18124,9 @@
       const stTag = document.getElementById('hudStageTag');
       if (stTag) {
         const [tagTxt, tagCol] = STAGE_HUD_META[currentStage] || STAGE_HUD_META[1];
-        stTag.textContent = tagTxt;
-        stTag.style.color = tagCol;
+        const dMode = (teacherSettings && teacherSettings.difficultyMode) || 'standard';
+        stTag.textContent = dMode === 'demon' ? `${tagTxt}・🔥魔鬼` : (dMode === 'easy' ? `${tagTxt}・🌱輕鬆` : tagTxt);
+        stTag.style.color = dMode === 'demon' ? '#fb7185' : tagCol;
       }
       updateHud();
       playBgm(true);
@@ -19809,6 +19881,40 @@
         }
       }
 
+      // 1.5 近戰彈反可反彈的能量球／小怪投擲物！
+      for (let bi = bossAttacks.length - 1; bi >= 0; bi--) {
+        const ba = bossAttacks[bi];
+        if (!ba || ba.reflected || (!ba.reflectable && ba.kind !== 'reflectOrb' && ba.kind !== 'smallRock')) continue;
+        const bdx = (ba.x - p.x) * dir;
+        if (bdx >= -26 && bdx <= reach + (ba.r || 14) + 18 && Math.abs(ba.y - slashCy) < dims.h * 0.65 + (ba.r || 14)) {
+          ba.reflected = true;
+          ba.owner = p;
+          ba.life = 2.4;
+          let targetE = null, bestD = 900;
+          for (const en of enemies) {
+            if (!en || en.dead || en.dying || en.shellState === 'carried' || en.inWarpPipe) continue;
+            const d = Math.hypot(en.x - ba.x, (en.y - en.h * 0.5) - ba.y);
+            if (d < bestD) { bestD = d; targetE = en; }
+          }
+          if (targetE) {
+            const ang = Math.atan2((targetE.y - targetE.h * 0.5) - ba.y, targetE.x - ba.x);
+            ba.vx = Math.cos(ang) * 740;
+            ba.vy = Math.sin(ang) * 740;
+          } else {
+            ba.vx = dir * 740;
+            ba.vy = -40;
+          }
+          playSfx('shell');
+          score += 150;
+          p.energy = Math.min(100, (p.energy || 0) + 8);
+          hitStopTimer = Math.max(hitStopTimer, 0.048);
+          spawnParticles(ba.x, ba.y, '#fde047', 16, true);
+          shockwaves.push({ x: ba.x, y: ba.y, r: 10, maxR: 84, alpha: 0.9, color: '#38bdf8' });
+          addFloatText(ba.x, ba.y - 24, '⚔️✨ 完美彈反！+150', '#fde047');
+          updateHud();
+        }
+      }
+
       // 2. 揮擊命中敵人與大魔王（依主角 ATK vs 敵人 DEF 與暴擊率結算）
       let hitCount = 0;
       for (const e of enemies) {
@@ -19916,29 +20022,41 @@
         });
         if (showText) addFloatText(x, y - dims.h - 14, '🏐🔥 烈焰排球殺球！', '#fde047');
       } else if (heroKey === 'hero13') {
-        // 宸（田徑飛毛腿）專屬天賦：蒼雷接力棒（迴旋鏢軌跡・去回雙段貫穿，接回瞬間補滿彈槽！）
+        // 宸（田徑飛毛腿）專屬天賦：遠程橢圓迴旋「蒼雷接力棒」（去回雙段貫穿，大招期間同步巨大化！）
+        const isUltBoost = !!(owner && owner.spTimer > 0);
+        if (owner) owner.batonShotIdx = (owner.batonShotIdx || 0) + 1;
+        const arcSign = (owner && owner.batonShotIdx % 2 === 0) ? -1 : 1;
+        const startX = x + dir * (dims.w * 0.45);
+        const startY = y - dims.h * 0.56;
         projectiles.push({
           kind: 'laser',
           isRelayBaton: true,
+          isGiantBaton: isUltBoost,
+          clearsBossAttacks: isUltBoost,
           fromFireFlower: true,
           pierce: true,
           hitIds: new Set(),
           owner,
           dir,
+          arcSign,
+          anchorX: startX,
+          anchorY: startY,
+          rx: isUltBoost ? 275 : 240, // 總射程 2*rx = 550px（大招）/ 480px（一般）
+          ry: isUltBoost ? 96 : 80,   // 橢圓垂直弧幅，同時掃蕩空中與地面敵人
+          orbitTime: 0,
+          orbitDur: isUltBoost ? 1.38 : 1.28,
           returnPhase: false,
-          outTime: 0,
-          maxOutTime: 0.46,
-          x: x + dir * (dims.w * 0.62),
-          y: y - dims.h * 0.58,
-          vx: dir * 780,
+          x: startX,
+          y: startY,
+          vx: dir * 820,
           vy: 0,
-          r: 22,
-          color: '#38bdf8',
+          r: isUltBoost ? 36 : 23,
+          color: isUltBoost ? '#fde047' : '#38bdf8',
           bounces: 99,
           life: FIRE_SHOT_LIFETIME,
           animTime: 0
         });
-        if (showText) addFloatText(x, y - dims.h - 14, '⚡ 蒼雷接力棒！', '#7dd3fc');
+        if (showText) addFloatText(x, y - dims.h - 14, isUltBoost ? '⚡🔥 巨大化蒼雷接力棒！' : '⚡ 蒼雷接力棒！', isUltBoost ? '#fde047' : '#7dd3fc');
       } else {
         projectiles.push({
           kind: 'fireball',
@@ -20648,10 +20766,78 @@
         addFloatText(e.x, e.y - e.h - 14, '🧭 迷宮空間結界！依【1下→2中→3上】頂發光羅盤磚破盾！', '#e9d5ff');
         return;
       }
+      const dCfg = getDifficultyConfig();
+      const srcType = (opts && opts.source) || '';
+      const isRangedHit = (srcType === 'ranged');
+      const isMeleeHit = (srcType === 'melee');
+      const isCounterStrike = !!(e.def.tier === 'boss' && e.flashRecoverTimer > 0 && (isMeleeHit || isRangedHit || !opts));
+
+      // (A) 小怪／裝甲戰士正面舉盾格擋遠程攻擊（繞背、踩頭、近戰破盾或宸的接力棒回程背刺可破！）
+      if (!fromRemote && e.hasFrontShield && isRangedHit && !(e.stunTimer > 0) && !(opts && opts.fromBehind)) {
+        e.hitFlash = 0.14;
+        playSfx('shell');
+        spawnParticles(e.x + (e.facing || 1) * (e.w * 0.45), e.y - e.h * 0.5, '#cbd5e1', 8, true);
+        addFloatText(e.x, e.y - e.h - 14, '🛡️ 正面舉盾格擋！繞背或踩頭！', '#bae6fd');
+        return;
+      }
+
+      // (B) 中怪紫光反擊架式：期間硬砍會被震退格擋
+      if (!fromRemote && e.def.tier === 'mid' && e.counterStanceTimer > 0 && (isMeleeHit || isRangedHit)) {
+        e.hitFlash = 0.16;
+        playSfx('shell');
+        shockwaves.push({ x: e.x, y: e.y - e.h * 0.5, r: 12, maxR: 110, alpha: 0.9, color: '#c084fc' });
+        addFloatText(e.x, e.y - e.h - 18, '💜 反擊架式格擋！等紫光消失！', '#e9d5ff');
+        if (isMeleeHit && attacker && !attacker.koPlaying) {
+          attacker.vx = (attacker.x < e.x ? -1 : 1) * 320;
+          attacker.vy = Math.min(attacker.vy, -240);
+        }
+        return;
+      }
+
+      // (C) 魔鬼特訓大魔王・遠程適應反彈光盾：反彈遠程攻擊，逼玩家近身或踩頭
+      if (!fromRemote && e.def.tier === 'boss' && e.rangedReflectTimer > 0 && isRangedHit && !isCounterStrike) {
+        e.hitFlash = 0.14;
+        playSfx('shell');
+        spawnParticles(e.x, e.y - e.h * 0.5, '#e879f9', 12, true);
+        addFloatText(e.x, e.y - e.h - 22, '🔮 遠程反彈力場！快近身或踩頭！', '#f0abfc');
+        if (attacker && !attacker.koPlaying && bossAttacks.length < 48) {
+          const ang = Math.atan2((attacker.y - 45) - (e.y - e.h * 0.55), attacker.x - e.x);
+          bossAttacks.push({
+            kind: 'reflectOrb', reflectable: true, attackerName: e.def.name,
+            x: e.x + Math.cos(ang) * 46, y: e.y - e.h * 0.55,
+            vx: Math.cos(ang) * 440, vy: Math.sin(ang) * 440,
+            r: 15, life: 2.6
+          });
+        }
+        return;
+      }
+
       const isRpgCall = !!(opts && typeof opts.rpgDmg === 'number');
-      const rpgDmg = isRpgCall
+      let rpgDmg = isRpgCall
         ? Math.max(1, Math.round(opts.rpgDmg))
         : (e.def.tier === 'boss' ? Math.max(1, Math.round(dmg * 10)) : Math.max(1, Math.round(dmg * (eStats.rpgMaxHp / Math.max(1, e.maxHp)))));
+
+      // (D) 識破大魔王「閃身步」落地破綻：1.8 倍暴擊反擊＋破防暈眩 2.5 秒！
+      if (!fromRemote && isCounterStrike) {
+        e.flashRecoverTimer = 0;
+        e.stunTimer = Math.max(e.stunTimer || 0, 2.5);
+        rpgDmg = Math.max(rpgDmg, Math.round(rpgDmg * 1.8));
+        hitStopTimer = Math.max(hitStopTimer, 0.085);
+        shakeTime = Math.max(shakeTime, 0.28);
+        shockwaves.push({ x: e.x, y: e.y - e.h * 0.5, r: 22, maxR: 220, alpha: 0.95, color: '#fde047' });
+        spawnParticles(e.x, e.y - e.h * 0.5, '#fde047', 22, true);
+        addFloatText(e.x, e.y - e.h - 32, `💥 識破閃身步！破防暈眩 -${rpgDmg}!`, '#fde047');
+        label = '';
+      } else if (!fromRemote && e.def.tier === 'boss') {
+        // (E) 大魔王防秒殺機制：單擊傷害上限 ＋ 連續多段爆發 0.45 秒金身減傷
+        const maxSingle = Math.max(14, Math.round(eStats.rpgMaxHp * dCfg.bossHitCap));
+        if (rpgDmg > maxSingle) rpgDmg = maxSingle;
+        if (e.burstGuardTimer > 0 && dCfg.burstMit < 1) {
+          rpgDmg = Math.max(4, Math.round(rpgDmg * dCfg.burstMit));
+        }
+        e.burstGuardTimer = 0.45;
+      }
+
       e.rpgHp = Math.max(0, Math.round((e.rpgHp ?? eStats.rpgMaxHp) - rpgDmg));
       e.hp = e.rpgHp <= 0 ? 0 : Math.max(1, Math.ceil((e.rpgHp / Math.max(1, e.rpgMaxHp)) * e.maxHp));
       e.hitFlash = 0.22;
@@ -20672,6 +20858,65 @@
           rpgHpAfter: Math.max(0, Math.round(e.rpgHp || 0)),
           label: label || ''
         });
+      }
+
+      // (F) 非致死受擊反制 AI：中怪半血紫光反擊架式 ／ 大魔王「閃身步」閃躲＆遠程適應盾
+      if (!fromRemote && e.hp > 0 && !(e.stunTimer > 0)) {
+        if (e.def.tier === 'mid' && dCfg.enableMidCounter && !e.midCounterUsed && e.rpgHp <= eStats.rpgMaxHp * 0.55) {
+          e.midCounterUsed = true;
+          e.counterStanceTimer = 1.25;
+          shockwaves.push({ x: e.x, y: e.y - e.h * 0.5, r: 12, maxR: 120, alpha: 0.9, color: '#c084fc' });
+          addFloatText(e.x, e.y - e.h - 24, '💜 紫光反擊架式！先停手！', '#e9d5ff');
+        } else if (e.def.tier === 'boss' && bossArenaLocked) {
+          e.hitBurstCount = (e.hitBurstCount || 0) + 1;
+          e.rangedHitStreak = isRangedHit ? ((e.rangedHitStreak || 0) + 1) : 0;
+
+          if (dCfg.enableRangedShield && e.rangedHitStreak >= 4 && !(e.rangedReflectTimer > 0)) {
+            e.rangedHitStreak = 0;
+            e.rangedReflectTimer = 2.2;
+            shockwaves.push({ x: e.x, y: e.y - e.h * 0.5, r: 18, maxR: 170, alpha: 0.9, color: '#e879f9' });
+            addFloatText(e.x, e.y - e.h - 30, '🔮 遠程適應力場！2秒內反彈遠攻！', '#f0abfc');
+          } else if (
+            dCfg.enableFlashStep &&
+            !isCounterStrike &&
+            (e.flashStepCd || 0) <= 0 &&
+            e.onGround &&
+            !e.hoverBoss && !e.cloudRider && !e.airAce &&
+            ((e.hitBurstCount >= 3) || (dCfg.mode === 'demon' && isRangedHit && e.rangedHitStreak >= 2))
+          ) {
+            const oldX = e.x;
+            const oldY = e.y;
+            const atkRef = (attacker && !attacker.koPlaying) ? attacker : getNearestAlivePlayer(e.x);
+            if (atkRef) {
+              const behindDir = atkRef.x >= e.x ? 1 : -1;
+              let newX = atkRef.x + behindDir * 175;
+              if (newX < BOSS_ARENA_MIN_X + 75 || newX > BOSS_ARENA_MAX_X - 75) {
+                newX = atkRef.x - behindDir * 175;
+              }
+              newX = Math.max(BOSS_ARENA_MIN_X + 75, Math.min(BOSS_ARENA_MAX_X - 75, newX));
+              spawnParticles(oldX, oldY - e.h * 0.5, '#38bdf8', 18, true);
+              shockwaves.push({ x: oldX, y: oldY - e.h * 0.5, r: 16, maxR: 130, alpha: 0.85, color: '#38bdf8' });
+              if ((dCfg.enableShadowMine || bossPhase2) && bossAttacks.length < 48) {
+                bossAttacks.push({
+                  kind: 'shadowMine', attackerName: e.def.name,
+                  x: oldX, y: GROUND_Y - 26, vx: 0, vy: 0,
+                  r: 22, life: 1.45, maxLife: 1.45
+                });
+              }
+              e.x = newX;
+              e.facing = atkRef.x < e.x ? -1 : 1;
+              e.vx = 0;
+              e.hitBurstCount = 0;
+              e.flashStepCd = bossPhase2 ? Math.max(2.6, dCfg.flashStepCd * 0.72) : dCfg.flashStepCd;
+              e.flashRecoverTimer = 0.78;
+              e.counterPending = true;
+              e.attackCooldown = Math.max(0.82, e.attackCooldown || 0);
+              spawnParticles(e.x, e.y - e.h * 0.5, '#fde047', 16, true);
+              playSfx('pipe');
+              addFloatText(e.x, e.y - e.h - 32, '⚡ 閃身步！抓緊 0.8 秒破綻反擊！', '#7dd3fc');
+            }
+          }
+        }
       }
 
       if (e.hp <= 0) {
@@ -21500,15 +21745,43 @@
               shockwaves.push({ x: actor.x, y: actor.y - d13.h * 0.5, r: 16, maxR: 360, alpha: 0.95, color: '#fde047' });
               spawnParticles(actor.x, actor.y - d13.h * 0.5, '#38bdf8', 26, true);
               spawnParticles(actor.x, actor.y - d13.h * 0.5, '#fde047', 22, true);
-              for (let k = 0; k < 6; k++) {
+              // 釋放 3 支誇張巨大化橢圓蒼雷巨棒（1 支超巨無霸主棒 ＋ 2 支上下對稱大型巨棒，橫掃 650px 並清除沿途彈幕！）
+              const ultBatonSpecs = [
+                { r: 66, rx: 325, ry: 110, dur: 1.68, arcSign: 1,  mega: true,  bonusDmg: 2, col: '#fde047', anim: 0 },
+                { r: 46, rx: 285, ry: 138, dur: 1.48, arcSign: 1,  mega: false, bonusDmg: 1, col: '#38bdf8', anim: 0.18 },
+                { r: 46, rx: 285, ry: 138, dur: 1.48, arcSign: -1, mega: false, bonusDmg: 1, col: '#38bdf8', anim: 0.36 }
+              ];
+              const ultStartX = actor.x + actor.facing * 42;
+              const ultStartY = actor.y - d13.h * 0.56;
+              for (const bs of ultBatonSpecs) {
                 projectiles.push({
-                  kind: 'laser', isRelayBaton: true, isUltBaton: true, pierce: true, hitIds: new Set(), owner: actor,
-                  dir: actor.facing, returnPhase: false, outTime: 0, maxOutTime: 0.48 + (k % 3) * 0.09,
-                  x: actor.x + actor.facing * (46 + k * 30),
-                  y: actor.y - d13.h * (0.28 + (k % 3) * 0.24),
-                  vx: actor.facing * (820 + k * 28),
+                  kind: 'laser',
+                  isRelayBaton: true,
+                  isUltBaton: true,
+                  isUltMegaBaton: bs.mega,
+                  clearsBossAttacks: true,
+                  pierce: true,
+                  hitIds: new Set(),
+                  owner: actor,
+                  dir: actor.facing,
+                  arcSign: bs.arcSign,
+                  anchorX: ultStartX,
+                  anchorY: ultStartY,
+                  rx: bs.rx,
+                  ry: bs.ry,
+                  orbitTime: 0,
+                  orbitDur: bs.dur,
+                  returnPhase: false,
+                  bonusDmg: bs.bonusDmg,
+                  x: ultStartX,
+                  y: ultStartY,
+                  vx: actor.facing * 920,
                   vy: 0,
-                  r: 24, color: k % 2 === 0 ? '#38bdf8' : '#fde047', bounces: 99, life: 2.6, animTime: k * 0.12
+                  r: bs.r,
+                  color: bs.col,
+                  bounces: 99,
+                  life: bs.dur + 0.6,
+                  animTime: bs.anim
                 });
               }
               for (let i = bossAttacks.length - 1; i >= 0; i--) {
@@ -21527,7 +21800,7 @@
                 pl.hasShield = true;
                 addFloatText(pl.x, pl.y - 95, '⚡💙 蒼雷極速守護！', '#7dd3fc');
               }
-              showToast('⚡ 宸發動【超音速・蒼雷疾走】！6支迴旋蒼雷接力棒橫掃、彈幕化為金幣，展開 9 秒 540 極速音爆無敵！');
+              showToast('⚡ 宸發動【超音速・蒼雷疾走】！超巨大化蒼雷接力棒橢圓橫掃 650px、彈幕化為金幣，展開 9 秒 540 極速音爆無敵！');
             } else if (hk === 'hero5') {
               showToast('🌀 佑佑變身超音速戰鬥陀螺！510 極速狂飆撞碎紅磚！');
             } else if (hk === 'hero4') {
@@ -24193,6 +24466,11 @@
         if (e.atkAnimTimer > 0) e.atkAnimTimer = Math.max(0, e.atkAnimTimer - dt);
         if (e.superAnimTimer > 0) e.superAnimTimer = Math.max(0, e.superAnimTimer - dt);
         if (e.landAnimTimer > 0) e.landAnimTimer = Math.max(0, e.landAnimTimer - dt);
+        if (e.burstGuardTimer > 0) e.burstGuardTimer = Math.max(0, e.burstGuardTimer - dt);
+        if (e.flashStepCd > 0) e.flashStepCd = Math.max(0, e.flashStepCd - dt);
+        if (e.flashRecoverTimer > 0) e.flashRecoverTimer = Math.max(0, e.flashRecoverTimer - dt);
+        if (e.rangedReflectTimer > 0) e.rangedReflectTimer = Math.max(0, e.rangedReflectTimer - dt);
+        if (e.counterStanceTimer > 0) e.counterStanceTimer = Math.max(0, e.counterStanceTimer - dt);
 
         if (e.dying) {
           if (e.koTimer > 0) {
@@ -24441,6 +24719,14 @@
             e.vx = (e.facing || -1) * e.def.speed;
             spawnParticles(e.x, e.y - 4, '#fb923c', 10, true);
             shockwaves.push({ x: e.x, y: e.y - 4, r: 8, maxR: 86, alpha: 0.72, color: '#fb923c' });
+            if (getDifficultyConfig().enableMidCounter && bossAttacks.length < 44) {
+              for (const wDir of [-1, 1]) {
+                bossAttacks.push({
+                  kind: 'lowWave', fromMid: true, attackerName: e.def.name,
+                  x: e.x + wDir * 28, y: e.y - 18, vx: wDir * 310, vy: 0, r: 16, life: 1.15
+                });
+              }
+            }
             playSfx('stomp');
           }
           if (e.y > GROUND_Y + 110 || e.y > VIEW_H + 40) {
@@ -24557,12 +24843,48 @@
               }
             }
 
-            if (bossArenaLocked && targetP && e.attackCooldown <= 0) {
+            // 高低段斬擊預告（🔵 藍光高斬＝蹲下閃避 ／ 🔴 紅光低波＝起跳閃避）
+            if (e.highLowWindup > 0) {
+              e.highLowWindup -= dt;
+              e.vx *= Math.pow(0.05, dt);
+              if (e.highLowWindup <= 0 && targetP) {
+                const aimDir = targetP.x < e.x ? -1 : 1;
+                e.facing = aimDir;
+                const spdHL = bossPhase2 ? 500 : 430;
+                if (e.highLowType === 'high') {
+                  bossAttacks.push({
+                    kind: 'highSlash', attackerName: e.def.name,
+                    x: e.x + aimDir * 54, y: GROUND_Y - 76,
+                    vx: aimDir * spdHL, vy: 0, r: 18, life: 2.2
+                  });
+                  addFloatText(e.x, e.y - e.h - 26, '🔵 藍光高斬！快蹲下！', '#38bdf8');
+                } else {
+                  bossAttacks.push({
+                    kind: 'lowWave', attackerName: e.def.name,
+                    x: e.x + aimDir * 54, y: GROUND_Y - 22,
+                    vx: aimDir * spdHL, vy: 0, r: 20, life: 2.2
+                  });
+                  addFloatText(e.x, e.y - e.h - 26, '🔴 紅光低波！快起跳！', '#fb7185');
+                }
+                triggerBossAnim(e, 'atkr', 0.52);
+                playSfx('fireball');
+              }
+            }
+
+            if (bossArenaLocked && targetP && e.attackCooldown <= 0 && !(e.highLowWindup > 0) && !(e.flashRecoverTimer > 0)) {
+              const dCfgB = getDifficultyConfig();
               const aimDir = targetP.x < e.x ? -1 : 1;
               e.facing = aimDir;
               const isCounter = !!e.counterPending;
               e.counterPending = false;
               e.attackCooldown = (isCounter ? 1.35 : (1.95 + Math.random() * 0.65)) * bCdMult;
+
+              if (dCfgB.enableHighLow && !isCounter && e.y >= GROUND_Y - 12 && Math.random() < (dCfgB.mode === 'demon' ? 0.44 : 0.34)) {
+                e.highLowType = Math.random() < 0.52 ? 'high' : 'low';
+                e.highLowWindup = dCfgB.mode === 'demon' ? 0.46 : 0.56;
+                addFloatText(e.x, e.y - e.h - 32, e.highLowType === 'high' ? '🔵 蓄力高斬（準備蹲下！）' : '🔴 蓄力低波（準備起跳！）', e.highLowType === 'high' ? '#7dd3fc' : '#fda4af');
+                playSfx('bossWarn');
+              } else {
               triggerBossAnim(e, isCounter ? 'super' : 'atkr', isCounter ? 0.75 : 0.56);
 
               if (!isCounter && Math.abs(targetP.x - e.x) < 230 && e.y >= GROUND_Y - 6) {
@@ -24600,6 +24922,7 @@
                 }
               }
               playSfx('fireball');
+              }
             }
           } else if (!e.shellState) {
             // 站在樹台／浮空平台上時，不觸發下方深淵的 isOverPit 折返判定，避免敵人原地來回抽搐不動
@@ -24641,6 +24964,46 @@
             const refX = aliveList.length ? aliveList[0].x : camX;
             if (Math.abs(e.x - refX) > 1300) e.dead = true;
           }
+          // 小怪平衡升級：紅光蓄力突進衝撞（第3關起標準／全關魔鬼）＋ 魔鬼模式遠程拋石騷擾
+          if (e.def.tier === 'small' && !e.shellState && !e.dying && !e.dead && (e.typeKey === 'small1' || e.typeKey === 'monster1') && e.onGround) {
+            const dCfgS = getDifficultyConfig();
+            const nearCamS = (e.x > camX - 80 && e.x < camX + VIEW_W + 80);
+            if (nearCamS && dCfgS.enableSmallDash && (dCfgS.mode === 'demon' || currentStage >= 3)) {
+              if (e.smallDashCd > 0) e.smallDashCd -= dt;
+              if (e.smallLobCd > 0) e.smallLobCd -= dt;
+              const tpS = getNearestAlivePlayer(e.x);
+              if (e.smallDashWindup > 0) {
+                e.smallDashWindup -= dt;
+                e.vx = 0;
+                if (e.smallDashWindup <= 0) {
+                  e.smallDashTimer = 0.62;
+                  e.vx = (e.facing || -1) * Math.round(e.def.speed * (dCfgS.mode === 'demon' ? 2.45 : 2.15));
+                  spawnParticles(e.x, e.y - 10, '#ef4444', 8, true);
+                }
+              } else if (e.smallDashTimer > 0) {
+                e.smallDashTimer -= dt;
+                if (e.smallDashTimer <= 0) {
+                  e.vx = (e.facing || -1) * e.def.speed;
+                  e.smallDashCd = dCfgS.mode === 'demon' ? 2.4 : 3.2;
+                }
+              } else if (tpS && (e.smallDashCd || 0) <= 0 && Math.abs(tpS.x - e.x) < 250 && Math.abs(tpS.y - e.y) < 75) {
+                e.facing = tpS.x >= e.x ? 1 : -1;
+                e.smallDashWindup = 0.42;
+                e.vx = 0;
+              } else if (dCfgS.enableSmallLob && e.typeKey === 'monster1' && tpS && (e.smallLobCd || 0) <= 0 && Math.abs(tpS.x - e.x) > 190 && Math.abs(tpS.x - e.x) < 420) {
+                e.smallLobCd = 3.2 + Math.random() * 1.2;
+                e.facing = tpS.x >= e.x ? 1 : -1;
+                if (bossAttacks.length < 44) {
+                  bossAttacks.push({
+                    kind: 'smallRock', reflectable: true, fromMid: true, attackerName: e.def.name,
+                    x: e.x + e.facing * 16, y: e.y - e.h * 0.72,
+                    vx: e.facing * 240, vy: -460, r: 11, life: 2.6, rot: 0
+                  });
+                }
+              }
+            }
+          }
+
           // 3 隻中怪（monster2/3/4）專屬跳躍與對空防空 AI（畫面外休眠節省效能）
           if (e.def.tier === 'mid' && e.def.kind === 'normal' && !e.dying && !e.dead && !(e.stunTimer > 0)) {
             const nearCam = (e.x > camX - 140 && e.x < camX + VIEW_W + 140);
@@ -24649,6 +25012,28 @@
               if (e.midAirCd === undefined) e.midAirCd = 1.2 + Math.random() * 0.8;
               if (e.midJumpCd > 0) e.midJumpCd -= dt;
               if (e.midAirCd > 0) e.midAirCd -= dt;
+              if (e.midOrbCd === undefined) e.midOrbCd = 2.6 + Math.random() * 1.5;
+              if (e.midOrbCd > 0) e.midOrbCd -= dt;
+
+              // 中怪可彈反紫色追蹤能量球（近戰揮擊可彈反回去暈眩破防！）
+              const dCfgM = getDifficultyConfig();
+              if (dCfgM.enableMidOrb && (e.typeKey === 'monster3' || e.typeKey === 'monster4') && e.midOrbCd <= 0 && !(e.midChargeTimer > 0) && !(e.counterStanceTimer > 0)) {
+                const tpM = getNearestAlivePlayer(e.x);
+                if (tpM && Math.abs(tpM.x - e.x) > 130 && Math.abs(tpM.x - e.x) < 480 && bossAttacks.length < 44) {
+                  e.midOrbCd = dCfgM.mode === 'demon' ? 3.2 : 4.4;
+                  e.facing = tpM.x >= e.x ? 1 : -1;
+                  const sxO = e.x + e.facing * 24;
+                  const syO = e.y - e.h * 0.56;
+                  const angO = Math.atan2((tpM.y - 46) - syO, tpM.x - sxO);
+                  bossAttacks.push({
+                    kind: 'reflectOrb', reflectable: true, fromMid: true, attackerName: e.def.name,
+                    x: sxO, y: syO, vx: Math.cos(angO) * 240, vy: Math.sin(angO) * 240,
+                    r: 15, life: 3.4
+                  });
+                  playSfx('fireball');
+                  addFloatText(e.x, e.y - e.h - 22, '🔮 追蹤作業球（近戰可彈反！）', '#e879f9');
+                }
+              }
 
               const targetP = getNearestAlivePlayer(e.x);
               const tDims = targetP ? getPlayerDims(targetP) : { w: 48, h: 80 };
@@ -25003,6 +25388,77 @@
           ba.y += ba.vy * dt;
           ba.rot = (ba.rot || 0) + (ba.vx >= 0 ? 10 : -10) * dt;
           if (ba.y > VIEW_H + 80) { bossAttacks.splice(i, 1); continue; }
+        } else if (ba.kind === 'shadowMine') {
+          ba.x -= ba.vx * dt;
+          if (ba.life <= 0.08) {
+            bossAttacks.splice(i, 1);
+            shockwaves.push({ x: ba.x, y: ba.y, r: 16, maxR: 150, alpha: 0.95, color: '#ef4444' });
+            spawnParticles(ba.x, ba.y, '#ef4444', 20, true);
+            spawnParticles(ba.x, ba.y, '#fde047', 12, true);
+            playSfx('brick');
+            for (const pl of aliveList) {
+              if (Math.hypot(pl.x - ba.x, (pl.y - 38) - ba.y) < 118) {
+                hurtPlayer(pl, '踩到魔王閃身步留下的殘影地雷了！', bossRef ? ensureEnemyRpgStats(bossRef).atk : 26);
+              }
+            }
+          }
+          continue;
+        } else if (ba.kind === 'reflectOrb') {
+          if (ba.reflected) {
+            ba.y += (ba.vy || 0) * dt;
+            let hitEnemy = false;
+            for (const en of enemies) {
+              if (!en || en.dead || en.dying || en.shellState === 'carried' || en.inWarpPipe) continue;
+              if (Math.abs(ba.x - en.x) < en.w * 0.55 + ba.r && ba.y > en.y - en.h - 10 && ba.y < en.y + 10) {
+                en.stunTimer = Math.max(en.stunTimer || 0, 2.2);
+                en.counterStanceTimer = 0;
+                const ow = ba.owner || players[0];
+                const pSt = getPlayerCombatStats(ow);
+                const eSt = ensureEnemyRpgStats(en);
+                const { dmg: refDmg, isCrit } = calcRpgDamage(pSt.atk * 1.9, eSt.def * 0.5, pSt.crit + 20);
+                damageEnemy(en, 3, `⚔️💥 彈反破防 -${refDmg}!`, ow, false, { rpgDmg: refDmg, isCrit, source: 'melee' });
+                shockwaves.push({ x: ba.x, y: ba.y, r: 14, maxR: 130, alpha: 0.95, color: '#fde047' });
+                spawnParticles(ba.x, ba.y, '#fde047', 18, true);
+                hitEnemy = true;
+                break;
+              }
+            }
+            if (hitEnemy) { bossAttacks.splice(i, 1); continue; }
+            if (ba.x < camX - 240 || ba.x > camX + VIEW_W + 240 || ba.y < -120 || ba.y > VIEW_H + 120) {
+              bossAttacks.splice(i, 1);
+            }
+            continue;
+          } else {
+            const tpOrb = getNearestAlivePlayer(ba.x);
+            if (tpOrb) {
+              const dxO = tpOrb.x - ba.x;
+              const dyO = (tpOrb.y - 45) - ba.y;
+              const distO = Math.hypot(dxO, dyO) || 1;
+              ba.vx += ((dxO / distO) * 265 - ba.vx) * Math.min(1, dt * 2.2);
+              ba.vy += ((dyO / distO) * 265 - ba.vy) * Math.min(1, dt * 2.2);
+            }
+            ba.y += (ba.vy || 0) * dt;
+          }
+        } else if (ba.kind === 'smallRock') {
+          if (ba.reflected) {
+            ba.y += (ba.vy || 0) * dt;
+            let hitE = false;
+            for (const en of enemies) {
+              if (!en || en.dead || en.dying || en.shellState === 'carried' || en.inWarpPipe) continue;
+              if (Math.abs(ba.x - en.x) < en.w * 0.55 + ba.r && ba.y > en.y - en.h && ba.y < en.y) {
+                damageEnemy(en, 2, '⚔️ 彈反石塊！', ba.owner || players[0], false, { source: 'melee' });
+                hitE = true; break;
+              }
+            }
+            if (hitE) { bossAttacks.splice(i, 1); continue; }
+            continue;
+          }
+          ba.vy += GRAVITY * 0.62 * dt;
+          ba.y += ba.vy * dt;
+          ba.rot = (ba.rot || 0) + 10 * dt;
+          if (ba.y > VIEW_H + 60) { bossAttacks.splice(i, 1); continue; }
+        } else if (ba.kind === 'highSlash' || ba.kind === 'lowWave') {
+          ba.y += (ba.vy || 0) * dt;
         } else if (ba.kind === 'chalk') {
           ba.vy += GRAVITY * 0.55 * dt;
           ba.y += ba.vy * dt;
@@ -25058,7 +25514,7 @@
               updateHud();
             } else {
               const attackerName = ba.attackerName || ((bossRef && bossRef.def && bossRef.def.sheetKey === 'bigmonster2') ? '俊志主任' : '魔鬼教頭');
-              const atkType = ba.kind === 'midPlasma' ? '防空電漿' : (ba.kind === 'midLob' ? '高拋能量球' : '攻擊');
+              const atkType = ba.kind === 'highSlash' ? '高段藍光斬（可蹲下閃避）' : (ba.kind === 'lowWave' ? '低段紅光波（可起跳閃避）' : (ba.kind === 'reflectOrb' ? '追蹤作業球（近戰可彈反）' : (ba.kind === 'midPlasma' ? '防空電漿' : (ba.kind === 'midLob' ? '高拋能量球' : '攻擊'))));
               hurtPlayer(p, `被${attackerName}的${atkType}擊中了！`, bossRef ? ensureEnemyRpgStats(bossRef).atk : (22 + Math.ceil((currentStage || 1) / 4) * 4));
             }
             break;
@@ -25075,53 +25531,72 @@
         if (pr.kind === 'laser' || pr.kind === 'beam' || pr.kind === 'magicCoin') {
           if (pr.isRelayBaton) {
             pr.animTime = (pr.animTime || 0) + dt;
-            pr.outTime = (pr.outTime || 0) + dt;
+            pr.orbitTime = (pr.orbitTime || 0) + dt;
             const dDir = pr.dir || (pr.vx >= 0 ? 1 : -1);
-            if (!pr.returnPhase) {
-              pr.vx -= dDir * 1450 * dt;
-              pr.vy = Math.sin(pr.outTime * 8) * 48;
-              pr.x += pr.vx * dt;
-              pr.y += pr.vy * dt;
-              if (pr.outTime >= (pr.maxOutTime || 0.46) || (dDir > 0 ? pr.vx <= 40 : pr.vx >= -40)) {
-                pr.returnPhase = true;
-                pr.hitIds = new Set(); // 回程重置命中清單，實現去回雙段貫穿傷害！
-                spawnParticles(pr.x, pr.y, '#38bdf8', 7, true);
-                spawnParticles(pr.x, pr.y, '#fde047', 5);
-              }
-            } else {
-              const ow = pr.owner;
-              if (ow && !ow.koPlaying && !ow.inBubble) {
-                const owDims = getPlayerDims(ow);
-                const tx = ow.x;
-                const ty = ow.y - owDims.h * 0.55;
-                const dx = tx - pr.x;
-                const dy = ty - pr.y;
-                const dist = Math.hypot(dx, dy);
-                if (dist < 36) {
-                  caughtByOwner = true;
-                  spawnParticles(tx, ty, '#7dd3fc', 8, true);
-                } else {
-                  const retSpd = pr.isUltBaton ? 920 : 860;
-                  pr.vx = (dx / dist) * retSpd;
-                  pr.vy = (dy / dist) * retSpd;
-                  pr.x += pr.vx * dt;
-                  pr.y += pr.vy * dt;
-                }
-              } else {
-                pr.vx = -dDir * 820;
-                pr.vy = 0;
-                pr.x += pr.vx * dt;
+            const dur = Math.max(0.4, pr.orbitDur || 1.28);
+            const rx = pr.rx || 240;
+            const ry = pr.ry || 80;
+            const arcSign = pr.arcSign || 1;
+            const theta = Math.min(Math.PI * 2, (pr.orbitTime / dur) * Math.PI * 2);
+
+            // 動態錨點追蹤：去程微幅跟隨維持流暢橢圓，回程緊密鎖定主角雙手確保精準接棒！
+            const ow = pr.owner;
+            if (ow && !ow.koPlaying && !ow.inBubble) {
+              const owDims = getPlayerDims(ow);
+              const tx = ow.x + dDir * 12;
+              const ty = ow.y - owDims.h * 0.55;
+              const followRate = theta >= Math.PI ? 11.5 : 3.2;
+              const alpha = Math.min(1, dt * followRate);
+              pr.anchorX = (pr.anchorX ?? pr.x) + (tx - (pr.anchorX ?? pr.x)) * alpha;
+              pr.anchorY = (pr.anchorY ?? pr.y) + (ty - (pr.anchorY ?? pr.y)) * alpha;
+            }
+
+            const prevX = pr.x;
+            const prevY = pr.y;
+            pr.x = (pr.anchorX ?? pr.x) + dDir * rx * (1 - Math.cos(theta));
+            pr.y = (pr.anchorY ?? pr.y) - arcSign * ry * Math.sin(theta);
+            pr.vx = (pr.x - prevX) / Math.max(0.001, dt);
+            pr.vy = (pr.y - prevY) / Math.max(0.001, dt);
+
+            // 抵達最遠端頂點（theta >= π）：重置命中清單並爆出藍金雷光，展開迴旋第二段貫穿！
+            if (theta >= Math.PI && !pr.returnPhase) {
+              pr.returnPhase = true;
+              pr.hitIds = new Set();
+              const isBig = !!(pr.isUltMegaBaton || pr.isUltBaton || pr.isGiantBaton);
+              spawnParticles(pr.x, pr.y, '#38bdf8', isBig ? 14 : 7, true);
+              spawnParticles(pr.x, pr.y, '#fde047', isBig ? 10 : 5);
+              if (pr.isUltMegaBaton) {
+                shockwaves.push({ x: pr.x, y: pr.y, r: 22, maxR: 165, alpha: 0.9, color: '#fde047' });
               }
             }
-            if (!caughtByOwner && particles.length < (IS_MOBILE_BROWSER ? 130 : 220) && Math.random() < 0.48) {
+
+            // 巨大化接力棒可斬碎沿途魔王彈幕並加分！
+            if (pr.clearsBossAttacks && bossAttacks.length > 0) {
+              for (let bi = bossAttacks.length - 1; bi >= 0; bi--) {
+                const ba = bossAttacks[bi];
+                if (ba.kind === 'goldFish' || ba.kind === 'goldBubble') continue;
+                if (Math.hypot(pr.x - ba.x, pr.y - ba.y) < pr.r + (ba.r || 14) + 10) {
+                  bossAttacks.splice(bi, 1);
+                  score += 50;
+                  spawnParticles(ba.x, ba.y, '#7dd3fc', 8, true);
+                }
+              }
+            }
+
+            // 完成整圈橢圓（theta ≈ 2π）回到手中接棒！
+            if (theta >= Math.PI * 2 - 0.04) {
+              caughtByOwner = true;
+              spawnParticles(pr.x, pr.y, pr.isUltMegaBaton ? '#fde047' : '#7dd3fc', pr.isUltMegaBaton ? 16 : 8, true);
+            } else if (particles.length < (IS_MOBILE_BROWSER ? 130 : 220) && Math.random() < (pr.isUltMegaBaton ? 0.72 : 0.46)) {
+              const pSpread = pr.isUltMegaBaton ? 34 : (pr.isUltBaton ? 22 : 12);
               particles.push({
-                x: pr.x - Math.sign(pr.vx || 1) * 14 + (Math.random() - 0.5) * 10,
-                y: pr.y + (Math.random() - 0.5) * 14,
-                vx: -pr.vx * 0.08,
+                x: pr.x + (Math.random() - 0.5) * pSpread,
+                y: pr.y + (Math.random() - 0.5) * pSpread,
+                vx: -pr.vx * 0.06,
                 vy: (Math.random() - 0.5) * 45,
-                size: pr.returnPhase ? 6 : 5,
-                color: Math.random() < 0.55 ? '#38bdf8' : '#fde047',
-                life: 0.2, maxLife: 0.2
+                size: pr.isUltMegaBaton ? 8 : (pr.returnPhase ? 6 : 5),
+                color: Math.random() < 0.5 ? '#38bdf8' : '#fde047',
+                life: 0.22, maxLife: 0.22
               });
             }
           } else {
@@ -25260,15 +25735,27 @@
             }
             const pProjStats = getPlayerCombatStats(pr.owner || players[0]);
             const eProjStats = ensureEnemyRpgStats(e);
-            const skillMult = pr.isUltMegaCoin ? 1.8 : (pr.isGiantCoin ? 1.45 : (pr.isRelayBaton ? (pr.returnPhase ? 1.28 : 1.16) : (pr.isSonicBolt ? 1.22 : (pr.kind === 'laser' ? 1.15 : (pr.isVolleyBall ? 1.2 : 1.05)))));
+            const skillMult = pr.isUltMegaCoin ? 1.8 : (pr.isUltMegaBaton ? (pr.returnPhase ? 1.85 : 1.65) : (pr.isUltBaton ? (pr.returnPhase ? 1.52 : 1.38) : (pr.isGiantCoin ? 1.45 : (pr.isRelayBaton ? (pr.returnPhase ? (pr.isGiantBaton ? 1.42 : 1.28) : (pr.isGiantBaton ? 1.28 : 1.16)) : (pr.isSonicBolt ? 1.22 : (pr.kind === 'laser' ? 1.15 : (pr.isVolleyBall ? 1.2 : 1.05)))))));
             const { dmg: projRpgDmg, isCrit: projCrit } = calcRpgDamage(pProjStats.atk * skillMult + (pr.bonusDmg || 0) * 6, eProjStats.def, pProjStats.crit);
             const hitLabel = pr.kind === 'magicCoin'
               ? (pr.isUltMegaCoin ? `🪙⚡ 巨幣貫穿 -${projRpgDmg}!` : (pr.isGiantCoin ? `🪙✨ 暴擊巨幣 -${projRpgDmg}!` : `🪙 -${projRpgDmg}`))
-              : (pr.isRelayBaton ? (pr.returnPhase ? `⚡🔁 迴旋 -${projRpgDmg}` : `⚡ 接力 -${projRpgDmg}`) : (pr.isSonicBolt ? `⚡ -${projRpgDmg}` : (pr.kind === 'laser' ? `🖌️ -${projRpgDmg}`
+              : (pr.isRelayBaton ? (pr.isUltMegaBaton ? `⚡💥 巨棒貫穿 -${projRpgDmg}!` : (pr.returnPhase ? `⚡🔁 迴旋 -${projRpgDmg}` : `⚡ 接力 -${projRpgDmg}`)) : (pr.isSonicBolt ? `⚡ -${projRpgDmg}` : (pr.kind === 'laser' ? `🖌️ -${projRpgDmg}`
                 : (pr.kind === 'beam' ? `🧲 -${projRpgDmg}` : (pr.isVolleyBall ? `🏐🔥 -${projRpgDmg}` : (projCrit ? `🔥 暴擊 -${projRpgDmg}!` : `🔥 -${projRpgDmg}`))))));
             const wasAlive = !e.dead && !e.dying;
-            damageEnemy(e, 1, hitLabel, pr.owner, false, { rpgDmg: projRpgDmg, isCrit: projCrit, source: 'ranged' });
+            const hitFromBehind = (pr.isRelayBaton && pr.returnPhase) || (Math.sign(pr.vx || 1) === Math.sign(e.facing || 1));
+            damageEnemy(e, 1, hitLabel, pr.owner, false, { rpgDmg: projRpgDmg, isCrit: projCrit, source: 'ranged', fromBehind: hitFromBehind });
             spawnParticles(pr.x, pr.y, pr.color || '#f97316', pr.isUltMegaCoin ? 16 : 10, true);
+
+            // 宸巨大化蒼雷接力棒命中敵人時炸出藍金雷電衝擊波！
+            if (pr.isRelayBaton && (pr.isUltMegaBaton || pr.isUltBaton || pr.isGiantBaton)) {
+              shockwaves.push({
+                x: pr.x, y: pr.y,
+                r: 12,
+                maxR: pr.isUltMegaBaton ? 140 : 92,
+                alpha: 0.85,
+                color: pr.returnPhase ? '#fde047' : '#38bdf8'
+              });
+            }
 
             // 小晴六芒星魔法硬幣專屬效果：巨幣衝擊波＋點石成金掉幣＋自動鎖敵跳彈！
             if (pr.kind === 'magicCoin') {
@@ -25333,7 +25820,9 @@
           }
         }
 
-        const offScreen = (pr.x < camX - 180 || pr.x > camX + VIEW_W + 220);
+        const offMarginL = pr.isRelayBaton ? 320 : 180;
+        const offMarginR = pr.isRelayBaton ? 420 : 220;
+        const offScreen = (pr.x < camX - offMarginL || pr.x > camX + VIEW_W + offMarginR);
         if (caughtByOwner || hit || pr.life <= 0 || pr.bounces < 0 || pr.y > VIEW_H + 80 || offScreen) {
           const needAmmoSync = !!pr.fromFireFlower;
           const ammoOwner = pr.owner;
@@ -25349,6 +25838,7 @@
         if (meleeSlashes[i].life <= 0) meleeSlashes.splice(i, 1);
       }
       if (shockwaves.length > 24) shockwaves.splice(0, shockwaves.length - 24);
+      if (shockwaves.length > 28) shockwaves.splice(0, shockwaves.length - 28);
       for (let i = shockwaves.length - 1; i >= 0; i--) {
         const sw = shockwaves[i];
         sw.r += 420 * dt;
@@ -29376,6 +29866,95 @@
         }
         ctx.restore();
 
+        // 平衡升級視覺提示：正面舉盾、中怪紫光反擊架式、魔王破綻／反彈力場／高低斬預告、小怪紅光蓄力
+        if (!e.dying && !e.shellState) {
+          if (e.hasFrontShield) {
+            ctx.save();
+            const shX = sx + (e.facing >= 0 ? (e.w * 0.48) : -(e.w * 0.48));
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(shX - 7, e.y - e.h * 0.72, 14, e.h * 0.52, 5);
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+          if (e.counterStanceTimer > 0) {
+            ctx.save();
+            ctx.strokeStyle = '#e879f9';
+            ctx.lineWidth = 4.5;
+            ctx.setLineDash([8, 6]);
+            ctx.beginPath();
+            ctx.ellipse(sx, e.y - e.h * 0.5, e.w * 0.72, e.h * 0.62, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.font = '900 14px "Microsoft JhengHei", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#f5d0fe';
+            ctx.fillText('💜 反擊架式', sx, e.y - e.h - 14);
+            ctx.restore();
+          }
+          if (e.rangedReflectTimer > 0) {
+            ctx.save();
+            ctx.strokeStyle = '#f0abfc';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.ellipse(sx, e.y - visH * 0.5, visW * 0.66, visH * 0.58, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.font = '900 15px "Microsoft JhengHei", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#f0abfc';
+            ctx.fillText('🔮 遠程反彈力場', sx, e.y - visH - 36);
+            ctx.restore();
+          }
+          if (e.flashRecoverTimer > 0) {
+            ctx.save();
+            const gp = 0.65 + Math.sin(nowSec * 30) * 0.35;
+            ctx.strokeStyle = `rgba(253, 224, 71, ${gp})`;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.ellipse(sx, e.y - visH * 0.5, visW * 0.62, visH * 0.56, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.font = '900 18px "Microsoft JhengHei", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fde047';
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 4;
+            ctx.strokeText('💥 破綻！快反擊！', sx, e.y - visH - 42);
+            ctx.fillText('💥 破綻！快反擊！', sx, e.y - visH - 42);
+            ctx.restore();
+          }
+          if (e.highLowWindup > 0) {
+            ctx.save();
+            const isHi = e.highLowType === 'high';
+            ctx.strokeStyle = isHi ? '#38bdf8' : '#ef4444';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(sx, e.y - visH * 0.52, visW * 0.58, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.font = '900 19px "Microsoft JhengHei", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = isHi ? '#7dd3fc' : '#fda4af';
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 4;
+            const hlMsg = isHi ? '🔵 高斬！快蹲下！' : '🔴 低波！快起跳！';
+            ctx.strokeText(hlMsg, sx, e.y - visH - 44);
+            ctx.fillText(hlMsg, sx, e.y - visH - 44);
+            ctx.restore();
+          }
+          if (e.smallDashWindup > 0) {
+            ctx.save();
+            ctx.font = '900 22px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#ef4444';
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 3;
+            ctx.strokeText('!', sx, e.y - e.h - 10);
+            ctx.fillText('!', sx, e.y - e.h - 10);
+            ctx.restore();
+          }
+        }
+
         if (e.stunTimer > 0 && !e.dying) {
           ctx.save();
           ctx.font = '900 18px sans-serif';
@@ -29600,7 +30179,9 @@
           usingJumpSprite = true;
         } else if (p.crouching && spriteCache.crouch[hk]) {
           sheet = spriteCache.crouch[hk];
-          fIdx = Math.floor(p.crouchAnimTime || 0) % Math.max(1, sheet.frames.length);
+          // 1×2 蹲下精靈圖：前 0.11 秒播放第 0 格（彎膝下蹲過渡），接著定格在最後一格（完全蹲穩），長按不再上下抖動
+          const lastCrouchIdx = Math.max(0, sheet.frames.length - 1);
+          fIdx = (p.crouchAnimTime || 0) < 0.65 ? 0 : lastCrouchIdx;
           usingCrouchSprite = true;
         } else {
           const isAutoWalking = (gameState === 'flag' && flagAnim.phase === 'walk') || (gameState === 'castleEnd' && castleEnding.phase === 'walk');
@@ -29621,6 +30202,13 @@
         const cLerp = (usingCrouchSprite || usingSwimSprite || usingJumpSprite) ? 0 : (p.crouchLerp || 0);
         const scaleX = p.facing * (1 + cLerp * 0.22);
         const scaleY = 1 - cLerp * 0.46;
+        let crouchDrawH = standDims.h * 0.92;
+        if (usingCrouchSprite && sheet && sheet.frames && sheet.frames[fIdx]) {
+          const cFr = sheet.frames[fIdx];
+          const cRefH = Math.max(1, sheet.maxFrameH || cFr.sh);
+          const cRatio = Math.max(0.62, Math.min(1.0, cFr.sh / cRefH));
+          crouchDrawH = standDims.h * 1.06 * cRatio;
+        }
         if (p.crouching && (sheet === spriteCache.run[hk] || sheet === spriteCache.stand[hk])) {
           fIdx = 0;
         }
@@ -29710,7 +30298,7 @@
           ctx.save();
           // 肩胛骨高錨點：羽翼尖端自然高過頭頂，形成霸氣倒三角輪廓
           const bkY = usingCrouchSprite
-            ? (-standDims.h * (isWingArt ? 0.56 : 0.46))
+            ? (-crouchDrawH * (isWingArt ? 0.60 : 0.50))
             : (-standDims.h * (isWingArt ? 0.78 : (isCapeArt ? 0.66 : 0.64)) * (1 - cLerp * 0.34));
           const bkX = isWingArt ? 0 : (-p.facing * (standDims.w * (isCapeArt ? 0.14 : 0.24)));
           ctx.translate(bkX, bkY + wingBob);
@@ -29842,7 +30430,7 @@
         if (p.hasWings && !p.koPlaying) {
           ctx.save();
           const wSheet = spriteCache.wing;
-          const wBaseY = usingCrouchSprite ? (-standDims.h * 0.42) : (-standDims.h * 0.64 * (1 - cLerp * 0.38));
+          const wBaseY = usingCrouchSprite ? (-crouchDrawH * 0.48) : (-standDims.h * 0.64 * (1 - cLerp * 0.38));
           const flapBob = (p.wingFlapTimer > 0 || !p.onGround)
             ? Math.sin((p.wingAnimTime || nowSec * 10) * 1.4) * 5
             : Math.sin(nowSec * 3.8) * 2.5;
@@ -29890,7 +30478,7 @@
         } else if (sheet && sheet.frames[fIdx]) {
           ctx.scale(scaleX, scaleY);
           const fr = sheet.frames[fIdx];
-          const drawH = usingCrouchSprite ? (standDims.h * 0.98) : (standDims.h * 1.28);
+          const drawH = usingCrouchSprite ? crouchDrawH : (standDims.h * 1.28);
           const drawW = drawH * (fr.sw / fr.sh);
           if (p.spTimer > 0 && !IS_MOBILE_BROWSER) {
             ctx.shadowColor = p.ultBurstTimer > 0 ? '#ffffff' : '#facc15';
@@ -29927,11 +30515,11 @@
           const htImg = getCosmeticOptionalSprite(htId);
           ctx.save();
           const hatY = usingCrouchSprite
-            ? (-standDims.h * 0.94)
+            ? (-crouchDrawH * 0.96)
             : (usingSwimSprite
               ? (-standDims.h * 1.06)
               : (-standDims.h * 1.24 * (1 - cLerp * 0.44)));
-          const hatBob = Math.sin(nowSec * 6) * 1.2;
+          const hatBob = usingCrouchSprite ? 0 : (Math.sin(nowSec * 6) * 1.2);
           ctx.translate(0, hatY + hatBob);
           ctx.scale(p.facing, 1);
           if (htImg) {
@@ -30068,7 +30656,7 @@
           ctx.save();
           const bSheet = spriteCache.bamboo;
           const headY = usingCrouchSprite
-            ? (-standDims.h * 0.96)
+            ? (-crouchDrawH * 0.98)
             : (-standDims.h * 1.26 * (1 - cLerp * 0.44));
           const flyTilt = (p.bambooFlying && Math.abs(p.vx) > 25) ? (p.facing * 0.12) : 0;
           ctx.translate(0, headY);
@@ -30283,7 +30871,7 @@
       // 2. 主角火焰球與貫穿雷射
       for (const pr of projectiles) {
         const sx = pr.x - camX;
-        if (sx < -80 || sx > VIEW_W + 80) continue;
+        if (sx < -160 || sx > VIEW_W + 160) continue;
         ctx.save();
         if (pr.kind === 'magicCoin') {
           const cSheet = spriteCache.hero2Coin;
@@ -30325,47 +30913,67 @@
         } else if (pr.isRelayBaton) {
           const rbSheet = spriteCache.hero13Weapon;
           const spinDir = pr.dir || (pr.vx < 0 ? -1 : 1);
+          const isMega = !!pr.isUltMegaBaton;
+          const isBig = !!(isMega || pr.isUltBaton || pr.isGiantBaton);
           ctx.translate(sx, pr.y);
-          // 藍金音爆迴旋光暈
-          const glowR = pr.r * (pr.returnPhase ? 1.75 : 1.55);
-          const gGrad = ctx.createRadialGradient(0, 0, pr.r * 0.25, 0, 0, glowR);
-          gGrad.addColorStop(0, pr.returnPhase ? 'rgba(253, 224, 71, 0.62)' : 'rgba(125, 211, 252, 0.58)');
-          gGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.32)');
+
+          // 藍金音爆迴旋光暈（大招巨棒自帶誇張雙層雷電氣場！）
+          const glowR = pr.r * (isMega ? 2.05 : (isBig ? 1.85 : (pr.returnPhase ? 1.72 : 1.52)));
+          const gGrad = ctx.createRadialGradient(0, 0, pr.r * 0.2, 0, 0, glowR);
+          gGrad.addColorStop(0, (pr.returnPhase || isMega) ? 'rgba(254, 240, 138, 0.78)' : 'rgba(125, 211, 252, 0.62)');
+          gGrad.addColorStop(0.5, isBig ? 'rgba(56, 189, 248, 0.44)' : 'rgba(56, 189, 248, 0.3)');
           gGrad.addColorStop(1, 'rgba(37, 99, 235, 0)');
           ctx.fillStyle = gGrad;
           ctx.beginPath();
           ctx.arc(0, 0, glowR, 0, Math.PI * 2);
           ctx.fill();
-          // 動態音爆旋風外環
-          ctx.strokeStyle = pr.returnPhase ? 'rgba(253, 224, 71, 0.72)' : 'rgba(125, 211, 252, 0.65)';
-          ctx.lineWidth = 2.5;
-          const ringAng = (pr.animTime || nowSec) * 16 * spinDir;
+
+          // 動態音爆旋風外環（巨大化版本升級雙層反向音爆環＋閃電火花弧！）
+          const ringAng = (pr.animTime || nowSec) * (isMega ? 14 : 18) * spinDir;
+          ctx.strokeStyle = (pr.returnPhase || isMega) ? 'rgba(253, 224, 71, 0.85)' : 'rgba(125, 211, 252, 0.72)';
+          ctx.lineWidth = isMega ? 5 : (isBig ? 3.5 : 2.5);
           ctx.beginPath();
-          ctx.arc(0, 0, pr.r * 1.18, ringAng, ringAng + Math.PI * 1.25);
+          ctx.arc(0, 0, pr.r * 1.18, ringAng, ringAng + Math.PI * 1.3);
           ctx.stroke();
+
+          if (isBig) {
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.82)';
+            ctx.lineWidth = isMega ? 4 : 2.8;
+            ctx.beginPath();
+            ctx.arc(0, 0, pr.r * 1.42, -ringAng * 1.15, -ringAng * 1.15 + Math.PI * 1.15);
+            ctx.stroke();
+          }
+
           if (rbSheet && rbSheet.frames && rbSheet.frames.length > 0) {
             const fIdx = Math.floor((pr.animTime || nowSec) * 18) % rbSheet.frames.length;
             const fr = rbSheet.frames[fIdx];
             if (rbSheet.frames.length === 1) ctx.rotate(ringAng);
             else if (spinDir < 0) ctx.scale(-1, 1);
-            const targetSpan = pr.r * 2.55;
-            const scaleFit = targetSpan / Math.max(1, fr.sw, fr.sh);
+            // 使用對角線長度正規化，確保 0°/45°/90°/135° 四格旋轉長度一致不忽大忽小
+            const targetDiag = pr.r * (isMega ? 3.2 : (isBig ? 2.95 : 2.75));
+            const scaleFit = targetDiag / Math.max(1, Math.hypot(fr.sw, fr.sh));
             const drawW = fr.sw * scaleFit;
             const drawH = fr.sh * scaleFit;
+            if (isMega && !IS_MOBILE_BROWSER) {
+              ctx.shadowColor = '#fde047';
+              ctx.shadowBlur = 22;
+            }
             ctx.drawImage(rbSheet.img, fr.sx, fr.sy, fr.sw, fr.sh, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
           } else {
             ctx.rotate(ringAng);
+            const halfLen = pr.r * (isMega ? 1.45 : 1.15);
+            const halfThk = pr.r * (isMega ? 0.36 : 0.32);
             ctx.fillStyle = '#1d4ed8';
             ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 3;
+            ctx.lineWidth = isMega ? 4.5 : 3;
             ctx.beginPath();
-            ctx.roundRect(-24, -7, 48, 14, 7);
+            ctx.roundRect(-halfLen, -halfThk, halfLen * 2, halfThk * 2, halfThk);
             ctx.fill();
             ctx.stroke();
             ctx.fillStyle = '#7dd3fc';
-            ctx.fillRect(-14, -3, 28, 6);
+            ctx.fillRect(-halfLen * 0.62, -halfThk * 0.42, halfLen * 1.24, halfThk * 0.84);
             ctx.fillStyle = '#facc15';
-            ctx.fillRect(-4, -7, 8, 14);
+            ctx.fillRect(-halfThk * 0.6, -halfThk, halfThk * 1.2, halfThk * 2);
           }
         } else if (pr.isSonicBolt) {
           const dirX = pr.vx < 0 ? -1 : 1;
@@ -30606,6 +31214,61 @@
           ctx.beginPath();
           ctx.ellipse(-6, 0, 12, 6, 0, 0, Math.PI * 2);
           ctx.fill();
+        } else if (ba.kind === 'highSlash') {
+          const dir = ba.vx >= 0 ? 1 : -1;
+          ctx.scale(dir, 1);
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+          ctx.beginPath(); ctx.ellipse(0, 0, 34, 14, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#38bdf8';
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(28, 0);
+          ctx.quadraticCurveTo(0, -14, -28, -5);
+          ctx.quadraticCurveTo(-8, 0, -28, 5);
+          ctx.quadraticCurveTo(0, 14, 28, 0);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        } else if (ba.kind === 'lowWave') {
+          const dir = ba.vx >= 0 ? 1 : -1;
+          ctx.scale(dir, 1);
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.88)';
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-24, 12);
+          ctx.quadraticCurveTo(4, -26, 26, 12);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        } else if (ba.kind === 'reflectOrb') {
+          const isRef = !!ba.reflected;
+          const pulse = 1 + Math.sin(nowSec * 18) * 0.12;
+          ctx.fillStyle = isRef ? 'rgba(250, 204, 21, 0.42)' : 'rgba(192, 132, 252, 0.36)';
+          ctx.beginPath(); ctx.arc(0, 0, ba.r * 1.55 * pulse, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = isRef ? '#fde047' : '#a855f7';
+          ctx.strokeStyle = isRef ? '#ffffff' : '#f5d0fe';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, ba.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(-4, -4, ba.r * 0.32, 0, Math.PI * 2); ctx.fill();
+        } else if (ba.kind === 'shadowMine') {
+          const ratio = Math.max(0, Math.min(1, ba.life / Math.max(0.1, ba.maxLife || 1.45)));
+          const pulse = 1 + Math.sin(nowSec * 24) * 0.14;
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+          ctx.beginPath(); ctx.arc(0, 0, 38 * pulse, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(0, 0, 26, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - ratio)); ctx.stroke();
+          ctx.font = '900 22px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('💣', 0, 1);
+        } else if (ba.kind === 'smallRock') {
+          ctx.rotate(ba.rot || 0);
+          ctx.fillStyle = ba.reflected ? '#fde047' : '#94a3b8';
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(0, 0, ba.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         } else if (ba.kind === 'wave') {
           const dir = ba.vx >= 0 ? 1 : -1;
           ctx.scale(dir, 1);
@@ -33382,6 +34045,10 @@
       document.querySelectorAll('#grpStartPower .t-pill').forEach((btn) => {
         btn.classList.toggle('active', Number(btn.dataset.val) === Number(teacherSettings.startPower));
       });
+      const dmVal = teacherSettings.difficultyMode || 'standard';
+      document.querySelectorAll('#grpDifficultyMode .t-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.val === dmVal);
+      });
       document.querySelectorAll('#grpBossHpMult .t-pill').forEach((btn) => {
         btn.classList.toggle('active', Number(btn.dataset.val) === Number(teacherSettings.bossHpMult));
       });
@@ -33529,6 +34196,7 @@
       bindPillGroup('grpQuizEnabled', (b) => { teacherSettings.quizEnabled = (b.dataset.val === '1'); });
       bindPillGroup('grpBossQuizMode', (b) => { teacherSettings.bossQuizMode = b.dataset.val; });
       bindPillGroup('grpStartPower', (b) => { teacherSettings.startPower = Number(b.dataset.val); });
+      bindPillGroup('grpDifficultyMode', (b) => { teacherSettings.difficultyMode = b.dataset.val; });
       bindPillGroup('grpBossHpMult', (b) => { teacherSettings.bossHpMult = Number(b.dataset.val); });
       bindPillGroup('grpHideTouch', (b) => {
         teacherSettings.hideTouch = b.dataset.val === 'auto' ? 'auto' : (b.dataset.val === '1');
@@ -35761,7 +36429,8 @@
       p.onGround = !!t.g;
       p.crouching = !!t.c;
       p.crouchLerp += ((p.crouching ? 1 : 0) - (p.crouchLerp || 0)) * Math.min(1, dt * 14);
-      if (p.crouching) p.crouchAnimTime = (p.crouchAnimTime || 0) + dt * 5;
+      if (p.crouching) p.crouchAnimTime = (p.crouchAnimTime || 0) + dt * 6;
+      else p.crouchAnimTime = 0;
       p.powerState = Number(t.ps || 0);
       p.targetScale = p.powerState >= 1 ? SCALE_BIG : SCALE_SMALL;
       p.visualScale += (p.targetScale - p.visualScale) * Math.min(1, dt * 10);
