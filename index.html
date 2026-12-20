@@ -6003,7 +6003,7 @@
         <div class="lobby-stu-stats">
           <span class="lobby-stat-pill clickable" id="stuAccuracyChip" title="點擊進入個人錯題特訓營補救答對率">🎯 <b id="stuAccuracy">0%</b></span>
           <span class="lobby-stat-pill" title="全學期累積答對題數">✅ <b id="stuCorrectQ">0</b> 題</span>
-          <span class="lobby-stat-pill">⭐ <b id="stuTotalStars">0</b>/135</span>
+          <span class="lobby-stat-pill">⭐ <b id="stuTotalStars">0</b>/140</span>
           <span class="lobby-stat-pill clickable" id="stuWalletChip" title="點擊開啟道具商城">💰 <b id="stuBankCoins">0</b> 幣<span id="stuEquippedCount" style="color:#4ade80;margin-left:3px;"></span></span>
           <span class="lobby-stat-pill hide-compact">⏱️ <b id="stuTotalTime">0分0秒</b></span>
           <span class="lobby-stat-pill hide-compact">🕒 <b id="stuLastPlay">尚未遊玩</b></span>
@@ -6512,6 +6512,18 @@
           <button type="button" class="jump-card" data-preset="w7_3_boss">
             <div class="j-title">🎣 第 27 關（7-3）・俊志主任黃金漁網飛魚扣殺戰</div>
             <div class="j-desc">直達 7-3 飛魚總教練競技場！空中踩爆「🌟 黃金飛魚」直接扣殺轟炸主任破盾，或頂發光漁網燈塔磚把全場飛魚一網反擊！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w7_4_start">
+            <div class="j-title">🧭 第 28 關（7-4）迷宮熔岩堡起點</div>
+            <div class="j-desc">致敬 World 7-4 雙重三層無限迷宮城堡！下→中→上雙迷宮、旋轉火棒、四連 U 型躲火槽與熔岩吊橋！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w7_4_mid">
+            <div class="j-title">🚩 第 28 關（7-4）第二迷宮中段</div>
+            <div class="j-desc">直接傳送至 7-4 第二座三層無限迷宮入口（x=3980），挑戰下→中→上迷宮與四連 U 型躲火槽！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w7_4_boss">
+            <div class="j-title">🧭 第 28 關（7-4）・俊志主任迷宮羅盤熔岩戰</div>
+            <div class="j-desc">直達 7-4 熔岩吊橋！依【1下→2中→3上】解開三層羅盤鎖、閃躲熔岩火柱，觸發星光刃破盾並斬斷金色斧頭！</div>
           </button>
         </div>
 
@@ -7135,8 +7147,8 @@
         </div>
       </div>
       <div class="rank-legend-grid">
-        <span style="font-weight:900;color:#fde047;">排位標準（🎯 正確率 × ⭐ 總星數 × ✅ 累積答對題數，滿星 135★）：</span>
-        <span class="rank-legend-chip">👑 傳說王者 (96%+ / 100★+ / 500題+ / 過7-3)</span>
+        <span style="font-weight:900;color:#fde047;">排位標準（🎯 正確率 × ⭐ 總星數 × ✅ 累積答對題數，滿星 140★）：</span>
+        <span class="rank-legend-chip">👑 傳說王者 (96%+ / 100★+ / 500題+ / 過7-4)</span>
         <span class="rank-legend-chip">🔥 璀璨宗師 (93%+ / 85★+ / 380題+)</span>
         <span class="rank-legend-chip">🌟 榮耀大師 (90%+ / 70★+ / 280題+)</span>
         <span class="rank-legend-chip">💎 璀璨鑽石 (86%+ / 55★+ / 180題+)</span>
@@ -7186,11 +7198,11 @@
     const FLAG_X = 8960;
     const CASTLE_X = 9280;
     const GRAVITY = 1750;
-    const MAX_STAGE = 27;
+    const MAX_STAGE = 28;
     const MAX_CHAPTER = 7;
     const BOSS_VISUAL_SCALE = 1.48; // 大魔王霸氣視覺放大倍率（統一控制全關卡大魔王體型）
     const BOSS_ANIM_MULT = { run: 1.18, jump: 1.24, atkr: 1.26, super: 1.38, ko: 1.18 };
-    const CASTLE_STAGE_SET = new Set([4, 8, 12, 16, 20, 24]);
+    const CASTLE_STAGE_SET = new Set([4, 8, 12, 16, 20, 24, 28]);
     function isCastleStage(st = currentStage) { return CASTLE_STAGE_SET.has(st); }
 
     const STAGE_START_PRESETS = {
@@ -7200,7 +7212,7 @@
       13: 'w4_1_start', 14: 'w4_2_start', 15: 'w4_3_start', 16: 'w4_4_start',
       17: 'w5_1_start', 18: 'w5_2_start', 19: 'w5_3_start', 20: 'w5_4_start',
       21: 'w6_1_start', 22: 'w6_2_start', 23: 'w6_3_start', 24: 'w6_4_start',
-      25: 'w7_1_start', 26: 'w7_2_start', 27: 'w7_3_start'
+      25: 'w7_1_start', 26: 'w7_2_start', 27: 'w7_3_start', 28: 'w7_4_start'
     };
 
     const STAGE_HUD_META = {
@@ -7210,7 +7222,7 @@
       13: ['☁️ 4-1關', '#7dd3fc'], 14: ['🌀 4-2關', '#c084fc'], 15: ['🍄 4-3關', '#fb923c'], 16: ['🔮 4-4關', '#e879f9'],
       17: ['💣 5-1關', '#38bdf8'], 18: ['🦘 5-2關', '#fde047'], 19: ['✈️ 5-3關', '#7dd3fc'], 20: ['🔥 5-4關', '#fb7185'],
       21: ['🔦 6-1關', '#fde047'], 22: ['🟢 6-2關', '#4ade80'], 23: ['❄️ 6-3關', '#e2e8f0'], 24: ['🔨 6-4關', '#f97316'],
-      25: ['🚦 7-1關', '#4ade80'], 26: ['🫧 7-2關', '#38bdf8'], 27: ['🎣 7-3關', '#facc15']
+      25: ['🚦 7-1關', '#4ade80'], 26: ['🫧 7-2關', '#38bdf8'], 27: ['🎣 7-3關', '#facc15'], 28: ['🧭 7-4關', '#c084fc']
     };
 
     // 四大東勢國小去背校園地標（路徑皆於 /img/，進關時智慧配對不重複起終點）
@@ -7485,7 +7497,8 @@
       w6_4boss2:   { name: '6-4 烈焰鐵鎚・俊志主任', tier: 'boss', hp: 46, w: 164, h: 190, speed: 168, score: 48000, sheetKey: 'bigmonster2', color: '#f97316', kind: 'boss' },
       w7_1boss2:   { name: '7-1 司令總指揮・俊志主任', tier: 'boss', hp: 46, w: 160, h: 186, speed: 170, score: 52000, sheetKey: 'bigmonster2', color: '#22c55e', kind: 'boss' },
       w7_2boss2:   { name: '7-2 深海氣泡大師・俊志主任', tier: 'boss', hp: 48, w: 160, h: 186, speed: 168, score: 56000, sheetKey: 'bigmonster2', color: '#0ea5e9', kind: 'boss' },
-      w7_3boss2:   { name: '7-3 飛魚總教練・俊志主任', tier: 'boss', hp: 50, w: 162, h: 188, speed: 172, score: 62000, sheetKey: 'bigmonster2', color: '#eab308', kind: 'boss' }
+      w7_3boss2:   { name: '7-3 飛魚總教練・俊志主任', tier: 'boss', hp: 50, w: 162, h: 188, speed: 172, score: 62000, sheetKey: 'bigmonster2', color: '#eab308', kind: 'boss' },
+      w7_4boss2:   { name: '7-4 迷宮大魔導・俊志主任', tier: 'boss', hp: 52, w: 164, h: 190, speed: 174, score: 70000, sheetKey: 'bigmonster2', color: '#a855f7', kind: 'boss' }
     };
 
     const DEFAULT_QUESTIONS = [
@@ -8073,9 +8086,10 @@
     let menuAudio = null, menuLoaded = false;
     let selectAudio = null, selectLoaded = false;
     let bgmAudio = null, bgmLoaded = false;
-    const stageBgmAudios = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null, 7: null, 8: null, 9: null, 10: null, 11: null, 12: null, 13: null, 14: null, 15: null, 16: null, 17: null, 18: null, 19: null, 20: null, 21: null, 22: null, 23: null, 24: null, 25: null, 26: null, 27: null };
+    const stageBgmAudios = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null, 7: null, 8: null, 9: null, 10: null, 11: null, 12: null, 13: null, 14: null, 15: null, 16: null, 17: null, 18: null, 19: null, 20: null, 21: null, 22: null, 23: null, 24: null, 25: null, 26: null, 27: null, 28: null };
     function resolveStageFromPreset(preset) {
       if (!preset) return 1;
+      if (preset.startsWith('w7_4') || preset.startsWith('s28')) return 28;
       if (preset.startsWith('w7_3') || preset.startsWith('s27')) return 27;
       if (preset.startsWith('w7_2') || preset.startsWith('s26')) return 26;
       if (preset.startsWith('w7_1') || preset.startsWith('s25')) return 25;
@@ -8385,7 +8399,7 @@
       13: 'mp3/4-1.mp3', 14: 'mp3/4-2.mp3', 15: 'mp3/4-3.mp3', 16: 'mp3/4-4.mp3',
       17: 'mp3/5-1.mp3', 18: 'mp3/5-2.mp3', 19: 'mp3/5-3.mp3', 20: 'mp3/5-4.mp3',
       21: 'mp3/6-1.mp3', 22: 'mp3/6-2.mp3', 23: 'mp3/6-3.mp3', 24: 'mp3/6-4.mp3',
-      25: 'mp3/7-1.mp3', 26: 'mp3/7-2.mp3', 27: 'mp3/7-3.mp3'
+      25: 'mp3/7-1.mp3', 26: 'mp3/7-2.mp3', 27: 'mp3/7-3.mp3', 28: 'mp3/7-4.mp3'
     };
     const stageBgmFailed = {};
 
@@ -9273,7 +9287,10 @@
         w7_2_boss: '🫧 第26關（7-2）：俊志主任深海氣泡聲納戰',
         w7_3_start: '🎣 第27關（7-3）：飛魚狂潮大橋起點',
         w7_3_mid: '🚩 第27關（7-3）：飛魚長橋中段',
-        w7_3_boss: '🎣 第27關（7-3）：俊志主任黃金漁網飛魚扣殺戰'
+        w7_3_boss: '🎣 第27關（7-3）：俊志主任黃金漁網飛魚扣殺戰',
+        w7_4_start: '🧭 第28關（7-4）：迷宮熔岩堡起點',
+        w7_4_mid: '🚩 第28關（7-4）：第二迷宮中段',
+        w7_4_boss: '🧭 第28關（7-4）：俊志主任迷宮羅盤熔岩戰'
       };
       const quizNames = {
         all: '🎲 綜合（數學＋國語）',
@@ -9954,6 +9971,16 @@
     let w7_3BreakTimer = 0;
     let w7_3NetFxTimer = 0;
     let w7_3WaveCd = 0;
+    let w7_4CompassBlocks = [];
+    let w7_4AxeLocks = 0;
+    let w7_4CompassStep = 0;
+    let w7_4BreakTimer = 0;
+    let w7_4CompassFxTimer = 0;
+    let w7_4GeyserCd = 0;
+    let w7_4Geysers = [];
+    let w7_4HammerCd = 0;
+    let w7_4Maze1Loops = 0;
+    let w7_4Maze2Loops = 0;
     let ceilingBlocks = [];
     let piranhaPlants = [];
     let elevators = [];
@@ -10556,6 +10583,16 @@
       w7_3BreakTimer = 0;
       w7_3NetFxTimer = 0;
       w7_3WaveCd = 2.6;
+      w7_4CompassBlocks = [];
+      w7_4AxeLocks = 0;
+      w7_4CompassStep = 0;
+      w7_4BreakTimer = 0;
+      w7_4CompassFxTimer = 0;
+      w7_4GeyserCd = 2.6;
+      w7_4Geysers = [];
+      w7_4HammerCd = 2.2;
+      w7_4Maze1Loops = 0;
+      w7_4Maze2Loops = 0;
       w2VineBlock = null;
       w2VineActive = false;
       if (currentStage === 3) {
@@ -10656,6 +10693,10 @@
       }
       if (currentStage === 27) {
         buildLevelStage7_3();
+        return;
+      }
+      if (currentStage === 28) {
+        buildLevelStage7_4();
         return;
       }
       inUndergroundSection = false;
@@ -11482,6 +11523,7 @@
       }
       bossArenaLocked = false;
       bossAttacks = [];
+      w7_4Geysers = [];
       document.getElementById('bossHpWrap').style.display = 'none';
       castleEnding = { active: true, phase: 'collapse', timer: 0, textStep: 0 };
       gameState = 'castleEnd';
@@ -11494,7 +11536,10 @@
       flashAlpha = 0.75;
       if (castleAxe) spawnParticles(castleAxe.x + 20, castleAxe.y + 20, '#fde047', 26, true);
       if (bossRef && !bossRef.dead) {
-        addFloatText(bossRef.x, bossRef.y - bossRef.h - 32, '😱 住手啊！貧僧還沒改完聯絡簿──！', '#fde047');
+        const axeCry = (bossRef.def && bossRef.def.sheetKey === 'bigmonster2')
+          ? '😱 住手啊！主任還沒巡完堂──！'
+          : '😱 住手啊！貧僧還沒改完聯絡簿──！';
+        addFloatText(bossRef.x, bossRef.y - bossRef.h - 32, axeCry, '#fde047');
       }
       showToast('🪓 鎖鏈斬斷！熔岩吊橋崩塌！', 3200);
     }
@@ -11578,7 +11623,7 @@
         }
         if (castleEnding.timer <= 0) {
           const heroNames = players.map((p) => p.hero.name).join(' 與 ');
-          showEndModal(true, currentStage === 24 ? `${heroNames} 啟動磁力鐵砧反彈滿天鐵鎚、熔斷鎖鏈斬斷熔岩吊橋，擊敗 6-4 烈焰鐵鎚・俊志主任，並在城堡深處成功解救了排球王牌－翊！` : (currentStage === 20 ? `${heroNames} 逆轉 12 連超長烈焰時鐘、斬斷熔岩吊橋，擊敗 5-4 烈焰鐘擺大帝魔鬼教頭，並在城堡深處成功解救了城堡公主－卉！` : (currentStage === 16 ? `${heroNames} 識破 4-4 無限迴廊與假斧頭幻影，擊敗迷宮幻術師魔鬼教頭，並在城堡深處成功解救了蘑菇女孩－芳！` : (currentStage === 12 ? `${heroNames} 擊敗 3-4 烈焰大帝魔鬼教頭，在城堡深處成功解救了蘑菇女孩，完成全 12 關大制霸！` : (currentStage === 8 ? `${heroNames} 解除 3 道魔法封印並斬斷烈焰吊橋，擊敗 2-4 烈焰暴君魔鬼教頭！` : `${heroNames} 斬斷熔岩吊橋鎖鏈，徹底擊敗終極・熔岩魔鬼教頭！`)))));
+          showEndModal(true, currentStage === 28 ? `${heroNames} 破解 7-4 雙重三層無限迷宮、依【下→中→上】啟動迷宮羅盤斬斷熔岩吊橋，徹底擊敗 7-4 迷宮大魔導・俊志主任，完成第七章全制霸！` : (currentStage === 24 ? `${heroNames} 啟動磁力鐵砧反彈滿天鐵鎚、熔斷鎖鏈斬斷熔岩吊橋，擊敗 6-4 烈焰鐵鎚・俊志主任，並在城堡深處成功解救了排球王牌－翊！` : (currentStage === 20 ? `${heroNames} 逆轉 12 連超長烈焰時鐘、斬斷熔岩吊橋，擊敗 5-4 烈焰鐘擺大帝魔鬼教頭，並在城堡深處成功解救了城堡公主－卉！` : (currentStage === 16 ? `${heroNames} 識破 4-4 無限迴廊與假斧頭幻影，擊敗迷宮幻術師魔鬼教頭，並在城堡深處成功解救了蘑菇女孩－芳！` : (currentStage === 12 ? `${heroNames} 擊敗 3-4 烈焰大帝魔鬼教頭，在城堡深處成功解救了蘑菇女孩，完成全 12 關大制霸！` : (currentStage === 8 ? `${heroNames} 解除 3 道魔法封印並斬斷烈焰吊橋，擊敗 2-4 烈焰暴君魔鬼教頭！` : `${heroNames} 斬斷熔岩吊橋鎖鏈，徹底擊敗終極・熔岩魔鬼教頭！`))))));
         }
       }
     }
@@ -17317,6 +17362,286 @@
       floatTexts = [];
     }
 
+    /* ================================================================
+       SECTION 6AB: 第 28 關「經典 World 7-4（雙重三層無限迷宮城堡＋俊志主任迷宮羅盤熔岩戰）」
+       ================================================================ */
+    function updateW74CompassGlow() {
+      if (!w7_4CompassBlocks.length) return;
+      const targetIdx = w7_4CompassStep % w7_4CompassBlocks.length;
+      w7_4CompassBlocks.forEach((b, idx) => {
+        b.compassActive = (idx === targetIdx);
+        b.used = !b.compassActive;
+      });
+    }
+
+    function triggerW74CompassBreak(blk, actor = players[0], fromRemote = false) {
+      const bx = blk ? (blk.x + (blk.w || 0) / 2) : (actor ? actor.x : 7930);
+      const by = blk ? blk.y : 330;
+      if (onlineCoop.inMatch && !fromRemote) {
+        broadcastCoopAction('w74CompassBreak', { x: Math.round(bx), y: Math.round(by) });
+      }
+      w7_4BreakTimer = 6.2;
+      w7_4CompassFxTimer = 1.6;
+      w7_4CompassStep = (w7_4CompassStep + 1) % 3;
+      if (w7_4AxeLocks > 0) w7_4AxeLocks--;
+      score += 780;
+      if (actor) actor.energy = Math.min(100, actor.energy + 22);
+      playSfx('ult');
+      shakeTime = 0.6;
+      flashAlpha = 0.76;
+      spawnParticles(bx, by, '#c084fc', 32, true);
+      spawnParticles(bx, by, '#fde047', 24, true);
+      shockwaves.push({ x: bx, y: by, r: 24, maxR: 560, alpha: 1, color: '#c084fc' });
+      shockwaves.push({ x: bx, y: by, r: 12, maxR: 360, alpha: 0.9, color: '#fde047' });
+
+      // 清除場上所有熔岩火柱與飛來鐵鎚／火球並化為金幣！
+      w7_4Geysers = [];
+      let clearedBullets = 0;
+      for (let i = bossAttacks.length - 1; i >= 0; i--) {
+        const ba = bossAttacks[i];
+        if (ba.kind === 'hammer' || ba.kind === 'castleFire') {
+          spawnParticles(ba.x, ba.y, '#fde047', 10, true);
+          bossAttacks.splice(i, 1);
+          coinCount += 1;
+          clearedBullets++;
+        }
+      }
+
+      // 發射 3 道「🧭 羅盤星光追蹤彈」反轟俊志主任！
+      for (let k = 0; k < 3; k++) {
+        bossAttacks.push({
+          kind: 'goldBubble',
+          x: bx + (k - 1) * 56,
+          y: by - 14,
+          vx: (k - 1) * 150,
+          vy: -190,
+          r: 20,
+          speed: 580,
+          life: 4.4,
+          owner: actor || players[0]
+        });
+      }
+
+      if (bossRef && !bossRef.dead && !bossRef.dying) {
+        bossRef.labyrinthShield = false;
+        bossRef.stunTimer = Math.max(bossRef.stunTimer || 0, 2.5);
+        damageEnemy(bossRef, 6, '🧭 迷宮羅盤震爆破盾 -6！', actor || players[0]);
+      }
+
+      if (w7_4AxeLocks <= 0) {
+        if (castleAxe) {
+          spawnParticles(castleAxe.x + 22, castleAxe.y + 24, '#fde047', 36, true);
+          shockwaves.push({ x: castleAxe.x + 22, y: castleAxe.y + 24, r: 20, maxR: 260, alpha: 1, color: '#c084fc' });
+        }
+        addFloatText(bx, by - 30, '🔓 三層羅盤鎖全破！快衝去斬斷金色斧頭！', '#fde047');
+        showToast('🔓 三層迷宮羅盤鎖全數解除！快衝到吊橋最右側斬斷金色斧頭，或趁破盾痛擊俊志主任！', 4200);
+      } else {
+        const nextNames = ['1️⃣ 下層藍羅盤', '2️⃣ 中層綠羅盤', '3️⃣ 上層金羅盤'];
+        const nextLbl = nextNames[w7_4CompassStep % 3];
+        addFloatText(bx, by - 30, `🧭 羅盤破盾 6.2 秒！剩 ${w7_4AxeLocks} 鎖（下一座：${nextLbl}）`, '#e9d5ff');
+        showToast(`🧭 羅盤空間震爆成功！護盾碎裂 6.2 秒（斧頭鎖剩 ${w7_4AxeLocks} 道，下一座請頂【${nextLbl}】）！`, 3800);
+      }
+      updateW74CompassGlow();
+    }
+
+    function buildLevelStage7_4() {
+      inUndergroundSection = false;
+      inUnderwaterSection = false;
+      w2_2Corals = [];
+      waterBubbles = [];
+      midBossQuizQueue = [];
+      bossUltQuizState = { active: false, target: 3, streak: 0 };
+      w7_4CompassBlocks = [];
+      w7_4AxeLocks = 3;
+      w7_4CompassStep = 0;
+      w7_4BreakTimer = 0;
+      w7_4CompassFxTimer = 0;
+      w7_4GeyserCd = 2.6;
+      w7_4Geysers = [];
+      w7_4HammerCd = 2.2;
+      w7_4Maze1Loops = 0;
+      w7_4Maze2Loops = 0;
+
+      // 1. 忠實還原影片 World 7-4 熔岩池配置（起點跳台熔岩、迷宮1後雙火棒熔岩、最終大魔王熔岩吊橋）
+      pits = [
+        { x1: 480,  x2: 880,  lava: true }, // 00:06 起點熔岩池（雙浮台＋跳躍火球）
+        { x1: 3180, x2: 3420, lava: true }, // 00:45 迷宮1出口熔岩池 #1（上方懸掛火棒）
+        { x1: 3500, x2: 3740, lava: true }, // 00:48 迷宮1出口熔岩池 #2
+        { x1: 7500, x2: 8300, lava: true }  // 01:37 最終大魔王熔岩吊橋池
+      ];
+
+      pipes = [];
+      piranhaPlants = [];
+
+      // 2. 城堡灰石天花板與經典 7-4 低頂垂岩
+      ceilingBlocks = [];
+      for (let x = 0; x < LEVEL_WIDTH; x += BLOCK_SIZE) {
+        ceilingBlocks.push({ x, y: 0, w: BLOCK_SIZE, h: BLOCK_SIZE });
+        ceilingBlocks.push({ x, y: BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+      }
+      function addCeilingDrop74(startX, cols, rows) {
+        for (let c = 0; c < cols; c++) {
+          for (let r = 0; r < rows; r++) {
+            ceilingBlocks.push({ x: startX + c * BLOCK_SIZE, y: BLOCK_SIZE * (2 + r), w: BLOCK_SIZE, h: BLOCK_SIZE });
+          }
+        }
+      }
+      addCeilingDrop74(880, 3, 2);   // 00:10 起點熔岩後低頂灰岩
+      addCeilingDrop74(2980, 3, 1);  // 00:42 迷宮1出口垂岩（避開上層出口，保留 150px 淨空不卡頭）
+      addCeilingDrop74(6080, 3, 2);  // 01:21 迷宮2出口垂岩
+
+      // 3. 浮空石台：起點 2 座熔岩跳台 ＋ 兩座三層迷宮分層地板 ＋ 競技場三層階梯跳台（對應 下/中/上 羅盤磚）
+      platforms = [
+        // 00:07 起點熔岩池上方雙浮台
+        { x: 545,  y: 446, cols: 2, w: 2 * BLOCK_SIZE, h: 28, castleStone: true },
+        { x: 715,  y: 410, cols: 2, w: 2 * BLOCK_SIZE, h: 28, castleStone: true },
+
+        // 00:15~00:41 第一座三層迷宮（正確路線：下層 → 中層 → 上層）
+        { x: 1580, y: 442, cols: 8,  w: 8 * BLOCK_SIZE,  h: 28, castleStone: true }, // 中層前段
+        { x: 2040, y: 442, cols: 11, w: 11 * BLOCK_SIZE, h: 28, castleStone: true }, // 中層後段
+        { x: 1740, y: 294, cols: 10, w: 10 * BLOCK_SIZE, h: 28, castleStone: true }, // 上層前段
+        { x: 2300, y: 294, cols: 14, w: 14 * BLOCK_SIZE, h: 28, castleStone: true }, // 上層出口段
+
+        // 00:45 迷宮1出口雙熔岩池上方跳台
+        { x: 3220, y: 432, cols: 3, w: 3 * BLOCK_SIZE, h: 28, castleStone: true },
+        { x: 3540, y: 432, cols: 3, w: 3 * BLOCK_SIZE, h: 28, castleStone: true },
+
+        // 00:50~01:21 第二座三層迷宮（正確路線：下層 → 中層 → 上層）
+        { x: 4360, y: 442, cols: 7,  w: 7 * BLOCK_SIZE,  h: 28, castleStone: true }, // 中層前段
+        { x: 4840, y: 442, cols: 11, w: 11 * BLOCK_SIZE, h: 28, castleStone: true }, // 中層後段
+        { x: 4460, y: 294, cols: 8,  w: 8 * BLOCK_SIZE,  h: 28, castleStone: true }, // 上層前段
+        { x: 5200, y: 294, cols: 17, w: 17 * BLOCK_SIZE, h: 28, castleStone: true }, // 上層出口段
+
+        // 01:37 競技場左右與中層戰術石台（方便踩上中層與上層去頂 1下→2中→3上 迷宮羅盤磚！）
+        { x: 7560, y: 468, cols: 3, w: 3 * BLOCK_SIZE, h: 24, castleStone: true },
+        { x: 8100, y: 468, cols: 3, w: 3 * BLOCK_SIZE, h: 24, castleStone: true },
+        { x: 7820, y: 368, cols: 3, w: 3 * BLOCK_SIZE, h: 24, castleStone: true }
+      ];
+
+      // 4. 階梯與經典 01:22~01:36 四連 U 型深溝躲火槽（U-Trenches）！
+      stairs = [];
+      function addStoneCol74(x, hBlocks) {
+        for (let h = 0; h < hBlocks; h++) {
+          stairs.push({ x, y: GROUND_Y - (h + 1) * BLOCK_SIZE, w: BLOCK_SIZE, h: BLOCK_SIZE });
+        }
+      }
+      // 00:02 起點三階降落台
+      addStoneCol74(48, 3);
+      addStoneCol74(96, 3);
+      addStoneCol74(144, 2);
+      addStoneCol74(192, 1);
+
+      // 00:11 熔岩池後上升階梯進入第一迷宮
+      addStoneCol74(1140, 1);
+      addStoneCol74(1188, 2);
+      addStoneCol74(1236, 3);
+      addStoneCol74(1284, 3);
+      addStoneCol74(1332, 3);
+
+      // 00:42 迷宮1出口落腳石柱
+      addStoneCol74(3060, 2);
+      addStoneCol74(3108, 2);
+
+      // 01:22~01:36 招牌「四連 U 型深溝躲火槽」（落進溝裡可完美蹲躲水平魔王火球！）
+      const uPillars = [
+        [6340, 2], [6388, 2],
+        // 溝槽 #1 (6436..6532)
+        [6532, 2], [6580, 2],
+        // 溝槽 #2 (6628..6724)
+        [6724, 2], [6772, 2],
+        // 溝槽 #3 (6820..6916)
+        [6916, 2], [6964, 2],
+        // 溝槽 #4 (7012..7108)
+        [7108, 2], [7156, 2], [7204, 1]
+      ];
+      uPillars.forEach(([ux, uh]) => addStoneCol74(ux, uh));
+
+      // 5. 沿途補給問號磚 ＋ 競技場「1️⃣ 下層藍 → 2️⃣ 中層綠 → 3️⃣ 上層金」三層迷宮羅盤答題磚！
+      const cp1 = { x: 7608, y: 348, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossCompass74: true, compassIdx: 0, compassTier: '1️⃣ 下層藍羅盤', compassCol: '#38bdf8', compassActive: true,  used: false, broken: false, bumpY: 0 };
+      const cp2 = { x: 8148, y: 298, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossCompass74: true, compassIdx: 1, compassTier: '2️⃣ 中層綠羅盤', compassCol: '#4ade80', compassActive: false, used: true,  broken: false, bumpY: 0 };
+      const cp3 = { x: 7868, y: 214, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', bossCompass74: true, compassIdx: 2, compassTier: '3️⃣ 上層金羅盤', compassCol: '#facc15', compassActive: false, used: true,  broken: false, bumpY: 0 };
+      w7_4CompassBlocks = [cp1, cp2, cp3];
+
+      blocks = [
+        { x: 1000, y: 428, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        { x: 3820, y: 428, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', used: false, broken: false, bumpY: 0 },
+        { x: 6220, y: 416, w: BLOCK_SIZE, h: BLOCK_SIZE, type: 'qblock', givesStar: true, used: false, broken: false, bumpY: 0 },
+        cp1, cp2, cp3
+      ];
+
+      // 6. 還原影片 00:46 迷宮1出口上方懸掛旋轉火棒 ＋ 迷宮2防線火棒
+      fireBars = [
+        { cx: 3340, cy: 364, angle: 0.4, speed: 2.1, count: 6, spacing: 24 },
+        { cx: 3610, cy: 364, angle: 3.1, speed: -2.1, count: 6, spacing: 24 }
+      ];
+
+      // 7. 還原影片 00:07 起點熔岩跳躍火球 ＋ 01:36 吊橋熔岩跳躍火球（Podoboo）
+      lavaJumpers = [
+        { x: 660,  y: VIEW_H + 20, vy: 0, active: false, wait: 0.7, launchVy: -900 },
+        { x: 3460, y: VIEW_H + 20, vy: 0, active: false, wait: 1.0, launchVy: -920 },
+        { x: 7800, y: VIEW_H + 20, vy: 0, active: false, wait: 1.3, launchVy: -910, arenaOnly: true },
+        { x: 8060, y: VIEW_H + 20, vy: 0, active: false, wait: 2.1, launchVy: -910, arenaOnly: true }
+      ];
+
+      // 8. 最終熔岩吊橋與金色斧頭（被 3 層迷宮羅盤鎖封印！）
+      castleBridge = {
+        x: 7500, y: GROUND_Y, w: 800, h: 28,
+        segments: 16, intact: true, collapsing: false, collapsedCount: 0, collapseTimer: 0
+      };
+      castleAxe = {
+        x: 8320, y: GROUND_Y - 58, w: 46, h: 52, triggered: false
+      };
+
+      movingPlatforms = [];
+      springs = [];
+
+      checkpoints = [
+        { x: 3980, y: GROUND_Y, activated: false, label: '7-4 第二迷宮入口存檔點' },
+        { x: 7420, y: GROUND_Y, activated: false, label: '7-4 俊志主任迷宮羅盤熔岩戰存檔點' }
+      ];
+      activeCheckpoint = null;
+
+      // 9. 金幣引導動線（微妙提示迷宮正確層級：下→中→上！）
+      coins = [];
+      function addCoinRow74(x0, y, cnt, dx = 44) {
+        for (let i = 0; i < cnt; i++) {
+          coins.push({ x: x0 + i * dx, y, r: 16, collected: false, bob: i * 0.5 });
+        }
+      }
+      addCoinRow74(565,  390, 2); // 起點浮台
+      addCoinRow74(1620, GROUND_Y - 38, 3); // 迷宮1 下層起點
+      addCoinRow74(2120, 392, 3);           // 迷宮1 中層
+      addCoinRow74(2580, 244, 3);           // 迷宮1 上層出口
+      addCoinRow74(4420, GROUND_Y - 38, 3); // 迷宮2 下層起點
+      addCoinRow74(4920, 392, 3);           // 迷宮2 中層
+      addCoinRow74(5560, 244, 3);           // 迷宮2 上層出口
+      addCoinRow74(6480, GROUND_Y - 40, 1); // U型躲火槽獎勵幣
+      addCoinRow74(6868, GROUND_Y - 40, 1);
+
+      // 10. 7-4 壓軸大魔王：52 血「7-4 迷宮大魔導・俊志主任（bigmonster2）」
+      enemies = [];
+      const bDef = ENEMY_DEFS.w7_4boss2;
+      bossRef = {
+        id: Math.random().toString(36).slice(2),
+        typeKey: 'w7_4boss2', def: bDef,
+        x: 8060, y: GROUND_Y, vx: -bDef.speed, vy: 0,
+        w: bDef.w, h: bDef.h,
+        hp: bDef.hp, maxHp: bDef.hp,
+        facing: -1, dead: false, dying: false, koTimer: 0, squashTimer: 0, hitFlash: 0,
+        animTime: 0, baseY: GROUND_Y, shellState: null, shellSpin: 0,
+        bossJumpTimer: 2.0, dodgeCooldown: 0, attackCooldown: 1.8, counterPending: false,
+        labyrinthShield: true
+      };
+      enemies.push(bossRef);
+
+      powerups = [];
+      projectiles = [];
+      bossAttacks = [];
+      shockwaves = [];
+      particles = [];
+      floatTexts = [];
+    }
+
     function resetGame(keepProgress = false) {
       stopAllVoiceAudios();
       if (typeof disposeLobbyHybrid3DShowcases === 'function') disposeLobbyHybrid3DShowcases();
@@ -17552,7 +17877,9 @@
         const bossSpawnX = (currentStage === 17 || currentStage === 25) ? 7580 : 7490;
         players.forEach((p, idx) => { p.x = bossSpawnX + ((currentStage === 17 || currentStage === 25) ? idx * 36 : -idx * 46); p.y = GROUND_Y; });
         camX = BOSS_ARENA_CAM_X;
-        if (currentStage === 27) {
+        if (currentStage === 28) {
+          jumpToast = '🧭 已跳關至第 28 關（7-4）「俊志主任迷宮羅盤熔岩戰」！依【1️⃣下→2️⃣中→3️⃣上】頂發光羅盤磚破盾解鎖斧頭，小心熔岩預告火柱！';
+        } else if (currentStage === 27) {
           jumpToast = '🎣 已跳關至第 27 關（7-3）「俊志主任黃金漁網飛魚扣殺戰」！空中踩爆「🌟 黃金飛魚」直接扣殺破盾，或頂發光漁網燈塔磚把全場飛魚一網反擊！';
         } else if (currentStage === 26) {
           jumpToast = '🫧 已跳關至第 26 關（7-2）「俊志主任深海氣泡聲納戰」！踩藍泡泡當空中跳板頂發光聲納磚，震碎護盾並將全場泡泡化成黃金追蹤彈！';
@@ -17607,6 +17934,8 @@
         } else {
           jumpToast = '👹 已跳關至第 1 關「魔鬼教頭」決戰現場！';
         }
+      } else if (currentStage === 28) {
+        players.forEach((p, idx) => { p.x = 110 - idx * 28; p.y = GROUND_Y - BLOCK_SIZE * 3; });
       } else if (currentStage === 27) {
         players.forEach((p, idx) => { p.x = 165 - idx * 40; p.y = GROUND_Y; });
       } else if (currentStage === 26) {
@@ -17711,6 +18040,9 @@
       if (jumpToast) {
         playSfx('checkpoint');
         showToast(jumpToast, 3200);
+      } else if (currentStage === 28) {
+        playSfx('bossWarn');
+        showToast('🧭 踏入第七章最終城堡第 28 關（7-4）「迷宮熔岩堡」！牢記雙迷宮口訣【下→中→上】穿越無限迴廊與 U 型躲火槽，終點迎戰【俊志主任・迷宮羅盤熔岩戰】！', 5000);
       } else if (currentStage === 27) {
         playSfx('bossWarn');
         showToast('🎣 衝上第七章第 27 關（7-3）「飛魚狂潮大橋」！閃躲海面躍出的密集紅飛魚與巡橋烏龜，終點迎戰【俊志主任・黃金漁網飛魚扣殺戰】！', 4800);
@@ -18122,7 +18454,7 @@
         source === 'bossWindFan' || source === 'bossMazeRune' || source === 'bossRadar' ||
         source === 'bossSpringSlam' || source === 'bossSkyBeacon' || source === 'bossClockReverse' ||
         source === 'bossMirrorLight' || source === 'bossValve' || source === 'bossCoil' ||
-        source === 'bossAnvil' || source === 'bossBell71' || source === 'bossSonar72' || source === 'bossNet73' || bossArenaLocked || (blockRef && blockRef.comeback)
+        source === 'bossAnvil' || source === 'bossBell71' || source === 'bossSonar72' || source === 'bossNet73' || source === 'bossCompass74' || bossArenaLocked || (blockRef && blockRef.comeback)
       );
       if (!teacherSettings.quizEnabled || (isBossActionMode() && isBossRoomSource)) {
         if (source === 'bossUlt') {
@@ -18177,6 +18509,8 @@
           triggerW72SonarBurst(blockRef, actor || players[0]);
         } else if (source === 'bossNet73') {
           triggerW73GoldenNet(blockRef, actor || players[0]);
+        } else if (source === 'bossCompass74') {
+          triggerW74CompassBreak(blockRef, actor || players[0]);
         } else if (source === 'midBossReward') {
           const rAct = actor || players[0];
           const randomItems = ['sunflower', 'fireflower', 'shield', 'star'];
@@ -18304,6 +18638,9 @@
       } else if (source === 'bossNet73') {
         badge.style.background = '#ca8a04';
         badge.textContent = '🎣 黃金漁網燈塔磚！答對張開光束漁網破除俊志主任海風護盾 (-5血)，並把全場飛魚轉成黃金追蹤導彈反殺！';
+      } else if (source === 'bossCompass74') {
+        badge.style.background = '#7e22ce';
+        badge.textContent = `🧭 迷宮羅盤答題磚（斧頭鎖剩 ${w7_4AxeLocks} 層）！答對啟動空間震爆破盾 (-6血＋解開 1 層羅盤鎖＋星光刃反擊)！`;
       } else if (source === 'midBossReward') {
         badge.style.background = '#16a34a';
         const mName = (blockRef && blockRef.def && blockRef.def.name) || '10血中怪';
@@ -18784,6 +19121,20 @@
             playSfx('bossWarn');
             activateNextW73Net(blkN ? blkN.netIdx : -1);
             showToast(`🐟 答錯了（正解：${correctText}）！海面湧起飛魚群，快找下一座發光漁網燈塔磚或直接踩黃金飛魚扣殺！`, 3200);
+          }
+          updateHud();
+          return;
+        }
+
+        if (quiz.source === 'bossCompass74') {
+          const blkC = quiz.blockRef;
+          const actorC = quiz.actor || players[0];
+          if (isCorrect) {
+            triggerW74CompassBreak(blkC, actorC);
+          } else {
+            w7_4GeyserCd = 0.25;
+            playSfx('bossWarn');
+            showToast(`🌋 答錯了（正解：${correctText}）！熔岩地底蠢蠢欲動，閃開預告火柱再挑戰這座羅盤磚！`, 3200);
           }
           updateHud();
           return;
@@ -19901,6 +20252,9 @@
         } else if (isWin && currentStage === 26) {
           nextBtn.style.display = 'inline-block';
           nextBtn.textContent = '🎣 進入第 27 關（7-3）：飛魚狂潮大橋';
+        } else if (isWin && currentStage === 27) {
+          nextBtn.style.display = 'inline-block';
+          nextBtn.textContent = '🧭 進入第 28 關（7-4）：迷宮熔岩堡最終決戰';
         } else {
           nextBtn.style.display = 'none';
         }
@@ -19984,8 +20338,11 @@
         document.getElementById('endTitle').textContent = '🎉 第 26 關（7-2）深海珊瑚海大捷！';
         document.getElementById('endDesc').textContent = descText + ' 準備踏上 World 7-3 飛魚狂潮大橋，用黃金飛魚扣殺與漁網燈塔挑戰俊志主任！';
       } else if (isWin && currentStage === 27) {
-        document.getElementById('endTitle').textContent = '🎣 第七章 7-3 飛魚狂潮大橋大捷！';
-        document.getElementById('endDesc').textContent = descText + ' 完美施展「黃金飛魚扣殺＋光束漁網反擊」，徹底擊敗飛魚總教練俊志主任！';
+        document.getElementById('endTitle').textContent = '🎉 第 27 關（7-3）飛魚狂潮大橋大捷！';
+        document.getElementById('endDesc').textContent = descText + ' 準備踏入第七章最終城堡 World 7-4「迷宮熔岩堡」，破解雙重無限迷宮迎戰俊志主任！';
+      } else if (isWin && currentStage === 28) {
+        document.getElementById('endTitle').textContent = '🏆 第七章 7-4 迷宮熔岩堡全制霸！';
+        document.getElementById('endDesc').textContent = descText + ' 完美破解雙重無限迷宮與三層羅盤鎖，斬斷熔岩吊橋擊敗迷宮大魔導・俊志主任！';
       }
 
       const coopTipEl = document.getElementById('coopEndWaitTip');
@@ -20069,6 +20426,15 @@
         w7_3BossFishTimer = 1.4;
         if (bossRef && !bossRef.dead && !bossRef.dying) {
           bossRef.galeShield = true;
+        }
+      }
+      if (currentStage === 28) {
+        w7_4BreakTimer = 0;
+        w7_4CompassFxTimer = 0;
+        w7_4Geysers = [];
+        w7_4GeyserCd = 2.4;
+        if (bossRef && !bossRef.dead && !bossRef.dying) {
+          bossRef.labyrinthShield = true;
         }
       }
       if (currentStage === 25) {
@@ -20221,6 +20587,12 @@
         addFloatText(e.x, e.y - e.h - 14, '🌊 海風護盾！踩「🌟 黃金飛魚」扣殺或頂發光漁網磚破盾！', '#fde047');
         return;
       }
+      if (e.labyrinthShield && w7_4BreakTimer <= 0) {
+        e.hitFlash = 0.14;
+        playSfx('pipe');
+        addFloatText(e.x, e.y - e.h - 14, '🧭 迷宮空間結界！依【1下→2中→3上】頂發光羅盤磚破盾！', '#e9d5ff');
+        return;
+      }
       const isRpgCall = !!(opts && typeof opts.rpgDmg === 'number');
       const rpgDmg = isRpgCall
         ? Math.max(1, Math.round(opts.rpgDmg))
@@ -20319,9 +20691,14 @@
           if (currentStage === 24) {
             w6_4AxeLocks = 0;
           }
+          if (currentStage === 28) {
+            w7_4AxeLocks = 0;
+            w7_4Geysers = [];
+          }
+          const bossLabelWin = (e.def && e.def.sheetKey === 'bigmonster2') ? '俊志主任' : '魔鬼教頭';
           showToast((isCastleStage())
-            ? '🎉 熔岩魔鬼教頭倒下了！封印全數碎裂，快衝向右側斬斷金色斧頭通關吧！'
-            : '🎉 成功打敗魔鬼教頭！結界解除，快衝向階梯拉下國旗吧！');
+            ? `🎉 ${bossLabelWin}倒下了！封印全數碎裂，快衝向右側斬斷金色斧頭通關吧！`
+            : `🎉 成功打敗${bossLabelWin}！結界解除，快衝向階梯拉下國旗吧！`);
         }
       } else {
         addFloatText(e.x, e.y - e.h - 10, `剩 ${e.hp} 下！`, '#fb923c');
@@ -20450,6 +20827,9 @@
             } else if (currentStage === 27) {
               spawnParticles(e.x, e.y - 80, '#facc15', 32, true);
               showToast('🎣 俊志主任暴走二階段【萬魚齊躍・海嘯特訓】！雙向飛魚狂潮＋更多黃金飛魚躍出，快連環空中扣殺！', 4000);
+            } else if (currentStage === 28) {
+              spawnParticles(e.x, e.y - 80, '#c084fc', 34, true);
+              showToast('🧭 俊志主任暴走二階段【終極迷宮・雙火柱爆發】！雙道熔岩預告火柱＋三連鐵鎚齊發，快搶頂發光羅盤磚！', 4200);
             } else {
               showToast('🔥 魔鬼教頭進入暴走二階段！攻擊速度全面提升！', 3400);
             }
@@ -20595,6 +20975,18 @@
         }
         playSfx('coin');
         openQuiz('bossNet73', blk, actor);
+        return;
+      }
+
+      if (blk.bossCompass74) {
+        if (!blk.compassActive) {
+          playSfx('pipe');
+          const nextNames = ['1️⃣ 下層藍羅盤', '2️⃣ 中層綠羅盤', '3️⃣ 上層金羅盤'];
+          addFloatText(blk.x + blk.w / 2, blk.y - 14, `🧭 順序未到！請先去頂【${nextNames[w7_4CompassStep % 3]}】！`, '#e9d5ff');
+          return;
+        }
+        playSfx('coin');
+        openQuiz('bossCompass74', blk, actor);
         return;
       }
 
@@ -21699,7 +22091,7 @@
               p.onGround = true;
             } else if (p.vy < 0) {
               const isInteractiveBlock = (s.type === 'qblock' || s.type === 'brick');
-              const isActiveQBlock = (s.type === 'qblock' && (!s.used || s.comeback || s.bossCannon || s.bossSealKey || s.bossRevealStar || s.bossWeightQuiz || s.bossFrostSwitch || s.bossLightning || s.bossWarpJam || s.bossWindFan || s.bossMazeRune || s.bossRadar || s.bossSpringSlam || s.bossSkyBeacon || s.bossClockReverse || s.bossMirrorLight || s.bossValve || s.bossCoil || s.bossAnvil || s.bossBell71 || s.bossSonar72 || s.bossNet73));
+              const isActiveQBlock = (s.type === 'qblock' && (!s.used || s.comeback || s.bossCannon || s.bossSealKey || s.bossRevealStar || s.bossWeightQuiz || s.bossFrostSwitch || s.bossLightning || s.bossWarpJam || s.bossWindFan || s.bossMazeRune || s.bossRadar || s.bossSpringSlam || s.bossSkyBeacon || s.bossClockReverse || s.bossMirrorLight || s.bossValve || s.bossCoil || s.bossAnvil || s.bossBell71 || s.bossSonar72 || s.bossNet73 || s.bossCompass74));
               const stdHeadBump = (prevY - bumpH) >= s.y + s.h - (isInteractiveBlock ? 26 : 16) && (p.y - bumpH) <= s.y + s.h + (isInteractiveBlock ? 4 : 0);
               const lowQBlockBump = isActiveQBlock && prevY >= s.y + s.h + 18 && (p.y - dims.h) <= s.y + s.h + 6 && p.y > s.y + 8;
               if (stdHeadBump || lowQBlockBump) {
@@ -22268,9 +22660,9 @@
       }
 
       // 第 8 關（2-4）& 第 12 關（3-4）：更新 Podoboo 垂直跳躍熔岩火球（答對解鎖／冰霜題時凍結！）
-      if ((currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20 || currentStage === 24) && lavaJumpers.length > 0) {
+      if ((currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20 || currentStage === 24 || currentStage === 28) && lavaJumpers.length > 0) {
         if (w2_4FreezeTimer > 0) w2_4FreezeTimer = Math.max(0, w2_4FreezeTimer - dt);
-        const lavaFrozen = (w2_4FreezeTimer > 0 || w3_4FrostTimer > 0 || w5_4ReverseTimer > 0 || w6_4MagnetTimer > 0);
+        const lavaFrozen = (w2_4FreezeTimer > 0 || w3_4FrostTimer > 0 || w5_4ReverseTimer > 0 || w6_4MagnetTimer > 0 || w7_4BreakTimer > 0);
         const aliveForLava = getAlivePlayers();
         for (const lj of lavaJumpers) {
           if (lj.arenaOnly && !bossArenaLocked) continue;
@@ -22343,6 +22735,121 @@
         if (climber) {
           enterW2CloudRoom();
           return;
+        }
+      }
+
+
+      // 第 28 關（7-4）：雙重三層無限迷宮判定（下→中→上）＋ 俊志主任「🧭 迷宮羅盤熔岩戰」更新！
+      if (currentStage === 28) {
+        const lead74 = getAlivePlayers()[0];
+        if (lead74 && !bossArenaLocked && !castleEnding.active) {
+          // 第一迷宮（x=1560..2860）：必須抵達上層出口（y <= 325），否則觸發經典 7-4 無限迴廊！
+          if (lead74.x >= 2820 && lead74.x <= 2940 && lead74.y > 325) {
+            w7_4Maze1Loops++;
+            players.forEach((pl, idx) => {
+              if (!pl.koPlaying) {
+                pl.x = 1480 - idx * 32;
+                pl.y = GROUND_Y;
+                pl.vx = 0; pl.vy = 0;
+              }
+            });
+            camX = Math.max(0, 1480 - VIEW_W * 0.3);
+            flashAlpha = 0.55;
+            playSfx('pipe');
+            showToast('🌀 誤入 7-4 第一迷宮迴廊！口訣：先走【下層】→ 中段跳上【中層】→ 再跳上【上層】出口！', 4000);
+          }
+          // 第二迷宮（x=4320..5960）：必須抵達上層出口（y <= 325），否則觸發經典 7-4 無限迴廊！
+          if (lead74.x >= 5940 && lead74.x <= 6060 && lead74.y > 325) {
+            w7_4Maze2Loops++;
+            players.forEach((pl, idx) => {
+              if (!pl.koPlaying) {
+                pl.x = 4180 - idx * 32;
+                pl.y = GROUND_Y;
+                pl.vx = 0; pl.vy = 0;
+              }
+            });
+            camX = Math.max(0, 4180 - VIEW_W * 0.3);
+            flashAlpha = 0.55;
+            playSfx('pipe');
+            showToast('🌀 誤入 7-4 第二迷宮迴廊！口訣：從【下層】前進 → 跳上【中層】→ 再衝上【上層】離開！', 4000);
+          }
+        }
+
+        if (bossArenaLocked && bossRef && !bossRef.dead && !bossRef.dying) {
+          if (w7_4CompassFxTimer > 0) w7_4CompassFxTimer = Math.max(0, w7_4CompassFxTimer - dt);
+          if (w7_4BreakTimer > 0) {
+            w7_4BreakTimer = Math.max(0, w7_4BreakTimer - dt);
+            if (w7_4BreakTimer === 0) {
+              bossRef.labyrinthShield = true;
+              const nextNames = ['1️⃣ 下層藍羅盤', '2️⃣ 中層綠羅盤', '3️⃣ 上層金羅盤'];
+              addFloatText(bossRef.x, bossRef.y - bossRef.h - 24, `🧭 迷宮空間結界重啟！快去頂【${nextNames[w7_4CompassStep % 3]}】！`, '#e9d5ff');
+              playSfx('bossWarn');
+            }
+          }
+
+          // 🌋 熔岩預告火柱（先顯示 1.15 秒警示光柱，再噴發 0.75 秒火柱，跳上浮台或側移即可帥氣閃避！）
+          if (w7_4BreakTimer <= 0 && !(bossRef.stunTimer > 0)) {
+            w7_4GeyserCd -= dt;
+            if (w7_4GeyserCd <= 0) {
+              w7_4GeyserCd = bossPhase2 ? 2.8 : 3.6;
+              const tgtP = getNearestAlivePlayer(bossRef.x);
+              const gx1 = Math.max(7560, Math.min(8220, (tgtP ? tgtP.x : 7880)));
+              w7_4Geysers.push({ x: gx1, w: 68, warn: 1.15, active: 0.78 });
+              if (bossPhase2) {
+                const gx2 = gx1 > 7890 ? (gx1 - 240) : (gx1 + 240);
+                w7_4Geysers.push({ x: Math.max(7560, Math.min(8220, gx2)), w: 68, warn: 1.25, active: 0.78 });
+              }
+              playSfx('bossWarn');
+            }
+
+            // 7-4 經典雙連鐵鎚＋火球施壓
+            w7_4HammerCd -= dt;
+            if (w7_4HammerCd <= 0) {
+              w7_4HammerCd = bossPhase2 ? 2.1 : 2.85;
+              const leadT = getNearestAlivePlayer(bossRef.x);
+              const dirH = (leadT && leadT.x > bossRef.x) ? 1 : -1;
+              bossRef.facing = dirH;
+              triggerBossAnim(bossRef, 'atkr', 0.45);
+              const cnt = bossPhase2 ? 3 : 2;
+              for (let k = 0; k < cnt; k++) {
+                bossAttacks.push({
+                  kind: 'hammer',
+                  x: bossRef.x + dirH * 30,
+                  y: bossRef.y - bossRef.h * 0.74,
+                  vx: dirH * (170 + k * 68),
+                  vy: -(520 + k * 45),
+                  r: 17, life: 3.2, rot: 0
+                });
+              }
+              playSfx('shell');
+            }
+          }
+
+          // 更新熔岩火柱狀態與傷害判定
+          const alive74 = getAlivePlayers();
+          for (let gi = w7_4Geysers.length - 1; gi >= 0; gi--) {
+            const g = w7_4Geysers[gi];
+            if (g.warn > 0) {
+              g.warn -= dt;
+              if (g.warn <= 0) {
+                playSfx('fireball');
+                shakeTime = Math.max(shakeTime, 0.22);
+                spawnParticles(g.x, GROUND_Y - 24, '#f97316', 18, true);
+              }
+            } else {
+              g.active -= dt;
+              if (g.active <= 0) {
+                w7_4Geysers.splice(gi, 1);
+                continue;
+              }
+              for (const p of alive74) {
+                const pDims = getPlayerDims(p);
+                if (p.spTimer <= 0 && p.starTimer <= 0 && Math.abs(p.x - g.x) < g.w * 0.46 + pDims.w * 0.35 && p.y > GROUND_Y - 210) {
+                  hurtPlayer(p, '被 7-4 熔岩間歇泉火柱噴中了！', 22);
+                }
+              }
+            }
+          }
         }
       }
 
@@ -23509,6 +24016,14 @@
             playSfx('shell');
             addFloatText(castleAxe.x, castleAxe.y - 26, `🔨 熔岩鐵鏈鎖剩 ${w6_4AxeLocks} 道！快頂發光磁力鐵砧磚！`, '#fdba74');
             showToast(`🔨 斬斧被熔岩鐵鏈鎖住（剩 ${w6_4AxeLocks} 道）！請頂吊橋上發光的磁力鐵砧磚答題反彈鐵鎚並熔斷鎖鏈！`, 2800);
+          } else if (currentStage === 28 && w7_4AxeLocks > 0) {
+            axeHitPlayer.x = castleAxe.x - 36;
+            axeHitPlayer.vx = -220;
+            axeHitPlayer.vy = -260;
+            playSfx('pipe');
+            const nextNames = ['1️⃣ 下層藍羅盤', '2️⃣ 中層綠羅盤', '3️⃣ 上層金羅盤'];
+            addFloatText(castleAxe.x, castleAxe.y - 26, `🧭 迷宮羅盤鎖剩 ${w7_4AxeLocks} 層！快頂【${nextNames[w7_4CompassStep % 3]}】！`, '#e9d5ff');
+            showToast(`🧭 斬斧被迷宮羅盤鎖封印（剩 ${w7_4AxeLocks} 層）！請依【下→中→上】頂發光羅盤磚解鎖！`, 2800);
           } else {
             startCastleAxeEnding(axeHitPlayer);
             return;
@@ -24212,7 +24727,7 @@
               }
             }
 
-            if (e.goldenFish) {
+            if (e.goldenFish || (e.def && e.def.goldenFish)) {
               e.dead = true;
               p.vy = -720;
               p.jumpsLeft = Math.max(1, p.jumpsLeft);
@@ -24321,6 +24836,7 @@
     }
 
     function updateBossAttacks(dt) {
+      if (bossAttacks.length > 64) bossAttacks.splice(0, bossAttacks.length - 64);
       const aliveList = getAlivePlayers();
       for (let i = bossAttacks.length - 1; i >= 0; i--) {
         const ba = bossAttacks[i];
@@ -24675,6 +25191,7 @@
         meleeSlashes[i].life -= dt;
         if (meleeSlashes[i].life <= 0) meleeSlashes.splice(i, 1);
       }
+      if (shockwaves.length > 24) shockwaves.splice(0, shockwaves.length - 24);
       for (let i = shockwaves.length - 1; i >= 0; i--) {
         const sw = shockwaves[i];
         sw.r += 420 * dt;
@@ -26341,6 +26858,24 @@
           ctx.fillText('🎣 頂我撒黃金漁網反擊！', sx + blk.w / 2, tagY);
           ctx.restore();
         }
+        if (blk.bossCompass74 && blk.compassActive && bossArenaLocked) {
+          ctx.save();
+          const pulse = 0.65 + Math.sin(nowSec * 12) * 0.35;
+          ctx.strokeStyle = blk.compassCol || '#c084fc';
+          ctx.globalAlpha = pulse;
+          ctx.lineWidth = 5;
+          ctx.strokeRect(sx - 4, sy - 4, blk.w + 8, blk.h + 8);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = blk.compassCol || '#e9d5ff';
+          ctx.strokeStyle = '#1e1b4b';
+          ctx.lineWidth = 4;
+          ctx.font = '900 16px "Microsoft JhengHei", sans-serif';
+          ctx.textAlign = 'center';
+          const tagY = sy - 14 + Math.sin(nowSec * 8) * 5;
+          ctx.strokeText(`🧭 頂我：${blk.compassTier}`, sx + blk.w / 2, tagY);
+          ctx.fillText(`🧭 頂我：${blk.compassTier}`, sx + blk.w / 2, tagY);
+          ctx.restore();
+        }
         if (blk.bossMirrorLight && blk.mirrorActive && bossArenaLocked) {
           ctx.save();
           const pulse = 0.65 + Math.sin(nowSec * 12) * 0.35;
@@ -26798,8 +27333,20 @@
               ctx.strokeText(`🔥 火牆×${w3_4FireWallLocks}`, 0, -40);
               ctx.fillText(`🔥 火牆×${w3_4FireWallLocks}`, 0, -40);
             }
-            // 第 24 關（6-4）熔岩鐵鏈鎖視覺
-            if (currentStage === 24 && w6_4AxeLocks > 0) {
+            // 第 28 關（7-4）三層迷宮羅盤鎖視覺
+            if (currentStage === 28 && w7_4AxeLocks > 0) {
+              ctx.strokeStyle = '#c084fc';
+              ctx.lineWidth = 4.5;
+              ctx.beginPath();
+              ctx.moveTo(-22, -22); ctx.lineTo(22, 22);
+              ctx.moveTo(22, -22);  ctx.lineTo(-22, 22);
+              ctx.stroke();
+              ctx.fillStyle = '#e9d5ff';
+              ctx.font = '900 14px "Microsoft JhengHei", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.strokeText(`🧭 羅盤鎖 (${w7_4AxeLocks}/3)`, 0, -36);
+              ctx.fillText(`🧭 羅盤鎖 (${w7_4AxeLocks}/3)`, 0, -36);
+            } else if (currentStage === 24 && w6_4AxeLocks > 0) {
               ctx.strokeStyle = '#f97316';
               ctx.lineWidth = 4.5;
               ctx.beginPath();
@@ -27400,6 +27947,90 @@
       }
 
 
+      // 第 28 關（7-4）：繪製「🧭 迷宮羅盤看板 ＋ 🌋 熔岩預告火柱 ＋ 迷宮箭頭提示」！
+      if (currentStage === 28) {
+        if (!bossArenaLocked && !castleEnding.active) {
+          // 柔和迷宮引導小符文（幫助小朋友理解經典 下→中→上 路線）
+          ctx.save();
+          ctx.font = '900 18px "Microsoft JhengHei", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.72)';
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.lineWidth = 3.5;
+          const hints = [
+            [1620, 520, '🧭 迷宮1：先走下層 ➡'],
+            [2080, 396, '⬆ 跳上中層'],
+            [2480, 248, '⬆ 衝上上層出口 ➡'],
+            [4420, 520, '🧭 迷宮2：先走下層 ➡'],
+            [4900, 396, '⬆ 跳上中層'],
+            [5420, 248, '⬆ 衝上上層出口 ➡']
+          ];
+          for (const [hx, hy, htxt] of hints) {
+            const hsx = hx - camX;
+            if (hsx > -180 && hsx < VIEW_W + 180) {
+              ctx.strokeText(htxt, hsx, hy);
+              ctx.fillText(htxt, hsx, hy);
+            }
+          }
+          ctx.restore();
+        }
+
+        if (bossArenaLocked && bossRef && !bossRef.dead && !bossRef.dying) {
+          ctx.save();
+          if (w7_4CompassFxTimer > 0) {
+            ctx.fillStyle = `rgba(192, 132, 252, ${Math.min(0.28, w7_4CompassFxTimer * 0.16)})`;
+            ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+          }
+          // 繪製熔岩預告警示光柱與噴發火柱
+          for (const g of w7_4Geysers) {
+            const gsx = g.x - camX;
+            if (g.warn > 0) {
+              const blink = 0.4 + Math.sin(nowSec * 24) * 0.3;
+              ctx.fillStyle = `rgba(249, 115, 22, ${blink * 0.35})`;
+              ctx.fillRect(gsx - g.w * 0.5, GROUND_Y - 220, g.w, 220);
+              ctx.strokeStyle = `rgba(253, 224, 71, ${blink})`;
+              ctx.lineWidth = 3;
+              ctx.setLineDash([8, 6]);
+              ctx.strokeRect(gsx - g.w * 0.5, GROUND_Y - 220, g.w, 220);
+              ctx.setLineDash([]);
+              ctx.fillStyle = '#fde047';
+              ctx.font = '900 16px "Microsoft JhengHei", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('⚠️ 熔岩噴發！', gsx, GROUND_Y - 18);
+            } else {
+              const gGrad = ctx.createLinearGradient(gsx - g.w * 0.5, 0, gsx + g.w * 0.5, 0);
+              gGrad.addColorStop(0, 'rgba(220, 38, 38, 0.85)');
+              gGrad.addColorStop(0.5, 'rgba(254, 240, 138, 0.96)');
+              gGrad.addColorStop(1, 'rgba(220, 38, 38, 0.85)');
+              ctx.fillStyle = gGrad;
+              ctx.fillRect(gsx - g.w * 0.48, GROUND_Y - 215, g.w * 0.96, 225);
+            }
+          }
+
+          // 頂部羅盤順序大看板
+          const boardX = 7930 - camX;
+          const boardY = 124;
+          const isBreak = w7_4BreakTimer > 0;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.strokeStyle = isBreak ? '#4ade80' : '#c084fc';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.roundRect(boardX - 220, boardY - 26, 440, 52, 16);
+          ctx.fill(); ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.font = '900 17px "Microsoft JhengHei", sans-serif';
+          ctx.fillStyle = isBreak ? '#86efac' : '#e9d5ff';
+          const stepNames = ['1️⃣ 下層藍', '2️⃣ 中層綠', '3️⃣ 上層金'];
+          const txt = w7_4AxeLocks <= 0
+            ? `🔓 羅盤鎖全破！快衝右側斬斷金色斧頭！${isBreak ? ` (${w7_4BreakTimer.toFixed(1)}s)` : ''}`
+            : (isBreak
+              ? `🧭 破盾輸出中 ${w7_4BreakTimer.toFixed(1)}s！剩 ${w7_4AxeLocks} 鎖（下一座：${stepNames[w7_4CompassStep % 3]}）`
+              : `🧭 依序頂羅盤磚解鎖斧頭：目前目標【${stepNames[w7_4CompassStep % 3]}】(${w7_4AxeLocks}/3)`);
+          ctx.fillText(txt, boardX, boardY + 6);
+          ctx.restore();
+        }
+      }
+
       // 第 27 關（7-3）：繪製「🎣 黃金漁網・飛魚扣殺」競技場看板與光束漁網特效！
       if (currentStage === 27 && bossArenaLocked && bossRef && !bossRef.dead && !bossRef.dying) {
         ctx.save();
@@ -27680,7 +28311,7 @@
       }
 
       // 第 8 關（2-4）& 第 12 關（3-4）：繪製 Podoboo 垂直跳躍熔岩火球
-      if ((currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20 || currentStage === 24) && lavaJumpers.length > 0) {
+      if ((currentStage === 8 || currentStage === 12 || currentStage === 16 || currentStage === 20 || currentStage === 24 || currentStage === 28) && lavaJumpers.length > 0) {
         for (const lj of lavaJumpers) {
           if (!lj.active) continue;
           const lsx = lj.x - camX;
@@ -28313,6 +28944,9 @@
         if (e.galeShield && w7_3BreakTimer <= 0) {
           drawBossAuraRing('#facc15', '#fef08a', '🌊 海風護盾（踩金飛魚破防）', visW, visH, nowSec, 11, 86);
         }
+        if (e.labyrinthShield && w7_4BreakTimer <= 0) {
+          drawBossAuraRing('#c084fc', '#e9d5ff', '🧭 迷宮空間結界', visW, visH, nowSec, 12, 92);
+        }
         if (e.nightPatrolShield && w6_1SpotlightTimer <= 0) {
           drawBossAuraRing('#f59e0b', '#fde047', '🌑 暗夜巡堂護盾', visW, visH, nowSec, 10, 70);
         }
@@ -28686,8 +29320,10 @@
             ctx.globalAlpha = Math.max(0, ai.alpha * 0.55);
             ctx.translate(asx, ai.y + ai.sinkPx);
             ctx.scale(ai.facing, 1);
-            ctx.shadowColor = ai.color || '#fde047';
-            ctx.shadowBlur = 16;
+            if (!IS_MOBILE_BROWSER) {
+              ctx.shadowColor = ai.color || '#fde047';
+              ctx.shadowBlur = 16;
+            }
             const frAi = ai.sheet && ai.sheet.frames[ai.fIdx];
             if (frAi) {
               ctx.drawImage(ai.sheet.img, frAi.sx, frAi.sy, frAi.sw, frAi.sh, -ai.drawW / 2, -ai.drawH, ai.drawW, ai.drawH);
@@ -29057,8 +29693,10 @@
             const wf = wSheet.frames[wIdx];
             const wingH = standDims.h * (usingCrouchSprite ? 0.78 : 1.06);
             const wingW = wingH * (wf.sw / Math.max(1, wf.sh));
-            ctx.shadowColor = 'rgba(56, 189, 248, 0.85)';
-            ctx.shadowBlur = (p.wingFlapTimer > 0 || !p.onGround) ? 18 : 10;
+            if (!IS_MOBILE_BROWSER) {
+              ctx.shadowColor = 'rgba(56, 189, 248, 0.85)';
+              ctx.shadowBlur = (p.wingFlapTimer > 0 || !p.onGround) ? 18 : 10;
+            }
             ctx.drawImage(wSheet.img, wf.sx, wf.sy, wf.sw, wf.sh, -wingW / 2, -wingH / 2, wingW, wingH);
           } else {
             const flapAng = Math.sin(nowSec * (p.onGround ? 5 : 14)) * 0.45;
@@ -29094,7 +29732,7 @@
           const fr = sheet.frames[fIdx];
           const drawH = usingCrouchSprite ? (standDims.h * 0.98) : (standDims.h * 1.28);
           const drawW = drawH * (fr.sw / fr.sh);
-          if (p.spTimer > 0) {
+          if (p.spTimer > 0 && !IS_MOBILE_BROWSER) {
             ctx.shadowColor = p.ultBurstTimer > 0 ? '#ffffff' : '#facc15';
             ctx.shadowBlur = p.ultBurstTimer > 0 ? 28 : 18;
           }
@@ -29404,7 +30042,7 @@
           ctx.fillText('⛔ 結界封鎖', bx - 63, 213);
           ctx.fillStyle = '#ffffff';
           ctx.font = '800 11px "Microsoft JhengHei", sans-serif';
-          ctx.fillText('打敗教頭解鎖', bx - 63, 234);
+          ctx.fillText((bossRef && bossRef.def && bossRef.def.sheetKey === 'bigmonster2') ? '打敗主任解鎖' : '打敗教頭解鎖', bx - 63, 234);
           ctx.restore();
         }
       }
@@ -29961,7 +30599,11 @@
           21: ['🔦 警告！新大魔王・俊志主任巡堂登場！', '「都這麼晚了還在操場奔跑？探照燈照到不准動喔！」'],
           22: ['💦 警告！俊志主任・水管奇襲登場！', '「想躲進水管裡偷懶？看我的高壓水球突襲！」'],
           23: ['⚡ 警告！俊志主任・雷霆彈跳登場！', '「星夜高空禁止喧嘩！接招吧——雷霆震地連跳！」'],
-          24: ['🔨 警告！最終大魔王・烈焰鐵鎚俊志主任！', '「闖進第六章城堡了嗎？讓你們見識鐵鎚暴雨的威力！」']
+          24: ['🔨 警告！第六章大魔王・烈焰鐵鎚俊志主任！', '「闖進第六章城堡了嗎？讓你們見識鐵鎚暴雨的威力！」'],
+          25: ['🚦 警告！7-1 司令總指揮・俊志主任登場！', '「全校注意！紅燈 123 木頭人別動，綠燈才准衝刺！」'],
+          26: ['🫧 警告！7-2 深海氣泡大師・俊志主任登場！', '「剛浮出水面就想過關？先接我一招深海潮汐氣泡陣！」'],
+          27: ['🎣 警告！7-3 飛魚總教練・俊志主任登場！', '「飛魚大橋特訓開始！敢不敢把黃金飛魚扣殺回來？」'],
+          28: ['🧭 警告！第七章最終大魔王・迷宮大魔導俊志主任！', '「能走出雙重無限迷宮算你厲害！來破解三層羅盤鎖吧！」']
         };
         const [introTitle, introLine] = isDirectorBoss
           ? (dirIntroMap[currentStage] || dirIntroMap[21])
@@ -30028,7 +30670,7 @@
         const boxH = castleEnding.textStep >= 2 ? 210 : 112;
         const boxX = (VIEW_W - boxW) / 2;
         const boxY = 166;
-        const borderCol = currentStage === 24 ? '#f97316' : (currentStage === 20 ? '#f472b6' : (currentStage === 16 ? '#c084fc' : (currentStage === 12 ? '#f472b6' : '#facc15')));
+        const borderCol = currentStage === 28 ? '#c084fc' : (currentStage === 24 ? '#f97316' : (currentStage === 20 ? '#f472b6' : (currentStage === 16 ? '#c084fc' : (currentStage === 12 ? '#f472b6' : '#facc15'))));
         ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
         ctx.strokeStyle = borderCol;
         ctx.lineWidth = 4;
@@ -30042,7 +30684,27 @@
         ctx.strokeStyle = '#000000';
         ctx.lineWidth = 6;
         const maxTxtW = boxW - 72;
-        if (currentStage === 24) {
+        if (currentStage === 28) {
+          const heroLabel = players.map((p) => p.hero.name).join(' & ');
+          ctx.font = '900 42px "Courier New", "Microsoft JhengHei", monospace';
+          const line1 = `THANK YOU ${heroLabel}!`;
+          ctx.strokeText(line1, VIEW_W / 2, 234, maxTxtW);
+          ctx.fillText(line1, VIEW_W / 2, 234, maxTxtW);
+
+          if (castleEnding.textStep >= 2) {
+            ctx.fillStyle = '#e9d5ff';
+            ctx.font = '900 30px "Microsoft JhengHei", sans-serif';
+            const line2 = '🧭 第七章 7-4 迷宮熔岩堡全制霸！';
+            ctx.strokeText(line2, VIEW_W / 2, 298, maxTxtW);
+            ctx.fillText(line2, VIEW_W / 2, 298, maxTxtW);
+
+            ctx.fillStyle = '#fde047';
+            ctx.font = '900 23px "Microsoft JhengHei", sans-serif';
+            const line3 = '🏆 破解雙重無限迷宮與三層羅盤鎖，迷宮大魔導・俊志主任徹底認輸！';
+            ctx.strokeText(line3, VIEW_W / 2, 344, maxTxtW);
+            ctx.fillText(line3, VIEW_W / 2, 344, maxTxtW);
+          }
+        } else if (currentStage === 24) {
           const heroLabel = players.map((p) => p.hero.name).join(' & ');
           ctx.font = '900 42px "Courier New", "Microsoft JhengHei", monospace';
           const line1 = `THANK YOU ${heroLabel}!`;
@@ -32795,7 +33457,8 @@
       { num: 24, code: '6-4', name: '鐵鎚堡', preset: 'w6_4_start', icon: '🔨' },
       { num: 25, code: '7-1', name: '砲彈城', preset: 'w7_1_start', icon: '🚦' },
       { num: 26, code: '7-2', name: '深海泡', preset: 'w7_2_start', icon: '🫧' },
-      { num: 27, code: '7-3', name: '飛魚潮', preset: 'w7_3_start', icon: '🎣' }
+      { num: 27, code: '7-3', name: '飛魚潮', preset: 'w7_3_start', icon: '🎣' },
+      { num: 28, code: '7-4', name: '迷宮堡', preset: 'w7_4_start', icon: '🧭' }
     ];
 
     let currentStudent = null;
@@ -33087,7 +33750,7 @@
       { id: 4, title: '第四章', range: [13, 16] },
       { id: 5, title: '第五章', range: [17, 20] },
       { id: 6, title: '第六章', range: [21, 24] },
-      { id: 7, title: '第七章', range: [25, 27] }
+      { id: 7, title: '第七章', range: [25, 28] }
     ];
 
     function renderStudentStageBar(syncChapterToStage = false) {
@@ -34740,6 +35403,10 @@
         } else if (ev.type === 'w73NetCast') {
           if (currentStage === 27) {
             triggerW73GoldenNet({ x: Number(ev.x || 7930), y: Number(ev.y || 250), w: 0 }, actor, true);
+          }
+        } else if (ev.type === 'w74CompassBreak') {
+          if (currentStage === 28) {
+            triggerW74CompassBreak({ x: Number(ev.x || 7930), y: Number(ev.y || 330), w: 0 }, actor, true);
           }
         }
       });
