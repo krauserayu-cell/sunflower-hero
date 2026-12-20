@@ -319,6 +319,7 @@
         <button type="button" class="t-tab" data-ttab="quiz">📚 題庫選擇與自訂出題</button>
         <button type="button" class="t-tab" data-ttab="rules">🎛️ 遊戲規則與參數</button>
         <button type="button" class="t-tab" data-ttab="assets">🎨 精靈圖素材測試</button>
+        <button type="button" class="t-tab" data-ttab="gift" style="border-color:#f472b6;color:#fde047;">🎁 頒發傳說套裝</button>
       </div>
 
       <!-- 分頁 1：跳關與關卡傳送 -->
@@ -881,6 +882,46 @@
         <div id="localSuperStatus" style="font-size:13px;color:#86efac;font-weight:800;">目前使用專案資料夾 img/sheets/ 預設圖檔</div>
       </div>
 
+      <!-- 分頁 5：老師親頒傳說套裝（即時寫入 Firebase 雲端衣櫃） -->
+      <div class="t-pane" id="tPane_gift">
+        <div class="t-section-title">🔥 老師親頒・絕版 SSR 傳說套裝（獎勵認真寫功課的模範生！）</div>
+        <div class="t-option-row">
+          <div style="flex:1;min-width:220px;">
+            <div class="t-option-label">🎁 選擇要頒發的榮譽套裝</div>
+            <div class="t-option-sub">「🔥 彩虹鳳凰 SSR 絕版 4 件套」為老師親頒限定，商城買不到、解任務也拿不到！</div>
+          </div>
+          <select class="t-select" id="selTeacherGiftPack" style="min-width:250px;font-weight:900;">
+            <option value="phoenix">🔥 彩虹鳳凰・絕版 SSR 榮譽 4 件套（最推薦！）</option>
+            <option value="gold">🏆 黃金傳說神裝 4 件組（王者金冠＋星芒翼＋雷霆＋聖光戰衣）</option>
+            <option value="xmas">🎄 聖誕奇蹟限定 4 件全套（聖誕帽＋禮袋披風＋雪花＋極光戰衣）</option>
+          </select>
+        </div>
+        <div class="t-option-row">
+          <div style="flex:1;min-width:200px;">
+            <div class="t-option-label">💌 老師鼓勵小語（學生登入時會彈出專屬恭喜視窗！）</div>
+            <input type="text" class="t-input" id="inpTeacherGiftNote" value="老師獎勵你認真寫功課，表現超棒！" maxlength="48" style="width:100%;margin-top:6px;" />
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;color:#86efac;cursor:pointer;">
+            <input type="checkbox" id="chkGiftAutoEquip" checked style="width:18px;height:18px;" /> 頒發後直接幫學生穿上！
+          </label>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 8px;">
+          <span style="font-size:13.5px;font-weight:900;color:#7dd3fc;" id="giftStuCountLabel">📋 勾選要獎勵的學生：</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="t-pill" id="btnGiftRefreshList">🔄 重新載入班級名單</button>
+            <button type="button" class="t-pill" id="btnGiftSelectAll">☑️ 全選</button>
+            <button type="button" class="t-pill" id="btnGiftClearAll">⬜ 取消全選</button>
+          </div>
+        </div>
+        <div id="teacherGiftStudentList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;max-height:210px;overflow-y:auto;padding:8px;background:rgba(9,13,22,0.72);border:2px solid #334155;border-radius:14px;margin-bottom:10px;">
+          <div style="color:#94a3b8;font-size:13px;">點擊此分頁時會自動載入班級學生名單...</div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div id="teacherGiftStatus" style="font-size:13px;font-weight:900;color:#86efac;"></div>
+          <button type="button" class="btn-modal primary" id="btnSendTeacherGift" style="font-size:16px;padding:10px 22px;background:linear-gradient(180deg,#f59e0b,#ea580c);color:#fff;">🎁 立即頒發給勾選學生！</button>
+        </div>
+      </div>
+
       <div class="teacher-footer">
         <button type="button" class="btn-modal secondary" id="btnResetTeacherDefaults" style="padding:8px 14px;font-size:13px;background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;">🔄 恢復預設設定</button>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -1261,6 +1302,7 @@
           <div class="wardrobe-slot-pills" id="wardrobeSlotPills">
             <button type="button" class="wardrobe-slot-btn active" data-slot="all">✨ 全部</button>
             <button type="button" class="wardrobe-slot-btn xmas-pill" data-slot="xmas">🎄 聖誕限定</button>
+            <button type="button" class="wardrobe-slot-btn" data-slot="phoenix" style="border-color:#f97316;color:#fde047;background:linear-gradient(90deg,#9a3412,#7e22ce);">🔥 彩虹鳳凰</button>
             <button type="button" class="wardrobe-slot-btn" data-slot="hat">🎩 頭飾</button>
             <button type="button" class="wardrobe-slot-btn" data-slot="back">🦸 背飾</button>
             <button type="button" class="wardrobe-slot-btn" data-slot="aura">🌟 氣場足跡</button>
