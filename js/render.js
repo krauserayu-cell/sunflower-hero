@@ -4074,10 +4074,10 @@
           const wingBob = Math.sin(nowSec * (p.onGround ? 4.2 : 12.5)) * (isWingArt ? 4.5 : 2.5);
 
           ctx.save();
-          // 肩胛骨高錨點：羽翼尖端自然高過頭頂，形成霸氣倒三角輪廓
+          // 肩胛骨高錨點：對齊角色視覺上背與雙肩（避免因物理碰撞箱高度較矮而偏低）
           const bkY = usingCrouchSprite
-            ? (-crouchDrawH * (isWingArt ? 0.60 : 0.50))
-            : (-standDims.h * (isWingArt ? 0.78 : (isCapeArt ? 0.66 : 0.64)) * (1 - cLerp * 0.34));
+            ? (-crouchDrawH * (isWingArt ? 0.72 : 0.60))
+            : (-standDims.h * (isWingArt ? 0.94 : (isCapeArt ? 0.78 : 0.76)) * (1 - cLerp * 0.34));
           const bkX = isWingArt ? 0 : (-p.facing * (standDims.w * (isCapeArt ? 0.14 : 0.24)));
           ctx.translate(bkX, bkY + wingBob);
 
@@ -4208,16 +4208,17 @@
         if (p.hasWings && !p.koPlaying) {
           ctx.save();
           const wSheet = spriteCache.wing;
-          const wBaseY = usingCrouchSprite ? (-crouchDrawH * 0.48) : (-standDims.h * 0.64 * (1 - cLerp * 0.38));
+          // 魔法翅膀高肩錨點＋霸氣展翼尺寸（對齊角色上背肩胛骨位置）
+          const wBaseY = usingCrouchSprite ? (-crouchDrawH * 0.66) : (-standDims.h * 0.86 * (1 - cLerp * 0.38));
           const flapBob = (p.wingFlapTimer > 0 || !p.onGround)
             ? Math.sin((p.wingAnimTime || nowSec * 10) * 1.4) * 5
             : Math.sin(nowSec * 3.8) * 2.5;
-          const backOffX = -p.facing * (standDims.w * 0.14);
+          const backOffX = -p.facing * (standDims.w * 0.08);
           ctx.translate(backOffX, wBaseY + flapBob);
           if (wSheet && wSheet.frames && wSheet.frames.length) {
             const wIdx = Math.floor(p.wingAnimTime || (nowSec * 6)) % wSheet.frames.length;
             const wf = wSheet.frames[wIdx];
-            const wingH = standDims.h * (usingCrouchSprite ? 0.78 : 1.06);
+            const wingH = standDims.h * (usingCrouchSprite ? 0.98 : 1.32);
             const wingW = wingH * (wf.sw / Math.max(1, wf.sh));
             if (!IS_MOBILE_BROWSER) {
               ctx.shadowColor = 'rgba(56, 189, 248, 0.85)';
