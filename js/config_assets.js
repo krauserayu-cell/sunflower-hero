@@ -2359,7 +2359,13 @@
       { id: 'hat_santa',     slot: 'hat',   rarity: 'R',   source: 'shop',    price: 180, icon: '🎅', name: '聖誕星辰紅帽',   setId: 'xmas', desc: '【🎄聖誕套裝】紅白絨毛聖誕帽配金鈴鐺！穿滿2/4件聖誕裝觸發套裝共鳴！', bonus: { hp: 25, atk: 4, def: 4, crit: 5 }, passiveLabel: '🎄聖誕套裝(1/4)' },
       { id: 'aura_xmas',     slot: 'aura',  rarity: 'R',   source: 'shop',    price: 220, icon: '❄️', name: '聖誕雪花鈴鐺氣場', setId: 'xmas', desc: '【🎄聖誕套裝】漫天雪花與紅金星塵環繞身旁，冬日奔馳超夢幻！',           bonus: { atk: 5, spd: 20, crit: 8 }, passiveLabel: '❄️雪花星塵・套裝' },
       { id: 'back_xmas',     slot: 'back',  rarity: 'SR',  source: 'mission', price: 0,   icon: '🎁', name: '聖誕雪橇禮袋披風', setId: 'xmas', desc: '【🎄聖誕任務限定】雪白毛領聖誕大披風＋閃耀禮物盒，答題充能再加速！',     bonus: { hp: 35, atk: 8, def: 6, jump: 48, quizEnergy: 15 }, passiveLabel: '🎁答題能量+15%・套裝' },
-      { id: 'style_xmas',    slot: 'style', rarity: 'SSR', source: 'mission', price: 0,   icon: '🎄', name: '聖誕極光聖樹戰衣', setId: 'xmas', desc: '【🎄聖誕傳說試煉】紅綠金極光光環＋環繞聖誕星！全能力+12%且每5秒回血！', bonus: { hp: 55, atk: 11, def: 10, crit: 12, allPct: 12, regen: 5 }, passiveLabel: '🎄極光全+12%・每5秒回血' }
+      { id: 'style_xmas',    slot: 'style', rarity: 'SSR', source: 'mission', price: 0,   icon: '🎄', name: '聖誕極光聖樹戰衣', setId: 'xmas', desc: '【🎄聖誕傳說試煉】紅綠金極光光環＋環繞聖誕星！全能力+12%且每5秒回血！', bonus: { hp: 55, atk: 11, def: 10, crit: 12, allPct: 12, regen: 5 }, passiveLabel: '🎄極光全+12%・每5秒回血' },
+
+      // 🔥 老師親頒・絕版 SSR 榮譽 4 件套【彩虹鳳凰】（商城買不到、任務拿不到，專頒給認真寫功課的模範生！）
+      { id: 'hat_phoenix',   slot: 'hat',   rarity: 'SSR', source: 'teacher', price: 0,   icon: '👑', name: '彩虹鳳凰・烈焰羽冠', setId: 'phoenix', desc: '【🔥老師親頒絕版 SSR】鑲嵌七彩鳳凰寶石的烈焰王冠，認真寫功課的最高榮耀！', bonus: { hp: 65, atk: 9, def: 10, crit: 10 }, passiveLabel: '🔥鳳凰套裝(1/4)' },
+      { id: 'back_phoenix',  slot: 'back',  rarity: 'SSR', source: 'teacher', price: 0,   icon: '🔥', name: '彩虹鳳凰・熾羽雙翼', setId: 'phoenix', desc: '【🔥老師親頒絕版 SSR】展翼綻放七彩涅槃聖焰的鳳凰雙翼，高躍強攻全場焦點！', bonus: { hp: 50, atk: 12, def: 8, jump: 60, quizEnergy: 20 }, passiveLabel: '🔥答題能量+20%・高躍' },
+      { id: 'aura_phoenix',  slot: 'aura',  rarity: 'SSR', source: 'teacher', price: 0,   icon: '🌈', name: '彩虹鳳凰・涅槃火羽', setId: 'phoenix', desc: '【🔥老師親頒絕版 SSR】周身飛舞彩虹聖焰與金紅鳳凰火羽，疾速暴擊所向披靡！', bonus: { atk: 10, crit: 16, spd: 26 }, passiveLabel: '🌈鳳凰暴擊・疾速' },
+      { id: 'style_phoenix', slot: 'style', rarity: 'SSR', source: 'teacher', price: 0,   icon: '🦅', name: '彩虹鳳凰・涅槃聖衣', setId: 'phoenix', desc: '【🔥老師親頒絕版 SSR】腳下展開七彩鳳凰涅槃法陣！全能力+16%且每5秒回血！', bonus: { hp: 65, atk: 12, def: 12, crit: 14, allPct: 16, regen: 7 }, passiveLabel: '🦅全能力+16%・每5秒回血' }
     ];
     const COSMETIC_BY_ID = Object.fromEntries(COSMETIC_ITEMS.map((x) => [x.id, x]));
 
@@ -2632,6 +2638,19 @@
           const merged = mergeWardrobeData(localVal, cloudVal);
           saveStudentWardrobe(merged, stu, true);
           wardrobeCloudSynced = true;
+          if (cloudVal.pendingGift && cloudVal.pendingGift.title) {
+            const gInfo = cloudVal.pendingGift;
+            onlineCoop.db.ref('wardrobes/' + fbKey + '/pendingGift').remove().catch(() => {});
+            setTimeout(() => {
+              if (typeof playSfx === 'function') playSfx('win');
+              if (typeof showToast === 'function') {
+                showToast(`🎁 老師親頒驚喜！獲得【${gInfo.title}】！`, 5000);
+              }
+              try {
+                alert(`🎉 恭喜 ${stu.name || stu.account}！\n\n💌 ${gInfo.note || '老師獎勵你認真寫功課，表現超棒！'}\n\n🎁 你已獲得老師親頒傳說套裝：【${gInfo.title}】\n✨ 已自動放入你的「👕 造型衣櫃」，快穿上炫耀去闖關吧！`);
+              } catch (e) {}
+            }, 600);
+          }
           if (merged.owned.length > (Array.isArray(cloudVal.owned) ? cloudVal.owned.length : 0) ||
               merged.claimedMissions.length > (Array.isArray(cloudVal.claimedMissions) ? cloudVal.claimedMissions.length : 0)) {
             onlineCoop.db.ref('wardrobes/' + fbKey).set(merged).catch(() => {});
@@ -2966,7 +2985,7 @@
     }
 
     function getCosmeticBonuses(cosObj) {
-      const sum = { hp: 0, atk: 0, def: 0, crit: 0, spd: 0, jump: 0, quizEnergy: 0, allPct: 0, regen: 0, xmasCount: 0, passives: [] };
+      const sum = { hp: 0, atk: 0, def: 0, crit: 0, spd: 0, jump: 0, quizEnergy: 0, allPct: 0, regen: 0, xmasCount: 0, phoenixCount: 0, passives: [] };
       if (!cosObj || typeof cosObj !== 'object') return sum;
       ['hat', 'back', 'aura', 'style'].forEach((sl) => {
         const cid = cosObj[sl];
@@ -2984,6 +3003,7 @@
         if (b.allPct) sum.allPct += b.allPct;
         if (b.regen) sum.regen += b.regen;
         if (it.setId === 'xmas') sum.xmasCount++;
+        if (it.setId === 'phoenix') sum.phoenixCount++;
         if (it.passiveLabel) sum.passives.push(it.passiveLabel);
       });
       // 🎄 聖誕套裝共鳴（2件祝福 / 4件聖誕奇蹟全套）
@@ -3000,6 +3020,21 @@
         sum.crit += 10;
         sum.spd += 20;
         sum.passives.push('🌟聖誕奇蹟4件全套');
+      }
+      // 🔥 彩虹鳳凰絕版套裝共鳴（2件烈焰祝福 / 4件彩虹鳳凰涅槃全套）
+      if (sum.phoenixCount >= 2) {
+        sum.hp += 35;
+        sum.atk += 8;
+        sum.def += 6;
+        sum.passives.push('🔥鳳凰共鳴2件');
+      }
+      if (sum.phoenixCount >= 4) {
+        sum.hp += 50;
+        sum.atk += 12;
+        sum.def += 8;
+        sum.crit += 14;
+        sum.spd += 24;
+        sum.passives.push('🦅彩虹鳳凰涅槃4件全套');
       }
       return sum;
     }
@@ -3263,7 +3298,7 @@
       p.cosAuraCd = (p.cosAuraCd || 0) - dt;
       const moving = Math.abs(p.vx) > 35 || !p.onGround;
       const auraId = p.cosmetics.aura;
-      if (p.cosAuraCd > 0 || (!moving && auraId !== 'aura_thunder' && auraId !== 'aura_xmas')) return;
+      if (p.cosAuraCd > 0 || (!moving && auraId !== 'aura_thunder' && auraId !== 'aura_xmas' && auraId !== 'aura_phoenix')) return;
       p.cosAuraCd = IS_MOBILE_BROWSER ? 0.14 : 0.085;
       if (particles.length >= (IS_MOBILE_BROWSER ? 130 : 220)) return;
       const dCos = getPlayerDims(p);
@@ -3321,6 +3356,19 @@
           color: col,
           life: isSnow ? 0.72 : 0.44,
           maxLife: isSnow ? 0.72 : 0.44
+        });
+      } else if (auraId === 'aura_phoenix') {
+        const pCols = ['#ef4444', '#f97316', '#facc15', '#4ade80', '#38bdf8', '#c084fc', '#fde047'];
+        const col = pCols[Math.floor(Math.random() * pCols.length)];
+        particles.push({
+          x: p.x + (Math.random() - 0.5) * dCos.w * 1.4,
+          y: p.y - dCos.h * (0.15 + Math.random() * 0.9),
+          vx: -p.vx * 0.14 + (Math.random() - 0.5) * 55,
+          vy: -65 - Math.random() * 70,
+          size: 5 + Math.random() * 4.5,
+          color: col,
+          life: 0.52,
+          maxLife: 0.52
         });
       }
     }
