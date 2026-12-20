@@ -3898,10 +3898,10 @@
       animation: none;
     }
     .lobby-stage-3d-rig .lobby-cos-back {
-      transform: translate(-64%, -50%) translateZ(-26px);
+      transform: translate(-50%, -50%) translateZ(-28px);
     }
     .lobby-stage-3d-rig .lobby-cos-back.mirrored {
-      transform: translate(-36%, -50%) scaleX(-1) translateZ(-26px);
+      transform: translate(-50%, -50%) scaleX(-1) translateZ(-28px);
     }
     .lobby-stage-3d-rig .lobby-cos-back-badge {
       transform: translateZ(-22px);
@@ -4028,17 +4028,17 @@
     .lobby-cos-back {
       position: absolute;
       left: 50%;
-      top: 54%;
-      transform: translate(-64%, -50%);
-      width: 68%;
-      max-height: 62%;
+      top: 38%;
+      transform: translate(-50%, -50%);
+      width: 122%;
+      max-height: 92%;
       object-fit: contain;
       z-index: 1;
       pointer-events: none;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.55)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
     }
     .lobby-cos-back.mirrored {
-      transform: translate(-36%, -50%) scaleX(-1);
+      transform: translate(-50%, -50%) scaleX(-1);
     }
     .lobby-cos-back-badge {
       position: absolute;
@@ -4056,7 +4056,7 @@
     .lobby-cos-hat {
       position: absolute;
       left: 50%;
-      top: -6%;
+      top: -1%;
       transform: translateX(-50%);
       width: 58%;
       max-height: 28%;
@@ -18234,6 +18234,15 @@
         }
         playSfx('jump');
         spawnParticles(p.x, p.y, p.hasWings ? '#38bdf8' : '#e2e8f0', 6);
+        if (p.cosmetics && p.cosmetics.back && !p.hasWings) {
+          const bk = p.cosmetics.back;
+          const dJ = getPlayerDims(p);
+          const fCol = bk === 'back_starwing' ? '#fde047'
+            : (bk === 'back_rainbow' ? '#38bdf8'
+              : (bk === 'back_xmas' ? '#f87171' : '#fca5a5'));
+          spawnParticles(p.x - dJ.w * 0.72, p.y - dJ.h * 0.76, fCol, 3, true);
+          spawnParticles(p.x + dJ.w * 0.72, p.y - dJ.h * 0.76, '#ffffff', 3, true);
+        }
       } else if (p.hasBamboo) {
         // 竹蜻蜓飛翔：空中按住跳躍即可平穩升空（受電力條控制）
         if ((p.bambooFuel ?? 0) > 4) {
@@ -18266,6 +18275,15 @@
         p.jumpBufferTimer = 0;
         playSfx('jump');
         spawnParticles(p.x, p.y, p.hero.key === 'hero1' ? '#38bdf8' : '#e2e8f0', 8);
+        if (p.cosmetics && p.cosmetics.back && !p.hasWings) {
+          const bk = p.cosmetics.back;
+          const dJ = getPlayerDims(p);
+          const fCol = bk === 'back_starwing' ? '#fde047'
+            : (bk === 'back_rainbow' ? '#f472b6'
+              : (bk === 'back_xmas' ? '#4ade80' : '#fca5a5'));
+          spawnParticles(p.x - dJ.w * 0.8, p.y - dJ.h * 0.78, fCol, 4, true);
+          spawnParticles(p.x + dJ.w * 0.8, p.y - dJ.h * 0.78, '#fde047', 4, true);
+        }
       } else {
         // 落地前 0.12 秒內先按跳躍會自動緩衝起跳
         p.jumpBufferTimer = 0.12;
@@ -27040,106 +27058,132 @@
           fIdx = 0;
         }
 
-        // 紙娃娃：戰衣光效外環（style_cyber / style_prism / style_gold）
+        // 戰衣光效：腳底立體旋轉魔法陣＋上升極光光點（絕不遮擋主角與翅膀！）
         if (p.cosmetics && p.cosmetics.style && !p.koPlaying && !p.inBubble && p.spTimer <= 0) {
           const stId = p.cosmetics.style;
           ctx.save();
-          const stPulse = 1 + Math.sin(nowSec * 6.5) * 0.05;
-          if (stId === 'style_cyber') {
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
-            ctx.lineWidth = 3;
-            ctx.setLineDash([8, 6]);
-            ctx.lineDashOffset = -nowSec * 55;
-            ctx.beginPath();
-            ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.74 * stPulse, dims.h * 0.62 * stPulse, 0, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.setLineDash([]);
-          } else if (stId === 'style_prism') {
-            const hue = (nowSec * 120) % 360;
-            const gPrism = ctx.createRadialGradient(0, -dims.h * 0.5, dims.w * 0.15, 0, -dims.h * 0.5, Math.max(dims.w, dims.h) * 0.78);
-            gPrism.addColorStop(0, `hsla(${hue}, 95%, 72%, 0.24)`);
-            gPrism.addColorStop(1, `hsla(${(hue + 90) % 360}, 95%, 65%, 0)`);
-            ctx.fillStyle = gPrism;
-            ctx.beginPath();
-            ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.88 * stPulse, dims.h * 0.7 * stPulse, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = `hsla(${hue}, 95%, 72%, 0.85)`;
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.74 * stPulse, dims.h * 0.6 * stPulse, 0, 0, Math.PI * 2);
-            ctx.stroke();
+          const stPulse = 1 + Math.sin(nowSec * 5.2) * 0.04;
+          const rx = dims.w * 0.92 * stPulse;
+          const ry = Math.max(12, dims.w * 0.26 * stPulse);
+          const footY = -4;
+          const hue = (nowSec * 120) % 360;
+
+          let cMain = '#38bdf8', cSub = '#bae6fd', cGlow = 'rgba(56, 189, 248, 0.34)';
+          if (stId === 'style_prism') {
+            cMain = `hsl(${hue}, 95%, 70%)`;
+            cSub = `hsl(${(hue + 90) % 360}, 95%, 75%)`;
+            cGlow = `hsla(${hue}, 95%, 68%, 0.34)`;
           } else if (stId === 'style_gold') {
-            const gGold = ctx.createRadialGradient(0, -dims.h * 0.5, dims.w * 0.1, 0, -dims.h * 0.5, Math.max(dims.w, dims.h) * 0.86);
-            gGold.addColorStop(0, 'rgba(254, 240, 138, 0.36)');
-            gGold.addColorStop(0.65, 'rgba(245, 158, 11, 0.18)');
-            gGold.addColorStop(1, 'rgba(245, 158, 11, 0)');
-            ctx.fillStyle = gGold;
-            ctx.beginPath();
-            ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.94 * stPulse, dims.h * 0.74 * stPulse, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 3.5;
-            ctx.beginPath();
-            ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.78 * stPulse, dims.h * 0.63 * stPulse, 0, 0, Math.PI * 2);
-            ctx.stroke();
+            cMain = '#fde047';
+            cSub = '#f59e0b';
+            cGlow = 'rgba(250, 204, 21, 0.38)';
           } else if (stId === 'style_xmas') {
-            const gXmas = ctx.createRadialGradient(0, -dims.h * 0.5, dims.w * 0.12, 0, -dims.h * 0.5, Math.max(dims.w, dims.h) * 0.9);
-            gXmas.addColorStop(0, 'rgba(254, 240, 138, 0.34)');
-            gXmas.addColorStop(0.5, 'rgba(34, 197, 94, 0.24)');
-            gXmas.addColorStop(0.82, 'rgba(239, 68, 68, 0.20)');
-            gXmas.addColorStop(1, 'rgba(239, 68, 68, 0)');
-            ctx.fillStyle = gXmas;
-            ctx.beginPath();
-            ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.96 * stPulse, dims.h * 0.76 * stPulse, 0, 0, Math.PI * 2);
-            ctx.fill();
-            // 紅綠雙色流轉聖誕極光環
-            ctx.lineWidth = 3.2;
-            ctx.strokeStyle = '#ef4444';
-            ctx.setLineDash([12, 10]);
-            ctx.lineDashOffset = -nowSec * 48;
-            ctx.beginPath();
-            ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.78 * stPulse, dims.h * 0.63 * stPulse, 0, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.strokeStyle = '#4ade80';
-            ctx.lineDashOffset = -nowSec * 48 + 11;
-            ctx.beginPath();
-            ctx.ellipse(0, -dims.h * 0.5, dims.w * 0.78 * stPulse, dims.h * 0.63 * stPulse, 0, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.setLineDash([]);
-            // 4 顆環繞飛舞的金色聖誕星
-            for (let k = 0; k < 4; k++) {
-              const ang = nowSec * 2.4 + (k * Math.PI) / 2;
-              const sx = Math.cos(ang) * dims.w * 0.82;
-              const sy = -dims.h * 0.5 + Math.sin(ang) * dims.h * 0.64;
-              ctx.fillStyle = k % 2 === 0 ? '#fde047' : '#ffffff';
-              ctx.beginPath();
-              ctx.arc(sx, sy, 3.8, 0, Math.PI * 2);
-              ctx.fill();
-            }
+            cMain = '#ef4444';
+            cSub = '#4ade80';
+            cGlow = 'rgba(250, 204, 21, 0.34)';
           }
+
+          // 1. 腳底柔和發光底座（lighter 混色更有神裝高級感）
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const footGrad = ctx.createRadialGradient(0, footY, rx * 0.1, 0, footY, rx * 1.15);
+          footGrad.addColorStop(0, cGlow);
+          footGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = footGrad;
+          ctx.beginPath();
+          ctx.ellipse(0, footY, rx * 1.15, ry * 1.35, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 2. 腳底立體透視旋轉魔法陣（外環＋內符文環）
+          ctx.strokeStyle = cMain;
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([12, 8]);
+          ctx.lineDashOffset = -nowSec * 52;
+          ctx.beginPath();
+          ctx.ellipse(0, footY, rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = cSub;
+          ctx.lineWidth = 2.0;
+          ctx.lineDashOffset = nowSec * 40 + 6;
+          ctx.beginPath();
+          ctx.ellipse(0, footY, rx * 0.72, ry * 0.72, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 3. 身旁緩緩上升的極光星點（從腳底魔法陣升起）
+          const moteCount = (stId === 'style_gold' || stId === 'style_xmas') ? 6 : 4;
+          for (let k = 0; k < moteCount; k++) {
+            const prog = ((nowSec * 0.65 + k / moteCount) % 1);
+            const ang = nowSec * 2.1 + k * ((Math.PI * 2) / moteCount);
+            const mx = Math.cos(ang) * rx * (0.78 + 0.18 * Math.sin(prog * Math.PI));
+            const my = footY - prog * dims.h * 1.08;
+            const alpha = Math.sin(prog * Math.PI) * 0.92;
+            ctx.globalAlpha = Math.max(0, alpha);
+            ctx.fillStyle = (k % 3 === 0) ? '#fde047' : ((k % 3 === 1) ? cMain : cSub);
+            ctx.beginPath();
+            ctx.arc(mx, my, 2.4 + (1 - prog) * 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
           ctx.restore();
         }
 
-        // 紙娃娃：背飾／披風（繪製在主角背後；若裝備魔法翅膀則自動讓位）
+        // 背飾／華麗羽翼與披風（高錨點肩胛骨展開＋跳躍張翼＋背後柔光聖光暈）
         if (p.cosmetics && p.cosmetics.back && !p.hasWings && !p.koPlaying) {
           const bkId = p.cosmetics.back;
           const bkImg = getCosmeticOptionalSprite(bkId);
+          const isWingArt = (bkId === 'back_starwing' || bkId === 'back_rainbow');
+          const isCapeArt = (bkId === 'back_xmas' || bkId === 'back_cape');
+          const targetSpread = (!p.onGround && !p.inBubble) ? 1.18 : 1.0;
+          p._wingSpread = (p._wingSpread ?? 1.0) + (targetSpread - (p._wingSpread ?? 1.0)) * 0.18;
+          const breathX = 1 + Math.sin(nowSec * (p.onGround ? 4.2 : 12.5)) * (p.onGround ? 0.045 : 0.09);
+          const wingBob = Math.sin(nowSec * (p.onGround ? 4.2 : 12.5)) * (isWingArt ? 4.5 : 2.5);
+
           ctx.save();
-          const bkY = usingCrouchSprite ? (-standDims.h * 0.42) : (-standDims.h * 0.6 * (1 - cLerp * 0.35));
-          const bkX = -p.facing * (standDims.w * 0.24);
-          ctx.translate(bkX, bkY);
-          ctx.scale(p.facing, 1);
+          // 肩胛骨高錨點：羽翼尖端自然高過頭頂，形成霸氣倒三角輪廓
+          const bkY = usingCrouchSprite
+            ? (-standDims.h * (isWingArt ? 0.56 : 0.46))
+            : (-standDims.h * (isWingArt ? 0.78 : (isCapeArt ? 0.66 : 0.64)) * (1 - cLerp * 0.34));
+          const bkX = isWingArt ? 0 : (-p.facing * (standDims.w * (isCapeArt ? 0.14 : 0.24)));
+          ctx.translate(bkX, bkY + wingBob);
+
+          // 背後柔光聖光暈（手機也能流暢呈現，讓背飾從深色樹林背景中瞬間跳出來）
+          if (isWingArt || bkId === 'back_xmas') {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const haloR = standDims.h * (isWingArt ? 0.95 : 0.72);
+            const hGrad = ctx.createRadialGradient(0, 0, haloR * 0.08, 0, 0, haloR);
+            if (bkId === 'back_starwing') {
+              hGrad.addColorStop(0, 'rgba(254, 240, 138, 0.52)');
+              hGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.22)');
+              hGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            } else if (bkId === 'back_rainbow') {
+              const rHue = (nowSec * 90) % 360;
+              hGrad.addColorStop(0, `hsla(${rHue}, 95%, 72%, 0.46)`);
+              hGrad.addColorStop(0.55, `hsla(${(rHue + 110) % 360}, 95%, 65%, 0.18)`);
+              hGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            } else {
+              hGrad.addColorStop(0, 'rgba(254, 240, 138, 0.42)');
+              hGrad.addColorStop(0.55, 'rgba(239, 68, 68, 0.18)');
+              hGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+            }
+            ctx.fillStyle = hGrad;
+            ctx.beginPath();
+            ctx.arc(0, 0, haloR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          ctx.scale(p.facing * (isWingArt ? (p._wingSpread * breathX) : 1), isWingArt ? (1 + (p._wingSpread - 1) * 0.35) : 1);
           if (bkImg) {
-            const isWingArt = (bkId === 'back_starwing' || bkId === 'back_rainbow');
-            const bh = standDims.h * (isWingArt ? 1.05 : 0.78);
+            const bh = standDims.h * (isWingArt ? 1.62 : (isCapeArt ? 1.22 : 0.88));
             const bw = bh * (bkImg.width / Math.max(1, bkImg.height));
-            if (isWingArt) {
-              const wingBob = Math.sin(nowSec * (p.onGround ? 4.5 : 11)) * 3.5;
-              ctx.translate(standDims.w * 0.14, wingBob);
-              if (!IS_MOBILE_BROWSER) {
-                ctx.shadowColor = bkId === 'back_starwing' ? 'rgba(250, 204, 21, 0.75)' : 'rgba(56, 189, 248, 0.65)';
-                ctx.shadowBlur = 12;
-              }
+            if ((isWingArt || bkId === 'back_xmas') && !IS_MOBILE_BROWSER) {
+              ctx.shadowColor = bkId === 'back_starwing'
+                ? 'rgba(250, 204, 21, 0.85)'
+                : (bkId === 'back_xmas' ? 'rgba(254, 240, 138, 0.75)' : 'rgba(56, 189, 248, 0.8)');
+              ctx.shadowBlur = 18;
             }
             ctx.drawImage(bkImg, -bw / 2, -bh / 2, bw, bh);
           } else if (bkId === 'back_bag') {
@@ -27195,29 +27239,34 @@
             ctx.fillRect(-14, -12, 4, 18);
             ctx.fillRect(-21, -5, 18, 4);
           } else if (bkId === 'back_rainbow' || bkId === 'back_starwing') {
-            const flap = Math.sin(nowSec * (p.onGround ? 5 : 14)) * 0.35;
+            const flap = Math.sin(nowSec * (p.onGround ? 5 : 14)) * 0.28;
             const isStar = (bkId === 'back_starwing');
-            ctx.rotate(-0.25 + flap);
-            const gWing = ctx.createLinearGradient(-34, -22, 6, 18);
-            if (isStar) {
-              gWing.addColorStop(0, '#fef08a');
-              gWing.addColorStop(0.5, '#38bdf8');
-              gWing.addColorStop(1, '#6366f1');
-            } else {
-              gWing.addColorStop(0, '#f43f5e');
-              gWing.addColorStop(0.35, '#facc15');
-              gWing.addColorStop(0.7, '#4ade80');
-              gWing.addColorStop(1, '#38bdf8');
-            }
-            ctx.fillStyle = gWing;
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.ellipse(-18, -6, 26, 12, -0.35, 0, Math.PI * 2);
-            ctx.fill(); ctx.stroke();
-            ctx.beginPath();
-            ctx.ellipse(-14, 8, 20, 9, 0.2, 0, Math.PI * 2);
-            ctx.fill(); ctx.stroke();
+            [-1, 1].forEach((side) => {
+              ctx.save();
+              ctx.scale(side, 1);
+              ctx.rotate(-0.32 + flap);
+              const gWing = ctx.createLinearGradient(6, -26, 52, 20);
+              if (isStar) {
+                gWing.addColorStop(0, '#fef08a');
+                gWing.addColorStop(0.5, '#38bdf8');
+                gWing.addColorStop(1, '#6366f1');
+              } else {
+                gWing.addColorStop(0, '#f43f5e');
+                gWing.addColorStop(0.35, '#facc15');
+                gWing.addColorStop(0.7, '#4ade80');
+                gWing.addColorStop(1, '#38bdf8');
+              }
+              ctx.fillStyle = gWing;
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.ellipse(28, -10, 36, 15, -0.35, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+              ctx.beginPath();
+              ctx.ellipse(22, 10, 26, 11, 0.2, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+              ctx.restore();
+            });
           }
           ctx.restore();
         }
@@ -27309,20 +27358,20 @@
           const htImg = getCosmeticOptionalSprite(htId);
           ctx.save();
           const hatY = usingCrouchSprite
-            ? (-standDims.h * 0.72)
-            : (-standDims.h * (1.14 - cLerp * 0.42));
-          const hatBob = Math.sin(nowSec * 6) * 1.5;
+            ? (-standDims.h * 0.68)
+            : (-standDims.h * (1.06 - cLerp * 0.40));
+          const hatBob = Math.sin(nowSec * 6) * 1.2;
           ctx.translate(0, hatY + hatBob);
           ctx.scale(p.facing, 1);
           if (htImg) {
             const isCrown = (htId === 'hat_crown');
-            const hh = Math.max(isCrown ? 34 : 28, standDims.h * (isCrown ? 0.50 : 0.44));
+            const hh = Math.max(isCrown ? 34 : 30, standDims.h * (isCrown ? 0.50 : 0.45));
             const hw = hh * (htImg.width / Math.max(1, htImg.height));
             if (isCrown && !IS_MOBILE_BROWSER) {
               ctx.shadowColor = 'rgba(250, 204, 21, 0.85)';
               ctx.shadowBlur = 14;
             }
-            ctx.drawImage(htImg, -hw / 2, -hh + (isCrown ? 12 : 8), hw, hh);
+            ctx.drawImage(htImg, -hw / 2, -hh + (isCrown ? 14 : 12), hw, hh);
           } else if (htId === 'hat_sunflower') {
             [-14, 0, 14].forEach((ox, idx) => {
               const oy = idx === 1 ? -6 : -2;
