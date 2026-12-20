@@ -3857,18 +3857,140 @@
     }
 
 
-    /* 大廳角色即時換裝疊加層 */
+    /* 大廳角色即時換裝疊加層 ＋ 2.5D／真3D 混合互動展示台 */
     .lobby-hero-stage-box {
       position: relative;
       z-index: 2;
       height: 100%;
       max-height: 100%;
+      min-width: 175px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 6px 10px 2px;
+      padding: 8px 14px 16px;
       border-radius: 18px;
+      perspective: 860px;
+      cursor: grab;
+      touch-action: none;
       transition: box-shadow 0.25s ease, border-color 0.25s ease;
+      overflow: visible;
+    }
+    .lobby-hero-stage-box.dragging {
+      cursor: grabbing;
+    }
+    .lobby-stage-3d-rig {
+      position: relative;
+      height: 100%;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .lobby-stage-3d-rig .lobby-hero-img {
+      transform: translateZ(0px);
+      animation: none;
+    }
+    .lobby-stage-3d-rig .lobby-cos-back {
+      transform: translate(-64%, -50%) translateZ(-26px);
+    }
+    .lobby-stage-3d-rig .lobby-cos-back.mirrored {
+      transform: translate(-36%, -50%) scaleX(-1) translateZ(-26px);
+    }
+    .lobby-stage-3d-rig .lobby-cos-back-badge {
+      transform: translateZ(-22px);
+    }
+    .lobby-stage-3d-rig .lobby-cos-hat,
+    .lobby-stage-3d-rig .lobby-cos-hat-badge {
+      transform: translateX(-50%) translateZ(26px);
+    }
+    .lobby-3d-pedestal {
+      position: absolute;
+      left: 50%;
+      bottom: 2px;
+      width: 148px;
+      height: 148px;
+      margin-left: -74px;
+      margin-bottom: -52px;
+      border-radius: 50%;
+      transform: rotateX(74deg) translateZ(-8px);
+      transform-style: preserve-3d;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.36) 0%, rgba(56, 189, 248, 0.16) 52%, transparent 72%);
+      border: 3px dashed rgba(250, 204, 21, 0.72);
+      box-shadow: 0 0 26px rgba(250, 204, 21, 0.45), inset 0 0 18px rgba(255, 255, 255, 0.25);
+      animation: pedestalSpin 9s linear infinite;
+    }
+    .lobby-hero-stage-box.style-cyber .lobby-3d-pedestal {
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.44) 0%, rgba(14, 165, 233, 0.16) 55%, transparent 72%);
+      border-color: rgba(56, 189, 248, 0.9);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.65);
+    }
+    .lobby-hero-stage-box.style-prism .lobby-3d-pedestal {
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.42) 0%, rgba(168, 85, 247, 0.2) 55%, transparent 72%);
+      border-color: rgba(232, 121, 249, 0.92);
+      box-shadow: 0 0 28px rgba(192, 132, 252, 0.65);
+    }
+    .lobby-hero-stage-box.style-gold .lobby-3d-pedestal {
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.5) 0%, rgba(245, 158, 11, 0.24) 55%, transparent 72%);
+      border-color: rgba(250, 204, 21, 0.98);
+      box-shadow: 0 0 32px rgba(250, 204, 21, 0.8);
+    }
+    .lobby-hero-stage-box.style-xmas .lobby-3d-pedestal {
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.45) 0%, rgba(34, 197, 94, 0.26) 45%, rgba(239, 68, 68, 0.24) 68%, transparent 78%);
+      border-color: rgba(239, 68, 68, 0.95);
+      box-shadow: 0 0 26px rgba(34, 197, 94, 0.7), 0 0 18px rgba(239, 68, 68, 0.6);
+    }
+    @keyframes pedestalSpin {
+      from { transform: rotateX(74deg) translateZ(-8px) rotateZ(0deg); }
+      to   { transform: rotateX(74deg) translateZ(-8px) rotateZ(360deg); }
+    }
+    .lobby-3d-orbit-canvas {
+      position: absolute;
+      inset: -6px -14px;
+      width: calc(100% + 28px);
+      height: calc(100% + 12px);
+      pointer-events: none;
+      z-index: 5;
+    }
+    .lobby-3d-webgl-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      border-radius: 16px;
+      overflow: hidden;
+      display: none;
+    }
+    .lobby-hero-stage-box.is-true-3d .lobby-3d-webgl-layer {
+      display: block;
+    }
+    .lobby-hero-stage-box.is-true-3d .lobby-stage-3d-rig,
+    .lobby-hero-stage-box.is-true-3d .lobby-3d-orbit-canvas {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .lobby-3d-hint-badge {
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      z-index: 8;
+      font-size: 10px;
+      font-weight: 900;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      border-radius: 999px;
+      padding: 2px 7px;
+      pointer-events: none;
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+    }
+    .lobby-hero-stage-box.is-true-3d .lobby-3d-hint-badge {
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.88), rgba(147, 51, 234, 0.88));
+      border-color: #fde047;
+      color: #fef08a;
     }
     .lobby-hero-stage-box.style-cyber {
       box-shadow: inset 0 0 0 2.5px rgba(56, 189, 248, 0.85), 0 0 22px rgba(56, 189, 248, 0.45);
@@ -3974,8 +4096,23 @@
       color: #fde047;
     }
 
+    .lobby-hero-visual.dual .lobby-hero-stage-box {
+      min-width: 0;
+      flex: 1 1 0;
+      padding: 6px 6px 14px;
+    }
+    .lobby-hero-visual.dual .lobby-3d-pedestal {
+      width: 112px;
+      height: 112px;
+      margin-left: -56px;
+      margin-bottom: -40px;
+    }
+    .lobby-hero-visual.dual .lobby-3d-hint-badge {
+      font-size: 9px;
+      padding: 1px 5px;
+    }
     .lobby-hero-visual.dual .lobby-hero-img {
-      max-width: 44%;
+      max-width: 92%;
       max-height: 92%;
     }
 
@@ -4263,14 +4400,17 @@
       background: rgba(15, 23, 42, 0.78);
       border: 2px solid #334155;
       border-radius: 12px;
-      padding: 7px 6px;
+      padding: 7px 4px;
       color: #cbd5e1;
       font-family: inherit;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 2px;
+      min-width: 0;
+      overflow: hidden;
       transition: all 0.14s ease;
     }
 
@@ -4285,7 +4425,7 @@
 
     .chapter-tab-btn.locked-ch { opacity: 0.6; }
     .chapter-tab-title { font-size: 13px; font-weight: 900; white-space: nowrap; }
-    .chapter-tab-sub { font-size: 11px; font-weight: 800; opacity: 0.88; white-space: nowrap; }
+    .chapter-tab-sub { font-size: 10.5px; font-weight: 800; opacity: 0.88; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
     /* 每章 4 張寬敞大方的關卡卡片（2×2 網格） */
     #studentStageBar.chapter-stage-grid {
@@ -4447,53 +4587,195 @@
       50%      { box-shadow: 0 4px 0 #2a0a06, 0 0 28px rgba(250, 204, 21, 0.9); }
     }
 
-    /* 手機橫向（矮螢幕 <= 540px）極致清爽緊湊自適應 */
+    /* 手機橫向（矮螢幕 <= 540px）極致清爽緊湊・大主角零重疊排版 */
     @media (orientation: landscape) and (max-height: 540px) {
       .lobby-shell {
-        gap: 6px;
+        gap: 4px;
         padding:
-          max(6px, env(safe-area-inset-top))
+          max(4px, env(safe-area-inset-top))
           max(12px, env(safe-area-inset-right))
-          max(6px, env(safe-area-inset-bottom))
+          max(4px, env(safe-area-inset-bottom))
           max(12px, env(safe-area-inset-left));
       }
-      .lobby-brand-icon { font-size: 22px; }
-      .lobby-brand-text h1 { font-size: 16px; }
+
+      /* 1. 頂部導覽列強制單行，避免按鈕掉到第二行吃掉垂直空間 */
+      .lobby-header {
+        flex-wrap: nowrap;
+        gap: 6px;
+      }
+      .lobby-brand { flex-shrink: 0; gap: 6px; }
+      .lobby-brand-icon { font-size: 20px; }
+      .lobby-brand-text h1 { font-size: 14.5px; letter-spacing: 0.4px; }
       .lobby-brand-sub { display: none; }
-      .lobby-tool-btn { padding: 4px 9px; font-size: 11px; }
-      .lobby-student-bar { padding: 4px 10px !important; border-radius: 10px !important; }
-      .lobby-stu-name { font-size: 12px; }
-      .lobby-stat-pill { font-size: 10.5px; padding: 2px 7px; }
+
+      .lobby-nav-btns {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        justify-content: flex-end;
+        gap: 4px;
+        padding-bottom: 1px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .lobby-nav-btns::-webkit-scrollbar { display: none; }
+      .lobby-tool-btn {
+        padding: 3px 8px;
+        font-size: 10.5px;
+        flex-shrink: 0;
+        border-width: 1.5px;
+      }
+
+      /* 2. 學生資訊橫條精簡俐落 */
+      .lobby-student-bar {
+        padding: 3px 8px !important;
+        border-radius: 10px !important;
+        gap: 6px;
+        scrollbar-width: none;
+      }
+      .lobby-student-bar::-webkit-scrollbar { display: none; }
+      .lobby-stu-left, .lobby-stu-stats { gap: 5px; }
+      .lobby-stu-name { font-size: 11.5px; }
+      .stu-tier-pill { font-size: 10px; padding: 1px 7px; }
+      .lobby-switch-btn { font-size: 10px; padding: 2px 7px; }
+      .lobby-stat-pill { font-size: 10px; padding: 2px 6px; }
       .hide-compact { display: none !important; }
-      .lobby-main { grid-template-columns: minmax(210px, 35%) minmax(0, 1fr); gap: 8px; }
-      .lobby-hero-stage { padding: 8px 10px; border-radius: 16px; gap: 5px; }
-      .lobby-hero-info-card { padding: 6px 8px; }
-      .lobby-hero-title { font-size: 14px; }
-      .lobby-hero-role { font-size: 10px; }
-      .lobby-mini-stats { gap: 3px 6px; margin-bottom: 4px; }
+
+      /* 3. 主視覺雙欄：左欄加寬給大主角立體展示台 */
+      .lobby-main {
+        grid-template-columns: minmax(215px, 38%) minmax(0, 1fr);
+        gap: 8px;
+      }
+
+      /* 左欄：大幅解放主角展示高度（從 ~40px 放大到 ~160px+） */
+      .lobby-hero-stage {
+        padding: 5px 8px;
+        border-radius: 14px;
+        gap: 4px;
+      }
+      .lobby-showcase-wrap {
+        gap: 3px;
+      }
+      .lobby-hero-visual {
+        flex: 1 1 auto;
+        min-height: 115px;
+      }
+      .lobby-hero-stage-box {
+        width: 100%;
+        min-width: 120px;
+        padding: 2px 6px 8px;
+      }
+      .lobby-hero-stage-box .lobby-hero-img {
+        max-height: 100%;
+        height: 100%;
+      }
+      .lobby-3d-pedestal {
+        width: 96px;
+        height: 96px;
+        margin-left: -48px;
+        margin-bottom: -36px;
+      }
+      .lobby-3d-hint-badge {
+        font-size: 9px;
+        padding: 1px 5px;
+      }
+
+      /* 左欄資訊卡瘦身：保留姓名＋四圍戰力數字，隱藏重複的大招長文與裝飾標籤 */
+      .lobby-hero-info-card {
+        padding: 4px 8px;
+        border-radius: 10px;
+      }
+      .lobby-hero-head {
+        margin-bottom: 3px;
+      }
+      .lobby-hero-title { font-size: 13px; }
+      .lobby-hero-role { font-size: 9.5px; }
+      .lobby-rpg-grid {
+        gap: 3px;
+        margin-bottom: 0;
+      }
+      .lobby-rpg-cell {
+        padding: 2px 2px;
+        border-radius: 6px;
+      }
+      .lobby-rpg-lbl { font-size: 8.5px; }
+      .lobby-rpg-val { font-size: 11px; }
+      .lobby-rpg-bonus { font-size: 9px; }
+      .lobby-mini-stats { gap: 3px 6px; margin-bottom: 3px; }
       .lobby-mini-stat { font-size: 10px; }
-      .lobby-hero-ult { font-size: 10px; padding: 3px 6px; }
-      .lobby-mode-bar .mode-btn { padding: 3px 8px !important; font-size: 10.5px !important; }
-      .lobby-control-panel { padding: 8px 10px; border-radius: 16px; gap: 6px; }
-      .lobby-panel-tabs { padding: 3px; }
-      .lobby-tab-btn { padding: 5px 8px; font-size: 12px; }
-      .lobby-wardrobe-shortcut { padding: 5px 9px; font-size: 11.5px; }
-      .chapter-tab-btn { padding: 4px 4px; border-radius: 9px; }
+      .lobby-hero-ult,
+      .lobby-cos-chip-row,
+      .lobby-hero-info-card .cos-stat-badges {
+        display: none;
+      }
+
+      /* 模式按鈕強制單行不換兩排 */
+      .lobby-mode-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+        gap: 3px;
+        padding-top: 0;
+        scrollbar-width: none;
+      }
+      .lobby-mode-bar::-webkit-scrollbar { display: none; }
+      .lobby-mode-bar .mode-btn {
+        padding: 3px 7px !important;
+        font-size: 10px !important;
+        border-radius: 8px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .pick-slot-btn {
+        padding: 2px 7px;
+        font-size: 10px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* 4. 右欄：隱藏易重疊的章節副標題，讓關卡名稱與五星完整清晰呈現 */
+      .lobby-control-panel {
+        padding: 6px 9px;
+        border-radius: 14px;
+        gap: 5px;
+      }
+      .lobby-panel-tabs { padding: 3px; gap: 5px; }
+      .lobby-tab-btn { padding: 4px 7px; font-size: 11.5px; }
+      .lobby-tab-badge { font-size: 10px; padding: 0 6px; }
+      .lobby-wardrobe-shortcut { padding: 4px 8px; font-size: 11px; }
+
+      .chapter-tabs { gap: 4px; }
+      .chapter-tab-btn { padding: 5px 3px; border-radius: 8px; }
       .chapter-tab-title { font-size: 11px; }
-      .chapter-tab-sub { font-size: 9.5px; }
-      #studentStageBar.chapter-stage-grid { gap: 6px !important; }
-      .stage-card-btn { padding: 6px 10px; border-radius: 12px; }
-      .stage-card-code { font-size: 13px; }
-      .stage-card-stars { font-size: 12px; }
-      .stage-card-status { font-size: 10px; }
+      .chapter-tab-sub { display: none; }
+
+      #studentStageBar.chapter-stage-grid {
+        gap: 6px !important;
+      }
+      .stage-card-btn {
+        padding: 5px 10px;
+        border-radius: 11px;
+        border-width: 2px;
+        min-height: 44px;
+      }
+      .stage-card-left { gap: 1px; line-height: 1.15; }
+      .stage-card-code { font-size: 12.5px; }
+      .stage-card-stars { font-size: 11.5px; letter-spacing: 1px; }
+      .stage-card-status { display: none; }
       .stage-card-icon { font-size: 26px; }
-      #heroGrid.lobby-hero-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 5px !important; }
+
+      /* 英雄網格緊湊 3 欄 */
+      #heroGrid.lobby-hero-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+      }
       #heroGrid.lobby-hero-grid .hero-card { padding: 4px 6px; gap: 6px; }
       #heroGrid.lobby-hero-grid .hero-avatar { width: 32px; height: 32px; font-size: 16px; }
       #heroGrid.lobby-hero-grid .hero-name { font-size: 11px; }
       .hero-card-sub { display: none; }
-      .lobby-launch-bar { padding-top: 6px; }
-      .lobby-selection-summary { font-size: 12px; }
+
+      /* 底部開戰列 */
+      .lobby-launch-bar { padding-top: 4px; }
+      .lobby-selection-summary { font-size: 11.5px; }
       .lobby-start-cta { padding: 6px 20px !important; font-size: 14px !important; }
     }
 
@@ -4503,8 +4785,11 @@
       .lobby-header { flex-wrap: wrap; }
       .hide-compact { display: none !important; }
       .lobby-main { grid-template-columns: 1fr; }
-      .lobby-hero-stage { min-height: 220px; }
-      .lobby-hero-img { max-height: 140px; }
+      .lobby-hero-stage { min-height: 250px; }
+      .lobby-hero-visual { min-height: 145px; }
+      .lobby-hero-img { max-height: 145px; }
+      .chapter-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .chapter-tab-sub { display: none; }
       #heroGrid.lobby-hero-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
       #heroGrid.lobby-hero-grid .hero-card { flex-direction: column; text-align: center; padding: 6px 4px; }
     }
@@ -15861,6 +16146,9 @@
 
     function resetGame(keepProgress = false) {
       stopAllVoiceAudios();
+      if (typeof disposeLobbyHybrid3DShowcases === 'function') disposeLobbyHybrid3DShowcases();
+      const _bhp = document.getElementById('bossHpWrap');
+      if (_bhp) _bhp.classList.remove('boss-berserk');
       stopGameOverMusic();
       stopSuccessMusic();
       stopStarMusic(true);
@@ -16380,6 +16668,7 @@
       if (!wrap) return;
       if (!bossRef || bossRef.dead || bossRef.dying) {
         wrap.style.display = 'none';
+        wrap.classList.remove('boss-berserk');
         return;
       }
       wrap.style.display = 'block';
@@ -18137,6 +18426,16 @@
         p.hp = 1;
         p.vx = 0;
         p.vy = 0;
+        p.invulnTimer = Math.max(p.invulnTimer || 0, 2.0);
+        // 若是掉入岩漿／深淵觸發，先安全拉回競技場地面，避免連線模式下下一幀重複觸發墜落 KO
+        if (p.y > GROUND_Y + 24 || isOverPit(p.x)) {
+          let safeX = Math.max(BOSS_ARENA_MIN_X + 75, Math.min(BOSS_ARENA_MAX_X - 75, p.x || (BOSS_ARENA_MIN_X + 110)));
+          if (isOverPit(safeX)) {
+            safeX = (castleBridge && castleBridge.intact) ? (castleBridge.x + 80) : (BOSS_ARENA_MIN_X + 95);
+          }
+          p.x = safeX;
+          p.y = GROUND_Y - 12;
+        }
         playSfx('bossWarn');
         openQuiz('bossRevive', null, p);
         updateHud();
@@ -28031,11 +28330,18 @@
         ? `<img class="lobby-hero-img" src="${img.src}" alt="${escapeHtml(hero.name)}" style="${mirror ? 'transform:scaleX(-1);' : ''}">`
         : `<div style="font-size:86px;position:relative;z-index:2;">${hero.icon}</div>`;
 
-      return `<div class="lobby-hero-stage-box ${styleCls}">
-        ${auraRingHtml}
-        ${backHtml}
-        ${heroImgHtml}
-        ${hatHtml}
+      const cosJson = escapeHtml(JSON.stringify(safeEq));
+      return `<div class="lobby-hero-stage-box ${styleCls}" data-hero-key="${escapeHtml(hero.key)}" data-hero-color="${escapeHtml(hero.color || '#facc15')}" data-mirror="${mirror ? '1' : '0'}" data-cosmetics="${cosJson}">
+        <div class="lobby-3d-hint-badge">🔄 2.5D 拖曳旋轉</div>
+        <div class="lobby-3d-pedestal"></div>
+        <div class="lobby-stage-3d-rig">
+          ${auraRingHtml}
+          ${backHtml}
+          ${heroImgHtml}
+          ${hatHtml}
+        </div>
+        <canvas class="lobby-3d-orbit-canvas"></canvas>
+        <div class="lobby-3d-webgl-layer"></div>
       </div>`;
     }
 
@@ -28080,6 +28386,458 @@
           layer.innerHTML = baseHtml;
         }
       }
+      mountLobbyHybrid3DShowcases();
+    }
+
+    /* ================================================================
+       混合架構大廳展示引擎：2.5D 立體景深展示台 ＋ 真 3D (Three.js + .glb) 自動無縫升級
+       ================================================================ */
+    const lobby3DState = {
+      controllers: [],
+      rafId: null,
+      glbProbeCache: {}, // { hero1: true | false }
+      threePromise: null
+    };
+
+    function disposeLobbyHybrid3DShowcases() {
+      if (lobby3DState.rafId) {
+        cancelAnimationFrame(lobby3DState.rafId);
+        lobby3DState.rafId = null;
+      }
+      for (const ctrl of lobby3DState.controllers) {
+        ctrl.disposed = true;
+        try {
+          if (ctrl.onWindowMove) window.removeEventListener('pointermove', ctrl.onWindowMove);
+          if (ctrl.onWindowUp) window.removeEventListener('pointerup', ctrl.onWindowUp);
+          if (ctrl.onWindowUp) window.removeEventListener('pointercancel', ctrl.onWindowUp);
+          if (ctrl.threeScene) {
+            ctrl.threeScene.traverse((obj) => {
+              if (obj.geometry && typeof obj.geometry.dispose === 'function') obj.geometry.dispose();
+              if (obj.material) {
+                const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                mats.forEach((m) => { if (m && typeof m.dispose === 'function') m.dispose(); });
+              }
+            });
+          }
+          if (ctrl.threeRenderer) {
+            ctrl.threeRenderer.dispose();
+            if (ctrl.threeRenderer.domElement && ctrl.threeRenderer.domElement.parentNode) {
+              ctrl.threeRenderer.domElement.parentNode.removeChild(ctrl.threeRenderer.domElement);
+            }
+          }
+        } catch (e) {}
+      }
+      lobby3DState.controllers = [];
+    }
+
+    async function probeHeroGlbExists(heroKey) {
+      if (!heroKey || location.protocol === 'file:') return false;
+      if (lobby3DState.glbProbeCache[heroKey] !== undefined) {
+        return lobby3DState.glbProbeCache[heroKey];
+      }
+      try {
+        const res = await fetch(`models/${heroKey}.glb`, { method: 'HEAD', cache: 'no-cache' });
+        const ok = !!res.ok;
+        lobby3DState.glbProbeCache[heroKey] = ok;
+        return ok;
+      } catch (e) {
+        lobby3DState.glbProbeCache[heroKey] = false;
+        return false;
+      }
+    }
+
+    function loadThreeModulesLazy() {
+      if (!lobby3DState.threePromise) {
+        lobby3DState.threePromise = (async () => {
+          const THREE = await import('https://esm.sh/three@0.160.0');
+          const { GLTFLoader } = await import('https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+          return { THREE, GLTFLoader };
+        })();
+      }
+      return lobby3DState.threePromise;
+    }
+
+    function buildThreeCosmeticAttachments(THREE, cosmetics, heroColorHex) {
+      const group = new THREE.Group();
+      const eq = (cosmetics && typeof cosmetics === 'object') ? cosmetics : {};
+
+      // 1. 頭飾 3D 配件（錨定於角色頭頂 y ≈ 1.02）
+      if (eq.hat === 'hat_crown') {
+        const crownG = new THREE.Group();
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.22, emissive: 0x78350f, emissiveIntensity: 0.25 });
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.14, 12, 1, true), goldMat);
+        crownG.add(band);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.18, 5), goldMat);
+          spike.position.set(Math.cos(a) * 0.22, 0.13, Math.sin(a) * 0.22);
+          crownG.add(spike);
+        }
+        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.055), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, metalness: 0.2, roughness: 0.1 }));
+        gem.position.set(0, 0.02, 0.23);
+        crownG.add(gem);
+        crownG.position.set(0, 1.02, 0);
+        group.add(crownG);
+      } else if (eq.hat === 'hat_santa') {
+        const santaG = new THREE.Group();
+        const brim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.065, 10, 20), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }));
+        brim.rotation.x = Math.PI / 2;
+        santaG.add(brim);
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.46, 16), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.65 }));
+        cone.position.set(0.04, 0.22, -0.03);
+        cone.rotation.z = -0.26;
+        santaG.add(cone);
+        const pom = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 }));
+        pom.position.set(0.15, 0.43, -0.05);
+        santaG.add(pom);
+        const bell = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.18 }));
+        bell.position.set(0, 0.06, 0.25);
+        santaG.add(bell);
+        santaG.position.set(0, 1.0, 0);
+        group.add(santaG);
+      } else if (eq.hat) {
+        const colorMap = { hat_sunflower: 0xfacc15, hat_headband: 0xef4444, hat_bunny: 0xf472b6, hat_grad: 0x1e293b };
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.24, 0.05, 10, 20),
+          new THREE.MeshStandardMaterial({ color: colorMap[eq.hat] || 0xfacc15, metalness: 0.3, roughness: 0.4 })
+        );
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(0, 1.02, 0);
+        group.add(ring);
+      }
+
+      // 2. 背飾 3D 配件（錨定於角色背後 z ≈ -0.32）
+      if (eq.back === 'back_starwing' || eq.back === 'back_rainbow') {
+        const wingCol = eq.back === 'back_starwing' ? 0xfde047 : 0x38bdf8;
+        const wingMat = new THREE.MeshStandardMaterial({
+          color: wingCol, emissive: wingCol, emissiveIntensity: 0.4,
+          transparent: true, opacity: 0.82, side: THREE.DoubleSide
+        });
+        [-1, 1].forEach((side) => {
+          const wMesh = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.82, 4), wingMat);
+          wMesh.position.set(side * 0.46, 0.34, -0.32);
+          wMesh.rotation.z = side * -1.05;
+          wMesh.rotation.y = side * 0.32;
+          group.add(wMesh);
+        });
+      } else if (eq.back === 'back_xmas' || eq.back === 'back_cape') {
+        const cape = new THREE.Mesh(
+          new THREE.BoxGeometry(0.56, 0.85, 0.06),
+          new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 })
+        );
+        cape.position.set(0, 0.16, -0.34);
+        cape.rotation.x = 0.18;
+        group.add(cape);
+        if (eq.back === 'back_xmas') {
+          const gift = new THREE.Mesh(
+            new THREE.BoxGeometry(0.26, 0.26, 0.26),
+            new THREE.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x14532d, emissiveIntensity: 0.35 })
+          );
+          gift.position.set(0, 0.22, -0.44);
+          group.add(gift);
+        }
+      } else if (eq.back === 'back_bag') {
+        const bag = new THREE.Mesh(
+          new THREE.BoxGeometry(0.36, 0.44, 0.22),
+          new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 })
+        );
+        bag.position.set(0, 0.2, -0.35);
+        group.add(bag);
+      }
+
+      // 3. 3D 底座光環與戰衣極光外環
+      const styleColors = {
+        style_cyber: 0x38bdf8,
+        style_prism: 0xc084fc,
+        style_gold: 0xfacc15,
+        style_xmas: 0xef4444
+      };
+      const ringCol = styleColors[eq.style] || new THREE.Color(heroColorHex || '#facc15').getHex();
+      const baseRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.76, 0.032, 12, 48),
+        new THREE.MeshStandardMaterial({ color: ringCol, emissive: ringCol, emissiveIntensity: 0.85 })
+      );
+      baseRing.rotation.x = Math.PI / 2;
+      baseRing.position.y = -0.88;
+      group.add(baseRing);
+
+      if (eq.style) {
+        const haloRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.84, 0.022, 10, 48),
+          new THREE.MeshStandardMaterial({ color: eq.style === 'style_xmas' ? 0x4ade80 : ringCol, emissive: eq.style === 'style_xmas' ? 0x22c55e : ringCol, emissiveIntensity: 0.9 })
+        );
+        haloRing.rotation.x = Math.PI / 2.25;
+        haloRing.position.y = 0.08;
+        haloRing.userData.spinZ = 1.4;
+        group.add(haloRing);
+      }
+
+      // 4. 3D 環繞氣場星塵（隨 3D 人物旋轉）
+      if (eq.aura || eq.style) {
+        const pCount = 26;
+        const pos = new Float32Array(pCount * 3);
+        for (let i = 0; i < pCount; i++) {
+          const a = (i / pCount) * Math.PI * 2;
+          const r = 0.72 + (i % 3) * 0.14;
+          pos[i * 3] = Math.cos(a) * r;
+          pos[i * 3 + 1] = -0.7 + ((i * 0.37) % 1.75);
+          pos[i * 3 + 2] = Math.sin(a) * r;
+        }
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const auraCols = {
+          aura_xmas: 0xffffff,
+          aura_thunder: 0x38bdf8,
+          aura_sakura: 0xf9a8d4,
+          aura_rainbow: 0xfde047,
+          aura_bubble: 0x7dd3fc
+        };
+        const pMat = new THREE.PointsMaterial({
+          color: auraCols[eq.aura] || ringCol,
+          size: 0.09,
+          transparent: true,
+          opacity: 0.92
+        });
+        const pts = new THREE.Points(pGeo, pMat);
+        pts.userData.orbitY = 0.9;
+        group.add(pts);
+      }
+
+      return group;
+    }
+
+    async function upgradeStageBoxToTrue3D(ctrl) {
+      const exists = await probeHeroGlbExists(ctrl.heroKey);
+      if (!exists || ctrl.disposed) return;
+      try {
+        const { THREE, GLTFLoader } = await loadThreeModulesLazy();
+        if (ctrl.disposed) return;
+        const container = ctrl.box.querySelector('.lobby-3d-webgl-layer');
+        if (!container) return;
+
+        const w = Math.max(160, ctrl.box.clientWidth || 220);
+        const h = Math.max(180, ctrl.box.clientHeight || 240);
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 40);
+        camera.position.set(0, 0.25, 4.1);
+
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(w, h);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 1.35));
+        const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.9);
+        keyLight.position.set(2.4, 3.6, 3.2);
+        scene.add(keyLight);
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.15);
+        rimLight.position.set(-2.6, 1.8, -2.5);
+        scene.add(rimLight);
+
+        const root = new THREE.Group();
+        scene.add(root);
+
+        const loader = new GLTFLoader();
+        loader.load(`models/${ctrl.heroKey}.glb`, (gltf) => {
+          if (ctrl.disposed) { renderer.dispose(); return; }
+          const model = gltf.scene;
+          const bbox = new THREE.Box3().setFromObject(model);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          bbox.getSize(size);
+          bbox.getCenter(center);
+          const scale = 1.9 / Math.max(0.01, size.y);
+          model.scale.setScalar(scale);
+          model.position.set(-center.x * scale, -center.y * scale - 0.04, -center.z * scale);
+          root.add(model);
+
+          const cosGroup = buildThreeCosmeticAttachments(THREE, ctrl.cosmetics, ctrl.heroColor);
+          root.add(cosGroup);
+
+          ctrl.isTrue3D = true;
+          ctrl.threeScene = scene;
+          ctrl.threeCamera = camera;
+          ctrl.threeRenderer = renderer;
+          ctrl.threeRoot = root;
+          ctrl.threeCosGroup = cosGroup;
+          ctrl.box.classList.add('is-true-3d');
+          const badge = ctrl.box.querySelector('.lobby-3d-hint-badge');
+          if (badge) badge.textContent = '🌐 360° 真 3D 旋轉';
+        }, undefined, () => {
+          renderer.dispose();
+        });
+      } catch (e) {}
+    }
+
+    function mountLobbyHybrid3DShowcases() {
+      disposeLobbyHybrid3DShowcases();
+      const boxes = document.querySelectorAll('#showcaseLayer .lobby-hero-stage-box[data-hero-key]');
+      if (!boxes.length) return;
+
+      boxes.forEach((box) => {
+        const heroKey = box.dataset.heroKey || 'hero1';
+        const heroColor = box.dataset.heroColor || '#facc15';
+        let cosmetics = {};
+        try { cosmetics = JSON.parse(box.dataset.cosmetics || '{}'); } catch (e) {}
+        const rig = box.querySelector('.lobby-stage-3d-rig');
+        const orbitCanvas = box.querySelector('.lobby-3d-orbit-canvas');
+        const orbitCtx = orbitCanvas ? orbitCanvas.getContext('2d') : null;
+
+        // 建立 3D 軌道粒子（依照氣場／戰衣自動配色）
+        const pPalette = (() => {
+          if (cosmetics.aura === 'aura_xmas' || cosmetics.style === 'style_xmas') return ['#ffffff', '#fde047', '#ef4444', '#4ade80'];
+          if (cosmetics.aura === 'aura_thunder') return ['#38bdf8', '#fde047', '#ffffff'];
+          if (cosmetics.aura === 'aura_sakura') return ['#f9a8d4', '#fbcfe8', '#ffffff'];
+          if (cosmetics.aura === 'aura_rainbow' || cosmetics.style === 'style_prism') return ['#ef4444', '#facc15', '#4ade80', '#38bdf8', '#c084fc'];
+          if (cosmetics.style === 'style_gold') return ['#fef08a', '#facc15', '#f59e0b'];
+          if (cosmetics.style === 'style_cyber' || cosmetics.aura === 'aura_bubble') return ['#38bdf8', '#7dd3fc', '#e0f2fe'];
+          return [heroColor, '#fde047', '#ffffff'];
+        })();
+
+        const orbitParticles = Array.from({ length: 14 }, (_, i) => ({
+          angle: (i / 14) * Math.PI * 2,
+          speed: 0.75 + (i % 4) * 0.24,
+          yFrac: 0.16 + ((i * 0.19) % 0.72),
+          rxScale: 0.36 + (i % 3) * 0.08,
+          size: 2.6 + (i % 3) * 1.4,
+          color: pPalette[i % pPalette.length]
+        }));
+
+        const ctrl = {
+          box, rig, orbitCanvas, orbitCtx, heroKey, heroColor, cosmetics,
+          orbitParticles,
+          rotY: 0, rotX: 0, targetRotY: 0, targetRotX: 0,
+          autoPhase: Math.random() * Math.PI * 2,
+          dragging: false, lastX: 0, lastY: 0,
+          isTrue3D: false, disposed: false
+        };
+
+        box.addEventListener('dblclick', () => {
+          ctrl.targetRotY = 0;
+          ctrl.targetRotX = 0;
+        });
+
+        box.addEventListener('pointerdown', (ev) => {
+          ctrl.dragging = true;
+          ctrl.lastX = ev.clientX;
+          ctrl.lastY = ev.clientY;
+          box.classList.add('dragging');
+          if (box.setPointerCapture) {
+            try { box.setPointerCapture(ev.pointerId); } catch (e) {}
+          }
+        });
+
+        ctrl.onWindowMove = (ev) => {
+          if (!ctrl.dragging) return;
+          const dx = ev.clientX - ctrl.lastX;
+          const dy = ev.clientY - ctrl.lastY;
+          ctrl.lastX = ev.clientX;
+          ctrl.lastY = ev.clientY;
+          if (ctrl.isTrue3D) {
+            ctrl.targetRotY += dx * 0.014;
+            ctrl.targetRotX = Math.max(-0.42, Math.min(0.42, ctrl.targetRotX + dy * 0.008));
+          } else {
+            ctrl.targetRotY = Math.max(-36, Math.min(36, ctrl.targetRotY + dx * 0.42));
+            ctrl.targetRotX = Math.max(-14, Math.min(14, ctrl.targetRotX - dy * 0.22));
+          }
+        };
+
+        ctrl.onWindowUp = () => {
+          if (!ctrl.dragging) return;
+          ctrl.dragging = false;
+          box.classList.remove('dragging');
+        };
+
+        window.addEventListener('pointermove', ctrl.onWindowMove);
+        window.addEventListener('pointerup', ctrl.onWindowUp);
+        window.addEventListener('pointercancel', ctrl.onWindowUp);
+
+        lobby3DState.controllers.push(ctrl);
+        // 偵測是否存在 models/{heroKey}.glb，若有則自動升級為真 360° Three.js 3D 模型！
+        upgradeStageBoxToTrue3D(ctrl);
+      });
+
+      let prevTs = performance.now();
+      function tickLobby3D(ts) {
+        const dt = Math.min(0.05, Math.max(0.001, (ts - prevTs) / 1000));
+        prevTs = ts;
+        const overlay = document.getElementById('startOverlay');
+        const isVisible = overlay && overlay.style.display !== 'none' && gameState === 'menu';
+
+        if (isVisible) {
+          for (const ctrl of lobby3DState.controllers) {
+            ctrl.autoPhase += dt * 1.15;
+            if (ctrl.isTrue3D && ctrl.threeRenderer && ctrl.threeRoot) {
+              if (!ctrl.dragging) {
+                ctrl.targetRotY += dt * 0.62;
+                ctrl.targetRotX += (0 - ctrl.targetRotX) * Math.min(1, dt * 4);
+              }
+              ctrl.rotY += (ctrl.targetRotY - ctrl.rotY) * Math.min(1, dt * 10);
+              ctrl.rotX += (ctrl.targetRotX - ctrl.rotX) * Math.min(1, dt * 10);
+              ctrl.threeRoot.rotation.y = ctrl.rotY;
+              ctrl.threeRoot.rotation.x = ctrl.rotX;
+              if (ctrl.threeCosGroup) {
+                ctrl.threeCosGroup.children.forEach((ch) => {
+                  if (ch.userData.spinZ) ch.rotation.z += dt * ch.userData.spinZ;
+                  if (ch.userData.orbitY) ch.rotation.y += dt * ch.userData.orbitY;
+                });
+              }
+              ctrl.threeRenderer.render(ctrl.threeScene, ctrl.threeCamera);
+              continue;
+            }
+
+            // 2.5D 立體景深展示台：自動微幅 3D 展示擺動或跟隨手指拖曳
+            if (!ctrl.dragging) {
+              const idleY = Math.sin(ctrl.autoPhase) * 14;
+              const idleX = Math.cos(ctrl.autoPhase * 0.7) * 4;
+              ctrl.targetRotY += (idleY - ctrl.targetRotY) * Math.min(1, dt * 2.4);
+              ctrl.targetRotX += (idleX - ctrl.targetRotX) * Math.min(1, dt * 2.4);
+            }
+            ctrl.rotY += (ctrl.targetRotY - ctrl.rotY) * Math.min(1, dt * 11);
+            ctrl.rotX += (ctrl.targetRotX - ctrl.rotX) * Math.min(1, dt * 11);
+            if (ctrl.rig) {
+              ctrl.rig.style.transform = `rotateY(${ctrl.rotY.toFixed(2)}deg) rotateX(${ctrl.rotX.toFixed(2)}deg)`;
+            }
+
+            // 2.5D 3D軌道環繞粒子繪製（支援 Retina HiDPI，根據 Z 軸深度調整大小與透明度）
+            if (ctrl.orbitCanvas && ctrl.orbitCtx) {
+              const dpr = Math.min(window.devicePixelRatio || 1, 2);
+              const cw = Math.max(120, Math.round(ctrl.orbitCanvas.clientWidth || 200));
+              const ch = Math.max(120, Math.round(ctrl.orbitCanvas.clientHeight || 220));
+              const bw = Math.round(cw * dpr);
+              const bh = Math.round(ch * dpr);
+              if (ctrl.orbitCanvas.width !== bw || ctrl.orbitCanvas.height !== bh) {
+                ctrl.orbitCanvas.width = bw;
+                ctrl.orbitCanvas.height = bh;
+              }
+              const octx = ctrl.orbitCtx;
+              octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              octx.clearRect(0, 0, cw, ch);
+              const cx = cw * 0.5;
+              const tiltShift = (ctrl.rotY / 36) * 14;
+              for (const pt of ctrl.orbitParticles) {
+                pt.angle += dt * pt.speed;
+                const depth = Math.sin(pt.angle); // -1 (背後) .. +1 (正面)
+                const px = cx + Math.cos(pt.angle) * (cw * pt.rxScale) + tiltShift * depth;
+                const py = ch * pt.yFrac + Math.sin(pt.angle * 2) * 5;
+                const r = pt.size * (0.72 + (depth + 1) * 0.34);
+                const alpha = 0.22 + (depth + 1) * 0.38;
+                octx.save();
+                octx.globalAlpha = Math.min(0.95, alpha);
+                octx.fillStyle = pt.color;
+                octx.beginPath();
+                octx.arc(px, py, r, 0, Math.PI * 2);
+                octx.fill();
+                octx.restore();
+              }
+            }
+          }
+        }
+        lobby3DState.rafId = requestAnimationFrame(tickLobby3D);
+      }
+      lobby3DState.rafId = requestAnimationFrame(tickLobby3D);
     }
 
     function renderHeroCards() {
@@ -28305,6 +29063,7 @@
         document.getElementById('touchControls2P').style.display = 'none';
         document.getElementById('btnPause').textContent = '❚❚';
         document.getElementById('startOverlay').style.display = 'flex';
+        renderHeroShowcase();
         renderStudentUI();
         fetchClassLeaderboard();
         if (typeof updateCoopVoiceUI === 'function') updateCoopVoiceUI();
@@ -30673,7 +31432,9 @@
           ? `<span style="color:#fef08a;font-weight:900;background:linear-gradient(90deg,#dc2626,#16a34a);border:1.5px solid #fde047;border-radius:999px;padding:2px 9px;">🌟 聖誕奇蹟(4/4全套共鳴)</span>`
           : (totalCb.xmasCount >= 2
             ? `<span style="color:#fecaca;font-weight:900;background:rgba(220,38,38,0.32);border:1.5px solid #f87171;border-radius:999px;padding:2px 9px;">🎄 聖誕祝福(${totalCb.xmasCount}/4共鳴)</span>`
-            : '');
+            : (totalCb.xmasCount === 1
+              ? `<span style="color:#fda4af;font-weight:800;background:rgba(127,29,29,0.35);border:1px dashed #f87171;border-radius:999px;padding:2px 9px;">🎄 聖誕套裝(1/4・再穿1件觸發共鳴)</span>`
+              : ''));
         const sumHtml = sumParts.length
           ? `<span style="color:#4ade80;font-weight:900;background:rgba(22,163,74,0.2);border:1px solid rgba(74,222,128,0.5);border-radius:999px;padding:2px 8px;">戰力加成：${sumParts.join(' ')}</span>`
           : '';
@@ -31540,6 +32301,7 @@
       document.getElementById('touchControls2P').style.display = 'none';
       document.getElementById('btnPause').textContent = '❚❚';
       document.getElementById('startOverlay').style.display = 'flex';
+      renderHeroShowcase();
       renderStudentUI();
       fetchClassLeaderboard();
       renderCoopLobbyViews();
