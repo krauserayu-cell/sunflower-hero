@@ -431,6 +431,7 @@
         <button type="button" class="t-tab" data-ttab="assets">🎨 精靈圖素材測試</button>
         <button type="button" class="t-tab" data-ttab="gift" style="border-color:#f472b6;color:#fde047;">🎁 頒發傳說套裝</button>
         <button type="button" class="t-tab" data-ttab="party" style="border-color:#38bdf8;color:#7dd3fc;">🎉 派對開放排程</button>
+        <button type="button" class="t-tab" data-ttab="balance" style="border-color:#facc15;color:#fef08a;">⚖️ 物價與排位平衡</button>
       </div>
 
       <!-- 分頁 1：跳關與關卡傳送 -->
@@ -1043,6 +1044,57 @@
         </div>
       </div>
 
+      <!-- 分頁 7：商城物價與排位門檻微調（即時雲端同步全班平板！） -->
+      <div class="t-pane" id="tPane_balance">
+        <div class="t-section-title">⚖️ 商城物價與排位段位門檻微調（即時同步全班平板，免重改程式碼！）</div>
+        <div style="font-size:12.5px;color:#cbd5e1;margin-bottom:10px;line-height:1.5;">
+          💡 系統已內建全新「高成就感標準」（開場道具 40～150 幣、永久衣櫃 120～680 幣、傳說王者 97%+ / 125★+ / 1000題+）。老師可隨時依班上答題與金幣通膨狀況微調倍率！
+        </div>
+
+        <div class="t-option-row" style="flex-wrap:wrap;gap:10px;">
+          <label style="font-size:13px;font-weight:900;color:#fde047;">🛍️ 開場消耗道具物價倍率：
+            <input type="number" id="inpBalShopMult" class="t-input" min="0.5" max="3.0" step="0.1" value="1.0" style="width:82px;text-align:center;font-weight:900;" /> 倍
+          </label>
+          <label style="font-size:13px;font-weight:900;color:#f472b6;">👕 永久造型衣櫃物價倍率：
+            <input type="number" id="inpBalCosMult" class="t-input" min="0.5" max="3.0" step="0.1" value="1.0" style="width:82px;text-align:center;font-weight:900;" /> 倍
+          </label>
+        </div>
+
+        <div class="t-option-row" style="flex-wrap:wrap;gap:10px;">
+          <label style="font-size:13px;font-weight:900;color:#38bdf8;">⭐ 排位「總星數」門檻倍率：
+            <input type="number" id="inpBalStarMult" class="t-input" min="0.6" max="1.4" step="0.05" value="1.0" style="width:82px;text-align:center;font-weight:900;" /> 倍
+          </label>
+          <label style="font-size:13px;font-weight:900;color:#4ade80;">✅ 排位「答對題數」門檻倍率：
+            <input type="number" id="inpBalCorMult" class="t-input" min="0.5" max="2.5" step="0.1" value="1.0" style="width:82px;text-align:center;font-weight:900;" /> 倍
+          </label>
+        </div>
+
+        <div class="t-option-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <div style="font-size:13px;font-weight:900;color:#fde047;">👑 最高段位「傳說王者」專屬門檻微調（另須通關 7-4）：</div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <label style="font-size:12.5px;color:#e2e8f0;font-weight:800;">最低正確率：
+              <input type="number" id="inpBalKingAcc" class="t-input" min="85" max="100" step="1" value="97" style="width:72px;text-align:center;" /> %
+            </label>
+            <label style="font-size:12.5px;color:#e2e8f0;font-weight:800;">最低總星數：
+              <input type="number" id="inpBalKingStars" class="t-input" min="50" max="140" step="1" value="125" style="width:76px;text-align:center;" /> ★
+            </label>
+            <label style="font-size:12.5px;color:#e2e8f0;font-weight:800;">最低答對題數：
+              <input type="number" id="inpBalKingCor" class="t-input" min="200" max="3000" step="50" value="1000" style="width:88px;text-align:center;" /> 題
+            </label>
+          </div>
+        </div>
+
+        <div id="teacherBalancePreview" style="font-size:12px;color:#7dd3fc;background:rgba(15,23,42,0.82);border:1.5px solid #334155;border-radius:12px;padding:8px 12px;margin-bottom:10px;line-height:1.6;"></div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div id="teacherBalanceStatus" style="font-size:13px;font-weight:900;color:#86efac;"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-modal secondary" id="btnResetBalanceDefaults" style="font-size:13px;padding:8px 14px;">🔄 恢復高門檻預設</button>
+            <button type="button" class="btn-modal primary" id="btnSaveBalanceConfig" style="font-size:14.5px;padding:9px 18px;">💾 儲存平衡設定並同步給全班！</button>
+          </div>
+        </div>
+      </div>
+
       <div class="teacher-footer">
         <button type="button" class="btn-modal secondary" id="btnResetTeacherDefaults" style="padding:8px 14px;font-size:13px;background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;">🔄 恢復預設設定</button>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -1458,7 +1510,7 @@
           <button type="button" class="btn-modal secondary" id="btnCloseClassRank" style="padding:6px 14px;font-size:13px;">✖ 關閉</button>
         </div>
       </div>
-      <div class="rank-legend-grid">
+      <div class="rank-legend-grid" id="rankLegendGrid">
         <span style="font-weight:900;color:#fde047;">排位標準（🎯 正確率 × ⭐ 總星數 × ✅ 累積答對題數，滿星 140★）：</span>
         <span class="rank-legend-chip">👑 傳說王者 (96%+ / 100★+ / 500題+ / 過7-4)</span>
         <span class="rank-legend-chip">🔥 璀璨宗師 (93%+ / 85★+ / 380題+)</span>
