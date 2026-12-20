@@ -2891,8 +2891,26 @@
             ctx.textAlign = 'center';
             ctx.fillText('🪽', 0, bobY + 11);
           }
+        } else if (pw.type === 'star' && spriteCache.star && spriteCache.star.frames && spriteCache.star.frames.length) {
+          const stSheet = spriteCache.star;
+          const stIdx = Math.floor(nowSec * 5.2) % stSheet.frames.length;
+          const sf = stSheet.frames[stIdx];
+          const tilt = Math.max(-0.18, Math.min(0.18, (pw.vy || 0) * 0.00035)) * ((pw.vx || 1) >= 0 ? 1 : -1);
+          const halo = ctx.createRadialGradient(0, 0, 5, 0, 0, 38);
+          halo.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
+          halo.addColorStop(0.55, 'rgba(250, 204, 21, 0.35)');
+          halo.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(0, 0, 38, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.rotate(tilt);
+          const dh = stIdx === 1 ? 62 : 54;
+          const dw = dh * (sf.sw / Math.max(1, sf.sh));
+          ctx.drawImage(stSheet.img, sf.sx, sf.sy, sf.sw, sf.sh, -dw / 2, -dh / 2, dw, dh);
         } else if (pw.type === 'star') {
-          ctx.rotate(nowSec * 5);
+          const tilt = Math.sin(nowSec * 9) * 0.16;
+          ctx.rotate(tilt);
           ctx.fillStyle = '#fde047';
           ctx.strokeStyle = '#2a0a06';
           ctx.lineWidth = 2.5;
