@@ -1288,9 +1288,18 @@
           pw.x += pw.vx * dt;
           pw.y += pw.vy * dt;
         }
+        const isStarHop = (pw.type === 'star');
+        if (isStarHop && Math.abs(pw.vx || 0) < 90) {
+          pw.vx = (pw.vx < 0 ? -1 : 1) * 145;
+        }
         if (!isOverPit(pw.x) && prevPwY + pw.r <= GROUND_Y + 14 && pw.y + pw.r >= GROUND_Y) {
           pw.y = GROUND_Y - pw.r;
-          pw.vy = 0;
+          if (isStarHop) {
+            pw.vy = -420;
+            spawnParticles(pw.x, GROUND_Y - 4, '#fde047', 4);
+          } else {
+            pw.vy = 0;
+          }
         }
         if (pw.y - pw.r > GROUND_Y + 110 || pw.y > VIEW_H + 40) {
           powerups.splice(i, 1);
@@ -1299,13 +1308,37 @@
         for (const blk of blocks) {
           if (!blk.broken && pw.x > blk.x && pw.x < blk.x + blk.w && pw.vy >= 0 && pw.y + pw.r >= blk.y && pw.y < blk.y + 18) {
             pw.y = blk.y - pw.r;
-            pw.vy = 0;
+            if (isStarHop) {
+              pw.vy = -420;
+              spawnParticles(pw.x, blk.y - 2, '#fde047', 4);
+            } else {
+              pw.vy = 0;
+            }
           }
         }
         for (const plat of platforms) {
           if (pw.x > plat.x && pw.x < plat.x + plat.w && pw.vy >= 0 && prevPwY + pw.r <= plat.y + 14 && pw.y + pw.r >= plat.y) {
             pw.y = plat.y - pw.r;
-            pw.vy = 0;
+            if (isStarHop) {
+              pw.vy = -420;
+              spawnParticles(pw.x, plat.y - 2, '#fde047', 4);
+            } else {
+              pw.vy = 0;
+            }
+          }
+        }
+        if (isStarHop) {
+          for (const pipe of pipes) {
+            const pipeTop = (pipe.baseY !== undefined ? pipe.baseY : GROUND_Y) - pipe.h;
+            if (pw.y + pw.r > pipeTop + 8 && pw.y - pw.r < (pipe.baseY !== undefined ? pipe.baseY : GROUND_Y)) {
+              if (pw.vx > 0 && pw.x + pw.r > pipe.x && pw.x < pipe.x + 18) {
+                pw.x = pipe.x - pw.r;
+                pw.vx = -Math.abs(pw.vx);
+              } else if (pw.vx < 0 && pw.x - pw.r < pipe.x + pipe.w && pw.x > pipe.x + pipe.w - 18) {
+                pw.x = pipe.x + pipe.w + pw.r;
+                pw.vx = Math.abs(pw.vx);
+              }
+            }
           }
         }
         let picked = false;
