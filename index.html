@@ -6702,6 +6702,7 @@
             <option value="hero10">10. 芳・蘑菇女孩 (hero10)</option>
             <option value="hero11">11. 卉・城堡公主 (hero11)</option>
             <option value="hero12">12. 翊・排球王牌 (hero12)</option>
+            <option value="hero13">13. 宸・田徑飛毛腿 (hero13)</option>
             <option value="bigmonster1">👹 思進老師・魔鬼教頭 (bigmonster1)</option>
             <option value="bigmonster2">🔦 俊志主任 (bigmonster2)</option>
             <option value="bro1">🔨 鐵鎚兄弟 (bro1)</option>
@@ -7106,7 +7107,7 @@
         </div>
       </div>
 
-      <!-- 分頁 2：紙娃娃造型衣櫃（永久擁有・12位主角通用） -->
+      <!-- 分頁 2：紙娃娃造型衣櫃（永久擁有・13位主角通用） -->
       <div class="shop-pane" id="shopPaneWardrobe">
         <div class="wardrobe-filter-bar">
           <div class="wardrobe-slot-pills" id="wardrobeSlotPills">
@@ -7122,7 +7123,7 @@
         <div class="wardrobe-outfit-strip" id="wardrobeOutfitStrip">👗 目前穿搭：尚未穿戴造型</div>
         <div class="shop-grid" id="wardrobeGrid"></div>
         <div class="shop-pane-tip" style="margin-top:8px;font-size:12px;color:#94a3b8;text-align:center;">
-          ✨ 所有造型「永久擁有、12 位主角通用」，進入關卡立即套用！（SR／SSR 稀有造型可透過「🎯 成就任務」免費解鎖！）
+          ✨ 所有造型「永久擁有、13 位主角通用」，進入關卡立即套用！（SR／SSR 稀有造型可透過「🎯 成就任務」免費解鎖！）
         </div>
       </div>
 
@@ -7449,6 +7450,18 @@
         quote: '「乘風展翊，突破天際！接招吧——蒼穹飛翼・雷霆流星殺球！🏐⚡」',
         unlockStage: 24,
         unlockHint: '通過第 24 關（6-4）解救排球王牌「翊」即可解鎖！'
+      },
+      {
+        key: 'hero13', name: '宸', roleTitle: '極速雷霆型・田徑飛毛腿',
+        skill: '蒼雷閃電拳', ultName: '超音速・蒼雷疾走',
+        talent: '全場最快衝刺（408）＋火焰擲出迴旋「蒼雷接力棒」（去回雙段貫穿）',
+        ultDesc: '突破音障釋放 6 支迴旋蒼雷接力棒、震暈敵人 3.5 秒並將彈幕化為金幣雨，同時展開 9 秒 540 極速雷電無敵衝刺（撞碎紅磚＋全隊補護盾）！',
+        speed: 408, jumpVy: -720, doubleJumpVy: -660, maxJumps: 3, ultDuration: 9.0,
+        stats: { speed: 100, jump: 96, power: 95, ult: 100 },
+        avatar: 'img/hero13.png', fullBody: 'img/hero13_full.png', icon: '⚡', color: '#2563eb',
+        quote: '「起跑線就是我的主場！突破極限吧——超音速・蒼雷疾走！💙⚡」',
+        unlockStage: 28,
+        unlockHint: '通過第 28 關（7-4）解救田徑男孩「宸」即可解鎖！'
       }
     ];
 
@@ -7693,7 +7706,9 @@
       hero10Full: null,
       hero11Full: null,
       hero12Full: null,
+      hero13Full: null,
       hero12Ball: null,
+      hero13Weapon: null,
       hero2Coin: null,
       hero2Robot: null,
       wing: null,
@@ -8868,12 +8883,27 @@
       });
 
       tasks.push(async () => {
+        const img = await loadImagePaths(['img/hero13_full.png', '/img/hero13_full.png']);
+        if (img) spriteCache.hero13Full = analyzeSpriteSheet(img, 1);
+        updateProgress('載入 7-4 田徑飛毛腿－宸...');
+      });
+
+      tasks.push(async () => {
         const img = await loadImagePaths(['img/sheets/hero12_ball.png', '/img/sheets/hero12_ball.png']);
         if (img) {
           const cols = (img.width / Math.max(1, img.height)) >= 1.5 ? 2 : 1;
           spriteCache.hero12Ball = analyzeSpriteSheet(img, cols);
         }
         updateProgress('載入翊的火焰排球 1×2 精靈圖...');
+      });
+
+      tasks.push(async () => {
+        const img = await loadImagePaths(['img/sheets/hero13_weapon.png', '/img/sheets/hero13_weapon.png']);
+        if (img) {
+          const cols = (img.width / Math.max(1, img.height)) >= 2.2 ? 4 : 1;
+          spriteCache.hero13Weapon = analyzeSpriteSheet(img, cols);
+        }
+        updateProgress('載入宸的蒼雷接力棒 1×4 精靈圖...');
       });
 
       tasks.push(async () => {
@@ -10087,7 +10117,8 @@
       hero9:  { hp: 115, atk: 21, def: 8,  crit: 15 },
       hero10: { hp: 115, atk: 22, def: 8,  crit: 16 },
       hero11: { hp: 120, atk: 23, def: 9,  crit: 18 },
-      hero12: { hp: 120, atk: 24, def: 9,  crit: 20 }
+      hero12: { hp: 120, atk: 24, def: 9,  crit: 20 },
+      hero13: { hp: 118, atk: 24, def: 9,  crit: 22 }
     };
 
     let meleeSlashes = [];
@@ -11603,7 +11634,7 @@
           p.runTime += dt * 9.5;
           p.facing = 1;
         }
-        const isRescueStage = (currentStage === 12 || currentStage === 16 || currentStage === 20 || currentStage === 24);
+        const isRescueStage = (currentStage === 12 || currentStage === 16 || currentStage === 20 || currentStage === 24 || currentStage === 28);
         const stopX = isRescueStage ? 8760 : 8710;
         if (players[0].x >= stopX) {
           for (const p of players) p.vx = 0;
@@ -11613,17 +11644,17 @@
         }
       } else if (castleEnding.phase === 'tribute') {
         castleEnding.timer -= dt;
-        const isRescueStage = (currentStage === 12 || currentStage === 16 || currentStage === 20 || currentStage === 24);
+        const isRescueStage = (currentStage === 12 || currentStage === 16 || currentStage === 20 || currentStage === 24 || currentStage === 28);
         castleEnding.textStep = isRescueStage
           ? (castleEnding.timer < 3.0 ? 2 : 1)
           : (castleEnding.timer < 2.2 ? 2 : 1);
         if (Math.random() < 0.08) {
-          const pCol = currentStage === 24 ? '#38bdf8' : (currentStage === 20 ? '#f472b6' : (currentStage === 16 ? '#c084fc' : (currentStage === 12 ? '#f472b6' : '#fde047')));
+          const pCol = currentStage === 28 ? '#38bdf8' : (currentStage === 24 ? '#38bdf8' : (currentStage === 20 ? '#f472b6' : (currentStage === 16 ? '#c084fc' : (currentStage === 12 ? '#f472b6' : '#fde047'))));
           spawnParticles(8520 + Math.random() * 480, 160 + Math.random() * 140, pCol, 12, true);
         }
         if (castleEnding.timer <= 0) {
           const heroNames = players.map((p) => p.hero.name).join(' 與 ');
-          showEndModal(true, currentStage === 28 ? `${heroNames} 破解 7-4 雙重三層無限迷宮、依【下→中→上】啟動迷宮羅盤斬斷熔岩吊橋，徹底擊敗 7-4 迷宮大魔導・俊志主任，完成第七章全制霸！` : (currentStage === 24 ? `${heroNames} 啟動磁力鐵砧反彈滿天鐵鎚、熔斷鎖鏈斬斷熔岩吊橋，擊敗 6-4 烈焰鐵鎚・俊志主任，並在城堡深處成功解救了排球王牌－翊！` : (currentStage === 20 ? `${heroNames} 逆轉 12 連超長烈焰時鐘、斬斷熔岩吊橋，擊敗 5-4 烈焰鐘擺大帝魔鬼教頭，並在城堡深處成功解救了城堡公主－卉！` : (currentStage === 16 ? `${heroNames} 識破 4-4 無限迴廊與假斧頭幻影，擊敗迷宮幻術師魔鬼教頭，並在城堡深處成功解救了蘑菇女孩－芳！` : (currentStage === 12 ? `${heroNames} 擊敗 3-4 烈焰大帝魔鬼教頭，在城堡深處成功解救了蘑菇女孩，完成全 12 關大制霸！` : (currentStage === 8 ? `${heroNames} 解除 3 道魔法封印並斬斷烈焰吊橋，擊敗 2-4 烈焰暴君魔鬼教頭！` : `${heroNames} 斬斷熔岩吊橋鎖鏈，徹底擊敗終極・熔岩魔鬼教頭！`))))));
+          showEndModal(true, currentStage === 28 ? `${heroNames} 破解 7-4 雙重三層無限迷宮、依【下→中→上】啟動迷宮羅盤斬斷熔岩吊橋，擊敗 7-4 迷宮大魔導・俊志主任，並在城堡深處成功解救了田徑飛毛腿－宸！` : (currentStage === 24 ? `${heroNames} 啟動磁力鐵砧反彈滿天鐵鎚、熔斷鎖鏈斬斷熔岩吊橋，擊敗 6-4 烈焰鐵鎚・俊志主任，並在城堡深處成功解救了排球王牌－翊！` : (currentStage === 20 ? `${heroNames} 逆轉 12 連超長烈焰時鐘、斬斷熔岩吊橋，擊敗 5-4 烈焰鐘擺大帝魔鬼教頭，並在城堡深處成功解救了城堡公主－卉！` : (currentStage === 16 ? `${heroNames} 識破 4-4 無限迴廊與假斧頭幻影，擊敗迷宮幻術師魔鬼教頭，並在城堡深處成功解救了蘑菇女孩－芳！` : (currentStage === 12 ? `${heroNames} 擊敗 3-4 烈焰大帝魔鬼教頭，在城堡深處成功解救了蘑菇女孩，完成全 12 關大制霸！` : (currentStage === 8 ? `${heroNames} 解除 3 道魔法封印並斬斷烈焰吊橋，擊敗 2-4 烈焰暴君魔鬼教頭！` : `${heroNames} 斬斷熔岩吊橋鎖鏈，徹底擊敗終極・熔岩魔鬼教頭！`))))));
         }
       }
     }
@@ -19884,6 +19915,30 @@
           animTime: 0
         });
         if (showText) addFloatText(x, y - dims.h - 14, '🏐🔥 烈焰排球殺球！', '#fde047');
+      } else if (heroKey === 'hero13') {
+        // 宸（田徑飛毛腿）專屬天賦：蒼雷接力棒（迴旋鏢軌跡・去回雙段貫穿，接回瞬間補滿彈槽！）
+        projectiles.push({
+          kind: 'laser',
+          isRelayBaton: true,
+          fromFireFlower: true,
+          pierce: true,
+          hitIds: new Set(),
+          owner,
+          dir,
+          returnPhase: false,
+          outTime: 0,
+          maxOutTime: 0.46,
+          x: x + dir * (dims.w * 0.62),
+          y: y - dims.h * 0.58,
+          vx: dir * 780,
+          vy: 0,
+          r: 22,
+          color: '#38bdf8',
+          bounces: 99,
+          life: FIRE_SHOT_LIFETIME,
+          animTime: 0
+        });
+        if (showText) addFloatText(x, y - dims.h - 14, '⚡ 蒼雷接力棒！', '#7dd3fc');
       } else {
         projectiles.push({
           kind: 'fireball',
@@ -21236,6 +21291,8 @@
                 actor.vx = actor.facing * 420;
               } else if (actor.hero.key === 'hero5') {
                 actor.vx = actor.facing * 520;
+              } else if (actor.hero.key === 'hero13') {
+                actor.vx = actor.facing * 560;
               } else {
                 actor.vy = Math.min(actor.vy, -220);
                 actor.vx = actor.facing * 260;
@@ -21436,6 +21493,41 @@
                 addFloatText(pl.x, pl.y - 95, '🏐⚡ 蒼穹飛翼守護！', '#7dd3fc');
               }
               showToast('🏐 翊發動【蒼穹飛翼・雷霆流星殺球】！6顆火焰排球流星橫掃、彈幕化為金幣，展開 9 秒蒼穹無敵！');
+            } else if (hk === 'hero13') {
+              // 宸（田徑飛毛腿）：超音速・蒼雷疾走（6道貫穿蒼雷電光波＋彈幕變金幣＋震暈3.5秒＋全隊護盾＋540極速碎磚）
+              const d13 = getPlayerDims(actor);
+              shockwaves.push({ x: actor.x, y: actor.y - d13.h * 0.5, r: 30, maxR: 500, alpha: 1, color: '#38bdf8' });
+              shockwaves.push({ x: actor.x, y: actor.y - d13.h * 0.5, r: 16, maxR: 360, alpha: 0.95, color: '#fde047' });
+              spawnParticles(actor.x, actor.y - d13.h * 0.5, '#38bdf8', 26, true);
+              spawnParticles(actor.x, actor.y - d13.h * 0.5, '#fde047', 22, true);
+              for (let k = 0; k < 6; k++) {
+                projectiles.push({
+                  kind: 'laser', isRelayBaton: true, isUltBaton: true, pierce: true, hitIds: new Set(), owner: actor,
+                  dir: actor.facing, returnPhase: false, outTime: 0, maxOutTime: 0.48 + (k % 3) * 0.09,
+                  x: actor.x + actor.facing * (46 + k * 30),
+                  y: actor.y - d13.h * (0.28 + (k % 3) * 0.24),
+                  vx: actor.facing * (820 + k * 28),
+                  vy: 0,
+                  r: 24, color: k % 2 === 0 ? '#38bdf8' : '#fde047', bounces: 99, life: 2.6, animTime: k * 0.12
+                });
+              }
+              for (let i = bossAttacks.length - 1; i >= 0; i--) {
+                const ba = bossAttacks[i];
+                coins.push({ x: ba.x, y: ba.y, r: 16, collected: false, bob: i * 0.4 });
+                spawnParticles(ba.x, ba.y, '#38bdf8', 6);
+                bossAttacks.splice(i, 1);
+              }
+              for (const e of enemies) {
+                if (!e.dead && !e.dying && Math.abs(e.x - actor.x) < 560) {
+                  e.stunTimer = Math.max(e.stunTimer || 0, 3.5);
+                  damageEnemy(e, e.def.tier === 'boss' ? 5 : 4, '⚡ 超音速・蒼雷疾走！', actor);
+                }
+              }
+              for (const pl of getAlivePlayers()) {
+                pl.hasShield = true;
+                addFloatText(pl.x, pl.y - 95, '⚡💙 蒼雷極速守護！', '#7dd3fc');
+              }
+              showToast('⚡ 宸發動【超音速・蒼雷疾走】！6支迴旋蒼雷接力棒橫掃、彈幕化為金幣，展開 9 秒 540 極速音爆無敵！');
             } else if (hk === 'hero5') {
               showToast('🌀 佑佑變身超音速戰鬥陀螺！510 極速狂飆撞碎紅磚！');
             } else if (hk === 'hero4') {
@@ -21777,7 +21869,7 @@
         }
         const heroBase = (p.hero.speed || 345) + (pCosCombat.spdBonus || 0);
         const baseSpd = p.starTimer > 0 ? Math.max(450, heroBase + 85) : heroBase;
-        const rawMaxSpeed = p.spTimer > 0 ? (p.hero.key === 'hero5' ? 510 : Math.max(440, heroBase + 75)) : baseSpd;
+        const rawMaxSpeed = p.spTimer > 0 ? (p.hero.key === 'hero13' ? 540 : (p.hero.key === 'hero5' ? 510 : Math.max(440, heroBase + 75))) : baseSpd;
         const maxSpeed = inUnderwaterSection ? Math.round(rawMaxSpeed * 0.74) : rawMaxSpeed;
 
         // 經典瑪利歐蹲下動作：在地面按「下」（S / ↓ / 搖桿往下）即可壓低身姿閃避火焰攻擊
@@ -22106,15 +22198,15 @@
           }
         }
 
-        // 佑佑戰鬥陀螺大招：靠近即可震碎紅磚
-        if (p.spTimer > 0 && p.hero.key === 'hero5') {
+        // 佑佑戰鬥陀螺 ＆ 宸超音速蒼雷疾走大招：靠近即可震碎紅磚
+        if (p.spTimer > 0 && (p.hero.key === 'hero5' || p.hero.key === 'hero13')) {
           for (const blk of blocks) {
             if (!blk.broken && blk.type === 'brick' && Math.abs(p.x - (blk.x + blk.w / 2)) < dims.w * 0.72 && Math.abs((p.y - dims.h * 0.5) - (blk.y + blk.h / 2)) < dims.h * 0.65) {
               blk.broken = true;
               score += 50;
               playSfx('brick');
-              spawnParticles(blk.x + blk.w / 2, blk.y + blk.h / 2, '#b45309', 12, true);
-              addFloatText(blk.x + blk.w / 2, blk.y - 8, '🌀 陀螺碎磚 +50', '#bef264');
+              spawnParticles(blk.x + blk.w / 2, blk.y + blk.h / 2, p.hero.key === 'hero13' ? '#38bdf8' : '#b45309', 12, true);
+              addFloatText(blk.x + blk.w / 2, blk.y - 8, p.hero.key === 'hero13' ? '⚡ 音爆碎磚 +50' : '🌀 陀螺碎磚 +50', p.hero.key === 'hero13' ? '#7dd3fc' : '#bef264');
             }
           }
         }
@@ -24979,9 +25071,74 @@
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const pr = projectiles[i];
         pr.life -= dt;
+        let caughtByOwner = false;
         if (pr.kind === 'laser' || pr.kind === 'beam' || pr.kind === 'magicCoin') {
-          pr.x += pr.vx * dt;
-          pr.y += (pr.vy || 0) * dt;
+          if (pr.isRelayBaton) {
+            pr.animTime = (pr.animTime || 0) + dt;
+            pr.outTime = (pr.outTime || 0) + dt;
+            const dDir = pr.dir || (pr.vx >= 0 ? 1 : -1);
+            if (!pr.returnPhase) {
+              pr.vx -= dDir * 1450 * dt;
+              pr.vy = Math.sin(pr.outTime * 8) * 48;
+              pr.x += pr.vx * dt;
+              pr.y += pr.vy * dt;
+              if (pr.outTime >= (pr.maxOutTime || 0.46) || (dDir > 0 ? pr.vx <= 40 : pr.vx >= -40)) {
+                pr.returnPhase = true;
+                pr.hitIds = new Set(); // 回程重置命中清單，實現去回雙段貫穿傷害！
+                spawnParticles(pr.x, pr.y, '#38bdf8', 7, true);
+                spawnParticles(pr.x, pr.y, '#fde047', 5);
+              }
+            } else {
+              const ow = pr.owner;
+              if (ow && !ow.koPlaying && !ow.inBubble) {
+                const owDims = getPlayerDims(ow);
+                const tx = ow.x;
+                const ty = ow.y - owDims.h * 0.55;
+                const dx = tx - pr.x;
+                const dy = ty - pr.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 36) {
+                  caughtByOwner = true;
+                  spawnParticles(tx, ty, '#7dd3fc', 8, true);
+                } else {
+                  const retSpd = pr.isUltBaton ? 920 : 860;
+                  pr.vx = (dx / dist) * retSpd;
+                  pr.vy = (dy / dist) * retSpd;
+                  pr.x += pr.vx * dt;
+                  pr.y += pr.vy * dt;
+                }
+              } else {
+                pr.vx = -dDir * 820;
+                pr.vy = 0;
+                pr.x += pr.vx * dt;
+              }
+            }
+            if (!caughtByOwner && particles.length < (IS_MOBILE_BROWSER ? 130 : 220) && Math.random() < 0.48) {
+              particles.push({
+                x: pr.x - Math.sign(pr.vx || 1) * 14 + (Math.random() - 0.5) * 10,
+                y: pr.y + (Math.random() - 0.5) * 14,
+                vx: -pr.vx * 0.08,
+                vy: (Math.random() - 0.5) * 45,
+                size: pr.returnPhase ? 6 : 5,
+                color: Math.random() < 0.55 ? '#38bdf8' : '#fde047',
+                life: 0.2, maxLife: 0.2
+              });
+            }
+          } else {
+            pr.x += pr.vx * dt;
+            pr.y += (pr.vy || 0) * dt;
+          }
+          if (pr.isSonicBolt && particles.length < (IS_MOBILE_BROWSER ? 130 : 220) && Math.random() < 0.42) {
+            particles.push({
+              x: pr.x - Math.sign(pr.vx || 1) * 16,
+              y: pr.y + (Math.random() - 0.5) * 10,
+              vx: -pr.vx * 0.08,
+              vy: (Math.random() - 0.5) * 40,
+              size: 5,
+              color: Math.random() < 0.5 ? '#38bdf8' : '#fde047',
+              life: 0.18, maxLife: 0.18
+            });
+          }
           if (pr.kind === 'magicCoin') {
             pr.animTime = (pr.animTime || 0) + dt;
             if (particles.length < (IS_MOBILE_BROWSER ? 130 : 220) && Math.random() < (pr.isUltMegaCoin ? 0.5 : 0.28)) {
@@ -25103,12 +25260,12 @@
             }
             const pProjStats = getPlayerCombatStats(pr.owner || players[0]);
             const eProjStats = ensureEnemyRpgStats(e);
-            const skillMult = pr.isUltMegaCoin ? 1.8 : (pr.isGiantCoin ? 1.45 : (pr.kind === 'laser' ? 1.15 : (pr.isVolleyBall ? 1.2 : 1.05)));
+            const skillMult = pr.isUltMegaCoin ? 1.8 : (pr.isGiantCoin ? 1.45 : (pr.isRelayBaton ? (pr.returnPhase ? 1.28 : 1.16) : (pr.isSonicBolt ? 1.22 : (pr.kind === 'laser' ? 1.15 : (pr.isVolleyBall ? 1.2 : 1.05)))));
             const { dmg: projRpgDmg, isCrit: projCrit } = calcRpgDamage(pProjStats.atk * skillMult + (pr.bonusDmg || 0) * 6, eProjStats.def, pProjStats.crit);
             const hitLabel = pr.kind === 'magicCoin'
               ? (pr.isUltMegaCoin ? `🪙⚡ 巨幣貫穿 -${projRpgDmg}!` : (pr.isGiantCoin ? `🪙✨ 暴擊巨幣 -${projRpgDmg}!` : `🪙 -${projRpgDmg}`))
-              : (pr.kind === 'laser' ? `🖌️ -${projRpgDmg}`
-                : (pr.kind === 'beam' ? `🧲 -${projRpgDmg}` : (pr.isVolleyBall ? `🏐🔥 -${projRpgDmg}` : (projCrit ? `🔥 暴擊 -${projRpgDmg}!` : `🔥 -${projRpgDmg}`))));
+              : (pr.isRelayBaton ? (pr.returnPhase ? `⚡🔁 迴旋 -${projRpgDmg}` : `⚡ 接力 -${projRpgDmg}`) : (pr.isSonicBolt ? `⚡ -${projRpgDmg}` : (pr.kind === 'laser' ? `🖌️ -${projRpgDmg}`
+                : (pr.kind === 'beam' ? `🧲 -${projRpgDmg}` : (pr.isVolleyBall ? `🏐🔥 -${projRpgDmg}` : (projCrit ? `🔥 暴擊 -${projRpgDmg}!` : `🔥 -${projRpgDmg}`))))));
             const wasAlive = !e.dead && !e.dying;
             damageEnemy(e, 1, hitLabel, pr.owner, false, { rpgDmg: projRpgDmg, isCrit: projCrit, source: 'ranged' });
             spawnParticles(pr.x, pr.y, pr.color || '#f97316', pr.isUltMegaCoin ? 16 : 10, true);
@@ -25177,7 +25334,7 @@
         }
 
         const offScreen = (pr.x < camX - 180 || pr.x > camX + VIEW_W + 220);
-        if (hit || pr.life <= 0 || pr.bounces < 0 || pr.y > VIEW_H + 80 || offScreen) {
+        if (caughtByOwner || hit || pr.life <= 0 || pr.bounces < 0 || pr.y > VIEW_H + 80 || offScreen) {
           const needAmmoSync = !!pr.fromFireFlower;
           const ammoOwner = pr.owner;
           projectiles.splice(i, 1);
@@ -27432,6 +27589,7 @@
 
         // 4) 終點石室裡迎接英雄的夥伴（資料驅動統一繪製：3-4 煊 / 4-4 芳 / 5-4 卉 / 6-4 翊 / 其他城堡關歡呼）
         const RESCUE_PARTNER_CFG = {
+          28: { key: 'hero13Full', h: 152, emoji: '⚡', haloR: 104, c0: 'rgba(253, 224, 71, 0.48)', c1: 'rgba(37, 99, 235, 0.34)',  c2: 'rgba(37, 99, 235, 0)',  fill: '#bae6fd', stroke: '#1e3a8a', msg: '⚡ 救命呀！快來救田徑男孩－宸！', msgY: 166 },
           24: { key: 'hero12Full', h: 152, emoji: '🏐', haloR: 102, c0: 'rgba(253, 224, 71, 0.48)', c1: 'rgba(56, 189, 248, 0.3)',  c2: 'rgba(56, 189, 248, 0)',  fill: '#bae6fd', stroke: '#0c4a6e', msg: '🏐 救命呀！快來救排球王牌－翊！', msgY: 166 },
           20: { key: 'hero11Full', h: 152, emoji: '👑', haloR: 102, c0: 'rgba(253, 224, 71, 0.45)', c1: 'rgba(244, 114, 182, 0.28)', c2: 'rgba(244, 114, 182, 0)', fill: '#fbcfe8', stroke: '#831843', msg: '👑 救命呀！快來救城堡公主－卉！', msgY: 166 },
           16: { key: 'hero10Full', h: 148, emoji: '🔮', haloR: 98,  c0: 'rgba(216, 180, 254, 0.46)', c1: 'rgba(192, 132, 252, 0.28)', c2: 'rgba(192, 132, 252, 0)', fill: '#e9d5ff', stroke: '#581c87', msg: '🍄 救命呀！快來救蘑菇女孩－芳！', msgY: 162 },
@@ -29410,12 +29568,14 @@
         if (p.koPlaying && spriteCache.ko[hk]) {
           sheet = spriteCache.ko[hk];
           fIdx = Math.min(3, Math.floor((1 - Math.max(0, p.koTimer / 0.9)) * 4));
-        } else if ((p.ultBurstTimer > 0 || (p.spTimer > 0 && hk === 'hero5')) && spriteCache.super[hk]) {
+        } else if ((p.ultBurstTimer > 0 || (p.spTimer > 0 && (hk === 'hero5' || (hk === 'hero13' && Math.abs(p.vx) > 120)))) && spriteCache.super[hk]) {
           // 方案一：一般英雄僅在必殺爆發 0.72 秒內單次播放 _super.png（起手→衝擊→爆氣→定格），播完切回正常動作＋覺醒殘影！
-          // 佑佑（hero5）大招為超音速戰鬥陀螺，維持高速旋轉表現
+          // 佑佑（hero5）維持高速旋轉；宸（hero13）高速奔跑時維持雷電音爆衝刺英姿（第2～4格循環）
           sheet = spriteCache.super[hk];
           if (hk === 'hero5' && p.ultBurstTimer <= 0) {
             fIdx = Math.floor(nowSec * 16) % 4;
+          } else if (hk === 'hero13' && p.ultBurstTimer <= 0) {
+            fIdx = 1 + (Math.floor(nowSec * 14) % 3);
           } else {
             const prog = 1 - Math.max(0, p.ultBurstTimer) / Math.max(0.1, p.ultBurstDuration || 0.72);
             if (prog < 0.22) fIdx = 0;
@@ -30162,6 +30322,77 @@
             ctx.arc(0, 0, pr.r, 0, Math.PI * 2);
             ctx.fill(); ctx.stroke();
           }
+        } else if (pr.isRelayBaton) {
+          const rbSheet = spriteCache.hero13Weapon;
+          const spinDir = pr.dir || (pr.vx < 0 ? -1 : 1);
+          ctx.translate(sx, pr.y);
+          // 藍金音爆迴旋光暈
+          const glowR = pr.r * (pr.returnPhase ? 1.75 : 1.55);
+          const gGrad = ctx.createRadialGradient(0, 0, pr.r * 0.25, 0, 0, glowR);
+          gGrad.addColorStop(0, pr.returnPhase ? 'rgba(253, 224, 71, 0.62)' : 'rgba(125, 211, 252, 0.58)');
+          gGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.32)');
+          gGrad.addColorStop(1, 'rgba(37, 99, 235, 0)');
+          ctx.fillStyle = gGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+          ctx.fill();
+          // 動態音爆旋風外環
+          ctx.strokeStyle = pr.returnPhase ? 'rgba(253, 224, 71, 0.72)' : 'rgba(125, 211, 252, 0.65)';
+          ctx.lineWidth = 2.5;
+          const ringAng = (pr.animTime || nowSec) * 16 * spinDir;
+          ctx.beginPath();
+          ctx.arc(0, 0, pr.r * 1.18, ringAng, ringAng + Math.PI * 1.25);
+          ctx.stroke();
+          if (rbSheet && rbSheet.frames && rbSheet.frames.length > 0) {
+            const fIdx = Math.floor((pr.animTime || nowSec) * 18) % rbSheet.frames.length;
+            const fr = rbSheet.frames[fIdx];
+            if (rbSheet.frames.length === 1) ctx.rotate(ringAng);
+            else if (spinDir < 0) ctx.scale(-1, 1);
+            const targetSpan = pr.r * 2.55;
+            const scaleFit = targetSpan / Math.max(1, fr.sw, fr.sh);
+            const drawW = fr.sw * scaleFit;
+            const drawH = fr.sh * scaleFit;
+            ctx.drawImage(rbSheet.img, fr.sx, fr.sy, fr.sw, fr.sh, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+          } else {
+            ctx.rotate(ringAng);
+            ctx.fillStyle = '#1d4ed8';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(-24, -7, 48, 14, 7);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillRect(-14, -3, 28, 6);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(-4, -7, 8, 14);
+          }
+        } else if (pr.isSonicBolt) {
+          const dirX = pr.vx < 0 ? -1 : 1;
+          ctx.translate(sx, pr.y);
+          ctx.scale(dirX, 1);
+          const boltGrad = ctx.createLinearGradient(-34, 0, 26, 0);
+          boltGrad.addColorStop(0, 'rgba(56, 189, 248, 0.15)');
+          boltGrad.addColorStop(0.55, '#38bdf8');
+          boltGrad.addColorStop(1, '#fef08a');
+          ctx.strokeStyle = boltGrad;
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-34, 0);
+          ctx.lineTo(-14, -9);
+          ctx.lineTo(-2, 7);
+          ctx.lineTo(14, -7);
+          ctx.lineTo(28, 0);
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(24, 0, 5.5, 0, Math.PI * 2);
+          ctx.fill();
         } else if (pr.kind === 'laser') {
           ctx.fillStyle = pr.color;
           ctx.strokeStyle = '#ffffff';
@@ -30692,15 +30923,15 @@
           ctx.fillText(line1, VIEW_W / 2, 234, maxTxtW);
 
           if (castleEnding.textStep >= 2) {
-            ctx.fillStyle = '#e9d5ff';
+            ctx.fillStyle = '#7dd3fc';
             ctx.font = '900 30px "Microsoft JhengHei", sans-serif';
-            const line2 = '🧭 第七章 7-4 迷宮熔岩堡全制霸！';
+            const line2 = '⚡ 你成功解救了田徑飛毛腿－宸！';
             ctx.strokeText(line2, VIEW_W / 2, 298, maxTxtW);
             ctx.fillText(line2, VIEW_W / 2, 298, maxTxtW);
 
             ctx.fillStyle = '#fde047';
             ctx.font = '900 23px "Microsoft JhengHei", sans-serif';
-            const line3 = '🏆 破解雙重無限迷宮與三層羅盤鎖，迷宮大魔導・俊志主任徹底認輸！';
+            const line3 = '✨ 第 13 位隱藏英雄【田徑飛毛腿－宸】已正式解鎖加入戰隊！';
             ctx.strokeText(line3, VIEW_W / 2, 344, maxTxtW);
             ctx.fillText(line3, VIEW_W / 2, 344, maxTxtW);
           }
@@ -33597,6 +33828,12 @@
         if (nextMeta && stageNum + 1 > prevUnlocked) {
           uEl.style.display = 'block';
           uEl.textContent = `🔓 恭喜解鎖下一關跳關功能：【${nextMeta.icon} ${nextMeta.code} ${nextMeta.name}】！`;
+        } else if (stageNum === 28) {
+          uEl.style.display = 'block';
+          const alreadyHadHero13 = !!(currentStudent && currentStudent.stageStars && Number(currentStudent.stageStars['28'] || 0) > 0);
+          uEl.textContent = alreadyHadHero13
+            ? '👑 7-4 迷宮熔岩堡制霸！田徑飛毛腿「宸」已加入向日葵戰隊！'
+            : '🎉 解救成功！已正式解鎖隱藏第 13 位新英雄【⚡ 宸（田徑飛毛腿）】！快回選角畫面試玩！';
         } else if (stageNum === 24) {
           uEl.style.display = 'block';
           const alreadyHadHero12 = !!(currentStudent && currentStudent.stageStars && Number(currentStudent.stageStars['24'] || 0) > 0);
