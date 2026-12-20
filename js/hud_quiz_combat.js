@@ -1952,7 +1952,7 @@
         return;
       }
 
-      // 動作 RPG 血條結算：只扣血量不縮小，HP 歸零才倒地！
+      // 動作 RPG 血條結算 ＋ 經典形態降級（火焰花 → 變大向日葵 → 小小形態）
       const stats = getPlayerCombatStats(p);
       p.maxHp = stats.maxHp;
       if (p.hp === undefined || p.hp === null) p.hp = stats.maxHp;
@@ -1960,11 +1960,33 @@
       const incomingAtk = (typeof rawAtk === 'number' && rawAtk > 0) ? rawAtk : (16 + chapter * 3);
       const actualDmg = Math.max(3, Math.round(incomingAtk - stats.def * 0.75));
       p.hp = Math.max(0, Math.round(p.hp - actualDmg));
-      p.invulnTimer = 1.25;
+
+      let downgradeMsg = '';
+      let downgradeColor = '#fb7185';
+      if (p.powerState >= 2) {
+        // 火焰形態受擊：先消除火焰花遠程效果，退回變大形態
+        p.powerState = 1;
+        p.targetScale = SCALE_BIG;
+        p.fireCooldown = 0;
+        downgradeMsg = '｜🔥 火焰效果消失！';
+        downgradeColor = '#fb923c';
+        spawnParticles(p.x, p.y - getPlayerDims(p).h * 0.55, '#fb923c', 16, true);
+      } else if (p.powerState === 1) {
+        // 變大形態再受擊：縮小回小小形態
+        p.powerState = 0;
+        p.targetScale = SCALE_SMALL;
+        downgradeMsg = '｜🌱 變小了！';
+        downgradeColor = '#fde047';
+        spawnParticles(p.x, p.y - getPlayerDims(p).h * 0.5, '#fde047', 14, true);
+      } else {
+        p.targetScale = SCALE_SMALL;
+      }
+
+      p.invulnTimer = 1.35;
       shakeTime = 0.24;
       playSfx('shrink');
       spawnParticles(p.x, p.y - getPlayerDims(p).h * 0.5, '#ef4444', 12, true);
-      addFloatText(p.x, p.y - getPlayerDims(p).h - 16, `💔 -${actualDmg} HP`, '#fb7185');
+      addFloatText(p.x, p.y - getPlayerDims(p).h - 16, `💔 -${actualDmg} HP${downgradeMsg}`, downgradeColor);
       updateHud();
 
       if (p.hp <= 0) {
