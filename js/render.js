@@ -4014,6 +4014,10 @@
             cMain = '#ef4444';
             cSub = '#4ade80';
             cGlow = 'rgba(250, 204, 21, 0.34)';
+          } else if (stId === 'style_phoenix') {
+            cMain = `hsl(${(nowSec * 160) % 360}, 98%, 62%)`;
+            cSub = '#fde047';
+            cGlow = 'rgba(249, 115, 22, 0.48)';
           }
 
           // 1. 腳底柔和發光底座（lighter 混色更有神裝高級感）
@@ -4066,7 +4070,7 @@
         if (p.cosmetics && p.cosmetics.back && !p.hasWings && !p.koPlaying) {
           const bkId = p.cosmetics.back;
           const bkImg = getCosmeticOptionalSprite(bkId);
-          const isWingArt = (bkId === 'back_starwing' || bkId === 'back_rainbow');
+          const isWingArt = (bkId === 'back_starwing' || bkId === 'back_rainbow' || bkId === 'back_phoenix');
           const isCapeArt = (bkId === 'back_xmas' || bkId === 'back_cape');
           const targetSpread = (!p.onGround && !p.inBubble) ? 1.18 : 1.0;
           p._wingSpread = (p._wingSpread ?? 1.0) + (targetSpread - (p._wingSpread ?? 1.0)) * 0.18;
@@ -4171,6 +4175,33 @@
             ctx.fillStyle = '#facc15';
             ctx.fillRect(-14, -12, 4, 18);
             ctx.fillRect(-21, -5, 18, 4);
+          } else if (bkId === 'back_phoenix') {
+            const flap = Math.sin(nowSec * (p.onGround ? 5.5 : 15)) * 0.32;
+            const hueShift = (nowSec * 120) % 360;
+            [-1, 1].forEach((side) => {
+              ctx.save();
+              ctx.scale(side, 1);
+              ctx.rotate(-0.36 + flap);
+              const gPhx = ctx.createLinearGradient(4, -34, 62, 24);
+              gPhx.addColorStop(0, '#fef08a');
+              gPhx.addColorStop(0.28, '#f97316');
+              gPhx.addColorStop(0.55, '#ec4899');
+              gPhx.addColorStop(0.8, `hsl(${(hueShift + 190) % 360}, 95%, 62%)`);
+              gPhx.addColorStop(1, '#a855f7');
+              ctx.fillStyle = gPhx;
+              ctx.strokeStyle = '#fef08a';
+              ctx.lineWidth = 2.4;
+              ctx.beginPath();
+              ctx.ellipse(34, -14, 44, 17, -0.38, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+              ctx.beginPath();
+              ctx.ellipse(29, 4, 35, 13, -0.08, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+              ctx.beginPath();
+              ctx.ellipse(20, 20, 24, 9, 0.32, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+              ctx.restore();
+            });
           } else if (bkId === 'back_rainbow' || bkId === 'back_starwing') {
             const flap = Math.sin(nowSec * (p.onGround ? 5 : 14)) * 0.28;
             const isStar = (bkId === 'back_starwing');
@@ -4426,6 +4457,30 @@
             ctx.beginPath();
             ctx.arc(0, -10, 3.6, 0, Math.PI * 2);
             ctx.fill(); ctx.stroke();
+          } else if (htId === 'hat_phoenix') {
+            const flameBob = Math.sin(nowSec * 12) * 2.5;
+            const cGrad = ctx.createLinearGradient(-22, -22, 22, 2);
+            cGrad.addColorStop(0, '#ef4444');
+            cGrad.addColorStop(0.35, '#facc15');
+            cGrad.addColorStop(0.7, '#38bdf8');
+            cGrad.addColorStop(1, '#c084fc');
+            ctx.fillStyle = cGrad;
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-20, 2);
+            ctx.lineTo(-24, -16 - flameBob * 0.4);
+            ctx.lineTo(-10, -8);
+            ctx.lineTo(0, -25 - flameBob);
+            ctx.lineTo(10, -8);
+            ctx.lineTo(24, -16 - flameBob * 0.4);
+            ctx.lineTo(20, 2);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(0, -7, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = `hsl(${(nowSec * 180) % 360}, 95%, 60%)`;
+            ctx.beginPath(); ctx.arc(0, -7, 2.8, 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
         }
