@@ -120,6 +120,7 @@
         </div>
         <nav class="lobby-nav-btns">
           <button type="button" class="lobby-tool-btn tool-coop" id="btnOpenCoopLobby">🌐 連線組隊</button>
+          <button type="button" class="lobby-tool-btn" id="btnOpenPartyHub" style="background:linear-gradient(180deg,#f97316,#ea580c);border-color:#fde047;color:#fff;">🎉 派對小遊戲</button>
           <button type="button" class="lobby-tool-btn tool-shop" id="btnOpenShop">🛍️ 商城／衣櫃 <span id="lobbyMissionBadge" style="display:none;background:#ef4444;color:#fff;border-radius:999px;padding:0 6px;font-size:11px;margin-left:3px;"></span></button>
           <button type="button" class="lobby-tool-btn tool-rank" id="btnOpenClassRank">🏅 排位榜</button>
           <button type="button" class="lobby-tool-btn tool-bootcamp" id="btnOpenBootcamp">🎯 錯題特訓</button>
@@ -203,7 +204,7 @@
   <div id="coopLobbyModal">
     <div class="coop-lobby-card">
       <div class="coop-header">
-        <h2>🌐 2～4 人連線組隊大廳（平板跨裝置協力闖關）</h2>
+        <h2>🌐 2～4 人連線組隊／派對最高 20 人大亂鬥大廳</h2>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span class="coop-conn-pill" id="coopConnStatus">🟡 連線初始化中...</span>
           <button type="button" class="btn-modal secondary" id="btnCloseCoopLobby" style="padding:6px 14px;font-size:13.5px;">✖ 關閉</button>
@@ -320,6 +321,7 @@
         <button type="button" class="t-tab" data-ttab="rules">🎛️ 遊戲規則與參數</button>
         <button type="button" class="t-tab" data-ttab="assets">🎨 精靈圖素材測試</button>
         <button type="button" class="t-tab" data-ttab="gift" style="border-color:#f472b6;color:#fde047;">🎁 頒發傳說套裝</button>
+        <button type="button" class="t-tab" data-ttab="party" style="border-color:#38bdf8;color:#7dd3fc;">🎉 派對開放排程</button>
       </div>
 
       <!-- 分頁 1：跳關與關卡傳送 -->
@@ -922,6 +924,16 @@
         </div>
       </div>
 
+      <!-- 分頁 6：派對小遊戲開放時間排程 -->
+      <div class="t-pane" id="tPane_party">
+        <div class="t-section-title">🎉 5 大派對小遊戲・開放日期與時間排程（同步顯示於全班平板！）</div>
+        <div id="teacherPartyScheduleList" style="max-height:310px;overflow-y:auto;margin-bottom:10px;"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div id="teacherPartySchStatus" style="font-size:13px;font-weight:900;color:#86efac;"></div>
+          <button type="button" class="btn-modal primary" id="btnSavePartySchedule" style="font-size:15px;padding:9px 20px;">💾 儲存排程並同步給全班！</button>
+        </div>
+      </div>
+
       <div class="teacher-footer">
         <button type="button" class="btn-modal secondary" id="btnResetTeacherDefaults" style="padding:8px 14px;font-size:13px;background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;">🔄 恢復預設設定</button>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -1354,6 +1366,20 @@
     </div>
   </div>
 
+  <!-- 6F. 派對小遊戲大廳彈窗（顯示 5 款小遊戲與老師設定的開放時間倒數） -->
+  <div id="partyHubModal" style="position:fixed;inset:0;z-index:96;background:rgba(7,13,29,0.92);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px;">
+    <div class="shop-card" style="border-color:#f97316;">
+      <div class="rec-header">
+        <h2>🎉 向日葵派對小遊戲中心（連線競速・限時同樂）</h2>
+        <button type="button" class="btn-modal secondary" id="btnClosePartyHub" style="padding:6px 14px;font-size:13px;">✖ 關閉</button>
+      </div>
+      <div style="font-size:13px;color:#cbd5e1;margin-bottom:10px;background:rgba(15,23,42,0.8);border:1.5px solid #475569;border-radius:12px;padding:8px 12px;">
+        💡 派對小遊戲可由老師設定限時開放時段！快看看下一場活動什麼時候開始，揪同學一起連線贏金幣吧！
+      </div>
+      <div class="shop-grid" id="partyHubGrid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));"></div>
+    </div>
+  </div>
+
   <!-- 7. 輕提示 Toast -->
   <div id="toastBox">提示訊息</div>
 
@@ -1376,6 +1402,7 @@
   <script src="js/lobby_ui.js"></script>
   <script src="js/student_admin.js"></script>
   <script src="js/coop_voice.js"></script>
+  <script src="js/party_games.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
