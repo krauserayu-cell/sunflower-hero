@@ -122,52 +122,61 @@
       .rank-podium-wrap { grid-template-columns: 1fr; }
       .rank-podium-card.rank-1 { transform: none; order: -1; }
     }
-    /* 🥊 Stage 106 快打旋風風格格鬥招式快捷列（僅在格鬥擂台顯示） */
+    /* 🥊 Stage 106 格鬥擂台專屬：純文字出招組合技提示列（不可點擊，需由學生搓出組合技） */
     #pkComboBar {
       position: fixed;
       left: 50%;
-      bottom: 10px;
+      bottom: 8px;
       transform: translateX(-50%);
       z-index: 42;
       display: none;
       align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: 96vw;
+      padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.86);
       border: 2px solid #facc15;
-      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(6px);
-      pointer-events: auto;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(5px);
+      pointer-events: none;
       user-select: none;
       -webkit-user-select: none;
     }
-    .pk-skill-btn {
-      border: 2px solid #fde047;
+    .pk-combo-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
       border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 900;
-      color: #fff;
-      cursor: pointer;
+      color: #f8fafc;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1.5px solid #475569;
       white-space: nowrap;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
-      transition: transform 0.08s ease;
     }
-    .pk-skill-btn:active { transform: scale(0.93); }
-    .pk-skill-btn.hadouken { background: linear-gradient(180deg, #38bdf8, #0284c7); border-color: #bae6fd; }
-    .pk-skill-btn.shoryuken { background: linear-gradient(180deg, #fb923c, #dc2626); border-color: #fde047; }
-    .pk-skill-btn.superart { background: linear-gradient(180deg, #c084fc, #7e22ce); border-color: #f0abfc; }
-    .pk-combo-hint {
-      font-size: 11.5px;
-      font-weight: 800;
+    .pk-combo-chip.hadou { border-color: #38bdf8; color: #bae6fd; }
+    .pk-combo-chip.shoryu { border-color: #fb923c; color: #fed7aa; }
+    .pk-combo-chip.guard { border-color: #94a3b8; color: #e2e8f0; }
+    .pk-combo-chip.super { border-color: #c084fc; color: #f5d0fe; }
+    .pk-combo-chip kbd {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 5px;
+      background: rgba(250, 204, 21, 0.2);
+      border: 1px solid #facc15;
       color: #fde047;
-      white-space: nowrap;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
     }
     @media (max-width: 780px) {
-      .pk-combo-hint { display: none; }
-      #pkComboBar { bottom: 138px; padding: 5px 8px; gap: 6px; }
-      .pk-skill-btn { padding: 6px 11px; font-size: 12.5px; }
+      #pkComboBar { bottom: 6px; padding: 4px 8px; gap: 4px; border-radius: 14px; }
+      .pk-combo-chip { padding: 2px 7px; font-size: 11px; }
+      .pk-combo-chip kbd { font-size: 10.5px; padding: 0 4px; }
     }
     /* 🪅 限時狂扁大魔王・本場傷害排行榜（前三名＋全班名次） */
     #endPartyRankBox {
@@ -1660,12 +1669,12 @@
     </div>
   </div>
 
-  <!-- 🥊 Stage 106 格鬥擂台專屬必殺技快捷列 -->
-  <div id="pkComboBar">
-    <button type="button" class="pk-skill-btn hadouken" id="btnPkHadouken">🌊 波動拳</button>
-    <button type="button" class="pk-skill-btn shoryuken" id="btnPkShoryuken">🔥 昇龍拳</button>
-    <button type="button" class="pk-skill-btn superart" id="btnPkSuper">⚡ 超必殺</button>
-    <span class="pk-combo-hint">鍵盤：↓→+攻擊＝波動拳 ｜ →↓→或↑+攻擊＝昇龍拳 ｜ 後退＝🛡️格擋</span>
+  <!-- 🥊 Stage 106 格鬥擂台專屬：純出招組合技提示（不可點擊，須自行按出組合技） -->
+  <div id="pkComboBar" aria-hidden="true">
+    <span class="pk-combo-chip hadou">🌊 波動拳：<kbd>↓ →</kbd>＋<kbd>攻</kbd>（或 <kbd>↓</kbd>＋<kbd>攻</kbd>）</span>
+    <span class="pk-combo-chip shoryu">🔥 昇龍拳：<kbd>→ ↓ →</kbd>＋<kbd>攻</kbd>（或 <kbd>↑</kbd>＋<kbd>攻</kbd>）</span>
+    <span class="pk-combo-chip guard">🛡️ 格擋：<kbd>後退</kbd></span>
+    <span class="pk-combo-chip super">⚡ 超必殺：<kbd>氣滿按絕招</kbd></span>
   </div>
 
   <!-- 7. 輕提示 Toast -->
