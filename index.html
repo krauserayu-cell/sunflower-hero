@@ -122,6 +122,53 @@
       .rank-podium-wrap { grid-template-columns: 1fr; }
       .rank-podium-card.rank-1 { transform: none; order: -1; }
     }
+    /* 🥊 Stage 106 快打旋風風格格鬥招式快捷列（僅在格鬥擂台顯示） */
+    #pkComboBar {
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      z-index: 42;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid #facc15;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      pointer-events: auto;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .pk-skill-btn {
+      border: 2px solid #fde047;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+      transition: transform 0.08s ease;
+    }
+    .pk-skill-btn:active { transform: scale(0.93); }
+    .pk-skill-btn.hadouken { background: linear-gradient(180deg, #38bdf8, #0284c7); border-color: #bae6fd; }
+    .pk-skill-btn.shoryuken { background: linear-gradient(180deg, #fb923c, #dc2626); border-color: #fde047; }
+    .pk-skill-btn.superart { background: linear-gradient(180deg, #c084fc, #7e22ce); border-color: #f0abfc; }
+    .pk-combo-hint {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fde047;
+      white-space: nowrap;
+    }
+    @media (max-width: 780px) {
+      .pk-combo-hint { display: none; }
+      #pkComboBar { bottom: 138px; padding: 5px 8px; gap: 6px; }
+      .pk-skill-btn { padding: 6px 11px; font-size: 12.5px; }
+    }
   </style>
 </head>
 <body>
@@ -1067,6 +1114,9 @@
           <label style="font-size:13px;font-weight:900;color:#4ade80;">✅ 排位「答對題數」門檻倍率：
             <input type="number" id="inpBalCorMult" class="t-input" min="0.5" max="2.5" step="0.1" value="1.0" style="width:82px;text-align:center;font-weight:900;" /> 倍
           </label>
+          <label style="font-size:13px;font-weight:900;color:#c084fc;">🎯 成就任務門檻倍率：
+            <input type="number" id="inpBalMisMult" class="t-input" min="0.5" max="2.0" step="0.1" value="1.0" style="width:82px;text-align:center;font-weight:900;" /> 倍
+          </label>
         </div>
 
         <div class="t-option-row" style="flex-direction:column;align-items:stretch;gap:8px;">
@@ -1540,6 +1590,14 @@
       </div>
       <div class="shop-grid" id="partyHubGrid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));"></div>
     </div>
+  </div>
+
+  <!-- 🥊 Stage 106 格鬥擂台專屬必殺技快捷列 -->
+  <div id="pkComboBar">
+    <button type="button" class="pk-skill-btn hadouken" id="btnPkHadouken">🌊 波動拳</button>
+    <button type="button" class="pk-skill-btn shoryuken" id="btnPkShoryuken">🔥 昇龍拳</button>
+    <button type="button" class="pk-skill-btn superart" id="btnPkSuper">⚡ 超必殺</button>
+    <span class="pk-combo-hint">鍵盤：↓→+攻擊＝波動拳 ｜ →↓→或↑+攻擊＝昇龍拳 ｜ 後退＝🛡️格擋</span>
   </div>
 
   <!-- 7. 輕提示 Toast -->
