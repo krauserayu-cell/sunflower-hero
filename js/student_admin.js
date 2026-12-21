@@ -1673,7 +1673,8 @@
       const chips = tiers.map((t) => {
         if (t.level === 0) return `<span class="rank-legend-chip">${t.name} (0★)</span>`;
         if (t.level === 1) return `<span class="rank-legend-chip">${t.name} (${t.minStars}★+ / ${t.minCorrect}題+)</span>`;
-        const fin = t.requireFinalClear ? ' / 過7-4' : '';
+        const finalCode = (typeof STAGE_META !== 'undefined' && STAGE_META[MAX_STAGE - 1]) ? STAGE_META[MAX_STAGE - 1].code : '7-4';
+        const fin = t.requireFinalClear ? ` / 過${finalCode}` : '';
         return `<span class="rank-legend-chip">${t.name} (${t.minAcc}%+ / ${t.minStars}★+ / ${t.minCorrect}題+${fin})</span>`;
       }).join('');
       box.innerHTML = `<span style="font-weight:900;color:#fde047;">排位標準（🎯 正確率 × ⭐ 總星數 × ✅ 累積答對題數，滿星 ${MAX_STAGE * 5}★）：</span>${chips}`;
@@ -2413,6 +2414,10 @@
         </thead>
         <tbody>${rowsHtml}</tbody>
       </table>`;
+      const rankCard = document.querySelector('#classRankModal .rank-card');
+      if (rankCard && rankCard.scrollTop > 0 && !rankCard.dataset.userScrolled) {
+        rankCard.scrollTop = 0;
+      }
     }
 
 
