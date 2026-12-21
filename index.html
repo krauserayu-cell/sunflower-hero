@@ -122,6 +122,68 @@
       .rank-podium-wrap { grid-template-columns: 1fr; }
       .rank-podium-card.rank-1 { transform: none; order: -1; }
     }
+    /* 🔧 修正電腦與手機排行榜無法上下滑動問題（統一滾動容器＋置頂標題列＋觸控滑動解鎖） */
+    #classRankModal {
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+    #classRankModal .rank-card {
+      display: flex !important;
+      flex-direction: column !important;
+      max-height: 92vh !important;
+      max-height: 92dvh !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      padding-top: 0 !important;
+    }
+    #classRankModal .rec-header {
+      position: sticky;
+      top: 0;
+      z-index: 12;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(6px);
+      padding: 12px 4px 10px;
+      margin-bottom: 6px;
+      border-bottom: 1.5px solid rgba(250, 204, 21, 0.25);
+      flex-shrink: 0;
+    }
+    #classRankModal .rank-legend-grid,
+    #classRankModal .rank-podium-wrap {
+      flex-shrink: 0 !important;
+    }
+    #classRankModal .rank-table-wrap {
+      flex: none !important;
+      min-height: auto !important;
+      max-height: none !important;
+      overflow-x: auto !important;
+      overflow-y: visible !important;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      padding-bottom: 12px;
+    }
+    @media (max-height: 540px) {
+      #classRankModal .rank-podium-wrap {
+        gap: 6px;
+        padding: 6px;
+        margin: 4px 0 8px;
+      }
+      #classRankModal .rank-podium-canvas {
+        width: 96px;
+        height: 96px;
+      }
+      #classRankModal .rank-podium-card.rank-1 .rank-podium-canvas {
+        width: 112px;
+        height: 112px;
+      }
+      #classRankModal .rank-podium-card {
+        padding: 6px 6px 6px;
+      }
+    }
     /* 🥊 Stage 106 格鬥擂台專屬：純文字出招組合技提示列（不可點擊，需由學生搓出組合技） */
     #pkComboBar {
       position: fixed;
