@@ -296,6 +296,12 @@
     }
     .pinata-rank-row:nth-child(odd) { background: rgba(255, 255, 255, 0.04); }
     .pinata-rank-row.is-me { background: rgba(56, 189, 248, 0.22); border: 1px solid rgba(56, 189, 248, 0.5); color: #ffffff; }
+    /* 🥊 雙人 PK 擂台專屬極簡介面：徹底隱藏主線左上 RPG 血條卡與上方中央關卡條，不擋 PK 雙血條！ */
+    body.pk-arena-clean-hud #hud .p1-hud,
+    body.pk-arena-clean-hud #hud .p2-hud,
+    body.pk-arena-clean-hud #hud .hud-center {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
@@ -424,7 +430,7 @@
         <div class="lobby-stu-stats">
           <span class="lobby-stat-pill clickable" id="stuAccuracyChip" title="點擊進入個人錯題特訓營補救答對率">🎯 <b id="stuAccuracy">0%</b></span>
           <span class="lobby-stat-pill" title="全學期累積答對題數">✅ <b id="stuCorrectQ">0</b> 題</span>
-          <span class="lobby-stat-pill">⭐ <b id="stuTotalStars">0</b>/165</span>
+          <span class="lobby-stat-pill">⭐ <b id="stuTotalStars">0</b>/170</span>
           <span class="lobby-stat-pill clickable" id="stuWalletChip" title="點擊開啟道具商城">💰 <b id="stuBankCoins">0</b> 幣<span id="stuEquippedCount" style="color:#4ade80;margin-left:3px;"></span></span>
           <span class="lobby-stat-pill hide-compact">⏱️ <b id="stuTotalTime">0分0秒</b></span>
           <span class="lobby-stat-pill hide-compact">🕒 <b id="stuLastPlay">尚未遊玩</b></span>
@@ -1018,6 +1024,18 @@
           <button type="button" class="jump-card" data-preset="w9_1_boss">
             <div class="j-title">💦 第 33 關（9-1）・主任上下倒掛水管反向沖飛戰</div>
             <div class="j-desc">直達 9-1 夢幻水壓競技場！對抗上下水流與水管突襲，衝撞主任正對面的「🌟 黃金水壓閥門」把主任沖飛破盾！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w9_2_start">
+            <div class="j-title">🪸 第 34 關（9-2）珊瑚長橋起點</div>
+            <div class="j-desc">致敬 Lost Levels World 9-2！無底深淵 4 連倒掛食人花水管、水中雲上刺龜、粉紅珊瑚長橋與巨型粉紅樹台！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w9_2_mid">
+            <div class="j-title">🚩 第 34 關（9-2）珊瑚長橋中段</div>
+            <div class="j-desc">直接傳送至 9-2 粉紅珊瑚長橋與巨型粉紅樹頂 3 連金幣列入口（x=4380），展開奇幻水下衝刺！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w9_2_boss">
+            <div class="j-title">🪞 第 34 關（9-2）・主任水晶鏡面折射雷射破陣戰</div>
+            <div class="j-desc">直達 9-2 珊瑚長橋競技場！趁主任蓄力發射巡堂雷射時啟動「🪞 水晶反光板」，把大雷射 180° 折射回去破盾爆打！</div>
           </button>
         </div>
 
@@ -1761,7 +1779,7 @@
         </div>
       </div>
       <div class="rank-legend-grid" id="rankLegendGrid">
-        <span style="font-weight:900;color:#fde047;">排位標準（🎯 正確率 × ⭐ 總星數 × ✅ 累積答對題數，滿星 165★）：</span>
+        <span style="font-weight:900;color:#fde047;">排位標準（🎯 正確率 × ⭐ 總星數 × ✅ 累積答對題數，滿星 170★）：</span>
         <span class="rank-legend-chip">👑 傳說王者 (96%+ / 100★+ / 500題+ / 過7-4)</span>
         <span class="rank-legend-chip">🔥 璀璨宗師 (93%+ / 85★+ / 380題+)</span>
         <span class="rank-legend-chip">🌟 榮耀大師 (90%+ / 70★+ / 280題+)</span>
