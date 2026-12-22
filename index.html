@@ -296,6 +296,33 @@
     }
     .pinata-rank-row:nth-child(odd) { background: rgba(255, 255, 255, 0.04); }
     .pinata-rank-row.is-me { background: rgba(56, 189, 248, 0.22); border: 1px solid rgba(56, 189, 248, 0.5); color: #ffffff; }
+    /* 👑 大廳 2.5D 角色展示窗：精準校正頭飾（不壓臉、不切頂）與背飾（對齊肩膀與背部，不再上飄） */
+    .lobby-hero-stage-box {
+      padding-top: 8px !important;
+      contain: layout style;
+    }
+    .lobby-stage-3d-rig {
+      will-change: transform;
+    }
+    .lobby-cos-hat {
+      top: -2.5% !important;
+      max-height: 21% !important;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+      pointer-events: none;
+    }
+    .lobby-cos-hat-badge {
+      top: -1.5% !important;
+      pointer-events: none;
+    }
+    .lobby-cos-back {
+      top: 48% !important;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.32));
+      pointer-events: none;
+    }
+    .lobby-cos-back-badge {
+      top: 48% !important;
+      pointer-events: none;
+    }
     /* 🥊 雙人 PK 擂台專屬極簡介面：徹底隱藏主線左上 RPG 血條卡與上方中央關卡條，不擋 PK 雙血條！ */
     body.pk-arena-clean-hud #hud .p1-hud,
     body.pk-arena-clean-hud #hud .p2-hud,
