@@ -157,7 +157,7 @@
     #teacherSidebar.active { display: flex; }
     .t-hud-top {
       background: #1e293b; border: 2px solid #facc15; border-radius: 14px; padding: 10px 12px;
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .t-timer { font-size: 28px; font-weight: 900; color: #fde047; }
     .t-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -191,7 +191,7 @@
     }
     #studentHud.active { display: flex; }
     .stu-pill-bar {
-      display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto;
+      display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; align-items: center;
     }
     .hud-pill {
       background: rgba(15, 23, 42, 0.88); border: 2px solid #38bdf8; border-radius: 999px;
@@ -200,6 +200,17 @@
     }
     .hud-pill.gold { border-color: #facc15; color: #fde047; }
     .hud-pill.hp { border-color: #4ade80; color: #86efac; }
+    .hud-pill.streak { border-color: #38bdf8; color: #7dd3fc; }
+    .hud-pill.streak.ready {
+      border-color: #fde047; color: #fef08a;
+      background: linear-gradient(90deg, rgba(2,132,199,0.92), rgba(14,165,233,0.92));
+      box-shadow: 0 0 14px rgba(56,189,248,0.8);
+    }
+    .mute-btn {
+      background: rgba(15, 23, 42, 0.88); border: 2px solid #94a3b8; border-radius: 999px;
+      padding: 5px 10px; font-size: 14px; font-weight: 900; color: #f8fafc;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
 
     #touchControls {
       position: absolute; inset: 0; pointer-events: none; display: none; touch-action: none;
@@ -218,20 +229,34 @@
       pointer-events: none;
     }
     .action-btns {
-      position: absolute; right: 20px; bottom: 22px; display: flex; gap: 14px;
+      position: absolute; right: 18px; bottom: 20px; display: flex; gap: 12px; align-items: flex-end;
       pointer-events: auto; touch-action: none;
     }
     .act-btn {
-      width: 78px; height: 78px; border-radius: 50%; border: 3px solid #fff;
-      font-size: 14px; font-weight: 900; color: #fff;
+      width: 76px; height: 76px; border-radius: 50%; border: 3px solid #fff;
+      font-size: 13.5px; font-weight: 900; color: #fff; line-height: 1.15;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       box-shadow: 0 8px 20px rgba(0,0,0,0.5);
       touch-action: none;
-      transition: transform 0.08s ease;
+      transition: transform 0.08s ease, opacity 0.15s ease;
     }
     .act-btn.pressed, .act-btn:active { transform: scale(0.90); }
     #btnAttack { background: linear-gradient(180deg, #fb7185, #dc2626); }
     #btnInteract { background: linear-gradient(180deg, #facc15, #ca8a04); color: #1c1917; }
+    #btnHadouken {
+      background: linear-gradient(180deg, #334155, #0f172a);
+      border-color: #64748b; color: #94a3b8; opacity: 0.72;
+    }
+    #btnHadouken.ready {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border-color: #fde047; color: #ffffff; opacity: 1;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.9), 0 8px 20px rgba(0,0,0,0.5);
+      animation: hadouPulse 0.9s infinite alternate;
+    }
+    @keyframes hadouPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
+    }
 
     /* ====== 問答彈窗（學生答題＋保護罩） ====== */
     #quizModal {
@@ -337,11 +362,12 @@
       .quiz-opts { grid-template-columns: 1fr; }
     }
     @media (max-height: 460px) {
-      .hud-pill { padding: 4px 10px; font-size: 12px; }
-      #joyZone { width: 108px; height: 108px; left: 14px; bottom: 14px; }
-      #joyKnob { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
-      .action-btns { right: 14px; bottom: 14px; gap: 10px; }
-      .act-btn { width: 68px; height: 68px; font-size: 12.5px; }
+      .hud-pill { padding: 4px 9px; font-size: 11.5px; }
+      .mute-btn { padding: 4px 8px; font-size: 12px; }
+      #joyZone { width: 106px; height: 106px; left: 12px; bottom: 12px; }
+      #joyKnob { width: 42px; height: 42px; margin: -21px 0 0 -21px; }
+      .action-btns { right: 12px; bottom: 12px; gap: 8px; }
+      .act-btn { width: 64px; height: 64px; font-size: 11.5px; }
     }
   </style>
 </head>
@@ -353,7 +379,7 @@
 <div id="roleScreen" class="screen active">
   <div class="card">
     <h1 class="title">🗺️ 向日葵大地圖尋寶 PK 戰</h1>
-    <div class="subtitle">東勢國小日系插畫校園地圖・20 人即時連線・學生帳號衣櫃與能力值</div>
+    <div class="subtitle">東勢國小日系插畫校園地圖・20 人即時連線・連對 3 題發動波動拳</div>
     <div class="role-grid">
       <button type="button" class="role-btn teacher" id="btnPickTeacher">
         <span class="role-ico">🖥️</span>
@@ -511,16 +537,19 @@
         <div class="hud-pill" id="hudMyName">🌻 Lv.1</div>
         <div class="hud-pill hp" id="hudMyHp">❤️ 100/100</div>
         <div class="hud-pill gold" id="hudMyCoins">🪙 0 幣 ｜ 🏆 0 分</div>
+        <div class="hud-pill streak" id="hudMyStreak">🌊 波動拳 0/3</div>
       </div>
       <div class="stu-pill-bar">
+        <button type="button" class="mute-btn" id="btnStuMute" title="背景音樂與音效開關">🔊</button>
         <div class="hud-pill gold" id="hudTimeLeft">⏱️ 05:00</div>
       </div>
     </div>
 
-    <!-- 學生觸控搖桿與按鈕（支援按住連發，徹底禁止雙擊放大） -->
+    <!-- 學生觸控搖桿與按鈕（支援長按連發、波動拳大招，徹底禁止雙擊放大） -->
     <div id="touchControls">
       <div id="joyZone"><div id="joyKnob"></div></div>
       <div class="action-btns">
+        <button type="button" class="act-btn" id="btnHadouken">🌊<br>波動拳<br><small id="btnHadouCount">0/3</small></button>
         <button type="button" class="act-btn" id="btnInteract">🎁<br>開箱/PK</button>
         <button type="button" class="act-btn" id="btnAttack">⚔️<br>長按連發</button>
       </div>
@@ -534,9 +563,12 @@
         <div style="font-size:11px;color:#94a3b8;font-weight:800;">房號：<span id="tLiveRoom" style="color:#38bdf8;">----</span></div>
         <div class="t-timer" id="tLiveTimer">05:00</div>
       </div>
-      <div style="text-align:right;">
-        <div style="font-size:12px;color:#86efac;font-weight:900;" id="tLiveOnline">👥 0 人</div>
-        <div style="font-size:11px;color:#fde047;" id="tLiveState">激戰中</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="mute-btn" id="btnTeacherMute" title="背景音樂與音效開關">🔊</button>
+        <div style="text-align:right;">
+          <div style="font-size:12px;color:#86efac;font-weight:900;" id="tLiveOnline">👥 0 人</div>
+          <div style="font-size:11px;color:#fde047;" id="tLiveState">激戰中</div>
+        </div>
       </div>
     </div>
 
@@ -605,6 +637,7 @@ const MANUAL_GAS_URL = 'https://script.google.com/macros/s/AKfycbxJddEdwXIwnM7iM
 const MAP_W = 2400;
 const MAP_H = 1600;
 const MAX_PLAYERS = 20;
+const HADOU_STREAK_REQ = 3;
 const SESSION_KEY = 'tsps_sunflower_student_session_v1';
 const TEACHER_CFG_KEY = 'tsps_sunflower_teacher_settings_v1';
 const LOCAL_FB_KEY = 'tsps_treasure_firebase_cfg_v1';
@@ -686,10 +719,179 @@ let localPlayer = null;
 let projectiles = [];
 let floatTexts = [];
 let particles = [];
+let shockwaves = [];
 let activeQuiz = null;
 let matchEnded = false;
 let coinsSynced = false;
 let attackHeld = false;
+
+/* ============================================================================
+   🎵 音樂與音效引擎（mp3/pk/bgm_1~3.mp3 隨機輪播 ＋ hit_light / hit_heavy / hadouken）
+   ============================================================================ */
+const BGM_TRACKS = [
+  'mp3/pk/bgm_1.mp3',
+  'mp3/pk/bgm_2.mp3',
+  'mp3/pk/bgm_3.mp3'
+];
+let bgmAudio = null;
+let lastBgmIdx = -1;
+let isAudioMuted = false;
+const missingAudioUrls = new Set();
+const sfxPool = Object.create(null);
+const sfxLastTs = Object.create(null);
+let audioCtx = null;
+
+function playTone(freq, dur = 0.1, type = 'triangle', vol = 0.12) {
+  if (isAudioMuted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function updateMuteButtonsUI() {
+  const txt = isAudioMuted ? '🔇' : '🔊';
+  ['btnStuMute', 'btnTeacherMute'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  });
+}
+
+function toggleGlobalMute() {
+  isAudioMuted = !isAudioMuted;
+  updateMuteButtonsUI();
+  if (bgmAudio) {
+    bgmAudio.muted = isAudioMuted;
+    if (!isAudioMuted && bgmAudio.paused && !matchEnded) {
+      bgmAudio.play().catch(() => {});
+    }
+  }
+  showToast(isAudioMuted ? '🔇 已靜音' : '🔊 已開啟音樂與音效', 1200);
+}
+
+function stopRandomBgm() {
+  if (bgmAudio) {
+    try { bgmAudio.pause(); bgmAudio.currentTime = 0; } catch (e) {}
+    bgmAudio = null;
+  }
+}
+
+function startRandomBgm() {
+  stopRandomBgm();
+  if (typeof Audio === 'undefined') return;
+  const avail = [];
+  for (let i = 0; i < BGM_TRACKS.length; i++) {
+    if (!missingAudioUrls.has(BGM_TRACKS[i])) avail.push(i);
+  }
+  if (!avail.length) return;
+  const pool = avail.filter((i) => i !== lastBgmIdx);
+  const picked = (pool.length ? pool : avail)[Math.floor(Math.random() * (pool.length ? pool.length : avail.length))];
+
+  const tryTrack = (idx, tried) => {
+    const url = BGM_TRACKS[idx];
+    if (!url || tried.has(idx) || missingAudioUrls.has(url)) return;
+    tried.add(idx);
+    const au = new Audio(url);
+    au.loop = false;
+    au.volume = 0.34;
+    au.muted = isAudioMuted;
+    au.addEventListener('error', () => {
+      missingAudioUrls.add(url);
+      if (bgmAudio === au) bgmAudio = null;
+      const nextIdx = (idx + 1) % BGM_TRACKS.length;
+      if (!tried.has(nextIdx)) tryTrack(nextIdx, tried);
+    }, { once: true });
+    // 一首播完後自動隨機換下一首背景音樂
+    au.addEventListener('ended', () => {
+      if (!matchEnded && bgmAudio === au) startRandomBgm();
+    }, { once: true });
+    au.addEventListener('playing', () => { lastBgmIdx = idx; }, { once: true });
+    bgmAudio = au;
+    const p = au.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        // 瀏覽器阻擋自動播放時，等下次觸控或按鍵立刻補播
+        const unlock = () => {
+          if (bgmAudio && bgmAudio.paused && !isAudioMuted && !matchEnded) {
+            bgmAudio.play().catch(() => {});
+          }
+        };
+        window.addEventListener('pointerdown', unlock, { once: true });
+        window.addEventListener('keydown', unlock, { once: true });
+      });
+    }
+  };
+  tryTrack(picked, new Set());
+}
+
+function playSfxMp3(url, volume = 0.78, fallbackTone = null) {
+  if (isAudioMuted) return;
+  if (typeof Audio === 'undefined' || !url || missingAudioUrls.has(url)) {
+    if (typeof fallbackTone === 'function') fallbackTone();
+    return;
+  }
+  const nowMs = performance.now();
+  if (nowMs - (sfxLastTs[url] || 0) < 55) return;
+  sfxLastTs[url] = nowMs;
+
+  let pool = sfxPool[url];
+  if (!Array.isArray(pool)) {
+    const a0 = new Audio(url);
+    a0.preload = 'auto';
+    a0.addEventListener('error', () => {
+      missingAudioUrls.add(url);
+      delete sfxPool[url];
+    }, { once: true });
+    pool = [a0];
+    sfxPool[url] = pool;
+  }
+  let inst = pool.find((a) => a.paused || a.ended);
+  if (!inst) {
+    if (pool.length < 3) {
+      inst = new Audio(url);
+      inst.preload = 'auto';
+      pool.push(inst);
+    } else {
+      inst = pool[0];
+    }
+  }
+  try { inst.currentTime = 0; } catch (e) {}
+  inst.volume = Math.max(0, Math.min(1, volume));
+  const pr = inst.play();
+  if (pr && typeof pr.catch === 'function') {
+    pr.catch(() => {
+      if (inst.error || inst.networkState === 3) {
+        missingAudioUrls.add(url);
+        delete sfxPool[url];
+        if (typeof fallbackTone === 'function') fallbackTone();
+      }
+    });
+  }
+}
+
+function playHitLightSfx() {
+  playSfxMp3('mp3/pk/hit_light.mp3', 0.72, () => playTone(520, 0.06, 'square', 0.08));
+}
+function playHitHeavySfx() {
+  playSfxMp3('mp3/pk/hit_heavy.mp3', 0.88, () => playTone(220, 0.14, 'sawtooth', 0.14));
+}
+function playHadoukenSfx(heroKey = '') {
+  if (heroKey) {
+    const voiceUrl = `mp3/pk/${heroKey}_hadouken.mp3`;
+    if (!missingAudioUrls.has(voiceUrl)) {
+      playSfxMp3(voiceUrl, 0.95, null);
+    }
+  }
+  playSfxMp3('mp3/pk/hadouken.mp3', 0.90, () => playTone(320, 0.28, 'sawtooth', 0.15));
+}
 
 /* ============================================================================
    東勢國小俯視插畫地圖 & 智慧去背 1×4 精靈圖快取
@@ -716,7 +918,7 @@ function smartCleanBlackBg(img) {
       return d[i + 3] > 235 && d[i] < 18 && d[i + 1] < 18 && d[i + 2] < 18;
     };
     if (!(isOpaqueBlack(0, 0) && isOpaqueBlack(w - 1, 0) && isOpaqueBlack(0, h - 1) && isOpaqueBlack(w - 1, h - 1))) {
-      return img; // 本身已是透明 PNG，直接回傳原圖
+      return img;
     }
     const total = w * h;
     const vis = new Uint8Array(total);
@@ -751,15 +953,58 @@ const heroSpriteCache = {};
 function getHeroSprite(heroKey) {
   if (heroSpriteCache[heroKey]) return heroSpriteCache[heroKey];
   const img = new Image();
-  const entry = { img, source: img, ready: false };
+  const entry = { img, source: img, ready: false, w: 0, h: 0 };
   img.onload = () => {
     entry.source = smartCleanBlackBg(img);
-    entry.ready = (img.naturalWidth || 0) > 0;
+    entry.w = img.naturalWidth || 0;
+    entry.h = img.naturalHeight || 0;
+    entry.ready = entry.w > 0;
   };
   img.src = `img/sheets/${heroKey}_run.png`;
   heroSpriteCache[heroKey] = entry;
   return entry;
 }
+
+// 英雄 1×4 波動拳施放動作精靈圖（img/sheets/hero1_hadouken.png ~ hero14_hadouken.png）
+const heroHadouSpriteCache = {};
+function getHeroHadouSprite(heroKey) {
+  if (heroHadouSpriteCache[heroKey]) return heroHadouSpriteCache[heroKey];
+  const entry = { source: null, ready: false, w: 0, h: 0 };
+  heroHadouSpriteCache[heroKey] = entry;
+  const paths = [`img/sheets/${heroKey}_hadouken.png`, `img/sheets/${heroKey}_hadouken.jpg`];
+  let idx = 0;
+  const tryLoad = () => {
+    if (idx >= paths.length) return;
+    const im = new Image();
+    im.onload = () => {
+      if (im.naturalWidth > 0) {
+        entry.source = smartCleanBlackBg(im);
+        entry.w = im.naturalWidth;
+        entry.h = im.naturalHeight;
+        entry.ready = true;
+      } else { idx++; tryLoad(); }
+    };
+    im.onerror = () => { idx++; tryLoad(); };
+    im.src = paths[idx];
+  };
+  tryLoad();
+  return entry;
+}
+
+// 波動拳氣功波 1×4 精靈圖（若 img/sheets/pk_hadouken.png 存在則優先使用，否則使用高光能量球）
+const hadouWaveSprite = { source: null, ready: false, w: 0, h: 0 };
+(function preloadHadouWave() {
+  const im = new Image();
+  im.onload = () => {
+    if (im.naturalWidth > 0) {
+      hadouWaveSprite.source = smartCleanBlackBg(im);
+      hadouWaveSprite.w = im.naturalWidth;
+      hadouWaveSprite.h = im.naturalHeight;
+      hadouWaveSprite.ready = true;
+    }
+  };
+  im.src = 'img/sheets/pk_hadouken.png';
+})();
 
 const enemySpriteCache = {};
 const ENEMY_SHEET_PATHS = {
@@ -872,7 +1117,8 @@ function computePlayerStats(level, equipped) {
   const atk = Math.round(20 + (lv - 1) * 3 + (eq.hat ? 6 : 0));
   const coinMult = Number((1 + Math.min(0.5, (lv - 1) * 0.015) + (cosCount >= 3 ? 0.1 : 0)).toFixed(2));
   const pickupR = Math.min(75, 45 + Math.floor(lv * 0.6));
-  return { level: lv, speed, maxHp, atk, coinMult, pickupR, cosCount };
+  const critRate = Math.min(0.45, 0.18 + (lv - 1) * 0.008 + (eq.style ? 0.06 : 0));
+  return { level: lv, speed, maxHp, atk, coinMult, pickupR, cosCount, critRate };
 }
 
 async function callGasApi(payload, timeoutMs = 8000) {
@@ -921,25 +1167,6 @@ function getRandomQuestion() {
 function switchScreen(id) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
   if (id) document.getElementById(id).classList.add('active');
-}
-
-/* ============================================================================
-   音效引擎（免外掛 WebAudio 輕量合成）
-   ============================================================================ */
-let audioCtx = null;
-function playTone(freq, dur = 0.1, type = 'triangle', vol = 0.12) {
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(); osc.stop(audioCtx.currentTime + dur);
-  } catch (e) {}
 }
 
 /* ============================================================================
@@ -1043,7 +1270,7 @@ function startTeacherMatch() {
   hostSpawnInitialWorld();
   const endAt = Date.now() + dur * 1000;
   roomRef.child('meta').update({ status: 'playing', duration: dur, subject: subj, endAt, paused: false });
-  pushRoomLog('🚀 東勢國小尋寶 PK 開跑！快去操場與跑道搶奪寶箱、擊倒小怪！');
+  pushRoomLog('🚀 東勢國小尋寶 PK 開跑！連對 3 題可發動【🌊 波動拳】！');
   enterGameCanvasView();
 
   clearInterval(hostTickTimer);
@@ -1262,8 +1489,18 @@ async function joinStudentRoom() {
     x: spawn.x, y: spawn.y, facing: 1,
     hp: stats.maxHp, maxHp: stats.maxHp,
     coins: 0, score: 0,
+    quizStreak: 0,
+    hadouAnimTimer: 0,
+    hadouAnimDur: 0.68,
+    hadouSeq: 0,
+    hadouDx: 1,
+    hadouDy: 0,
     shielded: false, animT: 0, atkCd: 0, respawnCd: 0
   };
+
+  // 預載自己英雄的跑步與波動拳精靈圖
+  getHeroSprite(hero.key);
+  getHeroHadouSprite(hero.key);
 
   const myRef = roomRef.child(`players/${myUid}`);
   myRef.onDisconnect().remove();
@@ -1284,7 +1521,11 @@ function packPlayerForSync(p) {
     level: p.level, equipped: p.equipped || {},
     x: Math.round(p.x), y: Math.round(p.y), facing: p.facing,
     hp: Math.round(p.hp), maxHp: p.maxHp,
-    coins: p.coins, score: p.score, shielded: !!p.shielded, ts: Date.now()
+    coins: p.coins, score: p.score, shielded: !!p.shielded,
+    hdSeq: p.hadouSeq || 0,
+    hdDx: Number((p.hadouDx || p.facing || 1).toFixed(2)),
+    hdDy: Number((p.hadouDy || 0).toFixed(2)),
+    ts: Date.now()
   };
 }
 
@@ -1302,6 +1543,7 @@ function attachRoomListeners() {
     }
     if (m.status === 'ended' && !matchEnded) {
       matchEnded = true;
+      stopRandomBgm();
       showEndResults();
     }
   });
@@ -1311,7 +1553,12 @@ function attachRoomListeners() {
     Object.keys(remotePlayers).forEach((k) => { if (!val[k]) delete remotePlayers[k]; });
     Object.entries(val).forEach(([uid, d]) => {
       if (!remotePlayers[uid]) {
-        remotePlayers[uid] = { ...d, rx: d.x, ry: d.y, animT: 0 };
+        remotePlayers[uid] = {
+          ...d, rx: d.x, ry: d.y, animT: 0,
+          hadouAnimTimer: 0, hadouAnimDur: 0.68,
+          lastHdSeq: Number(d.hdSeq || 0)
+        };
+        if (d.heroKey) getHeroHadouSprite(d.heroKey);
       } else {
         const rp = remotePlayers[uid];
         rp.tx = d.x; rp.ty = d.y;
@@ -1319,6 +1566,18 @@ function attachRoomListeners() {
         rp.coins = d.coins; rp.score = d.score; rp.shielded = d.shielded;
         rp.level = d.level; rp.equipped = d.equipped || {};
         rp.heroKey = d.heroKey || rp.heroKey;
+
+        // 偵測遠端玩家發動波動拳（老師大屏與其他同學同步看到 1×4 動作與光波！）
+        const newSeq = Number(d.hdSeq || 0);
+        if (uid !== myUid && newSeq > (rp.lastHdSeq || 0)) {
+          rp.lastHdSeq = newSeq;
+          rp.hadouAnimTimer = 0.68;
+          rp.hadouAnimDur = 0.68;
+          const dx = Number(d.hdDx || rp.facing || 1);
+          const dy = Number(d.hdDy || 0);
+          spawnVisualHadoukenWave(rp.rx ?? d.x, (rp.ry ?? d.y) - 24, dx, dy, false, rp.name);
+          if (role === 'teacher') playHadoukenSfx(rp.heroKey);
+        }
       }
     });
     if (role === 'teacher') {
@@ -1330,7 +1589,6 @@ function attachRoomListeners() {
   roomRef.child('chests').on('value', (snap) => { mapChests = snap.val() || {}; });
   roomRef.child('monsters').on('value', (snap) => {
     const val = snap.val() || {};
-    // 平滑插值位置保留，讓小怪移動不瞬移
     Object.entries(val).forEach(([id, m]) => {
       if (mapMonsters[id]) {
         m.rx = typeof mapMonsters[id].rx === 'number' ? mapMonsters[id].rx : m.x;
@@ -1416,6 +1674,7 @@ function enterGameCanvasView() {
   } else {
     document.getElementById('studentHud').classList.add('active');
     document.getElementById('touchControls').classList.add('active');
+    updateHadoukenHudUI();
   }
   canvas = document.getElementById('gameCanvas');
   ctx = canvas.getContext('2d');
@@ -1424,6 +1683,9 @@ function enterGameCanvasView() {
 
   // 預載 4 種小怪與 2 位大魔王 1×4 精靈圖
   ['small1', 'small2', 'small5', 'small6', 'boss1', 'boss2'].forEach(getEnemySprite);
+
+  // 啟動隨機背景音樂（bgm_1 ~ bgm_3）
+  startRandomBgm();
 
   lastTime = performance.now();
   cancelAnimationFrame(rafId);
@@ -1445,6 +1707,7 @@ function gameLoop(now) {
   if (!roomMeta.paused && !matchEnded) {
     updateRemoteInterpolation(dt);
     if (role === 'student' && localPlayer) updateStudentLogic(dt);
+    else updateVisualProjectilesOnly(dt);
     updateVisualFx(dt);
   }
   renderWorld(now * 0.001);
@@ -1474,6 +1737,9 @@ function updateRemoteInterpolation(dt) {
       rp.ry += dy * Math.min(1, dt * 12);
       if (Math.hypot(dx, dy) > 2) rp.animT += dt * 10;
     }
+    if ((rp.hadouAnimTimer || 0) > 0) {
+      rp.hadouAnimTimer = Math.max(0, rp.hadouAnimTimer - dt);
+    }
   });
   Object.values(mapMonsters).forEach((m) => {
     if (m.dead) return;
@@ -1483,11 +1749,42 @@ function updateRemoteInterpolation(dt) {
   });
 }
 
+// 老師大屏端更新視覺波動拳飛行
+function updateVisualProjectilesOnly(dt) {
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const b = projectiles[i];
+    b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    if (b.isHadou && Math.random() < 0.7) {
+      spawnBurst(b.x, b.y, '#38bdf8', 1);
+    }
+    if (b.life <= 0 || b.x < -100 || b.x > MAP_W + 100 || b.y < -100 || b.y > MAP_H + 100) {
+      projectiles.splice(i, 1);
+    }
+  }
+}
+
+function updateHadoukenHudUI() {
+  if (!localPlayer) return;
+  const st = Math.min(HADOU_STREAK_REQ, localPlayer.quizStreak || 0);
+  const isReady = st >= HADOU_STREAK_REQ;
+
+  const pill = document.getElementById('hudMyStreak');
+  if (pill) {
+    pill.textContent = isReady ? '🌊 波動拳就緒！' : `🌊 波動拳 ${st}/${HADOU_STREAK_REQ}`;
+    pill.classList.toggle('ready', isReady);
+  }
+  const btn = document.getElementById('btnHadouken');
+  const cnt = document.getElementById('btnHadouCount');
+  if (btn) btn.classList.toggle('ready', isReady);
+  if (cnt) cnt.textContent = isReady ? 'READY!' : `${st}/${HADOU_STREAK_REQ}`;
+}
+
 function updateStudentLogic(dt) {
   const p = localPlayer;
   if (p.atkCd > 0) p.atkCd -= dt;
+  if ((p.hadouAnimTimer || 0) > 0) p.hadouAnimTimer = Math.max(0, p.hadouAnimTimer - dt);
 
-  // 長按攻擊鍵自動連發（免狂點、更順手）
+  // 長按攻擊鍵自動連發
   if (attackHeld && !activeQuiz && p.respawnCd <= 0 && p.atkCd <= 0) {
     studentAttack();
   }
@@ -1557,44 +1854,77 @@ function updateStudentLogic(dt) {
         if (p.hp <= 0) {
           p.respawnCd = 3.0;
           attackHeld = false;
-          playTone(160, 0.3, 'sawtooth');
+          playHitHeavySfx();
           showToast('💥 被怪物擊倒！3 秒後滿血復活...', 2800);
         }
       }
     });
   }
 
-  // 更新學生子彈打怪
+  // 更新學生子彈與波動拳打怪（含暴擊 hit_heavy / 普攻 hit_light）
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const b = projectiles[i];
     b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-    let hit = false;
-    Object.values(mapMonsters).forEach((m) => {
-      if (hit || m.dead) return;
-      const mx0 = typeof m.rx === 'number' ? m.rx : m.x;
-      const my0 = typeof m.ry === 'number' ? m.ry : m.y;
-      if (Math.hypot(b.x - mx0, b.y - my0) < (m.isBoss ? 68 : 38)) {
-        hit = true;
-        spawnBurst(b.x, b.y, p.color, 7);
-        addFloat(mx0, my0 - 34, `-${p.stats.atk}`, '#fb7185');
-        roomRef.child(`monsters/${m.id}`).transaction((cur) => {
-          if (!cur || cur.dead) return;
-          cur.hp = Math.max(0, cur.hp - p.stats.atk);
-          if (cur.hp <= 0) cur.dead = true;
-          return cur;
-        }, (err, committed, snap) => {
-          if (committed && snap && snap.val() && snap.val().dead) {
-            const mv = snap.val();
-            const gainC = Math.round(mv.rewardCoins * p.stats.coinMult);
-            p.coins += gainC; p.score += mv.rewardScore;
-            playTone(740, 0.15);
-            addFloat(p.x, p.y - 50, `🎉 擊倒 ${mv.name}！+${gainC} 幣`, '#4ade80');
-            pushRoomLog(`⚔️ ${p.name} (Lv.${p.level}) 擊倒了【${mv.name}】獲得 ${gainC} 幣！`);
+    if (b.isHadou && Math.random() < 0.75) {
+      spawnBurst(b.x, b.y, '#38bdf8', 2);
+    }
+
+    let consumed = false;
+    if (b.isMine) {
+      Object.values(mapMonsters).forEach((m) => {
+        if (consumed || m.dead) return;
+        if (b.hitSet && b.hitSet.has(m.id)) return;
+        const mx0 = typeof m.rx === 'number' ? m.rx : m.x;
+        const my0 = typeof m.ry === 'number' ? m.ry : m.y;
+        const hitDist = (m.isBoss ? 68 : 38) + (b.isHadou ? 46 : 6);
+        if (Math.hypot(b.x - mx0, b.y - my0) < hitDist) {
+          let dmg = p.stats.atk;
+          let isCrit = false;
+          if (b.isHadou) {
+            dmg = Math.round(p.stats.atk * 4.5);
+            isCrit = true;
+            b.hitSet.add(m.id); // 波動拳貫穿全場，每隻怪吃一次超大傷害
+            playHitHeavySfx();
+            shockwaves.push({ x: mx0, y: my0, r: 16, maxR: 130, alpha: 0.95, color: '#38bdf8' });
+            spawnBurst(mx0, my0, '#38bdf8', 14);
+            addFloat(mx0, my0 - 44, `🌊 波動拳 -${dmg}!!`, '#7dd3fc');
+          } else {
+            consumed = true;
+            isCrit = Math.random() < (p.stats.critRate || 0.2);
+            if (isCrit) {
+              dmg = Math.round(p.stats.atk * 1.8);
+              playHitHeavySfx();
+              spawnBurst(b.x, b.y, '#fde047', 12);
+              addFloat(mx0, my0 - 38, `💥 暴擊 -${dmg}!`, '#fde047');
+            } else {
+              playHitLightSfx();
+              spawnBurst(b.x, b.y, p.color, 6);
+              addFloat(mx0, my0 - 34, `-${dmg}`, '#fb7185');
+            }
           }
-        });
-      }
-    });
-    if (hit || b.life <= 0) projectiles.splice(i, 1);
+
+          roomRef.child(`monsters/${m.id}`).transaction((cur) => {
+            if (!cur || cur.dead) return;
+            cur.hp = Math.max(0, cur.hp - dmg);
+            if (cur.hp <= 0) cur.dead = true;
+            return cur;
+          }, (err, committed, snap) => {
+            if (committed && snap && snap.val() && snap.val().dead) {
+              const mv = snap.val();
+              const gainC = Math.round(mv.rewardCoins * p.stats.coinMult);
+              p.coins += gainC; p.score += mv.rewardScore;
+              playTone(740, 0.15);
+              addFloat(p.x, p.y - 50, `🎉 擊倒 ${mv.name}！+${gainC} 幣`, '#4ade80');
+              pushRoomLog(`⚔️ ${p.name} (Lv.${p.level}) 擊倒了【${mv.name}】獲得 ${gainC} 幣！`);
+            }
+          });
+        }
+      });
+    }
+
+    if (consumed || b.life <= 0 || b.x < -120 || b.x > MAP_W + 120 || b.y < -120 || b.y > MAP_H + 120) {
+      projectiles.splice(i, 1);
+    }
   }
 
   // 更新 HUD
@@ -1615,18 +1945,11 @@ function hitsObstacle(x, y) {
 }
 
 /* ============================================================================
-   學生動作：射擊攻擊、開寶箱答題、找同學 PK 答題
+   學生動作：普攻射擊、連對 3 題發動【🌊 波動拳】、開寶箱/PK 答題
    ============================================================================ */
-function studentAttack() {
-  if (role !== 'student' || !localPlayer || activeQuiz || localPlayer.respawnCd > 0) return;
-  const p = localPlayer;
-  if (p.atkCd > 0) return;
-  p.atkCd = 0.25;
-  playTone(480, 0.06, 'square', 0.08);
-
-  // 自動鎖定附近怪物方向，否則往面朝方向射擊
-  let dx = p.facing, dy = 0;
-  let nearest = null, minDist = 380;
+function findNearestMonsterDir(p, maxDist = 420) {
+  let dx = p.facing || 1, dy = 0;
+  let nearest = null, minDist = maxDist;
   Object.values(mapMonsters).forEach((m) => {
     if (m.dead) return;
     const mx0 = typeof m.rx === 'number' ? m.rx : m.x;
@@ -1634,12 +1957,70 @@ function studentAttack() {
     const d = Math.hypot(mx0 - p.x, my0 - p.y);
     if (d < minDist) { minDist = d; nearest = { x: mx0, y: my0 }; }
   });
-  if (nearest) {
+  if (nearest && minDist > 1) {
     dx = (nearest.x - p.x) / minDist;
     dy = (nearest.y - p.y) / minDist;
     p.facing = dx >= 0 ? 1 : -1;
   }
-  projectiles.push({ x: p.x, y: p.y - 22, vx: dx * 600, vy: dy * 600, life: 0.72, color: p.color });
+  return { dx, dy };
+}
+
+function studentAttack() {
+  if (role !== 'student' || !localPlayer || activeQuiz || localPlayer.respawnCd > 0) return;
+  const p = localPlayer;
+  if (p.atkCd > 0) return;
+  p.atkCd = 0.25;
+  playTone(480, 0.05, 'square', 0.06);
+
+  const { dx, dy } = findNearestMonsterDir(p, 380);
+  projectiles.push({
+    x: p.x, y: p.y - 22, vx: dx * 600, vy: dy * 600,
+    life: 0.72, color: p.color, isMine: true, isHadou: false
+  });
+}
+
+function spawnVisualHadoukenWave(x, y, dx, dy, isMine, casterName = '') {
+  const mag = Math.hypot(dx, dy) || 1;
+  const nx = dx / mag, ny = dy / mag;
+  projectiles.push({
+    x: x + nx * 32, y: y + ny * 32,
+    vx: nx * 690, vy: ny * 690,
+    life: 1.25, maxLife: 1.25,
+    color: '#38bdf8', isMine: !!isMine, isHadou: true,
+    hitSet: new Set()
+  });
+  shockwaves.push({ x, y, r: 18, maxR: 150, alpha: 0.95, color: '#38bdf8' });
+  spawnBurst(x, y, '#38bdf8', 18);
+  if (casterName) {
+    addFloat(x, y - 62, `🌊 ${casterName}：波動拳!!`, '#7dd3fc');
+  }
+}
+
+function studentCastHadouken() {
+  if (role !== 'student' || !localPlayer || activeQuiz || localPlayer.respawnCd > 0) return;
+  const p = localPlayer;
+  if ((p.quizStreak || 0) < HADOU_STREAK_REQ) {
+    showToast(`🌊 再答對 ${HADOU_STREAK_REQ - (p.quizStreak || 0)} 題就能發動【波動拳】喔！（目前 ${p.quizStreak || 0}/${HADOU_STREAK_REQ}）`, 1800);
+    return;
+  }
+
+  p.quizStreak = 0;
+  p.hadouAnimTimer = 0.68;
+  p.hadouAnimDur = 0.68;
+  p.hadouSeq = (p.hadouSeq || 0) + 1;
+
+  const { dx, dy } = findNearestMonsterDir(p, 650);
+  p.hadouDx = dx;
+  p.hadouDy = dy;
+
+  playHadoukenSfx(p.heroKey);
+  spawnVisualHadoukenWave(p.x, p.y - 24, dx, dy, true, p.name);
+  updateHadoukenHudUI();
+
+  // 立即同步波動拳施放給老師大屏與全班同學
+  roomRef.child(`players/${myUid}`).update(packPlayerForSync(p)).catch(() => {});
+  pushRoomLog(`🌊 ${p.name} 連續答對 3 題，發動超必殺【波動拳】橫掃操場！`);
+  showToast('🌊 HADOUKEN！波動拳發動！！', 1800);
 }
 
 function studentInteract() {
@@ -1707,12 +2088,25 @@ function resolveQuizAnswer(isCorrect) {
   document.getElementById('quizModal').classList.remove('active');
 
   if (!isCorrect) {
+    p.quizStreak = 0;
+    updateHadoukenHudUI();
     playTone(180, 0.25, 'sawtooth');
-    showToast('❌ 答錯了！換個目標再挑戰吧！', 1800);
+    showToast('❌ 答錯了！連對歸零，換個目標再挑戰！', 1800);
     return;
   }
 
-  playTone(780, 0.14);
+  // 答對累積波動拳連對數（達 3 題就緒！）
+  const prevStreak = p.quizStreak || 0;
+  p.quizStreak = Math.min(HADOU_STREAK_REQ, prevStreak + 1);
+  updateHadoukenHudUI();
+  if (prevStreak < HADOU_STREAK_REQ && p.quizStreak >= HADOU_STREAK_REQ) {
+    playTone(880, 0.12);
+    setTimeout(() => playTone(1174, 0.18), 110);
+    showToast('🔥 連對 3 題！【🌊 波動拳】充能完畢，點擊右下角發動！', 2800);
+  } else {
+    playTone(780, 0.14);
+  }
+
   if (type === 'chest') {
     roomRef.child(`chests/${target.id}`).transaction((cur) => {
       if (!cur || cur.opened) return;
@@ -1737,7 +2131,7 @@ function resolveQuizAnswer(isCorrect) {
 }
 
 /* ============================================================================
-   特效與 Canvas 渲染引擎（日系校園底圖＋1×4小怪精靈圖＋美化英雄光環）
+   特效與 Canvas 渲染引擎
    ============================================================================ */
 function addFloat(x, y, text, color) {
   floatTexts.push({ x, y, text, color, life: 1.1 });
@@ -1761,13 +2155,17 @@ function updateVisualFx(dt) {
     particles[i].life -= dt;
     if (particles[i].life <= 0) particles.splice(i, 1);
   }
+  for (let i = shockwaves.length - 1; i >= 0; i--) {
+    const sw = shockwaves[i];
+    sw.r += (sw.maxR - sw.r) * Math.min(1, dt * 10);
+    sw.alpha -= dt * 2.4;
+    if (sw.alpha <= 0) shockwaves.splice(i, 1);
+  }
 }
 
-// 備援操場底圖（當 img/school_map.jpg 尚未放置時，依舊呈現清新操場與紅土跑道）
 function drawFallbackCampusMap() {
   ctx.fillStyle = '#4d7c3f';
   ctx.fillRect(0, 0, MAP_W, MAP_H);
-  // 跑道外圈紅土
   ctx.fillStyle = '#c24d36';
   ctx.beginPath();
   ctx.roundRect(180, 260, MAP_W - 440, MAP_H - 520, 320);
@@ -1779,7 +2177,6 @@ function drawFallbackCampusMap() {
     ctx.roundRect(195 + i * 24, 275 + i * 24, MAP_W - 470 - i * 48, MAP_H - 550 - i * 48, 300 - i * 22);
     ctx.stroke();
   }
-  // 內圈綠草坪
   ctx.fillStyle = '#65a34e';
   ctx.beginPath();
   ctx.roundRect(300, 380, MAP_W - 680, MAP_H - 760, 220);
@@ -1797,7 +2194,6 @@ function drawMonsterSprite1x4(m, nowSec) {
   ctx.save();
   ctx.translate(mx, my);
 
-  // 柔和地面陰影＋警戒光暈
   ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
   ctx.beginPath();
   ctx.ellipse(0, 6, m.isBoss ? 52 : 26, m.isBoss ? 18 : 10, 0, 0, Math.PI * 2);
@@ -1827,7 +2223,6 @@ function drawMonsterSprite1x4(m, nowSec) {
     ctx.fillText(m.icon || '👾', 0, m.isBoss ? 10 : 4);
   }
 
-  // 頭頂血條與名稱
   const bw = m.isBoss ? 126 : 58;
   const barY = -drawH - 6;
   ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
@@ -1841,6 +2236,43 @@ function drawMonsterSprite1x4(m, nowSec) {
     ctx.strokeText(m.name, 0, barY - 6);
     ctx.fillStyle = '#fde047';
     ctx.fillText(m.name, 0, barY - 6);
+  }
+  ctx.restore();
+}
+
+function drawHadoukenProjectile(b, nowSec) {
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  const ang = Math.atan2(b.vy, b.vx);
+  ctx.rotate(ang);
+
+  if (hadouWaveSprite.ready && hadouWaveSprite.source) {
+    const fw = hadouWaveSprite.w / 4;
+    const fh = hadouWaveSprite.h;
+    const fIdx = 1 + (Math.floor(nowSec * 14) % 2);
+    const drawH = 104;
+    const drawW = drawH * (fw / Math.max(1, fh));
+    ctx.drawImage(hadouWaveSprite.source, fIdx * fw, 0, fw, fh, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+  } else {
+    const grad = ctx.createRadialGradient(0, 0, 8, 0, 0, 56);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.4, '#7dd3fc');
+    grad.addColorStop(0.75, 'rgba(14, 165, 233, 0.8)');
+    grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.fill();
+
+    // 氣功拖尾
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.65)';
+    ctx.beginPath();
+    ctx.moveTo(0, -34);
+    ctx.lineTo(-96, 0);
+    ctx.lineTo(0, 34);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(8, 0, 22, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
 }
@@ -1863,14 +2295,12 @@ function renderWorld(nowSec) {
     ctx.translate(-camX, -camY);
   }
 
-  // 1. 繪製東勢國小日系俯視插畫地圖（備援清新操場）
+  // 1. 東勢國小日系俯視插畫地圖
   if (schoolMapReady) {
     ctx.drawImage(schoolMapImg, 0, 0, MAP_W, MAP_H);
   } else {
     drawFallbackCampusMap();
   }
-
-  // 地圖微亮外框
   ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6;
   ctx.strokeRect(0, 0, MAP_W, MAP_H);
 
@@ -1888,7 +2318,7 @@ function renderWorld(nowSec) {
     ctx.restore();
   });
 
-  // 3. 寶箱（帶呼吸光暈與陰影）
+  // 3. 寶箱
   Object.values(mapChests).forEach((c) => {
     if (c.opened) return;
     const isGold = c.kind === 'gold';
@@ -1909,7 +2339,7 @@ function renderWorld(nowSec) {
     ctx.restore();
   });
 
-  // 4. 依 Y 座標排序繪製所有小怪、大魔王與玩家（景深遮擋更自然）
+  // 4. 依 Y 座標排序繪製所有小怪、大魔王與玩家
   const entities = [];
   Object.values(mapMonsters).forEach((m) => {
     if (!m.dead) entities.push({ kind: 'monster', y: typeof m.ry === 'number' ? m.ry : m.y, data: m });
@@ -1930,14 +2360,27 @@ function renderWorld(nowSec) {
     else drawPlayerOnMap(ent.data, nowSec);
   });
 
-  // 5. 子彈、粒子與浮動字
-  projectiles.forEach((b) => {
+  // 5. 震波、子彈／波動拳、粒子與浮動字
+  shockwaves.forEach((sw) => {
     ctx.save();
-    ctx.fillStyle = b.color || '#fde047';
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(b.x, b.y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.globalAlpha = Math.max(0, sw.alpha);
+    ctx.strokeStyle = sw.color || '#38bdf8';
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
+  });
+
+  projectiles.forEach((b) => {
+    if (b.isHadou) {
+      drawHadoukenProjectile(b, nowSec);
+    } else {
+      ctx.save();
+      ctx.fillStyle = b.color || '#fde047';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(b.x, b.y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
   });
   particles.forEach((pt) => {
     ctx.fillStyle = pt.color;
@@ -1970,19 +2413,20 @@ function drawPlayerOnMap(p, nowSec) {
   ctx.ellipse(0, 6, 26, 10, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 腳下發光光環（自己或穿戴光環時顯示柔和發光圈）
+  // 腳下發光光環
   const eq = p.equipped || {};
-  if (p.isMe || eq.aura) {
-    const auraCol = eq.aura
-      ? (eq.aura.includes('phoenix') ? '#f97316' : (eq.aura.includes('thunder') ? '#facc15' : '#38bdf8'))
-      : '#facc15';
+  const castingHadou = (p.hadouAnimTimer || 0) > 0;
+  if (castingHadou || p.isMe || eq.aura) {
+    const auraCol = castingHadou
+      ? '#38bdf8'
+      : (eq.aura ? (eq.aura.includes('phoenix') ? '#f97316' : (eq.aura.includes('thunder') ? '#facc15' : '#38bdf8')) : '#facc15');
     ctx.save();
     ctx.strokeStyle = auraCol;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = castingHadou ? 4.5 : 3;
     ctx.setLineDash([10, 6]);
-    ctx.lineDashOffset = -nowSec * 36;
+    ctx.lineDashOffset = -nowSec * (castingHadou ? 80 : 36);
     ctx.beginPath();
-    ctx.ellipse(0, 6, 32, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 6, castingHadou ? 38 : 32, castingHadou ? 15 : 13, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
@@ -1994,17 +2438,32 @@ function drawPlayerOnMap(p, nowSec) {
     ctx.beginPath(); ctx.arc(0, -24, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
 
-  // 放大後更清晰的 1×4 英雄精靈圖（drawH = 82）
-  const sp = getHeroSprite(p.heroKey || 'hero1');
-  if (sp.ready && sp.source) {
-    const fw = sp.img.naturalWidth / 4;
-    const fh = sp.img.naturalHeight;
+  // 施放波動拳時優先播放 1×4 heroX_hadouken.png，否則播放 heroX_run.png
+  const hk = p.heroKey || 'hero1';
+  const hadouSp = castingHadou ? getHeroHadouSprite(hk) : null;
+  const runSp = getHeroSprite(hk);
+
+  if (castingHadou && hadouSp && hadouSp.ready && hadouSp.source) {
+    const fw = hadouSp.w / 4;
+    const fh = hadouSp.h;
+    const dur = Math.max(0.1, p.hadouAnimDur || 0.68);
+    const prog = Math.max(0, Math.min(0.99, 1 - p.hadouAnimTimer / dur));
+    const fIdx = Math.min(3, Math.floor(prog * 4));
+    const drawH = 92;
+    const drawW = drawH * (fw / Math.max(1, fh));
+    ctx.save();
+    ctx.scale(p.facing < 0 ? -1 : 1, 1);
+    ctx.drawImage(hadouSp.source, fIdx * fw, 0, fw, fh, -drawW / 2, -drawH + 14, drawW, drawH);
+    ctx.restore();
+  } else if (runSp.ready && runSp.source) {
+    const fw = runSp.w / 4;
+    const fh = runSp.h;
     const fIdx = Math.floor((p.animT || 0)) % 4;
     const drawH = 82;
     const drawW = drawH * (fw / Math.max(1, fh));
     ctx.save();
     ctx.scale(p.facing < 0 ? -1 : 1, 1);
-    ctx.drawImage(sp.source, fIdx * fw, 0, fw, fh, -drawW / 2, -drawH + 14, drawW, drawH);
+    ctx.drawImage(runSp.source, fIdx * fw, 0, fw, fh, -drawW / 2, -drawH + 14, drawW, drawH);
     ctx.restore();
   } else {
     ctx.fillStyle = p.color || '#38bdf8';
@@ -2148,11 +2607,9 @@ async function showEndResults() {
    ============================================================================ */
 function installAntiZoomGuards() {
   const gameEl = document.getElementById('gameContainer');
-  // 1. 封鎖 iOS Safari 捏合縮放手勢
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => {
     document.addEventListener(ev, (e) => { e.preventDefault(); }, { passive: false });
   });
-  // 2. 封鎖遊戲畫布區連點兩下放大（iOS Safari / Chrome 皆有效）
   let lastTouchEnd = 0;
   gameEl.addEventListener('touchend', (e) => {
     const now = Date.now();
@@ -2174,6 +2631,7 @@ function bindControls() {
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
     if (e.code === 'Space') { attackHeld = true; studentAttack(); }
     if (e.code === 'KeyE' || e.code === 'Enter') studentInteract();
+    if (e.code === 'KeyQ' || e.code === 'KeyF') studentCastHadouken();
   });
   window.addEventListener('keyup', (e) => {
     if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = false;
@@ -2183,7 +2641,7 @@ function bindControls() {
     if (e.code === 'Space') attackHeld = false;
   });
 
-  // 虛擬觸控搖桿（多點觸控獨立追蹤 pointerId，邊走邊攻擊不打架）
+  // 虛擬觸控搖桿
   const zone = document.getElementById('joyZone');
   const knob = document.getElementById('joyKnob');
   let joyPid = null;
@@ -2219,7 +2677,7 @@ function bindControls() {
   zone.addEventListener('pointerup', endJoy);
   zone.addEventListener('pointercancel', endJoy);
 
-  // 攻擊鍵：徹底阻止預設觸控行為（絕不放大）＋ 支援按住自動連發
+  // 攻擊鍵：徹底阻止預設觸控行為（絕不放大）＋ 長按連發
   const btnAtk = document.getElementById('btnAttack');
   const startAtk = (e) => {
     e.preventDefault();
@@ -2239,7 +2697,7 @@ function bindControls() {
   btnAtk.addEventListener('pointerleave', stopAtk, { passive: false });
   btnAtk.addEventListener('touchstart', (e) => { e.preventDefault(); }, { passive: false });
 
-  // 互動鍵（開箱 / PK）：徹底阻止雙擊放大
+  // 互動鍵（開箱 / PK）
   const btnInt = document.getElementById('btnInteract');
   btnInt.addEventListener('pointerdown', (e) => {
     e.preventDefault();
@@ -2251,6 +2709,19 @@ function bindControls() {
     btnInt.addEventListener(ev, () => btnInt.classList.remove('pressed'));
   });
   btnInt.addEventListener('touchstart', (e) => { e.preventDefault(); }, { passive: false });
+
+  // 波動拳按鈕（連對 3 題發動）
+  const btnHd = document.getElementById('btnHadouken');
+  btnHd.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    btnHd.classList.add('pressed');
+    studentCastHadouken();
+  }, { passive: false });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => {
+    btnHd.addEventListener(ev, () => btnHd.classList.remove('pressed'));
+  });
+  btnHd.addEventListener('touchstart', (e) => { e.preventDefault(); }, { passive: false });
 }
 
 /* ============================================================================
@@ -2264,6 +2735,10 @@ document.addEventListener('DOMContentLoaded', () => {
     switchScreen('studentLobbyScreen');
     prefillStudentFromLocal();
   });
+
+  // 靜音開關
+  document.getElementById('btnStuMute').addEventListener('click', toggleGlobalMute);
+  document.getElementById('btnTeacherMute').addEventListener('click', toggleGlobalMute);
 
   // 連線設定
   document.getElementById('btnOpenConfig').addEventListener('click', () => {
