@@ -2,22 +2,30 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>🗺️ 向日葵大地圖尋寶 PK 戰（校園實景插畫版）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🗺️ 向日葵東勢國小大地圖尋寶 PK 戰（20人連線版）</title>
   <!-- Firebase Realtime Database Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <!-- 直接沿用既有遊戲題庫 -->
   <script src="js/questions.js"></script>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
       background: #0f172a; color: #f8fafc;
       font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      overscroll-behavior: none;
     }
-    button { font-family: inherit; cursor: pointer; }
-    input, select, textarea { font-family: inherit; }
+    button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
+    input, select, textarea { font-family: inherit; user-select: text; -webkit-user-select: text; }
 
     /* ====== 通用覆蓋層與卡片 ====== */
     .screen {
@@ -129,15 +137,17 @@
       border: 2px solid #facc15; background: #0f172a; flex-shrink: 0;
     }
 
-    /* ====== 遊戲主畫面佈局 ====== */
+    /* ====== 遊戲主畫面佈局（徹底鎖定雙擊縮放） ====== */
     #gameContainer {
       position: fixed; inset: 0; display: none; width: 100vw; height: 100vh;
+      touch-action: none;
     }
     #gameContainer.active { display: flex; }
     #canvasWrap {
-      position: relative; flex: 1; height: 100%; overflow: hidden; background: #1e3a2f;
+      position: relative; flex: 1; height: 100%; overflow: hidden; background: #13241b;
+      touch-action: none;
     }
-    #gameCanvas { display: block; width: 100%; height: 100%; }
+    #gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
     /* ====== 老師右側即時排行榜＋戰況面板 ====== */
     #teacherSidebar {
@@ -154,7 +164,7 @@
     .t-controls button { padding: 8px 6px; font-size: 12.5px; }
     .rank-list {
       flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
-      padding-right: 4px;
+      padding-right: 4px; touch-action: pan-y;
     }
     .rank-row {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
@@ -171,7 +181,7 @@
     .event-feed {
       height: 130px; overflow-y: auto; background: rgba(2, 6, 23, 0.8);
       border: 1.5px solid #334155; border-radius: 12px; padding: 8px;
-      font-size: 12px; line-height: 1.5; color: #bae6fd;
+      font-size: 12px; line-height: 1.5; color: #bae6fd; touch-action: pan-y;
     }
 
     /* ====== 學生端 HUD 與觸控操作 ====== */
@@ -181,41 +191,45 @@
     }
     #studentHud.active { display: flex; }
     .stu-pill-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; pointer-events: auto;
+      display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto;
     }
     .hud-pill {
-      background: rgba(15, 23, 42, 0.86); border: 2px solid #38bdf8; border-radius: 999px;
-      padding: 6px 14px; font-size: 14px; font-weight: 900; color: #fff;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.45); backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.88); border: 2px solid #38bdf8; border-radius: 999px;
+      padding: 5px 12px; font-size: 13.5px; font-weight: 900; color: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     }
     .hud-pill.gold { border-color: #facc15; color: #fde047; }
     .hud-pill.hp { border-color: #4ade80; color: #86efac; }
 
     #touchControls {
-      position: absolute; inset: 0; pointer-events: none; display: none;
+      position: absolute; inset: 0; pointer-events: none; display: none; touch-action: none;
     }
     #touchControls.active { display: block; }
     #joyZone {
-      position: absolute; left: 22px; bottom: 22px; width: 136px; height: 136px;
-      border-radius: 50%; background: rgba(15, 23, 42, 0.48); border: 3px solid rgba(255, 255, 255, 0.65);
-      pointer-events: auto; touch-action: none; backdrop-filter: blur(2px);
+      position: absolute; left: 20px; bottom: 20px; width: 126px; height: 126px;
+      border-radius: 50%; background: rgba(15, 23, 42, 0.52); border: 3px solid rgba(56, 189, 248, 0.75);
+      pointer-events: auto; touch-action: none;
     }
     #joyKnob {
-      position: absolute; left: 50%; top: 50%; width: 56px; height: 56px;
-      margin: -28px 0 0 -28px; border-radius: 50%;
+      position: absolute; left: 50%; top: 50%; width: 52px; height: 52px;
+      margin: -26px 0 0 -26px; border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7);
       border: 3px solid #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+      pointer-events: none;
     }
     .action-btns {
-      position: absolute; right: 22px; bottom: 24px; display: flex; gap: 14px; pointer-events: auto;
+      position: absolute; right: 20px; bottom: 22px; display: flex; gap: 14px;
+      pointer-events: auto; touch-action: none;
     }
     .act-btn {
-      width: 82px; height: 82px; border-radius: 50%; border: 3px solid #fff;
-      font-size: 15px; font-weight: 900; color: #fff;
+      width: 78px; height: 78px; border-radius: 50%; border: 3px solid #fff;
+      font-size: 14px; font-weight: 900; color: #fff;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      touch-action: none;
+      transition: transform 0.08s ease;
     }
-    .act-btn:active { transform: scale(0.92); }
+    .act-btn.pressed, .act-btn:active { transform: scale(0.90); }
     #btnAttack { background: linear-gradient(180deg, #fb7185, #dc2626); }
     #btnInteract { background: linear-gradient(180deg, #facc15, #ca8a04); color: #1c1917; }
 
@@ -314,12 +328,20 @@
       background: rgba(15, 23, 42, 0.95); border: 2px solid #facc15; color: #fef08a;
       padding: 10px 20px; border-radius: 999px; font-size: 15px; font-weight: 900;
       z-index: 99; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      pointer-events: none;
     }
 
     @media (max-width: 900px) {
       #teacherSidebar { width: 250px; }
       .role-grid { grid-template-columns: 1fr; }
       .quiz-opts { grid-template-columns: 1fr; }
+    }
+    @media (max-height: 460px) {
+      .hud-pill { padding: 4px 10px; font-size: 12px; }
+      #joyZone { width: 108px; height: 108px; left: 14px; bottom: 14px; }
+      #joyKnob { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+      .action-btns { right: 14px; bottom: 14px; gap: 10px; }
+      .act-btn { width: 68px; height: 68px; font-size: 12.5px; }
     }
   </style>
 </head>
@@ -331,7 +353,7 @@
 <div id="roleScreen" class="screen active">
   <div class="card">
     <h1 class="title">🗺️ 向日葵大地圖尋寶 PK 戰</h1>
-    <div class="subtitle">20 人即時連線・校園俯視插畫大地圖・沿用學生帳號衣櫃與等級能力值</div>
+    <div class="subtitle">東勢國小日系插畫校園地圖・20 人即時連線・學生帳號衣櫃與能力值</div>
     <div class="role-grid">
       <button type="button" class="role-btn teacher" id="btnPickTeacher">
         <span class="role-ico">🖥️</span>
@@ -412,7 +434,7 @@
 
     <div style="display:flex;gap:10px;margin-top:10px;">
       <button type="button" class="btn-secondary" id="btnTeacherBack">⬅ 返回首頁</button>
-      <button type="button" class="btn-primary" id="btnTeacherStart" style="flex:1;">🚀 全班開始大地圖尋寶 PK！</button>
+      <button type="button" class="btn-primary" id="btnTeacherStart" style="flex:1;">🚀 全班開始東勢國小尋寶 PK！</button>
     </div>
   </div>
 </div>
@@ -495,12 +517,12 @@
       </div>
     </div>
 
-    <!-- 學生觸控搖桿與按鈕 -->
+    <!-- 學生觸控搖桿與按鈕（支援按住連發，徹底禁止雙擊放大） -->
     <div id="touchControls">
       <div id="joyZone"><div id="joyKnob"></div></div>
       <div class="action-btns">
         <button type="button" class="act-btn" id="btnInteract">🎁<br>開箱/PK</button>
-        <button type="button" class="act-btn" id="btnAttack">⚔️<br>攻擊</button>
+        <button type="button" class="act-btn" id="btnAttack">⚔️<br>長按連發</button>
       </div>
     </div>
   </div>
@@ -533,7 +555,7 @@
   </div>
 </div>
 
-<!-- ==================== 6. 問答彈窗（開寶箱 / 學霸PK） ==================== -->
+<!-- ==================== 6. 問答彈窗（學生答題＋保護罩） ==================== -->
 <div id="quizModal">
   <div class="quiz-card">
     <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -562,7 +584,7 @@
 'use strict';
 
 /* ============================================================================
-   ✅ 已內建完整 Firebase 與 Google Apps Script 連線設定（全班免手動設定）
+   ✅ 已內建完整 Firebase 與 Google Apps Script 連線設定
    ============================================================================ */
 const MANUAL_FIREBASE_CONFIG = {
   apiKey: "AIzaSyDHWf2S5VyXpuYmthyGfgj8ufM14fTkYS8",
@@ -578,7 +600,7 @@ const MANUAL_FIREBASE_CONFIG = {
 const MANUAL_GAS_URL = 'https://script.google.com/macros/s/AKfycbxJddEdwXIwnM7iMoDATMi-3XiSoyqgGFvtmattY5BQFuVPn_3FbV7asdMgWQhHlBYOEQ/exec';
 
 /* ============================================================================
-   常數、14 位向日葵英雄與校園插畫大地圖設定（2400 × 1600）
+   常數、14 位向日葵英雄與大地圖設定
    ============================================================================ */
 const MAP_W = 2400;
 const MAP_H = 1600;
@@ -613,16 +635,23 @@ const COSMETIC_LABELS = {
   style_gold: '✨ 黃金聖衣', style_phoenix: '🔥 鳳凰神裝', style_xmas: '🎁 聖誕套裝'
 };
 
-// 對齊東勢國小俯視插畫地圖（img/school_map.jpg）的隱形碰撞邊界
+// 實景地圖障礙物碰撞邊界（對齊東勢國小日系俯視插畫地圖）
 const MAP_OBSTACLES = [
-  { x: 1030, y: 36,   w: 295, h: 215, label: '🏫 司令台' },
-  { x: 1490, y: 120,  w: 105, h: 110, label: '🚩 升旗台' },
-  { x: 0,    y: 0,    w: 1030, h: 85, label: '🏢 北側校舍西' },
-  { x: 1325, y: 0,    w: 1075, h: 85, label: '🏢 北側校舍東' },
-  { x: 2145, y: 495,  w: 255, h: 785, label: '🌳 東側大綠籬' },
-  { x: 1170, y: 1290, w: 960, h: 240, label: '🌳 南側大樹群' },
-  { x: 380,  y: 1350, w: 470, h: 180, label: '🌳 南側步道樹叢' },
-  { x: 0,    y: 1470, w: 2400, h: 130, label: '🛣️ 校外馬路邊界' }
+  { x: 1010, y: 32,   w: 320, h: 148, label: '🏫 司令台' },
+  { x: 1495, y: 110,  w: 90,  h: 62,  label: '🚩 升旗台' },
+  { x: 1150, y: 1250, w: 920, h: 180, label: '🌳 南側樹林群' },
+  { x: 380,  y: 1330, w: 420, h: 110, label: '🌳 步道樹叢' },
+  { x: 2150, y: 490,  w: 220, h: 680, label: '🌳 東側大樹籬' },
+  { x: 140,  y: 0,    w: 870, h: 74,  label: '🏢 北側校舍西' },
+  { x: 1590, y: 0,    w: 680, h: 74,  label: '🏢 北側校舍東' }
+];
+
+// 4 種小怪設定（直接對應 img/sheets/small1.png, small2.png, small5.png, small6.png）
+const MOB_TYPES = [
+  { mobKey: 'small1', name: '調皮栗寶寶', icon: '🍄', hp: 70,  rewardCoins: 10, rewardScore: 120, drawH: 64 },
+  { mobKey: 'small2', name: '綠殼慢吞龜', icon: '🐢', hp: 90,  rewardCoins: 14, rewardScore: 160, drawH: 76 },
+  { mobKey: 'small5', name: '紅殼衝鋒龜', icon: '🐢', hp: 110, rewardCoins: 18, rewardScore: 200, drawH: 76 },
+  { mobKey: 'small6', name: '尖刺作業龜', icon: '🦔', hp: 125, rewardCoins: 20, rewardScore: 220, drawH: 64 }
 ];
 
 const FALLBACK_QUESTIONS = [
@@ -657,36 +686,76 @@ let localPlayer = null;
 let projectiles = [];
 let floatTexts = [];
 let particles = [];
-let shockwaves = [];
 let activeQuiz = null;
 let matchEnded = false;
 let coinsSynced = false;
+let attackHeld = false;
 
 /* ============================================================================
-   校園俯視插畫底圖載入（優先讀取 img/school_map.jpg，次選 .png）
+   東勢國小俯視插畫地圖 & 智慧去背 1×4 精靈圖快取
    ============================================================================ */
 const schoolMapImg = new Image();
 let schoolMapReady = false;
-(function loadSchoolMap() {
-  const candidates = ['img/school_map.jpg', 'img/school_map.png', 'img/bg1_top.jpg'];
-  let idx = 0;
-  schoolMapImg.onload = () => { schoolMapReady = schoolMapImg.naturalWidth > 0; };
-  schoolMapImg.onerror = () => {
-    idx++;
-    if (idx < candidates.length) schoolMapImg.src = candidates[idx];
-  };
-  schoolMapImg.src = candidates[0];
-})();
+schoolMapImg.onload = () => { schoolMapReady = schoolMapImg.naturalWidth > 0; };
+schoolMapImg.src = 'img/school_map.jpg';
 
-/* ============================================================================
-   英雄與怪物 1×4 精靈圖快取
-   ============================================================================ */
+// 智慧去背：透明 PNG 原樣保留；若誤存成純黑背景（四角純黑不透明），自動執行外圍連通去背
+function smartCleanBlackBg(img) {
+  try {
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (!w || !h) return img;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    const id = g.getImageData(0, 0, w, h);
+    const d = id.data;
+    const isOpaqueBlack = (x, y) => {
+      const i = (y * w + x) * 4;
+      return d[i + 3] > 235 && d[i] < 18 && d[i + 1] < 18 && d[i + 2] < 18;
+    };
+    if (!(isOpaqueBlack(0, 0) && isOpaqueBlack(w - 1, 0) && isOpaqueBlack(0, h - 1) && isOpaqueBlack(w - 1, h - 1))) {
+      return img; // 本身已是透明 PNG，直接回傳原圖
+    }
+    const total = w * h;
+    const vis = new Uint8Array(total);
+    const stack = new Int32Array(total);
+    let sp = 0;
+    const push = (p) => { if (!vis[p]) { vis[p] = 1; stack[sp++] = p; } };
+    for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { push(y * w); push(y * w + (w - 1)); }
+    while (sp > 0) {
+      const p = stack[--sp];
+      const i = p * 4;
+      const mx = Math.max(d[i], d[i + 1], d[i + 2]);
+      if (mx < 24) {
+        d[i + 3] = 0;
+        const px = p % w, py = (p - px) / w;
+        if (px > 0) push(p - 1);
+        if (px < w - 1) push(p + 1);
+        if (py > 0) push(p - w);
+        if (py < h - 1) push(p + w);
+      } else if (mx < 44) {
+        d[i + 3] = Math.round(d[i + 3] * ((mx - 24) / 20));
+      }
+    }
+    g.putImageData(id, 0, 0);
+    return c;
+  } catch (e) {
+    return img;
+  }
+}
+
 const heroSpriteCache = {};
 function getHeroSprite(heroKey) {
   if (heroSpriteCache[heroKey]) return heroSpriteCache[heroKey];
   const img = new Image();
-  const entry = { img, ready: false };
-  img.onload = () => { entry.ready = img.naturalWidth > 0; };
+  const entry = { img, source: img, ready: false };
+  img.onload = () => {
+    entry.source = smartCleanBlackBg(img);
+    entry.ready = (img.naturalWidth || 0) > 0;
+  };
   img.src = `img/sheets/${heroKey}_run.png`;
   heroSpriteCache[heroKey] = entry;
   return entry;
@@ -694,21 +763,37 @@ function getHeroSprite(heroKey) {
 
 const enemySpriteCache = {};
 const ENEMY_SHEET_PATHS = {
-  boss1: { key: 'bigmonster1', nativeLeft: true,  src: 'img/sheets/bigmonster1_run.png' },
-  boss2: { key: 'bigmonster2', nativeLeft: false, src: 'img/sheets/bigmonster2_run.png' },
-  mob1:  { key: 'small1',      nativeLeft: true,  src: 'img/sheets/small1_run.png' },
-  mob2:  { key: 'small2',      nativeLeft: true,  src: 'img/sheets/small2_run.png' }
+  boss1:  { nativeLeft: true,  paths: ['img/sheets/bigmonster1_run.png'] },
+  boss2:  { nativeLeft: false, paths: ['img/sheets/bigmonster2_run.png'] },
+  small1: { nativeLeft: false, paths: ['img/sheets/small1.png', 'img/sheets/small1.jpg'] },
+  small2: { nativeLeft: false, paths: ['img/sheets/small2.png', 'img/sheets/small2.jpg'] },
+  small5: { nativeLeft: false, paths: ['img/sheets/small5.png', 'img/sheets/small5.jpg'] },
+  small6: { nativeLeft: false, paths: ['img/sheets/small6.png', 'img/sheets/small6.jpg'] }
 };
 
 function getEnemySprite(sheetId) {
-  const cfg = ENEMY_SHEET_PATHS[sheetId] || ENEMY_SHEET_PATHS.mob1;
+  const cfg = ENEMY_SHEET_PATHS[sheetId] || ENEMY_SHEET_PATHS.small1;
   if (enemySpriteCache[sheetId]) return enemySpriteCache[sheetId];
-  const img = new Image();
-  const entry = { img, ready: false, nativeLeft: cfg.nativeLeft };
-  img.onload = () => { entry.ready = img.naturalWidth > 0; };
-  img.onerror = () => { entry.ready = false; };
-  img.src = cfg.src;
+  const entry = { source: null, ready: false, nativeLeft: cfg.nativeLeft, w: 0, h: 0 };
   enemySpriteCache[sheetId] = entry;
+  let idx = 0;
+  const tryLoad = () => {
+    if (idx >= cfg.paths.length) return;
+    const im = new Image();
+    im.onload = () => {
+      if (im.naturalWidth > 0) {
+        entry.source = smartCleanBlackBg(im);
+        entry.w = im.naturalWidth;
+        entry.h = im.naturalHeight;
+        entry.ready = true;
+      } else {
+        idx++; tryLoad();
+      }
+    };
+    im.onerror = () => { idx++; tryLoad(); };
+    im.src = cfg.paths[idx];
+  };
+  tryLoad();
   return entry;
 }
 
@@ -765,7 +850,6 @@ function sanitizeFirebaseKey(acc) {
   return String(acc || 'guest').trim().toLowerCase().replace(/[.#$\[\]\/]/g, '_');
 }
 
-// 依據既有遊戲 RPG 經驗值換算等級（Lv.1 ~ Lv.50）
 function calcRpgLevel(expVal) {
   let exp = Math.max(0, Math.floor(Number(expVal || 0)));
   let lv = 1;
@@ -778,17 +862,16 @@ function calcRpgLevel(expVal) {
   return lv;
 }
 
-// 依據等級＋衣櫃造型計算本場能力值
 function computePlayerStats(level, equipped) {
   const lv = Math.max(1, Number(level || 1));
   const eq = equipped || {};
   const cosCount = ['hat', 'back', 'aura', 'style'].filter((k) => !!eq[k]).length;
 
-  const speed = Math.min(355, Math.round(225 + (lv - 1) * 3.2 + ((eq.aura || eq.back) ? 15 : 0)));
+  const speed = Math.min(345, Math.round(215 + (lv - 1) * 3.2 + ((eq.aura || eq.back) ? 15 : 0)));
   const maxHp = Math.round(100 + (lv - 1) * 8 + (cosCount >= 2 ? 20 : 0));
   const atk = Math.round(20 + (lv - 1) * 3 + (eq.hat ? 6 : 0));
   const coinMult = Number((1 + Math.min(0.5, (lv - 1) * 0.015) + (cosCount >= 3 ? 0.1 : 0)).toFixed(2));
-  const pickupR = Math.min(76, 46 + Math.floor(lv * 0.6));
+  const pickupR = Math.min(75, 45 + Math.floor(lv * 0.6));
   return { level: lv, speed, maxHp, atk, coinMult, pickupR, cosCount };
 }
 
@@ -860,7 +943,7 @@ function playTone(freq, dur = 0.1, type = 'triangle', vol = 0.12) {
 }
 
 /* ============================================================================
-   老師端：開房、控場、生成寶箱與怪物、全場事件（共用 rooms/tpk_ 節點）
+   老師端：開房、控場、生成寶箱與 4 種小怪、全場事件
    ============================================================================ */
 let hostTickTimer = null;
 
@@ -918,15 +1001,18 @@ function hostSpawnInitialWorld() {
     };
   }
   const monsters = {};
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 12; i++) {
     const pos = randomSafeMapPos();
+    const def = MOB_TYPES[i % MOB_TYPES.length];
     monsters['m_' + i] = {
       id: 'm_' + i, x: pos.x, y: pos.y, vx: 0,
       homeX: pos.x, homeY: pos.y,
-      mobKey: i % 2 === 0 ? 'mob1' : 'mob2',
-      name: i % 2 === 0 ? '調皮作業怪' : '考卷突擊兵',
-      icon: i % 2 === 0 ? '👾' : '📜',
-      hp: 80, maxHp: 80, rewardCoins: 12, rewardScore: 150,
+      mobKey: def.mobKey,
+      name: def.name,
+      icon: def.icon,
+      hp: def.hp, maxHp: def.hp,
+      rewardCoins: def.rewardCoins, rewardScore: def.rewardScore,
+      drawH: def.drawH,
       isBoss: false, dead: false
     };
   }
@@ -936,14 +1022,13 @@ function hostSpawnInitialWorld() {
 }
 
 function randomSafeMapPos() {
-  // 優先在操場跑道與中央大草皮範圍內生成（避開北側校舍、司令台與四周大樹叢）
   for (let tries = 0; tries < 25; tries++) {
-    const x = 160 + Math.random() * (MAP_W - 440);
-    const y = 260 + Math.random() * (MAP_H - 580);
+    const x = 180 + Math.random() * (MAP_W - 380);
+    const y = 210 + Math.random() * (MAP_H - 440);
     const hitObs = MAP_OBSTACLES.some((o) => x > o.x - 45 && x < o.x + o.w + 45 && y > o.y - 45 && y < o.y + o.h + 45);
     if (!hitObs) return { x: Math.round(x), y: Math.round(y) };
   }
-  return { x: 1180, y: 780 };
+  return { x: 1200, y: 780 };
 }
 
 function pushRoomLog(text) {
@@ -958,7 +1043,7 @@ function startTeacherMatch() {
   hostSpawnInitialWorld();
   const endAt = Date.now() + dur * 1000;
   roomRef.child('meta').update({ status: 'playing', duration: dur, subject: subj, endAt, paused: false });
-  pushRoomLog('🚀 比賽正式開跑！快去校園操場開啟寶箱與打怪搶分！');
+  pushRoomLog('🚀 東勢國小尋寶 PK 開跑！快去操場與跑道搶奪寶箱、擊倒小怪！');
   enterGameCanvasView();
 
   clearInterval(hostTickTimer);
@@ -973,7 +1058,6 @@ function hostWorldTick() {
     return;
   }
 
-  // 自動補充被開完的寶箱，保持校園操場熱鬧
   const updates = {};
   Object.values(mapChests).forEach((c) => {
     if (c.opened && Math.random() < 0.35) {
@@ -987,19 +1071,22 @@ function hostWorldTick() {
     }
   });
 
-  // 怪物巡邏移動（更新 vx 供 1×4 精靈圖轉向）與重生
   Object.values(mapMonsters).forEach((m) => {
-    if (m.dead && !m.isBoss && Math.random() < 0.3) {
+    if (m.dead && !m.isBoss && Math.random() < 0.32) {
       const pos = randomSafeMapPos();
-      updates[`monsters/${m.id}`] = { ...m, x: pos.x, y: pos.y, vx: 0, hp: m.maxHp, dead: false };
+      const def = MOB_TYPES[Math.floor(Math.random() * MOB_TYPES.length)];
+      updates[`monsters/${m.id}`] = {
+        ...m, x: pos.x, y: pos.y, vx: 0,
+        mobKey: def.mobKey, name: def.name, icon: def.icon,
+        hp: def.hp, maxHp: def.hp, rewardCoins: def.rewardCoins, rewardScore: def.rewardScore,
+        drawH: def.drawH, dead: false
+      };
     } else if (!m.dead) {
-      const nx = Math.max(160, Math.min(2080, m.x + (Math.random() - 0.5) * 150));
-      const ny = Math.max(260, Math.min(1230, m.y + (Math.random() - 0.5) * 150));
-      if (!hitsObstacle(nx, ny)) {
-        updates[`monsters/${m.id}/x`] = Math.round(nx);
-        updates[`monsters/${m.id}/y`] = Math.round(ny);
-        updates[`monsters/${m.id}/vx`] = Math.round(nx - m.x);
-      }
+      const nx = Math.max(120, Math.min(MAP_W - 220, m.x + (Math.random() - 0.5) * 160));
+      const ny = Math.max(200, Math.min(MAP_H - 220, m.y + (Math.random() - 0.5) * 150));
+      updates[`monsters/${m.id}/x`] = Math.round(nx);
+      updates[`monsters/${m.id}/y`] = Math.round(ny);
+      updates[`monsters/${m.id}/vx`] = Math.round(nx - m.x);
     }
   });
 
@@ -1015,7 +1102,7 @@ function triggerTeacherCoinRain() {
     updates[`drops/${id}`] = { id, x: pos.x, y: pos.y, coins: 5, score: 50, taken: false };
   }
   roomRef.update(updates);
-  pushRoomLog('🌧️ 老師發動【全場金幣雨】！24 枚閃亮金幣降落操場！');
+  pushRoomLog('🌧️ 老師發動【全場金幣雨】！24 枚閃亮金幣降落操場跑道！');
   showToast('🪙 已灑出 24 枚全場金幣雨！', 2000);
 }
 
@@ -1025,7 +1112,7 @@ function triggerTeacherBoss() {
   const bossKey = Math.random() < 0.5 ? 'boss1' : 'boss2';
   const bossName = bossKey === 'boss1' ? '👹 魔鬼教頭・思進老師' : '😈 大魔王・俊志主任';
   roomRef.child(`monsters/${id}`).set({
-    id, x: 1180, y: 780, vx: 0, bossKey, name: bossName, icon: '👹',
+    id, x: 1200, y: 740, vx: 0, bossKey, name: bossName, icon: '👹',
     hp: 450, maxHp: 450, rewardCoins: 45, rewardScore: 500, isBoss: true, dead: false
   });
   pushRoomLog(`🚨 老師召喚【${bossName}】降臨操場中央！擊倒獲得 45 金幣大獎！`);
@@ -1087,7 +1174,6 @@ async function loadStudentWardrobeAndShowReady() {
   document.getElementById('stuLoginPane').style.display = 'none';
   document.getElementById('stuReadyPane').style.display = 'block';
 
-  // 從 Firebase 讀取衣櫃穿搭與 RPG 等級經驗值
   if (ensureFirebaseInit()) {
     try {
       const fbKey = sanitizeFirebaseKey(currentStudent.account);
@@ -1242,7 +1328,19 @@ function attachRoomListeners() {
   });
 
   roomRef.child('chests').on('value', (snap) => { mapChests = snap.val() || {}; });
-  roomRef.child('monsters').on('value', (snap) => { mapMonsters = snap.val() || {}; });
+  roomRef.child('monsters').on('value', (snap) => {
+    const val = snap.val() || {};
+    // 平滑插值位置保留，讓小怪移動不瞬移
+    Object.entries(val).forEach(([id, m]) => {
+      if (mapMonsters[id]) {
+        m.rx = typeof mapMonsters[id].rx === 'number' ? mapMonsters[id].rx : m.x;
+        m.ry = typeof mapMonsters[id].ry === 'number' ? mapMonsters[id].ry : m.y;
+      } else {
+        m.rx = m.x; m.ry = m.y;
+      }
+    });
+    mapMonsters = val;
+  });
   roomRef.child('drops').on('value', (snap) => { mapDrops = snap.val() || {}; });
   roomRef.child('logs').limitToLast(15).on('value', (snap) => {
     const val = snap.val() || {};
@@ -1324,8 +1422,8 @@ function enterGameCanvasView() {
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
 
-  // 預載常用怪物與魔王精靈圖
-  ['mob1', 'mob2', 'boss1', 'boss2'].forEach(getEnemySprite);
+  // 預載 4 種小怪與 2 位大魔王 1×4 精靈圖
+  ['small1', 'small2', 'small5', 'small6', 'boss1', 'boss2'].forEach(getEnemySprite);
 
   lastTime = performance.now();
   cancelAnimationFrame(rafId);
@@ -1377,11 +1475,22 @@ function updateRemoteInterpolation(dt) {
       if (Math.hypot(dx, dy) > 2) rp.animT += dt * 10;
     }
   });
+  Object.values(mapMonsters).forEach((m) => {
+    if (m.dead) return;
+    if (typeof m.rx !== 'number') { m.rx = m.x; m.ry = m.y; }
+    m.rx += (m.x - m.rx) * Math.min(1, dt * 4.5);
+    m.ry += (m.y - m.ry) * Math.min(1, dt * 4.5);
+  });
 }
 
 function updateStudentLogic(dt) {
   const p = localPlayer;
   if (p.atkCd > 0) p.atkCd -= dt;
+
+  // 長按攻擊鍵自動連發（免狂點、更順手）
+  if (attackHeld && !activeQuiz && p.respawnCd <= 0 && p.atkCd <= 0) {
+    studentAttack();
+  }
 
   // 陣亡復活倒數
   if (p.respawnCd > 0) {
@@ -1390,7 +1499,6 @@ function updateStudentLogic(dt) {
       p.hp = p.maxHp;
       const sp = randomSafeMapPos();
       p.x = sp.x; p.y = sp.y;
-      spawnShockwave(p.x, p.y, '#4ade80', 70);
       showToast('✨ 已滿血復活！繼續尋寶！', 1600);
     }
     return;
@@ -1409,8 +1517,8 @@ function updateStudentLogic(dt) {
   if (mag > 0.1) {
     const nx = mx / Math.max(1, mag);
     const ny = my / Math.max(1, mag);
-    const nextX = Math.max(40, Math.min(MAP_W - 40, p.x + nx * p.stats.speed * dt));
-    const nextY = Math.max(60, Math.min(MAP_H - 60, p.y + ny * p.stats.speed * dt));
+    const nextX = Math.max(55, Math.min(MAP_W - 55, p.x + nx * p.stats.speed * dt));
+    const nextY = Math.max(80, Math.min(MAP_H - 65, p.y + ny * p.stats.speed * dt));
     if (!hitsObstacle(nextX, p.y)) p.x = nextX;
     if (!hitsObstacle(p.x, nextY)) p.y = nextY;
     if (Math.abs(nx) > 0.1) p.facing = nx >= 0 ? 1 : -1;
@@ -1431,8 +1539,7 @@ function updateStudentLogic(dt) {
           const gainC = Math.round(d.coins * p.stats.coinMult);
           p.coins += gainC; p.score += d.score;
           playTone(880, 0.08);
-          spawnBurst(d.x, d.y, '#fde047', 6);
-          addFloat(p.x, p.y - 46, `🪙 +${gainC} 幣`, '#fde047');
+          addFloat(p.x, p.y - 42, `🪙 +${gainC} 幣`, '#fde047');
         }
       });
     }
@@ -1442,13 +1549,15 @@ function updateStudentLogic(dt) {
   if (!p.shielded) {
     Object.values(mapMonsters).forEach((m) => {
       if (m.dead) return;
-      const hitR = m.isBoss ? 72 : 36;
-      if (Math.hypot(p.x - m.x, p.y - m.y) < hitR) {
+      const mx0 = typeof m.rx === 'number' ? m.rx : m.x;
+      const my0 = typeof m.ry === 'number' ? m.ry : m.y;
+      const hitR = m.isBoss ? 68 : 34;
+      if (Math.hypot(p.x - mx0, p.y - my0) < hitR) {
         p.hp = Math.max(0, p.hp - (m.isBoss ? 25 : 12) * dt * 2.5);
         if (p.hp <= 0) {
           p.respawnCd = 3.0;
+          attackHeld = false;
           playTone(160, 0.3, 'sawtooth');
-          spawnBurst(p.x, p.y - 20, '#ef4444', 14);
           showToast('💥 被怪物擊倒！3 秒後滿血復活...', 2800);
         }
       }
@@ -1462,11 +1571,12 @@ function updateStudentLogic(dt) {
     let hit = false;
     Object.values(mapMonsters).forEach((m) => {
       if (hit || m.dead) return;
-      if (Math.hypot(b.x - m.x, b.y - m.y) < (m.isBoss ? 68 : 38)) {
+      const mx0 = typeof m.rx === 'number' ? m.rx : m.x;
+      const my0 = typeof m.ry === 'number' ? m.ry : m.y;
+      if (Math.hypot(b.x - mx0, b.y - my0) < (m.isBoss ? 68 : 38)) {
         hit = true;
-        spawnBurst(b.x, b.y, p.color, 10);
-        spawnShockwave(b.x, b.y, p.color, 44);
-        addFloat(m.x, m.y - 40, `-${p.stats.atk}`, '#fb7185');
+        spawnBurst(b.x, b.y, p.color, 7);
+        addFloat(mx0, my0 - 34, `-${p.stats.atk}`, '#fb7185');
         roomRef.child(`monsters/${m.id}`).transaction((cur) => {
           if (!cur || cur.dead) return;
           cur.hp = Math.max(0, cur.hp - p.stats.atk);
@@ -1478,9 +1588,7 @@ function updateStudentLogic(dt) {
             const gainC = Math.round(mv.rewardCoins * p.stats.coinMult);
             p.coins += gainC; p.score += mv.rewardScore;
             playTone(740, 0.15);
-            spawnBurst(mv.x, mv.y, '#fde047', 18);
-            spawnShockwave(mv.x, mv.y, '#fde047', mv.isBoss ? 140 : 80);
-            addFloat(p.x, p.y - 54, `🎉 擊倒 ${mv.name}！+${gainC} 幣`, '#4ade80');
+            addFloat(p.x, p.y - 50, `🎉 擊倒 ${mv.name}！+${gainC} 幣`, '#4ade80');
             pushRoomLog(`⚔️ ${p.name} (Lv.${p.level}) 擊倒了【${mv.name}】獲得 ${gainC} 幣！`);
           }
         });
@@ -1503,7 +1611,7 @@ function updateStudentLogic(dt) {
 }
 
 function hitsObstacle(x, y) {
-  return MAP_OBSTACLES.some((o) => x > o.x - 16 && x < o.x + o.w + 16 && y > o.y - 16 && y < o.y + o.h + 16);
+  return MAP_OBSTACLES.some((o) => x > o.x - 18 && x < o.x + o.w + 18 && y > o.y - 18 && y < o.y + o.h + 18);
 }
 
 /* ============================================================================
@@ -1513,30 +1621,31 @@ function studentAttack() {
   if (role !== 'student' || !localPlayer || activeQuiz || localPlayer.respawnCd > 0) return;
   const p = localPlayer;
   if (p.atkCd > 0) return;
-  p.atkCd = 0.28;
-  playTone(460, 0.06, 'square', 0.08);
+  p.atkCd = 0.25;
+  playTone(480, 0.06, 'square', 0.08);
 
   // 自動鎖定附近怪物方向，否則往面朝方向射擊
   let dx = p.facing, dy = 0;
   let nearest = null, minDist = 380;
   Object.values(mapMonsters).forEach((m) => {
     if (m.dead) return;
-    const d = Math.hypot(m.x - p.x, m.y - p.y);
-    if (d < minDist) { minDist = d; nearest = m; }
+    const mx0 = typeof m.rx === 'number' ? m.rx : m.x;
+    const my0 = typeof m.ry === 'number' ? m.ry : m.y;
+    const d = Math.hypot(mx0 - p.x, my0 - p.y);
+    if (d < minDist) { minDist = d; nearest = { x: mx0, y: my0 }; }
   });
   if (nearest) {
     dx = (nearest.x - p.x) / minDist;
     dy = (nearest.y - p.y) / minDist;
     p.facing = dx >= 0 ? 1 : -1;
   }
-  projectiles.push({ x: p.x, y: p.y - 24, vx: dx * 580, vy: dy * 580, life: 0.78, color: p.color });
+  projectiles.push({ x: p.x, y: p.y - 22, vx: dx * 600, vy: dy * 600, life: 0.72, color: p.color });
 }
 
 function studentInteract() {
   if (role !== 'student' || !localPlayer || activeQuiz || localPlayer.respawnCd > 0) return;
   const p = localPlayer;
 
-  // 1. 優先檢查附近寶箱
   let nearChest = null, bestC = 92;
   Object.values(mapChests).forEach((c) => {
     if (c.opened) return;
@@ -1548,8 +1657,7 @@ function studentInteract() {
     return;
   }
 
-  // 2. 檢查附近其他同學（發起學霸 PK 搶分！）
-  let nearPeer = null, bestP = 100;
+  let nearPeer = null, bestP = 98;
   Object.values(remotePlayers).forEach((rp) => {
     if (rp.uid === myUid || rp.shielded) return;
     const d = Math.hypot((rp.rx || rp.x) - p.x, (rp.ry || rp.y) - p.y);
@@ -1564,6 +1672,7 @@ function studentInteract() {
 }
 
 function openQuizModal(type, target) {
+  attackHeld = false;
   const p = localPlayer;
   const qData = getRandomQuestion();
   activeQuiz = { type, target, qData };
@@ -1613,9 +1722,7 @@ function resolveQuizAnswer(isCorrect) {
       if (committed) {
         const gainC = Math.round(target.coins * p.stats.coinMult);
         p.coins += gainC; p.score += target.score;
-        spawnBurst(target.x, target.y, '#fde047', 16);
-        spawnShockwave(target.x, target.y, '#fde047', 75);
-        addFloat(p.x, p.y - 54, `🎁 +${gainC} 幣！`, '#fde047');
+        addFloat(p.x, p.y - 48, `🎁 +${gainC} 幣！`, '#fde047');
         pushRoomLog(`🎁 ${p.name} (Lv.${p.level}) 開啟${target.kind === 'gold' ? '💎黃金寶箱' : '寶箱'}獲得 ${gainC} 幣！`);
       } else {
         showToast('⚡ 手慢一步！這個寶箱剛被同學搶先開走了！', 1800);
@@ -1624,146 +1731,116 @@ function resolveQuizAnswer(isCorrect) {
   } else if (type === 'pk') {
     const gainC = Math.round(18 * p.stats.coinMult);
     p.coins += gainC; p.score += 180;
-    spawnBurst(p.x, p.y - 24, '#4ade80', 14);
-    spawnShockwave(p.x, p.y - 10, '#4ade80', 70);
-    addFloat(p.x, p.y - 54, `⚔️ PK 勝出！+${gainC} 幣`, '#4ade80');
+    addFloat(p.x, p.y - 48, `⚔️ PK 勝出！+${gainC} 幣`, '#4ade80');
     pushRoomLog(`⚔️ ${p.name} (Lv.${p.level}) 在學霸 PK 戰勝了 ${target.name}！`);
   }
 }
 
 /* ============================================================================
-   特效與 Canvas 渲染引擎（校園插畫底圖＋發光光環＋立體陰影）
+   特效與 Canvas 渲染引擎（日系校園底圖＋1×4小怪精靈圖＋美化英雄光環）
    ============================================================================ */
 function addFloat(x, y, text, color) {
-  floatTexts.push({ x, y, text, color, life: 1.15 });
+  floatTexts.push({ x, y, text, color, life: 1.1 });
 }
 function spawnBurst(x, y, color, cnt = 8) {
   for (let i = 0; i < cnt; i++) {
     const a = Math.random() * Math.PI * 2;
-    const sp = 55 + Math.random() * 145;
-    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, color, r: 3.5 + Math.random() * 3, life: 0.48 });
+    const sp = 55 + Math.random() * 130;
+    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, color, life: 0.45 });
   }
 }
-function spawnShockwave(x, y, color, maxR = 65) {
-  shockwaves.push({ x, y, r: 10, maxR, color, life: 0.36, maxLife: 0.36 });
-}
-
 function updateVisualFx(dt) {
   for (let i = floatTexts.length - 1; i >= 0; i--) {
-    floatTexts[i].y -= 40 * dt;
+    floatTexts[i].y -= 36 * dt;
     floatTexts[i].life -= dt;
     if (floatTexts[i].life <= 0) floatTexts.splice(i, 1);
   }
   for (let i = particles.length - 1; i >= 0; i--) {
     particles[i].x += particles[i].vx * dt;
     particles[i].y += particles[i].vy * dt;
-    particles[i].vx *= 0.94;
-    particles[i].vy *= 0.94;
     particles[i].life -= dt;
     if (particles[i].life <= 0) particles.splice(i, 1);
   }
-  for (let i = shockwaves.length - 1; i >= 0; i--) {
-    const sw = shockwaves[i];
-    sw.life -= dt;
-    const p = 1 - Math.max(0, sw.life / sw.maxLife);
-    sw.r = 10 + (sw.maxR - 10) * p;
-    if (sw.life <= 0) shockwaves.splice(i, 1);
-  }
 }
 
+// 備援操場底圖（當 img/school_map.jpg 尚未放置時，依舊呈現清新操場與紅土跑道）
 function drawFallbackCampusMap() {
-  // 若尚未放入 img/school_map.jpg，繪製明亮陽光操場與跑道備援圖
-  ctx.fillStyle = '#74b559';
+  ctx.fillStyle = '#4d7c3f';
   ctx.fillRect(0, 0, MAP_W, MAP_H);
-
-  // 紅色跑道外圈
-  ctx.fillStyle = '#c85a46';
+  // 跑道外圈紅土
+  ctx.fillStyle = '#c24d36';
   ctx.beginPath();
-  ctx.roundRect(180, 310, 1920, 880, 440);
+  ctx.roundRect(180, 260, MAP_W - 440, MAP_H - 520, 320);
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.75)';
   ctx.lineWidth = 4;
-  for (let lane = 0; lane < 4; lane++) {
-    const pad = lane * 26;
+  for (let i = 0; i < 4; i++) {
     ctx.beginPath();
-    ctx.roundRect(180 + pad, 310 + pad, 1920 - pad * 2, 880 - pad * 2, 440 - pad);
+    ctx.roundRect(195 + i * 24, 275 + i * 24, MAP_W - 470 - i * 48, MAP_H - 550 - i * 48, 300 - i * 22);
     ctx.stroke();
   }
-  // 中央大草皮
-  ctx.fillStyle = '#6db356';
+  // 內圈綠草坪
+  ctx.fillStyle = '#65a34e';
   ctx.beginPath();
-  ctx.roundRect(360, 480, 1560, 540, 270);
+  ctx.roundRect(300, 380, MAP_W - 680, MAP_H - 760, 220);
   ctx.fill();
-
-  // 司令台備援
-  ctx.fillStyle = '#60a5fa';
-  ctx.strokeStyle = '#1e3a8a';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.roundRect(1030, 36, 295, 190, 14);
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#fff';
-  ctx.font = '900 28px "Microsoft JhengHei"';
-  ctx.textAlign = 'center';
-  ctx.fillText('🏫 司令台', 1177, 140);
 }
 
 function drawMonsterSprite1x4(m, nowSec) {
-  const sheetId = m.isBoss ? (m.bossKey || 'boss1') : (m.mobKey || 'mob1');
+  const sheetId = m.isBoss ? (m.bossKey || 'boss1') : (m.mobKey || 'small1');
   const sp = getEnemySprite(sheetId);
-  const r = m.isBoss ? 58 : 28;
-  const drawH = m.isBoss ? 156 : 74;
+  const mx = typeof m.rx === 'number' ? m.rx : m.x;
+  const my = typeof m.ry === 'number' ? m.ry : m.y;
+  const drawH = m.isBoss ? 154 : (m.drawH || 72);
   const dir = (m.vx ?? 0) >= 0 ? 1 : -1;
 
   ctx.save();
-  ctx.translate(m.x, m.y);
+  ctx.translate(mx, my);
 
-  // 柔和地面陰影
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
-  ctx.beginPath(); ctx.ellipse(0, 8, m.isBoss ? 56 : 26, m.isBoss ? 18 : 9, 0, 0, Math.PI * 2); ctx.fill();
+  // 柔和地面陰影＋警戒光暈
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+  ctx.beginPath();
+  ctx.ellipse(0, 6, m.isBoss ? 52 : 26, m.isBoss ? 18 : 10, 0, 0, Math.PI * 2);
+  ctx.fill();
 
-  // 腳下發光警戒光圈
-  const auraGrad = ctx.createRadialGradient(0, 4, 4, 0, 4, r + 14);
   if (m.isBoss) {
-    auraGrad.addColorStop(0, 'rgba(239, 68, 68, 0.52)');
-    auraGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
-  } else {
-    auraGrad.addColorStop(0, 'rgba(168, 85, 247, 0.42)');
-    auraGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+    ctx.strokeStyle = `rgba(239, 68, 68, ${0.55 + Math.sin(nowSec * 10) * 0.3})`;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 62, 22, 0, 0, Math.PI * 2);
+    ctx.stroke();
   }
-  ctx.fillStyle = auraGrad;
-  ctx.beginPath(); ctx.arc(0, 4, r + 14, 0, Math.PI * 2); ctx.fill();
 
-  if (sp.ready) {
-    const fw = sp.img.naturalWidth / 4;
-    const fh = sp.img.naturalHeight;
-    const fIdx = Math.floor(nowSec * (m.isBoss ? 7 : 9)) % 4;
+  if (sp.ready && sp.source) {
+    const fw = sp.w / 4;
+    const fh = sp.h;
+    const fIdx = Math.floor(nowSec * (m.isBoss ? 7 : 8)) % 4;
     const drawW = drawH * (fw / Math.max(1, fh));
     const flip = sp.nativeLeft ? (dir > 0 ? -1 : 1) : (dir < 0 ? -1 : 1);
     ctx.save();
     ctx.scale(flip, 1);
-    ctx.drawImage(sp.img, fIdx * fw, 0, fw, fh, -drawW / 2, -drawH + 16, drawW, drawH);
+    ctx.drawImage(sp.source, fIdx * fw, 0, fw, fh, -drawW / 2, -drawH + 14, drawW, drawH);
     ctx.restore();
   } else {
-    ctx.font = m.isBoss ? '72px sans-serif' : '38px sans-serif';
+    ctx.font = m.isBoss ? '68px sans-serif' : '36px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(m.icon || '👾', 0, m.isBoss ? 14 : 6);
+    ctx.fillText(m.icon || '👾', 0, m.isBoss ? 10 : 4);
   }
 
   // 頭頂血條與名稱
-  const bw = m.isBoss ? 128 : 58;
-  const barY = m.isBoss ? -drawH - 6 : -drawH - 4;
+  const bw = m.isBoss ? 126 : 58;
+  const barY = -drawH - 6;
   ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-  ctx.beginPath(); ctx.roundRect(-bw / 2 - 1, barY - 1, bw + 2, 11, 5); ctx.fill();
-  ctx.fillStyle = '#ef4444';
-  ctx.beginPath(); ctx.roundRect(-bw / 2 + 1, barY + 1, (bw - 2) * Math.max(0, m.hp / Math.max(1, m.maxHp)), 7, 4); ctx.fill();
+  ctx.fillRect(-bw / 2, barY, bw, 9);
+  ctx.fillStyle = m.isBoss ? '#ef4444' : '#f43f5e';
+  ctx.fillRect(-bw / 2 + 1, barY + 1, (bw - 2) * Math.max(0, m.hp / Math.max(1, m.maxHp)), 7);
   if (m.isBoss && m.name) {
-    ctx.font = '900 16px "Microsoft JhengHei"';
+    ctx.font = '900 15px "Microsoft JhengHei"';
     ctx.textAlign = 'center';
     ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
-    ctx.strokeText(m.name, 0, barY - 7);
+    ctx.strokeText(m.name, 0, barY - 6);
     ctx.fillStyle = '#fde047';
-    ctx.fillText(m.name, 0, barY - 7);
+    ctx.fillText(m.name, 0, barY - 6);
   }
   ctx.restore();
 }
@@ -1775,138 +1852,103 @@ function renderWorld(nowSec) {
   ctx.save();
 
   if (role === 'teacher') {
-    // 老師端：等比例縮放呈現 2400×1600 完整全場校園大地圖
     const scale = Math.min(cw / MAP_W, ch / MAP_H);
     const ox = (cw - MAP_W * scale) * 0.5;
     const oy = (ch - MAP_H * scale) * 0.5;
     ctx.translate(ox, oy);
     ctx.scale(scale, scale);
   } else if (localPlayer) {
-    // 學生端：鏡頭平順鎖定自己
     const camX = Math.max(0, Math.min(MAP_W - cw, localPlayer.x - cw * 0.5));
     const camY = Math.max(0, Math.min(MAP_H - ch, localPlayer.y - ch * 0.5));
     ctx.translate(-camX, -camY);
   }
 
-  // 1. 繪製東勢國小俯視插畫大地圖
+  // 1. 繪製東勢國小日系俯視插畫地圖（備援清新操場）
   if (schoolMapReady) {
     ctx.drawImage(schoolMapImg, 0, 0, MAP_W, MAP_H);
   } else {
     drawFallbackCampusMap();
   }
 
-  // 2. 金幣雨掉落物（帶陰影＋發光呼吸）
+  // 地圖微亮外框
+  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6;
+  ctx.strokeRect(0, 0, MAP_W, MAP_H);
+
+  // 2. 金幣雨掉落物
   Object.values(mapDrops).forEach((d) => {
     if (d.taken) return;
     const bob = Math.sin(nowSec * 6 + d.x) * 4;
     ctx.save();
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
-    ctx.beginPath(); ctx.ellipse(d.x, d.y + 12, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
-    const g = ctx.createRadialGradient(d.x, d.y + bob, 4, d.x, d.y + bob, 22);
-    g.addColorStop(0, 'rgba(253, 224, 71, 0.9)');
-    g.addColorStop(1, 'rgba(253, 224, 71, 0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(d.x, d.y + bob, 22, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#713f12'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(d.x, d.y + bob, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath(); ctx.ellipse(d.x, d.y + 14, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#713f12'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(d.x, d.y + bob, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#713f12'; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('🪙', d.x, d.y + bob + 5);
     ctx.restore();
   });
 
-  // 3. 寶箱（帶陰影＋柔和光暈＋靠近提示標籤）
+  // 3. 寶箱（帶呼吸光暈與陰影）
   Object.values(mapChests).forEach((c) => {
     if (c.opened) return;
     const isGold = c.kind === 'gold';
-    const bob = Math.sin(nowSec * 4.5 + c.x * 0.02) * 3.5;
-    const pulse = 1 + Math.sin(nowSec * 6 + c.x) * 0.06;
+    const pulse = 1 + Math.sin(nowSec * 6 + c.x) * 0.08;
     ctx.save();
     ctx.translate(c.x, c.y);
-
-    // 地面陰影
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.beginPath(); ctx.ellipse(0, 14, isGold ? 24 : 18, 8, 0, 0, Math.PI * 2); ctx.fill();
-
-    // 發光底圈
-    const cg = ctx.createRadialGradient(0, bob, 4, 0, bob, isGold ? 42 : 30);
-    cg.addColorStop(0, isGold ? 'rgba(253, 224, 71, 0.72)' : 'rgba(56, 189, 248, 0.55)');
-    cg.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    ctx.fillStyle = cg;
-    ctx.beginPath(); ctx.arc(0, bob, isGold ? 42 : 30, 0, Math.PI * 2); ctx.fill();
-
-    ctx.save();
-    ctx.translate(0, bob);
     ctx.scale(pulse, pulse);
-    ctx.font = isGold ? '42px sans-serif' : '34px sans-serif';
+    const g = ctx.createRadialGradient(0, 0, 4, 0, 0, isGold ? 38 : 28);
+    g.addColorStop(0, isGold ? 'rgba(254,240,138,0.85)' : 'rgba(125,211,252,0.65)');
+    g.addColorStop(1, 'rgba(250,204,21,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, isGold ? 38 : 28, 0, Math.PI * 2); ctx.fill();
+    ctx.font = isGold ? '42px sans-serif' : '32px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(isGold ? '💎' : '🎁', 0, 12);
     ctx.restore();
-
-    // 學生靠近時顯示互動提示
-    if (role === 'student' && localPlayer && Math.hypot(localPlayer.x - c.x, localPlayer.y - c.y) < 130) {
-      ctx.font = '900 13px "Microsoft JhengHei"';
-      ctx.textAlign = 'center';
-      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.5;
-      const hint = isGold ? '按開箱搶 💎 黃金大獎!' : '按開箱答題!';
-      ctx.strokeText(hint, 0, -24 + bob);
-      ctx.fillStyle = '#fef08a';
-      ctx.fillText(hint, 0, -24 + bob);
-    }
-    ctx.restore();
   });
 
-  // 4. 怪物與大魔王（1×4 精靈圖）
+  // 4. 依 Y 座標排序繪製所有小怪、大魔王與玩家（景深遮擋更自然）
+  const entities = [];
   Object.values(mapMonsters).forEach((m) => {
-    if (m.dead) return;
-    drawMonsterSprite1x4(m, nowSec);
+    if (!m.dead) entities.push({ kind: 'monster', y: typeof m.ry === 'number' ? m.ry : m.y, data: m });
   });
-
-  // 5. 所有玩家（遠端＋本地，依 Y 座標排序呈現立體前後遮擋）
-  const drawList = Object.values(remotePlayers).map((rp) => ({
-    ...rp, x: rp.rx ?? rp.x, y: rp.ry ?? rp.y, isMe: rp.uid === myUid
-  }));
+  const playerMap = {};
+  Object.values(remotePlayers).forEach((rp) => {
+    playerMap[rp.uid] = { ...rp, x: rp.rx ?? rp.x, y: rp.ry ?? rp.y, isMe: rp.uid === myUid };
+  });
   if (role === 'student' && localPlayer) {
-    const idx = drawList.findIndex((p) => p.uid === myUid);
-    const meObj = { ...localPlayer, isMe: true };
-    if (idx >= 0) drawList[idx] = meObj; else drawList.push(meObj);
+    playerMap[myUid] = { ...localPlayer, isMe: true };
   }
-  drawList.sort((a, b) => a.y - b.y);
-  drawList.forEach((p) => drawPlayerOnMap(p, nowSec));
-
-  // 6. 震波、發光子彈、粒子與浮動字
-  shockwaves.forEach((sw) => {
-    const alpha = Math.max(0, sw.life / sw.maxLife);
-    ctx.save();
-    ctx.globalAlpha = alpha * 0.85;
-    ctx.strokeStyle = sw.color || '#fde047';
-    ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
+  Object.values(playerMap).forEach((p) => {
+    entities.push({ kind: 'player', y: p.y, data: p });
+  });
+  entities.sort((a, b) => a.y - b.y);
+  entities.forEach((ent) => {
+    if (ent.kind === 'monster') drawMonsterSprite1x4(ent.data, nowSec);
+    else drawPlayerOnMap(ent.data, nowSec);
   });
 
+  // 5. 子彈、粒子與浮動字
   projectiles.forEach((b) => {
     ctx.save();
-    const bg = ctx.createRadialGradient(b.x, b.y, 2, b.x, b.y, 16);
-    bg.addColorStop(0, '#ffffff');
-    bg.addColorStop(0.5, b.color || '#fde047');
-    bg.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = bg;
-    ctx.beginPath(); ctx.arc(b.x, b.y, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = b.color || '#fde047';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(b.x, b.y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.restore();
   });
-
   particles.forEach((pt) => {
-    ctx.save();
     ctx.fillStyle = pt.color;
     ctx.globalAlpha = Math.max(0, pt.life * 2);
-    ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r || 5, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
   });
-
   floatTexts.forEach((ft) => {
-    ctx.font = '900 20px "Microsoft JhengHei"';
+    ctx.font = '900 19px "Microsoft JhengHei"';
     ctx.textAlign = 'center';
-    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4.5;
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
     ctx.strokeText(ft.text, ft.x, ft.y);
     ctx.fillStyle = ft.color;
     ctx.fillText(ft.text, ft.x, ft.y);
@@ -1914,7 +1956,7 @@ function renderWorld(nowSec) {
 
   ctx.restore();
 
-  // 7. 學生端右上角校園雷達小地圖
+  // 6. 學生端右上角雷達小地圖
   if (role === 'student' && localPlayer) drawStudentMinimap(cw, ch);
 }
 
@@ -1922,134 +1964,103 @@ function drawPlayerOnMap(p, nowSec) {
   ctx.save();
   ctx.translate(p.x, p.y);
 
-  // 柔和地面橢圓陰影（讓角色穩穩踩在陽光草皮與跑道上）
+  // 柔和地面陰影
   ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
   ctx.beginPath();
-  ctx.ellipse(0, 10, 26, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 6, 26, 10, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 腳下發光光環（柔和徑向光暈＋細緻動態能量圈，取代生硬粗黃圈）
+  // 腳下發光光環（自己或穿戴光環時顯示柔和發光圈）
   const eq = p.equipped || {};
-  if (eq.aura || p.isMe) {
+  if (p.isMe || eq.aura) {
     const auraCol = eq.aura
       ? (eq.aura.includes('phoenix') ? '#f97316' : (eq.aura.includes('thunder') ? '#facc15' : '#38bdf8'))
-      : '#4ade80';
-    const g = ctx.createRadialGradient(0, 8, 6, 0, 8, 38);
-    g.addColorStop(0, auraCol + '66');
-    g.addColorStop(1, auraCol + '00');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.ellipse(0, 8, 38, 16, 0, 0, Math.PI * 2);
-    ctx.fill();
-
+      : '#facc15';
     ctx.save();
     ctx.strokeStyle = auraCol;
-    ctx.globalAlpha = 0.8;
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([8, 6]);
-    ctx.lineDashOffset = -nowSec * 28;
+    ctx.lineWidth = 3;
+    ctx.setLineDash([10, 6]);
+    ctx.lineDashOffset = -nowSec * 36;
     ctx.beginPath();
-    ctx.ellipse(0, 8, 28 + Math.sin(nowSec * 6) * 2, 11, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 6, 32, 13, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
 
-  // 答題無敵保護罩（清透藍光氣泡）
+  // 答題無敵保護罩
   if (p.shielded) {
-    const sg = ctx.createRadialGradient(0, -28, 12, 0, -28, 50);
-    sg.addColorStop(0, 'rgba(125, 211, 252, 0.12)');
-    sg.addColorStop(0.8, 'rgba(56, 189, 248, 0.35)');
-    sg.addColorStop(1, 'rgba(186, 230, 253, 0.85)');
-    ctx.fillStyle = sg;
-    ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(0, -28, 50, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, -24, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
 
-  // 繪製放大後的 1x4 英雄精靈圖（高度 86px，視覺更飽滿立體）
+  // 放大後更清晰的 1×4 英雄精靈圖（drawH = 82）
   const sp = getHeroSprite(p.heroKey || 'hero1');
-  if (sp.ready) {
+  if (sp.ready && sp.source) {
     const fw = sp.img.naturalWidth / 4;
     const fh = sp.img.naturalHeight;
     const fIdx = Math.floor((p.animT || 0)) % 4;
-    const drawH = 86;
+    const drawH = 82;
     const drawW = drawH * (fw / Math.max(1, fh));
     ctx.save();
     ctx.scale(p.facing < 0 ? -1 : 1, 1);
-    ctx.drawImage(sp.img, fIdx * fw, 0, fw, fh, -drawW / 2, -drawH + 14, drawW, drawH);
+    ctx.drawImage(sp.source, fIdx * fw, 0, fw, fh, -drawW / 2, -drawH + 14, drawW, drawH);
     ctx.restore();
   } else {
     ctx.fillStyle = p.color || '#38bdf8';
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(0, -24, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.font = '28px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(p.heroIcon || '🌻', 0, -14);
+    ctx.beginPath(); ctx.arc(0, -22, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.font = '26px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(p.heroIcon || '🌻', 0, -13);
   }
 
   // 頭飾小圖示（hat）
   if (eq.hat) {
     ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(eq.hat.includes('crown') ? '👑' : (eq.hat.includes('santa') ? '🎅' : '🔥'), 0, -72);
+    ctx.fillText(eq.hat.includes('crown') ? '👑' : (eq.hat.includes('santa') ? '🎅' : '🔥'), 0, -70);
   }
 
   // 姓名＋等級名牌
   const label = `${p.name} Lv.${p.level || 1}`;
   ctx.font = '900 14px "Microsoft JhengHei"';
   ctx.textAlign = 'center';
-  const tw = ctx.measureText(label).width + 16;
-  ctx.fillStyle = p.isMe ? 'rgba(21, 128, 61, 0.92)' : 'rgba(15, 23, 42, 0.86)';
+  const tw = ctx.measureText(label).width + 14;
+  ctx.fillStyle = p.isMe ? 'rgba(22, 163, 74, 0.92)' : 'rgba(15, 23, 42, 0.85)';
   ctx.strokeStyle = p.isMe ? '#fde047' : '#38bdf8';
   ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.roundRect(-tw / 2, -98, tw, 23, 999); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(-tw / 2, -96, tw, 22, 999); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#fff';
-  ctx.fillText(label, 0, -82);
+  ctx.fillText(label, 0, -80);
 
   ctx.restore();
 }
 
 function drawStudentMinimap(cw, ch) {
-  const mw = 162, mh = 108;
-  const mx = cw - mw - 14, my = 58;
+  const mw = cw < 700 ? 120 : 150;
+  const mh = Math.round(mw * (MAP_H / MAP_W));
+  const mx = cw - mw - 12, my = 52;
   ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(mx, my, mw, mh, 10);
-  ctx.save();
-  ctx.clip();
-  if (schoolMapReady) {
-    ctx.globalAlpha = 0.88;
-    ctx.drawImage(schoolMapImg, mx, my, mw, mh);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
-    ctx.fillRect(mx, my, mw, mh);
-  } else {
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
-    ctx.fillRect(mx, my, mw, mh);
-  }
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+  ctx.fillRect(mx, my, mw, mh); ctx.strokeRect(mx, my, mw, mh);
 
   Object.values(mapChests).forEach((c) => {
     if (c.opened) return;
     ctx.fillStyle = c.kind === 'gold' ? '#fde047' : '#38bdf8';
-    ctx.beginPath();
-    ctx.arc(mx + (c.x / MAP_W) * mw, my + (c.y / MAP_H) * mh, c.kind === 'gold' ? 3 : 2.2, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillRect(mx + (c.x / MAP_W) * mw - 2, my + (c.y / MAP_H) * mh - 2, 4, 4);
   });
   Object.values(mapMonsters).forEach((m) => {
     if (m.dead) return;
-    ctx.fillStyle = m.isBoss ? '#ef4444' : '#e879f9';
-    ctx.beginPath();
-    ctx.arc(mx + (m.x / MAP_W) * mw, my + (m.y / MAP_H) * mh, m.isBoss ? 4.5 : 2.5, 0, Math.PI * 2);
-    ctx.fill();
+    const mx0 = typeof m.rx === 'number' ? m.rx : m.x;
+    const my0 = typeof m.ry === 'number' ? m.ry : m.y;
+    ctx.fillStyle = m.isBoss ? '#ef4444' : '#c084fc';
+    const sz = m.isBoss ? 7 : 4;
+    ctx.fillRect(mx + (mx0 / MAP_W) * mw - sz / 2, my + (my0 / MAP_H) * mh - sz / 2, sz, sz);
   });
-  // 自己（亮綠白邊圓點）
   ctx.fillStyle = '#4ade80';
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.arc(mx + (localPlayer.x / MAP_W) * mw, my + (localPlayer.y / MAP_H) * mh, 4.5, 0, Math.PI * 2);
-  ctx.fill(); ctx.stroke();
-  ctx.restore();
-
-  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
-  ctx.stroke();
+  ctx.fill();
   ctx.restore();
 }
 
@@ -2057,6 +2068,7 @@ function drawStudentMinimap(cw, ch) {
    結算王座頒獎台（左 2、中 1、右 3）＋ 自動存回 Google 試算表銀行
    ============================================================================ */
 async function showEndResults() {
+  attackHeld = false;
   document.getElementById('quizModal').classList.remove('active');
   const modal = document.getElementById('endModal');
   modal.classList.add('active');
@@ -2132,15 +2144,35 @@ async function showEndResults() {
 }
 
 /* ============================================================================
-   鍵盤與觸控搖桿事件綁定
+   防 iOS / Android 雙擊放大與捏合縮放 ＋ 鍵盤／虛擬搖桿控制
    ============================================================================ */
+function installAntiZoomGuards() {
+  const gameEl = document.getElementById('gameContainer');
+  // 1. 封鎖 iOS Safari 捏合縮放手勢
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => {
+    document.addEventListener(ev, (e) => { e.preventDefault(); }, { passive: false });
+  });
+  // 2. 封鎖遊戲畫布區連點兩下放大（iOS Safari / Chrome 皆有效）
+  let lastTouchEnd = 0;
+  gameEl.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 350) {
+      e.preventDefault();
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+  gameEl.addEventListener('dblclick', (e) => { e.preventDefault(); }, { passive: false });
+}
+
 function bindControls() {
+  installAntiZoomGuards();
+
   window.addEventListener('keydown', (e) => {
     if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = true;
     if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = true;
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
-    if (e.code === 'Space') studentAttack();
+    if (e.code === 'Space') { attackHeld = true; studentAttack(); }
     if (e.code === 'KeyE' || e.code === 'Enter') studentInteract();
   });
   window.addEventListener('keyup', (e) => {
@@ -2148,30 +2180,77 @@ function bindControls() {
     if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = false;
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+    if (e.code === 'Space') attackHeld = false;
   });
 
-  // 虛擬觸控搖桿
+  // 虛擬觸控搖桿（多點觸控獨立追蹤 pointerId，邊走邊攻擊不打架）
   const zone = document.getElementById('joyZone');
   const knob = document.getElementById('joyKnob');
+  let joyPid = null;
   const updateJoy = (clientX, clientY) => {
     const rect = zone.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const maxR = rect.width / 2 - 22;
+    const maxR = rect.width / 2 - 20;
     let dx = clientX - cx, dy = clientY - cy;
     const dist = Math.hypot(dx, dy);
     if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
     knob.style.transform = `translate(${dx}px, ${dy}px)`;
     joy.x = dx / maxR; joy.y = dy / maxR;
   };
-  zone.addEventListener('pointerdown', (e) => { joy.active = true; zone.setPointerCapture(e.pointerId); updateJoy(e.clientX, e.clientY); });
-  zone.addEventListener('pointermove', (e) => { if (joy.active) updateJoy(e.clientX, e.clientY); });
-  const endJoy = () => { joy.active = false; joy.x = 0; joy.y = 0; knob.style.transform = 'translate(0px,0px)'; };
+  zone.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    joyPid = e.pointerId;
+    joy.active = true;
+    try { zone.setPointerCapture(e.pointerId); } catch (err) {}
+    updateJoy(e.clientX, e.clientY);
+  });
+  zone.addEventListener('pointermove', (e) => {
+    if (joy.active && e.pointerId === joyPid) {
+      e.preventDefault();
+      updateJoy(e.clientX, e.clientY);
+    }
+  });
+  const endJoy = (e) => {
+    if (joyPid !== null && e && e.pointerId !== joyPid) return;
+    joyPid = null; joy.active = false; joy.x = 0; joy.y = 0;
+    knob.style.transform = 'translate(0px,0px)';
+  };
   zone.addEventListener('pointerup', endJoy);
   zone.addEventListener('pointercancel', endJoy);
 
-  document.getElementById('btnAttack').addEventListener('pointerdown', (e) => { e.preventDefault(); studentAttack(); });
-  document.getElementById('btnInteract').addEventListener('pointerdown', (e) => { e.preventDefault(); studentInteract(); });
+  // 攻擊鍵：徹底阻止預設觸控行為（絕不放大）＋ 支援按住自動連發
+  const btnAtk = document.getElementById('btnAttack');
+  const startAtk = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    btnAtk.classList.add('pressed');
+    attackHeld = true;
+    studentAttack();
+  };
+  const stopAtk = (e) => {
+    if (e) e.preventDefault();
+    btnAtk.classList.remove('pressed');
+    attackHeld = false;
+  };
+  btnAtk.addEventListener('pointerdown', startAtk, { passive: false });
+  btnAtk.addEventListener('pointerup', stopAtk, { passive: false });
+  btnAtk.addEventListener('pointercancel', stopAtk, { passive: false });
+  btnAtk.addEventListener('pointerleave', stopAtk, { passive: false });
+  btnAtk.addEventListener('touchstart', (e) => { e.preventDefault(); }, { passive: false });
+
+  // 互動鍵（開箱 / PK）：徹底阻止雙擊放大
+  const btnInt = document.getElementById('btnInteract');
+  btnInt.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    btnInt.classList.add('pressed');
+    studentInteract();
+  }, { passive: false });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => {
+    btnInt.addEventListener(ev, () => btnInt.classList.remove('pressed'));
+  });
+  btnInt.addEventListener('touchstart', (e) => { e.preventDefault(); }, { passive: false });
 }
 
 /* ============================================================================
