@@ -102,14 +102,14 @@
     }
     .hero-chip.selected .hero-avatar { border-color: #facc15; }
     .stats-strip {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0;
     }
     .stat-box {
       background: #1e293b; border: 1.5px solid #334155; border-radius: 10px;
-      padding: 7px 6px; text-align: center;
+      padding: 6px 4px; text-align: center;
     }
-    .stat-box .k { font-size: 11px; color: #94a3b8; }
-    .stat-box .v { font-size: 15px; font-weight: 900; color: #4ade80; }
+    .stat-box .k { font-size: 10.5px; color: #94a3b8; }
+    .stat-box .v { font-size: 14px; font-weight: 900; color: #4ade80; }
     .cos-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .cos-tag {
       font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
@@ -206,6 +206,12 @@
       background: linear-gradient(90deg, rgba(2,132,199,0.92), rgba(14,165,233,0.92));
       box-shadow: 0 0 14px rgba(56,189,248,0.8);
     }
+    .hud-pill.invuln {
+      display: none;
+      border-color: #fde047; color: #fef08a;
+      background: linear-gradient(90deg, rgba(234,179,8,0.9), rgba(249,115,22,0.9));
+      box-shadow: 0 0 14px rgba(250,204,21,0.85);
+    }
     .mute-btn {
       background: rgba(15, 23, 42, 0.88); border: 2px solid #94a3b8; border-radius: 999px;
       padding: 5px 10px; font-size: 14px; font-weight: 900; color: #f8fafc;
@@ -258,15 +264,31 @@
       to { transform: scale(1.07); }
     }
 
-    /* ====== 問答彈窗（學生答題＋保護罩） ====== */
+    /* ====== 問答彈窗（開寶箱 / 學霸PK / 倒地答題復活） ====== */
     #quizModal {
       position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-      background: rgba(2, 6, 23, 0.78); z-index: 40; padding: 16px;
+      background: rgba(2, 6, 23, 0.80); z-index: 40; padding: 16px;
     }
     #quizModal.active { display: flex; }
     .quiz-card {
       background: #0f172a; border: 3px solid #facc15; border-radius: 22px;
-      padding: 22px; width: 100%; max-width: 540px; text-align: center;
+      padding: 22px; width: 100%; max-width: 560px; text-align: center;
+    }
+    .quiz-card.revive-mode {
+      border-color: #fb7185;
+      box-shadow: 0 0 36px rgba(251, 113, 133, 0.45);
+    }
+    .revive-info-bar {
+      display: none;
+      margin: 10px 0 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1.5px solid #fb7185;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fecdd3;
+      line-height: 1.45;
     }
     .quiz-q {
       font-size: 22px; font-weight: 900; color: #fff; margin: 14px 0 18px; line-height: 1.45;
@@ -379,7 +401,7 @@
 <div id="roleScreen" class="screen active">
   <div class="card">
     <h1 class="title">🗺️ 向日葵大地圖尋寶 PK 戰</h1>
-    <div class="subtitle">東勢國小日系插畫校園地圖・20 人即時連線・連對 3 題發動波動拳</div>
+    <div class="subtitle">東勢國小日系插畫地圖・20 人即時格鬥尋寶・答題復活＋6秒無敵</div>
     <div class="role-grid">
       <button type="button" class="role-btn teacher" id="btnPickTeacher">
         <span class="role-ico">🖥️</span>
@@ -389,7 +411,7 @@
       <button type="button" class="role-btn" id="btnPickStudent">
         <span class="role-ico">📱</span>
         <span class="role-name">我是學生（平板連線）</span>
-        <span class="role-desc">登入原本學生帳密、讀取衣櫃造型與等級能力值、尋寶打怪賺金幣回存銀行</span>
+        <span class="role-desc">登入原本學生帳密、讀取等級血量與衣櫃能力值、尋寶打怪兼玩家 PK</span>
       </button>
     </div>
     <div style="margin-top:14px;text-align:center;">
@@ -467,7 +489,7 @@
 
 <!-- ==================== 4. 學生登入與準備大廳 ==================== -->
 <div id="studentLobbyScreen" class="screen">
-  <div class="card" style="max-width:540px;">
+  <div class="card" style="max-width:560px;">
     <h2 class="title" style="font-size:22px;">🎒 學生登入與英雄整備</h2>
 
     <!-- 步驟 A：帳號密碼登入 -->
@@ -507,7 +529,8 @@
         <div class="stat-box"><div class="k">⚡ 跑速</div><div class="v" id="stSpd">215</div></div>
         <div class="stat-box"><div class="k">❤️ 血量</div><div class="v" id="stHp">100</div></div>
         <div class="stat-box"><div class="k">⚔️ 攻擊</div><div class="v" id="stAtk">20</div></div>
-        <div class="stat-box"><div class="k">🪙 金幣加成</div><div class="v" id="stMult">100%</div></div>
+        <div class="stat-box"><div class="k">🛡️ 防禦</div><div class="v" id="stDef">6</div></div>
+        <div class="stat-box"><div class="k">🎯 答對率</div><div class="v" id="stAcc">70%</div></div>
       </div>
 
       <div style="font-size:13px;font-weight:800;color:#bae6fd;margin-bottom:6px;">🌻 選擇出戰英雄（預設載入上次使用的英雄）</div>
@@ -538,6 +561,7 @@
         <div class="hud-pill hp" id="hudMyHp">❤️ 100/100</div>
         <div class="hud-pill gold" id="hudMyCoins">🪙 0 幣 ｜ 🏆 0 分</div>
         <div class="hud-pill streak" id="hudMyStreak">🌊 波動拳 0/3</div>
+        <div class="hud-pill invuln" id="hudMyInvuln">✨ 無敵 6.0s</div>
       </div>
       <div class="stu-pill-bar">
         <button type="button" class="mute-btn" id="btnStuMute" title="背景音樂與音效開關">🔊</button>
@@ -545,13 +569,13 @@
       </div>
     </div>
 
-    <!-- 學生觸控搖桿與按鈕（支援長按連發、波動拳大招，徹底禁止雙擊放大） -->
+    <!-- 學生觸控搖桿與按鈕 -->
     <div id="touchControls">
       <div id="joyZone"><div id="joyKnob"></div></div>
       <div class="action-btns">
         <button type="button" class="act-btn" id="btnHadouken">🌊<br>波動拳<br><small id="btnHadouCount">0/3</small></button>
         <button type="button" class="act-btn" id="btnInteract">🎁<br>開箱/PK</button>
-        <button type="button" class="act-btn" id="btnAttack">⚔️<br>長按連發</button>
+        <button type="button" class="act-btn" id="btnAttack">⚔️<br>攻擊</button>
       </div>
     </div>
   </div>
@@ -587,13 +611,14 @@
   </div>
 </div>
 
-<!-- ==================== 6. 問答彈窗（學生答題＋保護罩） ==================== -->
+<!-- ==================== 6. 問答彈窗（開寶箱 / 學霸PK / 倒地答題復活） ==================== -->
 <div id="quizModal">
-  <div class="quiz-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
+  <div class="quiz-card" id="quizCardBox">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
       <span style="font-size:14px;font-weight:900;color:#38bdf8;" id="quizTag">🛡️ 答題保護罩已啟動</span>
       <span style="font-size:14px;font-weight:900;color:#fde047;" id="quizRewardHint">答對 +20 幣</span>
     </div>
+    <div class="revive-info-bar" id="reviveInfoBar"></div>
     <div class="quiz-q" id="quizQuestionText">題目載入中...</div>
     <div class="quiz-opts" id="quizOptionsWrap"></div>
   </div>
@@ -638,6 +663,7 @@ const MAP_W = 2400;
 const MAP_H = 1600;
 const MAX_PLAYERS = 20;
 const HADOU_STREAK_REQ = 3;
+const REVIVE_INVULN_SEC = 6.0;
 const SESSION_KEY = 'tsps_sunflower_student_session_v1';
 const TEACHER_CFG_KEY = 'tsps_sunflower_teacher_settings_v1';
 const LOCAL_FB_KEY = 'tsps_treasure_firebase_cfg_v1';
@@ -721,12 +747,15 @@ let floatTexts = [];
 let particles = [];
 let shockwaves = [];
 let activeQuiz = null;
+let reviveTimerHandle = null;
 let matchEnded = false;
 let coinsSynced = false;
 let attackHeld = false;
+let matchTotalQ = 0;
+let matchCorrectQ = 0;
 
 /* ============================================================================
-   🎵 音樂與音效引擎（mp3/pk/bgm_1~3.mp3 隨機輪播 ＋ hit_light / hit_heavy / hadouken）
+   🎵 音樂與音效引擎（mp3/pk/bgm_1~3.mp3 隨機輪播 ＋ hit_light / hit_heavy / hadouken / ko）
    ============================================================================ */
 const BGM_TRACKS = [
   'mp3/pk/bgm_1.mp3',
@@ -809,7 +838,6 @@ function startRandomBgm() {
       const nextIdx = (idx + 1) % BGM_TRACKS.length;
       if (!tried.has(nextIdx)) tryTrack(nextIdx, tried);
     }, { once: true });
-    // 一首播完後自動隨機換下一首背景音樂
     au.addEventListener('ended', () => {
       if (!matchEnded && bgmAudio === au) startRandomBgm();
     }, { once: true });
@@ -818,7 +846,6 @@ function startRandomBgm() {
     const p = au.play();
     if (p && typeof p.catch === 'function') {
       p.catch(() => {
-        // 瀏覽器阻擋自動播放時，等下次觸控或按鍵立刻補播
         const unlock = () => {
           if (bgmAudio && bgmAudio.paused && !isAudioMuted && !matchEnded) {
             bgmAudio.play().catch(() => {});
@@ -883,6 +910,9 @@ function playHitLightSfx() {
 function playHitHeavySfx() {
   playSfxMp3('mp3/pk/hit_heavy.mp3', 0.88, () => playTone(220, 0.14, 'sawtooth', 0.14));
 }
+function playKoSfx() {
+  playSfxMp3('mp3/pk/ko.mp3', 0.90, () => playTone(145, 0.36, 'sawtooth', 0.16));
+}
 function playHadoukenSfx(heroKey = '') {
   if (heroKey) {
     const voiceUrl = `mp3/pk/${heroKey}_hadouken.mp3`;
@@ -894,15 +924,15 @@ function playHadoukenSfx(heroKey = '') {
 }
 
 /* ============================================================================
-   東勢國小俯視插畫地圖 & 智慧去背 1×4 精靈圖快取
+   東勢國小俯視插畫地圖 & 智慧去背 1×4 精靈圖快取（run / atkr / hadouken / ko）
    ============================================================================ */
 const schoolMapImg = new Image();
 let schoolMapReady = false;
 schoolMapImg.onload = () => { schoolMapReady = schoolMapImg.naturalWidth > 0; };
 schoolMapImg.src = 'img/school_map.jpg';
 
-// 智慧去背：透明 PNG 原樣保留；若誤存成純黑背景（四角純黑不透明），自動執行外圍連通去背
-function smartCleanBlackBg(img) {
+// 智慧去背：透明 PNG 原樣保留；若四角皆為純黑或純白不透明背景，自動執行外圍連通去背
+function smartCleanSolidBg(img) {
   try {
     const w = img.naturalWidth || img.width;
     const h = img.naturalHeight || img.height;
@@ -913,13 +943,15 @@ function smartCleanBlackBg(img) {
     g.drawImage(img, 0, 0);
     const id = g.getImageData(0, 0, w, h);
     const d = id.data;
-    const isOpaqueBlack = (x, y) => {
+    const px = (x, y) => {
       const i = (y * w + x) * 4;
-      return d[i + 3] > 235 && d[i] < 18 && d[i + 1] < 18 && d[i + 2] < 18;
+      return [d[i], d[i + 1], d[i + 2], d[i + 3]];
     };
-    if (!(isOpaqueBlack(0, 0) && isOpaqueBlack(w - 1, 0) && isOpaqueBlack(0, h - 1) && isOpaqueBlack(w - 1, h - 1))) {
-      return img;
-    }
+    const corners = [px(0, 0), px(w - 1, 0), px(0, h - 1), px(w - 1, h - 1)];
+    const allBlack = corners.every(([r, gr, b, a]) => a > 235 && r < 20 && gr < 20 && b < 20);
+    const allWhite = corners.every(([r, gr, b, a]) => a > 235 && r > 238 && gr > 238 && b > 238);
+    if (!allBlack && !allWhite) return img;
+
     const total = w * h;
     const vis = new Uint8Array(total);
     const stack = new Int32Array(total);
@@ -930,16 +962,19 @@ function smartCleanBlackBg(img) {
     while (sp > 0) {
       const p = stack[--sp];
       const i = p * 4;
-      const mx = Math.max(d[i], d[i + 1], d[i + 2]);
-      if (mx < 24) {
+      const r = d[i], gr = d[i + 1], b = d[i + 2];
+      const match = allWhite ? (r > 232 && gr > 232 && b > 232) : (r < 24 && gr < 24 && b < 24);
+      const soft  = allWhite ? (r > 212 && gr > 212 && b > 212) : (r < 44 && gr < 44 && b < 44);
+      if (match) {
         d[i + 3] = 0;
-        const px = p % w, py = (p - px) / w;
-        if (px > 0) push(p - 1);
-        if (px < w - 1) push(p + 1);
-        if (py > 0) push(p - w);
-        if (py < h - 1) push(p + w);
-      } else if (mx < 44) {
-        d[i + 3] = Math.round(d[i + 3] * ((mx - 24) / 20));
+        const xx = p % w, yy = (p - xx) / w;
+        if (xx > 0) push(p - 1);
+        if (xx < w - 1) push(p + 1);
+        if (yy > 0) push(p - w);
+        if (yy < h - 1) push(p + w);
+      } else if (soft) {
+        const frac = allWhite ? (232 - Math.min(r, gr, b)) / 20 : (Math.max(r, gr, b) - 24) / 20;
+        d[i + 3] = Math.round(d[i + 3] * Math.max(0, Math.min(1, frac)));
       }
     }
     g.putImageData(id, 0, 0);
@@ -949,36 +984,21 @@ function smartCleanBlackBg(img) {
   }
 }
 
-const heroSpriteCache = {};
-function getHeroSprite(heroKey) {
-  if (heroSpriteCache[heroKey]) return heroSpriteCache[heroKey];
-  const img = new Image();
-  const entry = { img, source: img, ready: false, w: 0, h: 0 };
-  img.onload = () => {
-    entry.source = smartCleanBlackBg(img);
-    entry.w = img.naturalWidth || 0;
-    entry.h = img.naturalHeight || 0;
-    entry.ready = entry.w > 0;
-  };
-  img.src = `img/sheets/${heroKey}_run.png`;
-  heroSpriteCache[heroKey] = entry;
-  return entry;
-}
-
-// 英雄 1×4 波動拳施放動作精靈圖（img/sheets/hero1_hadouken.png ~ hero14_hadouken.png）
-const heroHadouSpriteCache = {};
-function getHeroHadouSprite(heroKey) {
-  if (heroHadouSpriteCache[heroKey]) return heroHadouSpriteCache[heroKey];
+const heroActionCache = Object.create(null);
+// action: 'run' | 'atkr' | 'hadouken' | 'ko'
+function getHeroActionSprite(heroKey, action = 'run') {
+  const cacheKey = `${heroKey}_${action}`;
+  if (heroActionCache[cacheKey]) return heroActionCache[cacheKey];
   const entry = { source: null, ready: false, w: 0, h: 0 };
-  heroHadouSpriteCache[heroKey] = entry;
-  const paths = [`img/sheets/${heroKey}_hadouken.png`, `img/sheets/${heroKey}_hadouken.jpg`];
+  heroActionCache[cacheKey] = entry;
+  const paths = [`img/sheets/${heroKey}_${action}.png`, `img/sheets/${heroKey}_${action}.jpg`];
   let idx = 0;
   const tryLoad = () => {
     if (idx >= paths.length) return;
     const im = new Image();
     im.onload = () => {
       if (im.naturalWidth > 0) {
-        entry.source = smartCleanBlackBg(im);
+        entry.source = smartCleanSolidBg(im);
         entry.w = im.naturalWidth;
         entry.h = im.naturalHeight;
         entry.ready = true;
@@ -991,13 +1011,21 @@ function getHeroHadouSprite(heroKey) {
   return entry;
 }
 
-// 波動拳氣功波 1×4 精靈圖（若 img/sheets/pk_hadouken.png 存在則優先使用，否則使用高光能量球）
+function preloadHeroAllSheets(heroKey) {
+  if (!heroKey) return;
+  getHeroActionSprite(heroKey, 'run');
+  getHeroActionSprite(heroKey, 'atkr');
+  getHeroActionSprite(heroKey, 'hadouken');
+  getHeroActionSprite(heroKey, 'ko');
+}
+
+// 波動拳氣功波 1×4 精靈圖
 const hadouWaveSprite = { source: null, ready: false, w: 0, h: 0 };
 (function preloadHadouWave() {
   const im = new Image();
   im.onload = () => {
     if (im.naturalWidth > 0) {
-      hadouWaveSprite.source = smartCleanBlackBg(im);
+      hadouWaveSprite.source = smartCleanSolidBg(im);
       hadouWaveSprite.w = im.naturalWidth;
       hadouWaveSprite.h = im.naturalHeight;
       hadouWaveSprite.ready = true;
@@ -1027,13 +1055,11 @@ function getEnemySprite(sheetId) {
     const im = new Image();
     im.onload = () => {
       if (im.naturalWidth > 0) {
-        entry.source = smartCleanBlackBg(im);
+        entry.source = smartCleanSolidBg(im);
         entry.w = im.naturalWidth;
         entry.h = im.naturalHeight;
         entry.ready = true;
-      } else {
-        idx++; tryLoad();
-      }
+      } else { idx++; tryLoad(); }
     };
     im.onerror = () => { idx++; tryLoad(); };
     im.src = cfg.paths[idx];
@@ -1043,7 +1069,7 @@ function getEnemySprite(sheetId) {
 }
 
 /* ============================================================================
-   工具函式：Toast、設定讀寫、等級與能力值計算
+   工具函式：Toast、設定讀寫、等級能力值與答對率計算
    ============================================================================ */
 let toastTimer = null;
 function showToast(msg, ms = 2400) {
@@ -1107,18 +1133,35 @@ function calcRpgLevel(expVal) {
   return lv;
 }
 
+// 取得主角目前綜合答對率（結合雲端試算表歷史答對率＋本場作答紀錄，保底 20%～100%）
+function getMyAccuracyPct() {
+  const histTot = currentStudent ? Math.max(0, Number(currentStudent.totalQ || 0)) : 0;
+  const histCor = currentStudent ? Math.max(0, Number(currentStudent.correctQ || 0)) : 0;
+  const allTot = histTot + matchTotalQ;
+  const allCor = histCor + matchCorrectQ;
+  if (allTot > 0) {
+    return Math.max(20, Math.min(100, Math.round((allCor / allTot) * 100)));
+  }
+  if (currentStudent && Number(currentStudent.accuracy || 0) > 0) {
+    return Math.max(20, Math.min(100, Math.round(Number(currentStudent.accuracy))));
+  }
+  return 70; // 尚無答題紀錄時預設 70%
+}
+
+// 依據遊戲主角等級＋衣櫃造型計算完整 RPG 戰鬥能力值（含防禦力 def 用於玩家 PK）
 function computePlayerStats(level, equipped) {
   const lv = Math.max(1, Number(level || 1));
   const eq = equipped || {};
   const cosCount = ['hat', 'back', 'aura', 'style'].filter((k) => !!eq[k]).length;
 
   const speed = Math.min(345, Math.round(215 + (lv - 1) * 3.2 + ((eq.aura || eq.back) ? 15 : 0)));
-  const maxHp = Math.round(100 + (lv - 1) * 8 + (cosCount >= 2 ? 20 : 0));
-  const atk = Math.round(20 + (lv - 1) * 3 + (eq.hat ? 6 : 0));
+  const maxHp = Math.round(100 + (lv - 1) * 10 + (cosCount >= 2 ? 25 : 0) + (eq.style ? 20 : 0));
+  const atk = Math.round(20 + (lv - 1) * 3.2 + (eq.hat ? 6 : 0));
+  const def = Math.round(6 + (lv - 1) * 1.4 + (eq.style ? 6 : 0) + (eq.back ? 3 : 0));
   const coinMult = Number((1 + Math.min(0.5, (lv - 1) * 0.015) + (cosCount >= 3 ? 0.1 : 0)).toFixed(2));
   const pickupR = Math.min(75, 45 + Math.floor(lv * 0.6));
   const critRate = Math.min(0.45, 0.18 + (lv - 1) * 0.008 + (eq.style ? 0.06 : 0));
-  return { level: lv, speed, maxHp, atk, coinMult, pickupR, cosCount, critRate };
+  return { level: lv, speed, maxHp, atk, def, coinMult, pickupR, cosCount, critRate };
 }
 
 async function callGasApi(payload, timeoutMs = 8000) {
@@ -1195,6 +1238,8 @@ function createTeacherRoom() {
     chests: {},
     monsters: {},
     drops: {},
+    pvpHits: {},
+    pvpKills: {},
     logs: {}
   };
 
@@ -1246,6 +1291,8 @@ function hostSpawnInitialWorld() {
   roomRef.child('chests').set(chests);
   roomRef.child('monsters').set(monsters);
   roomRef.child('drops').remove();
+  roomRef.child('pvpHits').remove();
+  roomRef.child('pvpKills').remove();
 }
 
 function randomSafeMapPos() {
@@ -1270,7 +1317,7 @@ function startTeacherMatch() {
   hostSpawnInitialWorld();
   const endAt = Date.now() + dur * 1000;
   roomRef.child('meta').update({ status: 'playing', duration: dur, subject: subj, endAt, paused: false });
-  pushRoomLog('🚀 東勢國小尋寶 PK 開跑！連對 3 題可發動【🌊 波動拳】！');
+  pushRoomLog('🚀 東勢國小尋寶 PK 開跑！可開箱、打怪、也能直接攻擊同學 PK！');
   enterGameCanvasView();
 
   clearInterval(hostTickTimer);
@@ -1421,13 +1468,15 @@ async function loadStudentWardrobeAndShowReady() {
   selectedHeroIdx = Math.max(0, Math.min(HERO_LIST.length - 1, myWardrobe.lastHeroIdx || 0));
   const lv = calcRpgLevel(myWardrobe.rpgExp);
   const stats = computePlayerStats(lv, myWardrobe.equipped);
+  const accPct = getMyAccuracyPct();
 
   document.getElementById('sProfileName').textContent = `🎒 ${currentStudent.name}（Lv.${lv}）`;
-  document.getElementById('sProfileMeta').textContent = `帳號：${currentStudent.account} ｜ 銀行餘額：🪙 ${Number(currentStudent.bankCoins || 0)} 幣`;
+  document.getElementById('sProfileMeta').textContent = `帳號：${currentStudent.account} ｜ 銀行：🪙 ${Number(currentStudent.bankCoins || 0)} 幣 ｜ 金幣加成 ${Math.round(stats.coinMult * 100)}%`;
   document.getElementById('stSpd').textContent = stats.speed;
   document.getElementById('stHp').textContent = stats.maxHp;
   document.getElementById('stAtk').textContent = stats.atk;
-  document.getElementById('stMult').textContent = Math.round(stats.coinMult * 100) + '%';
+  document.getElementById('stDef').textContent = stats.def;
+  document.getElementById('stAcc').textContent = accPct + '%';
 
   const cosWrap = document.getElementById('sCosmeticTags');
   const eqTags = Object.values(myWardrobe.equipped || {}).filter(Boolean).map((id) =>
@@ -1490,17 +1539,16 @@ async function joinStudentRoom() {
     hp: stats.maxHp, maxHp: stats.maxHp,
     coins: 0, score: 0,
     quizStreak: 0,
-    hadouAnimTimer: 0,
-    hadouAnimDur: 0.68,
-    hadouSeq: 0,
-    hadouDx: 1,
-    hadouDy: 0,
-    shielded: false, animT: 0, atkCd: 0, respawnCd: 0
+    // 動作動畫計時器與同步序號
+    atkAnimTimer: 0, atkAnimDur: 0.28, atkSeq: 0,
+    hadouAnimTimer: 0, hadouAnimDur: 0.68, hadouSeq: 0, hadouDx: 1, hadouDy: 0,
+    // KO 與復活無敵狀態
+    isKo: false, koAnimTime: 0, koModalDelay: 0,
+    invulnTimer: 0,
+    shielded: false, animT: 0, atkCd: 0
   };
 
-  // 預載自己英雄的跑步與波動拳精靈圖
-  getHeroSprite(hero.key);
-  getHeroHadouSprite(hero.key);
+  preloadHeroAllSheets(hero.key);
 
   const myRef = roomRef.child(`players/${myUid}`);
   myRef.onDisconnect().remove();
@@ -1519,9 +1567,15 @@ function packPlayerForSync(p) {
   return {
     uid: p.uid, name: p.name, heroKey: p.heroKey, heroIcon: p.heroIcon, color: p.color,
     level: p.level, equipped: p.equipped || {},
+    atk: p.stats ? p.stats.atk : 20,
+    def: p.stats ? p.stats.def : 6,
     x: Math.round(p.x), y: Math.round(p.y), facing: p.facing,
     hp: Math.round(p.hp), maxHp: p.maxHp,
-    coins: p.coins, score: p.score, shielded: !!p.shielded,
+    coins: p.coins, score: p.score,
+    shielded: !!p.shielded,
+    isKo: !!p.isKo,
+    invuln: (p.invulnTimer || 0) > 0,
+    atkSeq: p.atkSeq || 0,
     hdSeq: p.hadouSeq || 0,
     hdDx: Number((p.hadouDx || p.facing || 1).toFixed(2)),
     hdDy: Number((p.hadouDy || 0).toFixed(2)),
@@ -1530,7 +1584,7 @@ function packPlayerForSync(p) {
 }
 
 /* ============================================================================
-   Firebase 房間即時監聽（老師與學生共用）
+   Firebase 房間即時監聽（含玩家 PvP 受擊與擊殺獎勵通道）
    ============================================================================ */
 function attachRoomListeners() {
   roomRef.child('meta').on('value', (snap) => {
@@ -1555,22 +1609,44 @@ function attachRoomListeners() {
       if (!remotePlayers[uid]) {
         remotePlayers[uid] = {
           ...d, rx: d.x, ry: d.y, animT: 0,
-          hadouAnimTimer: 0, hadouAnimDur: 0.68,
-          lastHdSeq: Number(d.hdSeq || 0)
+          atkAnimTimer: 0, atkAnimDur: 0.28, lastAtkSeq: Number(d.atkSeq || 0),
+          hadouAnimTimer: 0, hadouAnimDur: 0.68, lastHdSeq: Number(d.hdSeq || 0),
+          koAnimTime: d.isKo ? 1.0 : 0
         };
-        if (d.heroKey) getHeroHadouSprite(d.heroKey);
+        if (d.heroKey) preloadHeroAllSheets(d.heroKey);
       } else {
         const rp = remotePlayers[uid];
         rp.tx = d.x; rp.ty = d.y;
         rp.facing = d.facing; rp.hp = d.hp; rp.maxHp = d.maxHp;
-        rp.coins = d.coins; rp.score = d.score; rp.shielded = d.shielded;
-        rp.level = d.level; rp.equipped = d.equipped || {};
+        rp.coins = d.coins; rp.score = d.score;
+        rp.shielded = !!d.shielded;
+        rp.invuln = !!d.invuln;
+        rp.level = d.level; rp.atk = d.atk; rp.def = d.def;
+        rp.equipped = d.equipped || {};
         rp.heroKey = d.heroKey || rp.heroKey;
 
-        // 偵測遠端玩家發動波動拳（老師大屏與其他同學同步看到 1×4 動作與光波！）
-        const newSeq = Number(d.hdSeq || 0);
-        if (uid !== myUid && newSeq > (rp.lastHdSeq || 0)) {
-          rp.lastHdSeq = newSeq;
+        // KO 狀態切換（播放 1×4 倒地動畫）
+        if (d.isKo && !rp.isKo) {
+          rp.isKo = true;
+          rp.koAnimTime = 0;
+          if (role === 'teacher') playKoSfx();
+        } else if (!d.isKo && rp.isKo) {
+          rp.isKo = false;
+          rp.koAnimTime = 0;
+        }
+
+        // 遠端普通攻擊 1×4 動作同步
+        const newAtkSeq = Number(d.atkSeq || 0);
+        if (uid !== myUid && newAtkSeq > (rp.lastAtkSeq || 0)) {
+          rp.lastAtkSeq = newAtkSeq;
+          rp.atkAnimTimer = 0.28;
+          rp.atkAnimDur = 0.28;
+        }
+
+        // 遠端波動拳 1×4 動作與光波同步
+        const newHdSeq = Number(d.hdSeq || 0);
+        if (uid !== myUid && newHdSeq > (rp.lastHdSeq || 0)) {
+          rp.lastHdSeq = newHdSeq;
           rp.hadouAnimTimer = 0.68;
           rp.hadouAnimDur = 0.68;
           const dx = Number(d.hdDx || rp.facing || 1);
@@ -1585,6 +1661,27 @@ function attachRoomListeners() {
       updateTeacherLeaderboard();
     }
   });
+
+  // 學生端專屬：接收其他玩家的 PvP 攻擊與擊殺獎勵
+  if (role === 'student') {
+    roomRef.child(`pvpHits/${myUid}`).on('child_added', (snap) => {
+      const hit = snap.val();
+      snap.ref.remove().catch(() => {});
+      if (!hit || !localPlayer || matchEnded) return;
+      handleIncomingPvpHit(hit);
+    });
+    roomRef.child(`pvpKills/${myUid}`).on('child_added', (snap) => {
+      const kill = snap.val();
+      snap.ref.remove().catch(() => {});
+      if (!kill || !localPlayer || matchEnded) return;
+      const gainC = Math.round((kill.coins || 20) * localPlayer.stats.coinMult);
+      localPlayer.coins += gainC;
+      localPlayer.score += (kill.score || 220);
+      playTone(880, 0.14);
+      addFloat(localPlayer.x, localPlayer.y - 58, `🏆 K.O. ${kill.victimName}！+${gainC} 幣`, '#fde047');
+      showToast(`⚔️ 你成功 K.O. 了【${kill.victimName}】！獲得 🪙 +${gainC} 金幣！`, 2400);
+    });
+  }
 
   roomRef.child('chests').on('value', (snap) => { mapChests = snap.val() || {}; });
   roomRef.child('monsters').on('value', (snap) => {
@@ -1608,6 +1705,60 @@ function attachRoomListeners() {
       feed.innerHTML = eventLogs.map((l) => `<div>• ${l.text}</div>`).join('');
     }
   });
+}
+
+function handleIncomingPvpHit(hit) {
+  const p = localPlayer;
+  if (!p || p.isKo || p.shielded || (p.invulnTimer || 0) > 0) return;
+
+  // 依自己主角的防禦力（def）減傷
+  const rawDmg = Number(hit.rawDmg || 18);
+  const dmg = Math.max(5, Math.round(rawDmg - (p.stats.def || 6) * 0.65));
+  p.hp = Math.max(0, p.hp - dmg);
+
+  if (hit.isHadou || hit.isCrit) {
+    playHitHeavySfx();
+    spawnBurst(p.x, p.y - 24, '#fde047', 12);
+    addFloat(p.x, p.y - 46, hit.isHadou ? `🌊 被波動拳重創 -${dmg}!` : `💥 被暴擊 -${dmg}!`, '#fb7185');
+  } else {
+    playHitLightSfx();
+    spawnBurst(p.x, p.y - 24, '#fb7185', 6);
+    addFloat(p.x, p.y - 42, `⚔️ -${dmg}`, '#fca5a5');
+  }
+
+  if (p.hp <= 0) {
+    triggerLocalPlayerKo(`被 ${hit.fromName} (Lv.${hit.fromLv || 1}) 擊倒`, hit.fromUid, hit.fromName);
+  }
+}
+
+function triggerLocalPlayerKo(reasonText, killerUid = '', killerName = '') {
+  const p = localPlayer;
+  if (!p || p.isKo) return;
+  p.hp = 0;
+  p.isKo = true;
+  p.koAnimTime = 0;
+  p.koModalDelay = 0.85; // 先播 0.85 秒 1×4 倒地動畫，再彈出答題復活視窗
+  p.invulnTimer = 0;
+  attackHeld = false;
+  playKoSfx();
+
+  shockwaves.push({ x: p.x, y: p.y - 12, r: 16, maxR: 110, alpha: 0.9, color: '#ef4444' });
+  spawnBurst(p.x, p.y - 20, '#ef4444', 16);
+  addFloat(p.x, p.y - 56, '💥 K.O.!!', '#ef4444');
+  showToast(`💀 你${reasonText}！準備答題復活...`, 2200);
+
+  // 立即同步 KO 倒地狀態到全班與老師大屏
+  if (roomRef) {
+    roomRef.child(`players/${myUid}`).update(packPlayerForSync(p)).catch(() => {});
+    if (killerUid && killerUid !== myUid) {
+      roomRef.child(`pvpKills/${killerUid}`).push({
+        victimName: p.name, victimLv: p.level, coins: 20, score: 220, ts: Date.now()
+      }).catch(() => {});
+      pushRoomLog(`🥊 ${killerName} K.O. 擊倒了 ${p.name} (Lv.${p.level})！`);
+    } else {
+      pushRoomLog(`💀 ${p.name} (Lv.${p.level}) ${reasonText}，正在答題復活中！`);
+    }
+  }
 }
 
 function updateTeacherLobbyRoster() {
@@ -1642,13 +1793,14 @@ function updateTeacherLeaderboard() {
     const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
     const cls = idx < 3 ? `r${idx + 1}` : '';
     const hk = p.heroKey || 'hero1';
+    const koTag = p.isKo ? ' 💀' : '';
     return `<div class="rank-row ${cls}">
       <span style="display:flex;align-items:center;gap:6px;min-width:0;">
         <span>${medal}</span>
         <img class="rank-avatar" src="img/${hk}.png" alt="${p.name}"
              onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
         <span style="display:none;">${p.heroIcon || '🌻'}</span>
-        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name} <small style="color:#7dd3fc;">Lv.${p.level || 1}</small></span>
+        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}${koTag} <small style="color:#7dd3fc;">Lv.${p.level || 1}</small></span>
       </span>
       <span style="color:#fde047;white-space:nowrap;">🏆${p.score || 0} <small style="color:#4ade80;">🪙${p.coins || 0}</small></span>
     </div>`;
@@ -1681,10 +1833,7 @@ function enterGameCanvasView() {
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
 
-  // 預載 4 種小怪與 2 位大魔王 1×4 精靈圖
   ['small1', 'small2', 'small5', 'small6', 'boss1', 'boss2'].forEach(getEnemySprite);
-
-  // 啟動隨機背景音樂（bgm_1 ~ bgm_3）
   startRandomBgm();
 
   lastTime = performance.now();
@@ -1735,11 +1884,11 @@ function updateRemoteInterpolation(dt) {
       const dy = rp.ty - rp.ry;
       rp.rx += dx * Math.min(1, dt * 12);
       rp.ry += dy * Math.min(1, dt * 12);
-      if (Math.hypot(dx, dy) > 2) rp.animT += dt * 10;
+      if (!rp.isKo && Math.hypot(dx, dy) > 2) rp.animT += dt * 10;
     }
-    if ((rp.hadouAnimTimer || 0) > 0) {
-      rp.hadouAnimTimer = Math.max(0, rp.hadouAnimTimer - dt);
-    }
+    if ((rp.atkAnimTimer || 0) > 0) rp.atkAnimTimer = Math.max(0, rp.atkAnimTimer - dt);
+    if ((rp.hadouAnimTimer || 0) > 0) rp.hadouAnimTimer = Math.max(0, rp.hadouAnimTimer - dt);
+    if (rp.isKo) rp.koAnimTime = (rp.koAnimTime || 0) + dt;
   });
   Object.values(mapMonsters).forEach((m) => {
     if (m.dead) return;
@@ -1749,14 +1898,11 @@ function updateRemoteInterpolation(dt) {
   });
 }
 
-// 老師大屏端更新視覺波動拳飛行
 function updateVisualProjectilesOnly(dt) {
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const b = projectiles[i];
     b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-    if (b.isHadou && Math.random() < 0.7) {
-      spawnBurst(b.x, b.y, '#38bdf8', 1);
-    }
+    if (b.isHadou && Math.random() < 0.7) spawnBurst(b.x, b.y, '#38bdf8', 1);
     if (b.life <= 0 || b.x < -100 || b.x > MAP_W + 100 || b.y < -100 || b.y > MAP_H + 100) {
       projectiles.splice(i, 1);
     }
@@ -1782,26 +1928,44 @@ function updateHadoukenHudUI() {
 function updateStudentLogic(dt) {
   const p = localPlayer;
   if (p.atkCd > 0) p.atkCd -= dt;
+  if ((p.atkAnimTimer || 0) > 0) p.atkAnimTimer = Math.max(0, p.atkAnimTimer - dt);
   if ((p.hadouAnimTimer || 0) > 0) p.hadouAnimTimer = Math.max(0, p.hadouAnimTimer - dt);
 
-  // 長按攻擊鍵自動連發
-  if (attackHeld && !activeQuiz && p.respawnCd <= 0 && p.atkCd <= 0) {
-    studentAttack();
+  // 復活後 6 秒無敵倒數
+  const invPill = document.getElementById('hudMyInvuln');
+  if ((p.invulnTimer || 0) > 0) {
+    p.invulnTimer = Math.max(0, p.invulnTimer - dt);
+    if (invPill) {
+      invPill.style.display = p.invulnTimer > 0 ? 'inline-block' : 'none';
+      invPill.textContent = `✨ 無敵 ${p.invulnTimer.toFixed(1)}s`;
+    }
+  } else if (invPill && invPill.style.display !== 'none') {
+    invPill.style.display = 'none';
   }
 
-  // 陣亡復活倒數
-  if (p.respawnCd > 0) {
-    p.respawnCd -= dt;
-    if (p.respawnCd <= 0) {
-      p.hp = p.maxHp;
-      const sp = randomSafeMapPos();
-      p.x = sp.x; p.y = sp.y;
-      showToast('✨ 已滿血復活！繼續尋寶！', 1600);
+  // KO 倒地狀態：播放 1×4 倒地動畫並彈出答題復活挑戰
+  if (p.isKo) {
+    p.koAnimTime += dt;
+    if (p.koModalDelay > 0) {
+      p.koModalDelay -= dt;
+      if (p.koModalDelay <= 0 && !activeQuiz && !matchEnded) {
+        openQuizModal('revive', null);
+      }
+    }
+    syncAcc += dt;
+    if (syncAcc >= 0.25) {
+      syncAcc = 0;
+      roomRef.child(`players/${myUid}`).update(packPlayerForSync(p)).catch(() => {});
     }
     return;
   }
 
-  // 移動輸入（答題時鎖定移動並開無敵保護罩）
+  // 長按攻擊鍵自動連發
+  if (attackHeld && !activeQuiz && p.atkCd <= 0) {
+    studentAttack();
+  }
+
+  // 移動輸入（答題時鎖定移動並開保護罩）
   let mx = 0, my = 0;
   if (!activeQuiz) {
     if (keys.left) mx -= 1;
@@ -1822,7 +1986,7 @@ function updateStudentLogic(dt) {
     p.animT += dt * 10;
   }
 
-  // 自動撿取金幣雨掉落物（依等級磁力半徑）
+  // 自動撿取金幣雨掉落物
   Object.values(mapDrops).forEach((d) => {
     if (d.taken) return;
     if (Math.hypot(p.x - d.x, p.y - d.y) < p.stats.pickupR) {
@@ -1842,55 +2006,51 @@ function updateStudentLogic(dt) {
     }
   });
 
-  // 怪物碰撞扣血（未答題保護時）
-  if (!p.shielded) {
+  // 怪物碰撞扣血（未答題保護、且不在 6 秒無敵期內）
+  if (!p.shielded && (p.invulnTimer || 0) <= 0) {
     Object.values(mapMonsters).forEach((m) => {
-      if (m.dead) return;
+      if (m.dead || p.isKo) return;
       const mx0 = typeof m.rx === 'number' ? m.rx : m.x;
       const my0 = typeof m.ry === 'number' ? m.ry : m.y;
       const hitR = m.isBoss ? 68 : 34;
       if (Math.hypot(p.x - mx0, p.y - my0) < hitR) {
-        p.hp = Math.max(0, p.hp - (m.isBoss ? 25 : 12) * dt * 2.5);
+        const mobRaw = m.isBoss ? 28 : 14;
+        const dmgSec = Math.max(5, mobRaw - (p.stats.def || 6) * 0.25) * 2.3;
+        p.hp = Math.max(0, p.hp - dmgSec * dt);
         if (p.hp <= 0) {
-          p.respawnCd = 3.0;
-          attackHeld = false;
-          playHitHeavySfx();
-          showToast('💥 被怪物擊倒！3 秒後滿血復活...', 2800);
+          triggerLocalPlayerKo(`被【${m.name}】擊倒`);
         }
       }
     });
   }
 
-  // 更新學生子彈與波動拳打怪（含暴擊 hit_heavy / 普攻 hit_light）
+  // 更新子彈與波動拳（同時可命中「怪物」與「其他 PK 玩家」！）
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const b = projectiles[i];
     b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-    if (b.isHadou && Math.random() < 0.75) {
-      spawnBurst(b.x, b.y, '#38bdf8', 2);
-    }
+    if (b.isHadou && Math.random() < 0.75) spawnBurst(b.x, b.y, '#38bdf8', 2);
 
     let consumed = false;
     if (b.isMine) {
+      // A. 命中怪物判定
       Object.values(mapMonsters).forEach((m) => {
         if (consumed || m.dead) return;
-        if (b.hitSet && b.hitSet.has(m.id)) return;
+        if (b.hitSet && b.hitSet.has('m_' + m.id)) return;
         const mx0 = typeof m.rx === 'number' ? m.rx : m.x;
         const my0 = typeof m.ry === 'number' ? m.ry : m.y;
         const hitDist = (m.isBoss ? 68 : 38) + (b.isHadou ? 46 : 6);
         if (Math.hypot(b.x - mx0, b.y - my0) < hitDist) {
           let dmg = p.stats.atk;
-          let isCrit = false;
           if (b.isHadou) {
             dmg = Math.round(p.stats.atk * 4.5);
-            isCrit = true;
-            b.hitSet.add(m.id); // 波動拳貫穿全場，每隻怪吃一次超大傷害
+            b.hitSet.add('m_' + m.id);
             playHitHeavySfx();
             shockwaves.push({ x: mx0, y: my0, r: 16, maxR: 130, alpha: 0.95, color: '#38bdf8' });
             spawnBurst(mx0, my0, '#38bdf8', 14);
             addFloat(mx0, my0 - 44, `🌊 波動拳 -${dmg}!!`, '#7dd3fc');
           } else {
             consumed = true;
-            isCrit = Math.random() < (p.stats.critRate || 0.2);
+            const isCrit = Math.random() < (p.stats.critRate || 0.2);
             if (isCrit) {
               dmg = Math.round(p.stats.atk * 1.8);
               playHitHeavySfx();
@@ -1920,6 +2080,47 @@ function updateStudentLogic(dt) {
           });
         }
       });
+
+      // B. 命中其他玩家（即時格鬥 PK！依雙方等級與能力值計算傷害）
+      if (!consumed) {
+        Object.values(remotePlayers).forEach((rp) => {
+          if (consumed || rp.uid === myUid || rp.isKo || rp.shielded || rp.invuln) return;
+          if (b.hitSet && b.hitSet.has('p_' + rp.uid)) return;
+          const rx = typeof rp.rx === 'number' ? rp.rx : rp.x;
+          const ry = typeof rp.ry === 'number' ? rp.ry : rp.y;
+          const hitDist = 38 + (b.isHadou ? 46 : 8);
+          if (Math.hypot(b.x - rx, b.y - (ry - 22)) < hitDist) {
+            let rawDmg = p.stats.atk;
+            let isCrit = false;
+            if (b.isHadou) {
+              rawDmg = Math.round(p.stats.atk * 3.5);
+              isCrit = true;
+              b.hitSet.add('p_' + rp.uid);
+              playHitHeavySfx();
+              shockwaves.push({ x: rx, y: ry - 20, r: 16, maxR: 130, alpha: 0.95, color: '#38bdf8' });
+              spawnBurst(rx, ry - 20, '#38bdf8', 14);
+              addFloat(rx, ry - 52, `🌊 命中 ${rp.name}!!`, '#7dd3fc');
+            } else {
+              consumed = true;
+              isCrit = Math.random() < (p.stats.critRate || 0.2);
+              if (isCrit) rawDmg = Math.round(p.stats.atk * 1.65);
+              if (isCrit) playHitHeavySfx(); else playHitLightSfx();
+              spawnBurst(b.x, b.y, isCrit ? '#fde047' : p.color, isCrit ? 11 : 6);
+              addFloat(rx, ry - 48, isCrit ? `💥 PK暴擊!` : `🥊 PK命中`, isCrit ? '#fde047' : '#fb7185');
+            }
+            // 送出 PvP 攻擊封包給對方扣血
+            roomRef.child(`pvpHits/${rp.uid}`).push({
+              fromUid: myUid,
+              fromName: p.name,
+              fromLv: p.level,
+              rawDmg,
+              isCrit,
+              isHadou: !!b.isHadou,
+              ts: Date.now()
+            }).catch(() => {});
+          }
+        });
+      }
     }
 
     if (consumed || b.life <= 0 || b.x < -120 || b.x > MAP_W + 120 || b.y < -120 || b.y > MAP_H + 120) {
@@ -1932,7 +2133,7 @@ function updateStudentLogic(dt) {
   document.getElementById('hudMyHp').textContent = `❤️ ${Math.ceil(p.hp)}/${p.maxHp}`;
   document.getElementById('hudMyCoins').textContent = `🪙 ${p.coins} 幣 ｜ 🏆 ${p.score} 分`;
 
-  // 節流同步自身座標至 Firebase（每 125ms，20人同場零延遲）
+  // 節流同步自身座標與狀態至 Firebase
   syncAcc += dt;
   if (syncAcc >= 0.125) {
     syncAcc = 0;
@@ -1945,11 +2146,13 @@ function hitsObstacle(x, y) {
 }
 
 /* ============================================================================
-   學生動作：普攻射擊、連對 3 題發動【🌊 波動拳】、開寶箱/PK 答題
+   學生動作：1×4 普通攻擊（自動鎖定怪物或 PK 玩家）、連對 3 題波動拳、開寶箱/PK
    ============================================================================ */
-function findNearestMonsterDir(p, maxDist = 420) {
+function findNearestTargetDir(p, maxDist = 420) {
   let dx = p.facing || 1, dy = 0;
   let nearest = null, minDist = maxDist;
+
+  // 同時掃描附近活著的怪物與非無敵的 PK 玩家
   Object.values(mapMonsters).forEach((m) => {
     if (m.dead) return;
     const mx0 = typeof m.rx === 'number' ? m.rx : m.x;
@@ -1957,6 +2160,14 @@ function findNearestMonsterDir(p, maxDist = 420) {
     const d = Math.hypot(mx0 - p.x, my0 - p.y);
     if (d < minDist) { minDist = d; nearest = { x: mx0, y: my0 }; }
   });
+  Object.values(remotePlayers).forEach((rp) => {
+    if (rp.uid === myUid || rp.isKo || rp.shielded || rp.invuln) return;
+    const rx = typeof rp.rx === 'number' ? rp.rx : rp.x;
+    const ry = typeof rp.ry === 'number' ? rp.ry : rp.y;
+    const d = Math.hypot(rx - p.x, ry - p.y);
+    if (d < minDist) { minDist = d; nearest = { x: rx, y: ry }; }
+  });
+
   if (nearest && minDist > 1) {
     dx = (nearest.x - p.x) / minDist;
     dy = (nearest.y - p.y) / minDist;
@@ -1966,15 +2177,19 @@ function findNearestMonsterDir(p, maxDist = 420) {
 }
 
 function studentAttack() {
-  if (role !== 'student' || !localPlayer || activeQuiz || localPlayer.respawnCd > 0) return;
+  if (role !== 'student' || !localPlayer || activeQuiz || localPlayer.isKo) return;
   const p = localPlayer;
   if (p.atkCd > 0) return;
-  p.atkCd = 0.25;
+  p.atkCd = 0.28;
+  p.atkAnimTimer = 0.28;
+  p.atkAnimDur = 0.28;
+  p.atkSeq = (p.atkSeq || 0) + 1;
   playTone(480, 0.05, 'square', 0.06);
 
-  const { dx, dy } = findNearestMonsterDir(p, 380);
+  const { dx, dy } = findNearestTargetDir(p, 400);
   projectiles.push({
-    x: p.x, y: p.y - 22, vx: dx * 600, vy: dy * 600,
+    x: p.x + dx * 22, y: p.y - 24 + dy * 12,
+    vx: dx * 610, vy: dy * 610,
     life: 0.72, color: p.color, isMine: true, isHadou: false
   });
 }
@@ -1997,7 +2212,7 @@ function spawnVisualHadoukenWave(x, y, dx, dy, isMine, casterName = '') {
 }
 
 function studentCastHadouken() {
-  if (role !== 'student' || !localPlayer || activeQuiz || localPlayer.respawnCd > 0) return;
+  if (role !== 'student' || !localPlayer || activeQuiz || localPlayer.isKo) return;
   const p = localPlayer;
   if ((p.quizStreak || 0) < HADOU_STREAK_REQ) {
     showToast(`🌊 再答對 ${HADOU_STREAK_REQ - (p.quizStreak || 0)} 題就能發動【波動拳】喔！（目前 ${p.quizStreak || 0}/${HADOU_STREAK_REQ}）`, 1800);
@@ -2009,7 +2224,7 @@ function studentCastHadouken() {
   p.hadouAnimDur = 0.68;
   p.hadouSeq = (p.hadouSeq || 0) + 1;
 
-  const { dx, dy } = findNearestMonsterDir(p, 650);
+  const { dx, dy } = findNearestTargetDir(p, 680);
   p.hadouDx = dx;
   p.hadouDy = dy;
 
@@ -2017,14 +2232,13 @@ function studentCastHadouken() {
   spawnVisualHadoukenWave(p.x, p.y - 24, dx, dy, true, p.name);
   updateHadoukenHudUI();
 
-  // 立即同步波動拳施放給老師大屏與全班同學
   roomRef.child(`players/${myUid}`).update(packPlayerForSync(p)).catch(() => {});
   pushRoomLog(`🌊 ${p.name} 連續答對 3 題，發動超必殺【波動拳】橫掃操場！`);
   showToast('🌊 HADOUKEN！波動拳發動！！', 1800);
 }
 
 function studentInteract() {
-  if (role !== 'student' || !localPlayer || activeQuiz || localPlayer.respawnCd > 0) return;
+  if (role !== 'student' || !localPlayer || activeQuiz || localPlayer.isKo) return;
   const p = localPlayer;
 
   let nearChest = null, bestC = 92;
@@ -2040,7 +2254,7 @@ function studentInteract() {
 
   let nearPeer = null, bestP = 98;
   Object.values(remotePlayers).forEach((rp) => {
-    if (rp.uid === myUid || rp.shielded) return;
+    if (rp.uid === myUid || rp.isKo || rp.shielded) return;
     const d = Math.hypot((rp.rx || rp.x) - p.x, (rp.ry || rp.y) - p.y);
     if (d < bestP) { bestP = d; nearPeer = rp; }
   });
@@ -2052,23 +2266,68 @@ function studentInteract() {
   showToast('💡 請靠近【🎁 寶箱】或【其他同學】再按互動鍵！', 1600);
 }
 
+/* ============================================================================
+   問答彈窗（開寶箱 / 學霸PK / 倒地答題復活：答越快＋答對率越高＝復活血量越多）
+   ============================================================================ */
+function calcReviveHpPercent(elapsedSec) {
+  const accPct = getMyAccuracyPct(); // 20 ~ 100
+  // 速度加成：2秒內答對 +30%，10秒內線性遞減至 0%
+  const speedRatio = Math.max(0, Math.min(1, 1 - Math.max(0, elapsedSec - 1.5) / 8.5));
+  const speedBonusPct = Math.round(speedRatio * 30);
+  // 基礎復活血量由角色答對率決定（佔 75%）＋答題速度加成（最高 +30%），區間 25% ~ 100%
+  const finalPct = Math.max(25, Math.min(100, Math.round(accPct * 0.75 + speedBonusPct)));
+  return { finalPct, accPct, speedBonusPct };
+}
+
+function stopReviveTicker() {
+  if (reviveTimerHandle) {
+    clearInterval(reviveTimerHandle);
+    reviveTimerHandle = null;
+  }
+}
+
 function openQuizModal(type, target) {
   attackHeld = false;
+  stopReviveTicker();
   const p = localPlayer;
   const qData = getRandomQuestion();
-  activeQuiz = { type, target, qData };
-  p.shielded = true;
-  roomRef.child(`players/${myUid}/shielded`).set(true).catch(() => {});
+  const startMs = Date.now();
+  activeQuiz = { type, target, qData, startMs };
+
+  if (type !== 'revive') {
+    p.shielded = true;
+    roomRef.child(`players/${myUid}/shielded`).set(true).catch(() => {});
+  }
 
   const modal = document.getElementById('quizModal');
-  document.getElementById('quizTag').textContent = type === 'chest'
-    ? `🛡️ 保護罩已開｜${target.kind === 'gold' ? '💎 黃金寶箱答題' : '🎁 寶箱答題'}`
-    : `⚔️ 向【${target.name}】發起學霸 PK！`;
-  document.getElementById('quizRewardHint').textContent = type === 'chest'
-    ? `答對 +${Math.round(target.coins * p.stats.coinMult)} 幣`
-    : '答對奪分 +18 幣！';
-  document.getElementById('quizQuestionText').textContent = qData.q;
+  const card = document.getElementById('quizCardBox');
+  const revBar = document.getElementById('reviveInfoBar');
+  card.classList.toggle('revive-mode', type === 'revive');
 
+  if (type === 'revive') {
+    document.getElementById('quizTag').textContent = '💫 倒地答題復活挑戰（答對立即復活＋6秒無敵！）';
+    revBar.style.display = 'block';
+    const updateRevivePreview = () => {
+      if (!activeQuiz || activeQuiz.type !== 'revive') { stopReviveTicker(); return; }
+      const sec = (Date.now() - startMs) / 1000;
+      const { finalPct, accPct, speedBonusPct } = calcReviveHpPercent(sec);
+      const hpVal = Math.max(1, Math.round((p.maxHp * finalPct) / 100));
+      document.getElementById('quizRewardHint').textContent = `⏱️ ${sec.toFixed(1)}s`;
+      revBar.innerHTML = `🎯 你的答對率 <b>${accPct}%</b> ＋ 速度加成 <b>+${speedBonusPct}%</b> ➡ 現在答對復活血量：<b style="color:#4ade80;font-size:15px;">❤️ ${hpVal}/${p.maxHp} (${finalPct}%)</b>`;
+    };
+    updateRevivePreview();
+    reviveTimerHandle = setInterval(updateRevivePreview, 120);
+  } else {
+    revBar.style.display = 'none';
+    document.getElementById('quizTag').textContent = type === 'chest'
+      ? `🛡️ 保護罩已開｜${target.kind === 'gold' ? '💎 黃金寶箱答題' : '🎁 寶箱答題'}`
+      : `⚔️ 向【${target.name}】發起學霸 PK！`;
+    document.getElementById('quizRewardHint').textContent = type === 'chest'
+      ? `答對 +${Math.round(target.coins * p.stats.coinMult)} 幣`
+      : '答對奪分 +18 幣！';
+  }
+
+  document.getElementById('quizQuestionText').textContent = qData.q;
   const wrap = document.getElementById('quizOptionsWrap');
   wrap.innerHTML = qData.opts.map((opt) =>
     `<button type="button" class="quiz-opt-btn">${opt}</button>`
@@ -2080,8 +2339,56 @@ function openQuizModal(type, target) {
 }
 
 function resolveQuizAnswer(isCorrect) {
-  const { type, target } = activeQuiz;
+  if (!activeQuiz) return;
+  const { type, target, startMs } = activeQuiz;
+  const elapsedSec = (Date.now() - startMs) / 1000;
   const p = localPlayer;
+
+  matchTotalQ++;
+  if (isCorrect) matchCorrectQ++;
+
+  stopReviveTicker();
+
+  // ========== 分支 A：倒地答題復活 ==========
+  if (type === 'revive') {
+    if (!isCorrect) {
+      p.quizStreak = 0;
+      updateHadoukenHudUI();
+      playTone(180, 0.25, 'sawtooth');
+      showToast('❌ 答錯了！立即換下一題繼續挑戰復活！', 1600);
+      activeQuiz = null;
+      setTimeout(() => {
+        if (localPlayer && localPlayer.isKo && !matchEnded) {
+          openQuizModal('revive', null);
+        }
+      }, 450);
+      return;
+    }
+
+    // 答對復活！依速度＋答對率計算回血，並賦予 6 秒無敵！
+    activeQuiz = null;
+    document.getElementById('quizModal').classList.remove('active');
+    const { finalPct, accPct } = calcReviveHpPercent(elapsedSec);
+    const reviveHp = Math.max(1, Math.round((p.maxHp * finalPct) / 100));
+
+    p.isKo = false;
+    p.koAnimTime = 0;
+    p.hp = reviveHp;
+    p.invulnTimer = REVIVE_INVULN_SEC; // ✨ 6 秒無敵保護！
+    const sp = randomSafeMapPos();
+    p.x = sp.x; p.y = sp.y;
+
+    playTone(880, 0.12);
+    setTimeout(() => playTone(1174, 0.18), 110);
+    shockwaves.push({ x: p.x, y: p.y - 20, r: 18, maxR: 130, alpha: 0.95, color: '#fde047' });
+    spawnBurst(p.x, p.y - 20, '#fde047', 18);
+    addFloat(p.x, p.y - 54, `✨ 復活 ❤️${reviveHp} (${finalPct}%)｜無敵6秒！`, '#4ade80');
+    showToast(`✨ ${elapsedSec.toFixed(1)}秒答對復活！（答對率 ${accPct}% ➡ 回復 ${finalPct}% 血量＋6秒無敵）`, 3200);
+    roomRef.child(`players/${myUid}`).update(packPlayerForSync(p)).catch(() => {});
+    return;
+  }
+
+  // ========== 分支 B：開寶箱 / 學霸 PK ==========
   activeQuiz = null;
   p.shielded = false;
   roomRef.child(`players/${myUid}/shielded`).set(false).catch(() => {});
@@ -2095,7 +2402,6 @@ function resolveQuizAnswer(isCorrect) {
     return;
   }
 
-  // 答對累積波動拳連對數（達 3 題就緒！）
   const prevStreak = p.quizStreak || 0;
   p.quizStreak = Math.min(HADOU_STREAK_REQ, prevStreak + 1);
   updateHadoukenHudUI();
@@ -2262,13 +2568,9 @@ function drawHadoukenProjectile(b, nowSec) {
     ctx.fillStyle = grad;
     ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.fill();
 
-    // 氣功拖尾
     ctx.fillStyle = 'rgba(56, 189, 248, 0.65)';
     ctx.beginPath();
-    ctx.moveTo(0, -34);
-    ctx.lineTo(-96, 0);
-    ctx.lineTo(0, 34);
-    ctx.closePath();
+    ctx.moveTo(0, -34); ctx.lineTo(-96, 0); ctx.lineTo(0, 34); ctx.closePath();
     ctx.fill();
 
     ctx.fillStyle = '#ffffff';
@@ -2349,7 +2651,7 @@ function renderWorld(nowSec) {
     playerMap[rp.uid] = { ...rp, x: rp.rx ?? rp.x, y: rp.ry ?? rp.y, isMe: rp.uid === myUid };
   });
   if (role === 'student' && localPlayer) {
-    playerMap[myUid] = { ...localPlayer, isMe: true };
+    playerMap[myUid] = { ...localPlayer, isMe: true, invuln: (localPlayer.invulnTimer || 0) > 0 };
   }
   Object.values(playerMap).forEach((p) => {
     entities.push({ kind: 'player', y: p.y, data: p });
@@ -2407,89 +2709,143 @@ function drawPlayerOnMap(p, nowSec) {
   ctx.save();
   ctx.translate(p.x, p.y);
 
+  const isInvuln = !!(p.invuln || (p.invulnTimer || 0) > 0);
+  const isKo = !!p.isKo;
+  const castingHadou = !isKo && (p.hadouAnimTimer || 0) > 0;
+  const castingAtk = !isKo && !castingHadou && (p.atkAnimTimer || 0) > 0;
+
   // 柔和地面陰影
   ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
   ctx.beginPath();
-  ctx.ellipse(0, 6, 26, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 6, isKo ? 36 : 26, 10, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // 腳下發光光環
   const eq = p.equipped || {};
-  const castingHadou = (p.hadouAnimTimer || 0) > 0;
-  if (castingHadou || p.isMe || eq.aura) {
-    const auraCol = castingHadou
-      ? '#38bdf8'
-      : (eq.aura ? (eq.aura.includes('phoenix') ? '#f97316' : (eq.aura.includes('thunder') ? '#facc15' : '#38bdf8')) : '#facc15');
+  if (!isKo && (isInvuln || castingHadou || p.isMe || eq.aura)) {
+    const auraCol = isInvuln
+      ? (Math.floor(nowSec * 12) % 2 === 0 ? '#fde047' : '#ffffff')
+      : (castingHadou ? '#38bdf8' : (eq.aura ? (eq.aura.includes('phoenix') ? '#f97316' : (eq.aura.includes('thunder') ? '#facc15' : '#38bdf8')) : '#facc15'));
     ctx.save();
     ctx.strokeStyle = auraCol;
-    ctx.lineWidth = castingHadou ? 4.5 : 3;
+    ctx.lineWidth = (isInvuln || castingHadou) ? 4.5 : 3;
     ctx.setLineDash([10, 6]);
-    ctx.lineDashOffset = -nowSec * (castingHadou ? 80 : 36);
+    ctx.lineDashOffset = -nowSec * (isInvuln ? 110 : (castingHadou ? 80 : 36));
     ctx.beginPath();
-    ctx.ellipse(0, 6, castingHadou ? 38 : 32, castingHadou ? 15 : 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 6, (isInvuln || castingHadou) ? 38 : 32, (isInvuln || castingHadou) ? 15 : 13, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
 
+  // 6 秒復活無敵金光護盾
+  if (isInvuln && !isKo) {
+    ctx.save();
+    ctx.fillStyle = `rgba(250, 204, 21, ${0.18 + Math.sin(nowSec * 14) * 0.08})`;
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(0, -28, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
   // 答題無敵保護罩
-  if (p.shielded) {
+  if (p.shielded && !isKo) {
     ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
     ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(0, -24, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
 
-  // 施放波動拳時優先播放 1×4 heroX_hadouken.png，否則播放 heroX_run.png
+  // 依狀態優先順序選擇 1×4 精靈圖：KO倒地 > 波動拳 > 普通攻擊(atkr) > 跑步(run)
   const hk = p.heroKey || 'hero1';
-  const hadouSp = castingHadou ? getHeroHadouSprite(hk) : null;
-  const runSp = getHeroSprite(hk);
+  let chosenSp = null;
+  let fIdx = 0;
+  let drawH = 82;
 
-  if (castingHadou && hadouSp && hadouSp.ready && hadouSp.source) {
-    const fw = hadouSp.w / 4;
-    const fh = hadouSp.h;
-    const dur = Math.max(0.1, p.hadouAnimDur || 0.68);
-    const prog = Math.max(0, Math.min(0.99, 1 - p.hadouAnimTimer / dur));
-    const fIdx = Math.min(3, Math.floor(prog * 4));
-    const drawH = 92;
+  if (isKo) {
+    const koSp = getHeroActionSprite(hk, 'ko');
+    if (koSp.ready && koSp.source) {
+      chosenSp = koSp;
+      const prog = Math.min(0.99, (p.koAnimTime || 0) / 0.72);
+      fIdx = Math.min(3, Math.floor(prog * 4)); // 播完 0→1→2→3 後停在第 4 格暈眩倒地
+      drawH = 90;
+    }
+  } else if (castingHadou) {
+    const hdSp = getHeroActionSprite(hk, 'hadouken');
+    if (hdSp.ready && hdSp.source) {
+      chosenSp = hdSp;
+      const dur = Math.max(0.1, p.hadouAnimDur || 0.68);
+      const prog = Math.max(0, Math.min(0.99, 1 - p.hadouAnimTimer / dur));
+      fIdx = Math.min(3, Math.floor(prog * 4));
+      drawH = 92;
+    }
+  } else if (castingAtk) {
+    const atkSp = getHeroActionSprite(hk, 'atkr');
+    if (atkSp.ready && atkSp.source) {
+      chosenSp = atkSp;
+      const dur = Math.max(0.1, p.atkAnimDur || 0.28);
+      const prog = Math.max(0, Math.min(0.99, 1 - p.atkAnimTimer / dur));
+      fIdx = Math.min(3, Math.floor(prog * 4));
+      drawH = 88;
+    }
+  }
+  if (!chosenSp) {
+    const runSp = getHeroActionSprite(hk, 'run');
+    if (runSp.ready && runSp.source) {
+      chosenSp = runSp;
+      fIdx = Math.floor((p.animT || 0)) % 4;
+      drawH = 82;
+    }
+  }
+
+  // 復活無敵閃爍效果
+  if (isInvuln && !isKo && Math.floor(nowSec * 16) % 2 === 0) {
+    ctx.globalAlpha = 0.72;
+  }
+
+  if (chosenSp) {
+    const fw = chosenSp.w / 4;
+    const fh = chosenSp.h;
     const drawW = drawH * (fw / Math.max(1, fh));
     ctx.save();
     ctx.scale(p.facing < 0 ? -1 : 1, 1);
-    ctx.drawImage(hadouSp.source, fIdx * fw, 0, fw, fh, -drawW / 2, -drawH + 14, drawW, drawH);
-    ctx.restore();
-  } else if (runSp.ready && runSp.source) {
-    const fw = runSp.w / 4;
-    const fh = runSp.h;
-    const fIdx = Math.floor((p.animT || 0)) % 4;
-    const drawH = 82;
-    const drawW = drawH * (fw / Math.max(1, fh));
-    ctx.save();
-    ctx.scale(p.facing < 0 ? -1 : 1, 1);
-    ctx.drawImage(runSp.source, fIdx * fw, 0, fw, fh, -drawW / 2, -drawH + 14, drawW, drawH);
+    ctx.drawImage(chosenSp.source, fIdx * fw, 0, fw, fh, -drawW / 2, -drawH + 14, drawW, drawH);
     ctx.restore();
   } else {
     ctx.fillStyle = p.color || '#38bdf8';
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(0, -22, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.font = '26px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(p.heroIcon || '🌻', 0, -13);
+    ctx.fillText(isKo ? '💫' : (p.heroIcon || '🌻'), 0, -13);
   }
+  ctx.globalAlpha = 1;
 
   // 頭飾小圖示（hat）
-  if (eq.hat) {
+  if (!isKo && eq.hat) {
     ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(eq.hat.includes('crown') ? '👑' : (eq.hat.includes('santa') ? '🎅' : '🔥'), 0, -70);
+    ctx.fillText(eq.hat.includes('crown') ? '👑' : (eq.hat.includes('santa') ? '🎅' : '🔥'), 0, -72);
   }
 
-  // 姓名＋等級名牌
-  const label = `${p.name} Lv.${p.level || 1}`;
-  ctx.font = '900 14px "Microsoft JhengHei"';
+  // 頭頂即時 PK 血條
+  const maxHp = Math.max(1, Number(p.maxHp || 100));
+  const curHp = Math.max(0, Number(p.hp ?? maxHp));
+  const hpRatio = Math.min(1, curHp / maxHp);
+  const bw = 58;
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+  ctx.fillRect(-bw / 2, -82, bw, 7);
+  ctx.fillStyle = hpRatio > 0.5 ? '#4ade80' : (hpRatio > 0.25 ? '#facc15' : '#ef4444');
+  ctx.fillRect(-bw / 2 + 1, -81, (bw - 2) * hpRatio, 5);
+
+  // 姓名＋等級名牌（KO 或無敵狀態清楚標示）
+  const statusTag = isKo ? ' 💀倒地' : (isInvuln ? ' ✨無敵' : '');
+  const label = `${p.name} Lv.${p.level || 1}${statusTag}`;
+  ctx.font = '900 13.5px "Microsoft JhengHei"';
   ctx.textAlign = 'center';
   const tw = ctx.measureText(label).width + 14;
-  ctx.fillStyle = p.isMe ? 'rgba(22, 163, 74, 0.92)' : 'rgba(15, 23, 42, 0.85)';
-  ctx.strokeStyle = p.isMe ? '#fde047' : '#38bdf8';
+  ctx.fillStyle = isKo ? 'rgba(153, 27, 27, 0.92)' : (p.isMe ? 'rgba(22, 163, 74, 0.92)' : 'rgba(15, 23, 42, 0.85)');
+  ctx.strokeStyle = isInvuln ? '#fde047' : (p.isMe ? '#fde047' : '#38bdf8');
   ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.roundRect(-tw / 2, -96, tw, 22, 999); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(-tw / 2, -108, tw, 22, 999); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#fff';
-  ctx.fillText(label, 0, -80);
+  ctx.fillText(label, 0, -92);
 
   ctx.restore();
 }
@@ -2528,6 +2884,7 @@ function drawStudentMinimap(cw, ch) {
    ============================================================================ */
 async function showEndResults() {
   attackHeld = false;
+  stopReviveTicker();
   document.getElementById('quizModal').classList.remove('active');
   const modal = document.getElementById('endModal');
   modal.classList.add('active');
@@ -2677,7 +3034,7 @@ function bindControls() {
   zone.addEventListener('pointerup', endJoy);
   zone.addEventListener('pointercancel', endJoy);
 
-  // 攻擊鍵：徹底阻止預設觸控行為（絕不放大）＋ 長按連發
+  // 攻擊鍵：徹底阻止雙擊放大 ＋ 支援長按連發
   const btnAtk = document.getElementById('btnAttack');
   const startAtk = (e) => {
     e.preventDefault();
@@ -2697,7 +3054,7 @@ function bindControls() {
   btnAtk.addEventListener('pointerleave', stopAtk, { passive: false });
   btnAtk.addEventListener('touchstart', (e) => { e.preventDefault(); }, { passive: false });
 
-  // 互動鍵（開箱 / PK）
+  // 互動鍵（開箱 / 學霸PK）
   const btnInt = document.getElementById('btnInteract');
   btnInt.addEventListener('pointerdown', (e) => {
     e.preventDefault();
@@ -2736,11 +3093,9 @@ document.addEventListener('DOMContentLoaded', () => {
     prefillStudentFromLocal();
   });
 
-  // 靜音開關
   document.getElementById('btnStuMute').addEventListener('click', toggleGlobalMute);
   document.getElementById('btnTeacherMute').addEventListener('click', toggleGlobalMute);
 
-  // 連線設定
   document.getElementById('btnOpenConfig').addEventListener('click', () => {
     document.getElementById('cfgGasUrl').value = getGasUrl();
     const fc = getFirebaseConfig();
@@ -2765,7 +3120,6 @@ document.addEventListener('DOMContentLoaded', () => {
     switchScreen('roleScreen');
   });
 
-  // 老師端按鈕
   document.getElementById('btnTeacherBack').addEventListener('click', () => location.reload());
   document.getElementById('btnTeacherStart').addEventListener('click', startTeacherMatch);
   document.getElementById('btnEventCoins').addEventListener('click', triggerTeacherCoinRain);
@@ -2776,7 +3130,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('btnEndNow').addEventListener('click', endTeacherMatch);
 
-  // 學生端按鈕
   document.getElementById('btnStuBack').addEventListener('click', () => switchScreen('roleScreen'));
   document.getElementById('btnStuLogin').addEventListener('click', handleStudentLogin);
   document.getElementById('btnStuLogout').addEventListener('click', () => {
@@ -2788,7 +3141,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnStuJoinRoom').addEventListener('click', joinStudentRoom);
   document.getElementById('btnBackToHome').addEventListener('click', () => location.reload());
 
-  // 若透過掃描老師 QR Code (?room=1234) 開啟，自動直達學生登入畫面
   const params = new URLSearchParams(location.search);
   if (params.get('room')) {
     switchScreen('studentLobbyScreen');
