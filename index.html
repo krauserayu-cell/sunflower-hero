@@ -701,7 +701,7 @@
           <div id="hudSpFill"></div>
           <div id="hudSpText">絕招 50%</div>
         </div>
-        <div class="hud-rpg-mini" id="hudRpgMini"><span>⚔️<b id="hudAtkVal">18</b></span><span>🛡️<b id="hudDefVal">6</b></span></div>
+        <div class="hud-rpg-mini" id="hudRpgMini"><span>⚔️<b id="hudAtkVal">18</b></span><span>🛡️<b id="hudDefVal">6</b></span><span class="hud-armor-pill" id="hudArmorBadge" style="display:none;"></span></div>
       </div>
     </div>
 
@@ -743,7 +743,7 @@
             <div id="hudSpFill2" style="height:100%;width:50%;background:linear-gradient(90deg,#f472b6,#fde047);transition:width 0.15s ease;"></div>
             <div id="hudSpText2" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;">絕招 50%</div>
           </div>
-          <div class="hud-rpg-mini" id="hudRpgMini2"><span>⚔️<b id="hudAtkVal2">21</b></span><span>🛡️<b id="hudDefVal2">5</b></span></div>
+          <div class="hud-rpg-mini" id="hudRpgMini2"><span>⚔️<b id="hudAtkVal2">21</b></span><span>🛡️<b id="hudDefVal2">5</b></span><span class="hud-armor-pill" id="hudArmorBadge2" style="display:none;"></span></div>
         </div>
       </div>
       <button class="hud-icon-btn" id="btnVoicePttHud" style="display:none;width:auto;padding:0 12px;font-size:13px;gap:4px;" title="按住說話（或按住 V 鍵）">🗣️ 按住說話</button>
@@ -792,7 +792,7 @@
           <span class="lobby-stat-pill" id="stuLevelChip" title="打怪與答題皆可累積經驗值升級強化能力！">⚡ <b id="stuRpgLevel">Lv.1</b></span>
           <span class="lobby-stat-pill clickable" id="stuAccuracyChip" title="點擊進入個人錯題特訓營補救答對率">🎯 <b id="stuAccuracy">0%</b></span>
           <span class="lobby-stat-pill" title="全學期累積答對題數">✅ <b id="stuCorrectQ">0</b> 題</span>
-          <span class="lobby-stat-pill">⭐ <b id="stuTotalStars">0</b>/180</span>
+          <span class="lobby-stat-pill">⭐ <b id="stuTotalStars">0</b>/240</span>
           <span class="lobby-stat-pill clickable" id="stuDiamondChip" title="點擊開啟【⚔️ 派對神兵】商城！準時交作業或特殊表現可由老師頒發鑽石" style="border-color:rgba(56,189,248,0.65);background:rgba(14,165,233,0.16);color:#bae6fd;">💎 <b id="stuDiamonds">0</b> 鑽</span>
           <span class="lobby-stat-pill clickable" id="stuWalletChip" title="點擊開啟道具商城">💰 <b id="stuBankCoins">0</b> 幣<span id="stuEquippedCount" style="color:#4ade80;margin-left:3px;"></span></span>
           <span class="lobby-stat-pill hide-compact">⏱️ <b id="stuTotalTime">0分0秒</b></span>
@@ -1429,6 +1429,146 @@
             <div class="j-title">❄️ 第 36 關（9-4）・主任極凍洩洪閘門冰封大決戰</div>
             <div class="j-desc">直達第九章最終熔岩吊橋！熔岩漲潮時躍上高台撞開「❄️ 極凍洩洪閘門」，冰封全場熔岩與主任 4.6 秒爆打斬斧！</div>
           </button>
+          <button type="button" class="jump-card" data-preset="w10_1_start">
+            <div class="j-title">🌴 第 37 關（10-1）叢林突擊起點（魂斗羅模式！）</div>
+            <div class="j-desc">新篇章《拯救小武老師大作戰》開打！8 方向無限射擊、↓＋跳下穿平台、飛天膠囊 M/S/L/R 神槍與雙爆破鐵橋！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w10_1_mid">
+            <div class="j-title">🚩 第 37 關（10-1）第二爆破鐵橋中段</div>
+            <div class="j-desc">直接傳送至 10-1 叢林中段存檔點（x=5560），體驗 1.4 倍加長路線、散彈槍橫掃旋轉砲台與三座連環爆破鐵橋！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w10_1_boss">
+            <div class="j-title">🏰 第 37 關（10-1）・要塞防禦牆大魔王決戰</div>
+            <div class="j-desc">直達 10-1 終點巨型藍色要塞防禦牆！閃避思進教頭與俊志主任高台狙擊＋雙管砲台，轟爆中央紅色核心破門通關！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w10_2_start">
+            <div class="j-title">🤖 第 38 關（10-2）基地內部起點（雷射防線突圍！）</div>
+            <div class="j-desc">攻入敵軍科技基地內部（1.4 倍加長版）！控溫拆核轟爆 4 道雷射光牆、跳越 6 處高壓電地板與 10 座砲台防線！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w10_2_mid">
+            <div class="j-title">🚩 第 38 關（10-2）基地中段核心區</div>
+            <div class="j-desc">直接傳送至 10-2 基地中段存檔點（x=5540），迎戰第 3～4 道高壓雷射閘門與密集砲塔防線！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w10_2_boss">
+            <div class="j-title">🧠 第 38 關（10-2）・基地主控核心大魔王決戰</div>
+            <div class="j-desc">直達 10-2 主控室！閃避巨型機械主腦的紅金散彈與半血雙重毀滅雷射，轟爆中央主控核心衝向 10-3！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w10_3_start">
+            <div class="j-title">🌊 第 39 關（10-3）飛瀑懸崖起點（落石＋爆破吊橋！）</div>
+            <div class="j-desc">向經典魂斗羅瀑布關致敬（1.4 倍加長版）！躍過 22 座懸崖石階、擊碎 9 處高空落石與 3 座爆破石橋，直闖峽谷最深處！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w10_3_mid">
+            <div class="j-title">🚩 第 39 關（10-3）飛瀑懸崖中段高台</div>
+            <div class="j-desc">直接傳送至 10-3 懸崖中段存檔點（x=5680），迎戰第三座深淵爆破石橋與密集落石砲火！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w10_3_boss">
+            <div class="j-title">🗿 第 39 關（10-3）・異星機械魔像大魔王決戰</div>
+            <div class="j-desc">直達 10-3 峽谷盡頭！閃避巨型異星魔像的雙機械能量爪與半血雙層電漿吐息，組隊集火轟爆核心！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w10_4_start">
+            <div class="j-title">👾 第 40 關（10-4）異星機械巢穴起點（第十章高潮！）</div>
+            <div class="j-desc">殺入異星機械巢穴深處（1.4 倍加長版）！突破 6 顆異星孵化囊、3 道高壓雷射閘門與 3 座爆破毒池橋，直奔最終核心室！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w10_4_mid">
+            <div class="j-title">🚩 第 40 關（10-4）異星巢穴中段防線</div>
+            <div class="j-desc">直接傳送至 10-4 巢穴中段存檔點（x=5720），迎戰第 2～3 道高壓雷射牆、異星孵化囊與爆破毒池橋！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w10_4_boss">
+            <div class="j-title">🫀 第 40 關（10-4）・異星機械心臟＆搶救小武老師決戰</div>
+            <div class="j-desc">直達 10-4 核心巢穴！閃避異星心臟半血雙層紫紅毀滅光束，轟爆核心解救小武老師並觸發第十一章過場動畫！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w11_1_start">
+            <div class="j-title">❄️ 第 41 關（11-1）冰原突擊起點（第十一章開幕！）</div>
+            <div class="j-desc">踏入極光雪夜冰原（1.4 倍加長版）！迎著漫天飛雪突破 22 座冰原高台、10 座砲台與 3 座爆破管橋，迎戰雪地裝甲坦克與幽浮母艦！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w11_1_mid">
+            <div class="j-title">🛡️ 第 41 關（11-1）管橋中魔王・雪地裝甲坦克防線</div>
+            <div class="j-desc">直接傳送至 11-1 冰原中段存檔點（x=5680），立即在冰雪管橋上迎戰紅光蓄能重砲的【雪地裝甲坦克】！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w11_1_boss">
+            <div class="j-title">🛸 第 41 關（11-1）・浮空幽浮母艦大魔王決戰</div>
+            <div class="j-desc">直達 11-1 極光冰原決戰區！閃避幽浮母艦空投小飛碟與半血三重猩紅電漿光柱，全隊仰射轟爆母艦核心！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w11_2_start">
+            <div class="j-title">🔥 第 42 關（11-2）極地能源核心廠起點（火焰＋高壓雷射！）</div>
+            <div class="j-desc">潛入冰原深處能源核心廠（1.4 倍加長版）！閃避火焰噴嘴陷阱、擊毀高壓雷射防線與爆破鋼橋，迎戰巨型重裝火焰機甲！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w11_2_mid">
+            <div class="j-title">⚡ 第 42 關（11-2）高壓雷射防線中段存檔點</div>
+            <div class="j-desc">直接傳送至 11-2 能源核心廠中段存檔點（x=5640），立即突破雙重高壓雷射與火焰噴嘴陣地！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w11_2_boss">
+            <div class="j-title">🤖 第 42 關（11-2）・巨型重裝火焰機甲大魔王決戰</div>
+            <div class="j-desc">直達 11-2 反應爐核心大廳！跳上鋼鐵高台閃避超溫烈焰噴射與熔核火球齊射，趁核心過熱散熱期打出 1.35 倍破防傷害！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w11_3_start">
+            <div class="j-title">🚃 第 43 關（11-3）冰原要塞・兵工機庫起點（礦車＋機械爪＋防爆門！）</div>
+            <div class="j-desc">殺入冰原要塞兵工機庫（1.4 倍加長版）！搭乘 3 段高速自動礦車跨越深淵、閃避 7 座伸縮機械爪、轟爆 4 道尖刺裝甲防爆門！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w11_3_mid">
+            <div class="j-title">🦾 第 43 關（11-3）礦車防線中段存檔點</div>
+            <div class="j-desc">直接傳送至 11-3 兵工機庫中段存檔點（x=5040），立即搭乘第二段高速礦車突破防爆門與機械爪陣地！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w11_3_boss">
+            <div class="j-title">🚪 第 43 關（11-3）・機庫裝甲核心閘門大魔王決戰</div>
+            <div class="j-desc">直達 11-3 兵工機庫盡頭！閃避地面雙管重砲與扇形電漿波，趁裝甲閘門核心全開時打出 1.4 倍破防集中火力！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w11_4_start">
+            <div class="j-title">🧬 第 44 關（11-4）異形巢穴・最終母巢核心起點（孢子囊＋毒霧＋異形眼球！）</div>
+            <div class="j-desc">殺入第十一章最終巢穴（1.4 倍加長版）！轟爆 8 座異形孢子囊、閃避 7 座生化毒霧噴口與 5 座異形神經眼球砲塔！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w11_4_mid">
+            <div class="j-title">🧪 第 44 關（11-4）深層異形卵室中段存檔點</div>
+            <div class="j-desc">直接傳送至 11-4 最終巢穴中段存檔點（x=5120），正面迎擊密集異形幼蟲群與生化酸柱防線！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w11_4_boss">
+            <div class="j-title">🫀 第 44 關（11-4）・異形母巢終極心臟大魔王最終決戰</div>
+            <div class="j-desc">直達第十一章最終核心大廳！閃避電漿核心波與追蹤孢子，趁肋骨護甲全開時打出 1.45 倍破防致命一擊！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w12_1_start">
+            <div class="j-title">🌿 第 45 關（12-1）叢林遺跡・起點（油桶連鎖爆炸＋UP武器強化箱！）</div>
+            <div class="j-desc">前進第十二章叢林遺跡（1.4 倍加長版）！引爆紅色油桶破防盾牌兵、擊破 UP 箱升級火力、迎戰叢林偵察兵與空降傘兵！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w12_1_mid">
+            <div class="j-title">🛡️ 第 45 關（12-1）叢林遺跡中段存檔點</div>
+            <div class="j-desc">直接傳送至 12-1 叢林遺跡中段存檔點（x=5120），正面突破盾牌兵防線與空降傘兵伏擊！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w12_1_boss">
+            <div class="j-title">🚜 第 45 關（12-1）・遺跡重裝叢林坦克最終決戰</div>
+            <div class="j-desc">直達第十二章關底坦克決戰區！四階段主砲平射、迫擊砲與機槍掃射，搭配思進老師＆俊志主任實況轉播！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w12_2_start">
+            <div class="j-title">🌉 第 46 關（12-2）遺跡河道・起點（手榴彈＋人質＋裝甲車！）</div>
+            <div class="j-desc">夕陽峽谷瀑布與鋼鐵古橋！解救人質拿補給、駕駛 IN▼ 裝甲車衝鋒、炸破機槍碉堡與火箭筒兵防線！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w12_2_mid">
+            <div class="j-title">🚜 第 46 關（12-2）鐵橋中段（裝甲車＋吉普車小 Boss）</div>
+            <div class="j-desc">直接傳送至 12-2 鐵橋中段（x=4620），立刻跳上裝甲車正面迎戰裝甲機槍吉普車！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w12_2_boss">
+            <div class="j-title">🚁 第 46 關（12-2）・遺跡重裝武裝直升機最終決戰</div>
+            <div class="j-desc">直達 12-2 鐵橋盡頭！四階段火神砲、地毯轟炸、空降傘兵與雙側飛彈齊射，引爆油桶破防！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w12_3_start">
+            <div class="j-title">📖 第 47 關（12-3）遺跡核心・起點（青銅升降台＋暴走習作頁＋墨砲兵！）</div>
+            <div class="j-desc">勇闖第十二章最終遺跡核心！踏上青銅升降石台橫越深溝、閃避減速墨漬與暴走習作頁俯衝，迎戰硃砂印章重裝兵！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w12_3_mid">
+            <div class="j-title">🖋️ 第 47 關（12-3）遺跡核心中段（印章重裝兵＋墨漬防線）</div>
+            <div class="j-desc">直接傳送至 12-3 遺跡核心中段存檔點（x=5120），正面突破硯台墨砲兵減速墨池與硃砂印章重裝兵跳砸震波！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w12_3_boss">
+            <div class="j-title">📕 第 47 關（12-3）・國語課本大魔王【破封印・合書芯】最終決戰</div>
+            <div class="j-desc">直達遺跡核心祭壇！射破錯別字石牌或打斷毛筆／印章掀開三層封印打出 2.5 倍傷害，蓋下「優」字通關封印大印！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w12_4_start">
+            <div class="j-title">🌋 第 48 關（12-4）遺跡崩塌逃亡戰・全員戰車衝刺！</div>
+            <div class="j-desc">承接 12-3 破核崩塌！全員駕駛向日葵戰車跨斷橋、閃落石，留油桶炸退後方【巨型鑽頭裝甲車】，迎向第 13 章過場動畫！</div>
+          </button>
+          <button type="button" class="jump-card" data-preset="w12_4_boss">
+            <div class="j-title">🔥 第 48 關（12-4）遺跡崩塌逃亡戰・出口最終決戰</div>
+            <div class="j-desc">直接傳送至 12-4 出口最後衝刺段！直面巨型鑽頭裝甲車狂暴追擊並觀賞 4 幕前進第 13 章劇情過場動畫！</div>
+          </button>
         </div>
 
         <div class="t-option-row">
@@ -1791,6 +1931,10 @@
     </div>
 
     <div class="action-pad">
+      <button class="touch-btn" id="btnBomb" style="display:none;background:linear-gradient(180deg,#f97316,#b91c1c);border-color:#fde047;">
+        <span class="ico" id="btnBombIco">💣</span>
+        <span id="btnBombTxt">10</span>
+      </button>
       <button class="touch-btn" id="btnAtk">
         <span class="ico" id="btnAtkIco">🔒</span>
         <span id="btnAtkTxt">火球</span>
@@ -1818,6 +1962,10 @@
         <div class="coop-joy-knob p1" id="joystickKnobP1">1P</div>
       </div>
       <div class="coop-btns">
+        <button class="touch-btn" id="btnBombP1" style="display:none;background:linear-gradient(180deg,#f97316,#b91c1c);border-color:#fde047;">
+          <span class="ico" id="btnBombIcoP1">💣</span>
+          <span id="btnBombTxtP1">10</span>
+        </button>
         <button class="touch-btn" id="btnAtkP1" style="background:linear-gradient(180deg,#64748b,#334155);">
           <span class="ico" id="btnAtkIcoP1">🔒</span>
           <span id="btnAtkTxtP1">火球</span>
@@ -1843,6 +1991,10 @@
         <div class="coop-joy-knob p2" id="joystickKnobP2">2P</div>
       </div>
       <div class="coop-btns">
+        <button class="touch-btn" id="btnBombP2" style="display:none;background:linear-gradient(180deg,#f97316,#b91c1c);border-color:#fde047;">
+          <span class="ico" id="btnBombIcoP2">💣</span>
+          <span id="btnBombTxtP2">10</span>
+        </button>
         <button class="touch-btn" id="btnAtkP2" style="background:linear-gradient(180deg,#64748b,#334155);">
           <span class="ico" id="btnAtkIcoP2">🔒</span>
           <span id="btnAtkTxtP2">火球</span>
@@ -2136,6 +2288,7 @@
         <button type="button" class="shop-tab-btn active" data-shoptab="consumables">⚡ 開場道具</button>
         <button type="button" class="shop-tab-btn" data-shoptab="wardrobe">👕 造型衣櫃</button>
         <button type="button" class="shop-tab-btn" data-shoptab="weapons" style="color:#7dd3fc;">⚔️ 派對神兵 💎</button>
+        <button type="button" class="shop-tab-btn" data-shoptab="armors" style="color:#fde047;">🛡️ 第10章防具</button>
         <button type="button" class="shop-tab-btn" data-shoptab="missions">🎯 成就任務 <span class="shop-tab-dot" id="missionUnclaimedBadge">0</span></button>
       </div>
 
@@ -2178,6 +2331,16 @@
         </div>
       </div>
 
+      <!-- 分頁 5：第 10 章專屬戰術防具（普通／高級／傳說，需解鎖第 10 章＋金幣＆鑽石雙貨幣） -->
+      <div class="shop-pane" id="shopPaneArmors">
+        <div id="ch10ArmorLockBanner" style="display:none;padding:10px 14px;margin-bottom:10px;border-radius:12px;background:rgba(239,68,68,0.16);border:1.5px solid rgba(248,113,113,0.6);color:#fecaca;font-size:13px;font-weight:800;text-align:center;"></div>
+        <div id="ch10ArmorEquippedStrip" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;border-radius:12px;background:rgba(250,204,21,0.12);border:1.5px solid rgba(250,204,21,0.45);font-size:13px;"></div>
+        <div class="shop-grid" id="ch10ArmorGrid"></div>
+        <div class="shop-pane-tip" style="margin-top:10px;font-size:12px;color:#94a3b8;text-align:center;">
+          🛡️ 第 10 章（10-1 ～ 11-1）起敵人火力大幅升級！戰術防具不佔用造型欄位，購買後永久擁有、可自由切換穿戴並直接減免槍戰高破甲傷害！
+        </div>
+      </div>
+
       <!-- 分頁 3：成就任務 -->
       <div class="shop-pane" id="shopPaneMissions">
         <div class="mission-list" id="missionList"></div>
@@ -2199,7 +2362,7 @@
         </div>
       </div>
       <div class="rank-legend-grid" id="rankLegendGrid">
-        <span style="font-weight:900;color:#fde047;">排位標準（🎯 正確率 × ⭐ 總星數 × ✅ 累積答對題數，滿星 180★）：</span>
+        <span style="font-weight:900;color:#fde047;">排位標準（🎯 正確率 × ⭐ 總星數 × ✅ 累積答對題數，滿星 200★）：</span>
         <span class="rank-legend-chip">👑 傳說王者 (96%+ / 100★+ / 500題+ / 過7-4)</span>
         <span class="rank-legend-chip">🔥 璀璨宗師 (93%+ / 85★+ / 380題+)</span>
         <span class="rank-legend-chip">🌟 榮耀大師 (90%+ / 70★+ / 280題+)</span>
@@ -2258,18 +2421,19 @@
   </div>
 
   <!-- 模組化遊戲腳本（依序載入，支援本機雙擊與 GitHub Pages） -->
-  <script src="js/config_assets.js"></script>
-  <script src="js/levels_ch1_3.js"></script>
-  <script src="js/levels_ch4_7.js"></script>
-  <script src="js/hud_quiz_combat.js"></script>
-  <script src="js/gameplay_update.js"></script>
-  <script src="js/render.js"></script>
-  <script src="js/lobby_ui.js"></script>
-  <script src="js/student_admin.js"></script>
-  <script src="js/coop_voice.js"></script>
-  <script src="js/party_games.js"></script>
-  <script src="js/opening_cinematic.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/config_assets.js?v=134"></script>
+  <script src="js/weapon_heat_system.js?v=134"></script>
+  <script src="js/levels_ch1_3.js?v=134"></script>
+  <script src="js/levels_ch4_7.js?v=134"></script>
+  <script src="js/hud_quiz_combat.js?v=134"></script>
+  <script src="js/gameplay_update.js?v=134"></script>
+  <script src="js/render.js?v=134"></script>
+  <script src="js/lobby_ui.js?v=134"></script>
+  <script src="js/student_admin.js?v=134"></script>
+  <script src="js/coop_voice.js?v=134"></script>
+  <script src="js/party_games.js?v=134"></script>
+  <script src="js/opening_cinematic.js?v=134"></script>
+  <script src="js/main.js?v=134"></script>
   <!-- 🏛️ 第二階段：向日葵英雄・轉職殿堂彈窗 -->
   <div id="jobHallModal">
     <div class="job-hall-card">
