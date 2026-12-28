@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🎲 東勢校園尋寶大富翁（國小二年級版）</title>
+  <!-- 優先讀取同層 questions_g2.js，若失敗則自動補讀 js/questions_g2.js -->
+  <script src="questions_g2.js" onerror="(function(){var s=document.createElement('script');s.src='js/questions_g2.js';document.head.appendChild(s);})()"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #0f172a; color: #f8fafc;
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      overscroll-behavior: none;
+    }
+    button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
+    input, select { font-family: inherit; user-select: text; -webkit-user-select: text; }
+
+    /* ====== 通用背景與大廳 ====== */
+    .screen {
+      position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(250, 204, 21, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 82% 22%, rgba(74, 222, 128, 0.25) 0%, transparent 44%),
+        linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 48%, #0f172a 100%);
+      z-index: 20; padding: 14px; overflow-y: auto;
+    }
+    .screen.active { display: flex; }
+    .card {
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
+      border: 3px solid #facc15; border-radius: 26px;
+      padding: 22px 24px; width: 100%; max-width: 780px;
+      box-shadow: 0 22px 54px rgba(0,0,0,0.58);
+    }
+    .title {
+      font-size: 30px; font-weight: 900; text-align: center; color: #fde047;
+      margin: 0 0 6px; text-shadow: 0 3px 10px rgba(0,0,0,0.6);
+    }
+    .subtitle { font-size: 14.5px; color: #bae6fd; text-align: center; margin-bottom: 14px; font-weight: 700; }
+
+    #btnLobbyMute {
+      position: fixed; top: 14px; right: 14px; z-index: 60;
+      padding: 8px 14px; border-radius: 999px;
+      border: 2.5px solid #fde047; background: rgba(15, 23, 42, 0.88);
+      color: #fef08a; font-size: 15px; font-weight: 900;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+
+    .bank-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 900;
+      background: rgba(22, 163, 74, 0.22); border: 1.5px solid #4ade80; color: #86efac;
+      margin-bottom: 12px;
+    }
+    .bank-pill.warn { background: rgba(234, 88, 12, 0.22); border-color: #fb923c; color: #fed7aa; }
+
+    .setup-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;
+    }
+    .form-label { display: block; font-size: 13px; font-weight: 900; color: #fde047; margin-bottom: 5px; }
+    .form-input {
+      width: 100%; padding: 10px 12px; border-radius: 14px; border: 2px solid #334155;
+      background: #1e293b; color: #fff; font-size: 15.5px; font-weight: 800; outline: none;
+    }
+    .form-input:focus { border-color: #38bdf8; }
+
+    .players-setup-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .p-setup-card {
+      background: #1e293b; border: 2.5px solid #38bdf8; border-radius: 16px; padding: 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+    }
+    .p-avatar-big {
+      width: 62px; height: 62px; border-radius: 50%; object-fit: cover;
+      border: 3px solid #facc15; background: #0f172a;
+    }
+    .p-hero-cycle {
+      display: flex; align-items: center; gap: 6px; width: 100%; justify-content: space-between;
+    }
+    .mini-arrow {
+      width: 32px; height: 32px; border-radius: 50%; border: 2px solid #475569;
+      background: #0f172a; color: #fde047; font-size: 15px; font-weight: 900;
+    }
+    .btn-primary {
+      width: 100%; padding: 15px 18px; border-radius: 18px; border: none;
+      background: linear-gradient(180deg, #4ade80, #16a34a); color: #fff;
+      font-size: 20px; font-weight: 900; box-shadow: 0 5px 0 #14532d;
+    }
+    .btn-primary:active { transform: translateY(2px); box-shadow: 0 3px 0 #14532d; }
+    .btn-secondary {
+      padding: 9px 14px; border-radius: 12px; border: 2px solid #475569;
+      background: #1e293b; color: #e2e8f0; font-size: 14px; font-weight: 800;
+    }
+    .btn-blue {
+      background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff;
+      border: none; border-radius: 12px; padding: 10px 14px; font-weight: 900;
+      box-shadow: 0 4px 0 #075985;
+    }
+    .btn-gold {
+      background: linear-gradient(180deg, #facc15, #ca8a04); color: #1c1917;
+      border: none; border-radius: 12px; padding: 10px 14px; font-weight: 900;
+      box-shadow: 0 4px 0 #854d0e;
+    }
+
+    /* ====== 主遊戲畫面佈局（左棋盤地圖 ＋ 右控制＆計分欄） ====== */
+    #gameScreen {
+      position: fixed; inset: 0; display: none; width: 100vw; height: 100vh;
+    }
+    #gameScreen.active { display: flex; }
+    #boardWrap {
+      position: relative; flex: 1; height: 100%; overflow: hidden; background: #14281d;
+    }
+    #boardCanvas { display: block; width: 100%; height: 100%; }
+
+    /* 右側大屏控制欄 */
+    #sidePanel {
+      width: 310px; height: 100%; background: #0f172a;
+      border-left: 3px solid #facc15; display: flex; flex-direction: column;
+      padding: 12px; gap: 10px;
+    }
+    .turn-banner {
+      background: linear-gradient(135deg, #1e3a8a, #0f172a);
+      border: 2.5px solid #facc15; border-radius: 18px; padding: 12px;
+      text-align: center;
+    }
+    .turn-who {
+      font-size: 19px; font-weight: 900; color: #fde047; margin-bottom: 4px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .turn-avatar {
+      width: 36px; height: 36px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #fde047; background: #0f172a;
+    }
+    .goal-sub { font-size: 12.5px; color: #bae6fd; font-weight: 800; }
+
+    /* 超大 3D 質感擲骰子區 */
+    .dice-box {
+      background: #1e293b; border: 2px solid #38bdf8; border-radius: 18px;
+      padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .dice-face {
+      width: 82px; height: 82px; border-radius: 20px;
+      background: linear-gradient(145deg, #ffffff, #e2e8f0);
+      border: 4px solid #facc15; color: #0f172a;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 46px; font-weight: 900;
+      box-shadow: 0 8px 0 #94a3b8, 0 12px 24px rgba(0,0,0,0.45);
+      transition: transform 0.1s;
+    }
+    .dice-face.rolling { animation: diceSpin 0.16s linear infinite; }
+    @keyframes diceSpin {
+      0% { transform: rotate(-12deg) scale(1.06); }
+      50% { transform: rotate(12deg) scale(0.95); }
+      100% { transform: rotate(-12deg) scale(1.06); }
+    }
+    #btnRollDice {
+      width: 100%; padding: 14px; border-radius: 16px; border: 3px solid #fff;
+      background: linear-gradient(180deg, #facc15, #ea580c); color: #fff;
+      font-size: 21px; font-weight: 900; text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+      box-shadow: 0 6px 0 #9a3412;
+    }
+    #btnRollDice:active { transform: translateY(3px); box-shadow: 0 3px 0 #9a3412; }
+    #btnRollDice:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .score-list {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+      touch-action: pan-y;
+    }
+    .score-card {
+      background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 8px 10px;
+      display: flex; align-items: center; gap: 9px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .score-card.active-turn {
+      border-color: #facc15; background: rgba(250, 204, 21, 0.16);
+      transform: scale(1.02);
+    }
+    .score-avatar {
+      width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #38bdf8; background: #0f172a; flex-shrink: 0;
+    }
+    .side-tools {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    }
+    .side-tools button { padding: 8px 6px; font-size: 12.5px; }
+
+    /* ====== 問答／事件彈窗（超大按鈕＋唸題） ====== */
+    #quizModal, #eventModal, #endModal, #reviewModal {
+      position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+      background: rgba(2, 6, 23, 0.84); z-index: 45; padding: 16px; overflow-y: auto;
+    }
+    #quizModal.active, #eventModal.active, #endModal.active, #reviewModal.active { display: flex; }
+    .quiz-card {
+      background: #0f172a; border: 3.5px solid #facc15; border-radius: 26px;
+      padding: 22px 24px; width: 100%; max-width: 620px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    }
+    .quiz-top-row {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tts-btn {
+      padding: 7px 14px; border-radius: 999px; border: 2px solid #38bdf8;
+      background: #0369a1; color: #fff; font-size: 14.5px; font-weight: 900;
+    }
+    .tts-btn.auto-on { background: #15803d; border-color: #4ade80; }
+    .quiz-q-box {
+      background: #1e293b; border: 2.5px solid #38bdf8; border-radius: 20px;
+      padding: 20px 18px; margin: 10px 0 14px;
+      font-size: clamp(22px, 3.4vw, 32px); font-weight: 900; color: #fff; line-height: 1.45;
+    }
+    .quiz-feedback {
+      min-height: 24px; font-size: 16.5px; font-weight: 900; margin-bottom: 12px; color: #4ade80;
+    }
+    .quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .opt-btn {
+      min-height: 86px; padding: 14px 12px; border-radius: 20px; border: 3.5px solid #fff;
+      font-size: clamp(21px, 3vw, 28px); font-weight: 900; color: #fff;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.4);
+    }
+    .opt-btn:active { transform: translateY(3px); }
+    .opt-btn.left { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+    .opt-btn.right { background: linear-gradient(180deg, #fb923c, #ea580c); }
+    .opt-btn.wrong-shake {
+      background: linear-gradient(180deg, #94a3b8, #475569) !important;
+      animation: shakeX 0.35s ease;
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    /* 驚喜事件卡 */
+    .event-card {
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      border: 3.5px solid #fde047; border-radius: 26px;
+      padding: 26px 24px; width: 100%; max-width: 480px; text-align: center;
+    }
+    .event-ico { font-size: 64px; margin-bottom: 8px; }
+    .event-title { font-size: 24px; font-weight: 900; color: #fde047; margin-bottom: 8px; }
+    .event-desc { font-size: 18px; font-weight: 800; color: #e2e8f0; line-height: 1.5; margin-bottom: 18px; }
+
+    /* 勝利頒獎台 */
+    #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 44; display: none; }
+    .podium-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+      margin: 14px 0; align-items: end;
+    }
+    .podium-card {
+      background: #1e293b; border: 2px solid #94a3b8; border-radius: 16px;
+      padding: 12px 8px; text-align: center;
+    }
+    .podium-card.rank-1 {
+      order: 2; min-height: 270px; border-color: #facc15;
+      background: linear-gradient(180deg, rgba(250,204,21,0.25), rgba(30,41,59,0.96) 55%);
+    }
+    .podium-card.rank-2 { order: 1; min-height: 235px; border-color: #cbd5e1; }
+    .podium-card.rank-3 { order: 3; min-height: 215px; border-color: #fb923c; }
+    .podium-full-wrap { height: 132px; display: flex; align-items: flex-end; justify-content: center; margin: 4px 0; }
+    .podium-full-img { max-height: 130px; max-width: 100%; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.6)); }
+    .podium-card.rank-1 .podium-full-wrap { height: 150px; }
+    .podium-card.rank-1 .podium-full-img { max-height: 148px; }
+
+    /* ====== 📊 錯題檢討視窗 ====== */
+    #reviewModal { z-index: 65; }
+    .review-shell {
+      background: #0f172a; border: 3px solid #38bdf8; border-radius: 24px;
+      width: 100%; max-width: 920px; max-height: 90vh;
+      display: flex; flex-direction: column; padding: 20px 22px;
+    }
+    .review-list {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      margin-top: 10px; touch-action: pan-y;
+    }
+    .rev-item {
+      background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 12px 16px;
+    }
+    .rev-item.hot-1 { border-color: #ef4444; background: rgba(239,68,68,0.14); }
+    .rev-q { font-size: 20px; font-weight: 900; color: #fff; margin: 6px 0 8px; }
+
+    #toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95); border: 2px solid #facc15; color: #fef08a;
+      padding: 9px 20px; border-radius: 999px; font-size: 15px; font-weight: 900;
+      z-index: 99; display: none; pointer-events: none;
+    }
+
+    @media (max-width: 900px) {
+      #gameScreen.active { flex-direction: column; }
+      #sidePanel {
+        width: 100%; height: auto; border-left: none; border-top: 3px solid #facc15;
+        flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px 10px; gap: 8px;
+      }
+      .turn-banner { flex: 1; min-width: 150px; padding: 8px; }
+      .dice-box { flex-direction: row; padding: 8px 12px; }
+      .dice-face { width: 52px; height: 52px; font-size: 30px; }
+      #btnRollDice { width: auto; padding: 10px 16px; font-size: 16px; }
+      .score-list { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; width: 100%; flex: none; }
+      .score-card { min-width: 150px; }
+      .side-tools { width: 100%; grid-template-columns: repeat(4, 1fr); }
+      .setup-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<button type="button" id="btnLobbyMute">🔊 音樂：開</button>
+<div id="toast"></div>
+<canvas id="confettiCanvas"></canvas>
+
+<!-- ==================== 1. 開局設定大廳 ==================== -->
+<div id="lobbyScreen" class="screen active">
+  <div class="card">
+    <h1 class="title">🎲 東勢校園尋寶大富翁</h1>
+    <div class="subtitle">國小二年級專屬・在東勢國小操場跑道擲骰子、開寶箱、趕怪獸、集星星！</div>
+
+    <div style="text-align:center;">
+      <div id="bankStatusPill" class="bank-pill">📚 正在載入二年級 200 題題庫...</div>
+    </div>
+
+    <div class="setup-grid">
+      <div>
+        <label class="form-label">👥 遊玩人數（個人／分組）</label>
+        <select class="form-input" id="selPlayerCount">
+          <option value="1">📱 1 人平板單人尋寶</option>
+          <option value="2" selected>⚔️ 2 組大屏 PK 賽</option>
+          <option value="3">🌟 3 組小組挑戰賽</option>
+          <option value="4">🏆 4 組全班大亂鬥</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">📚 題庫科目</label>
+        <select class="form-input" id="selSubject">
+          <option value="all">🌟 國語＋數學綜合（200 題）</option>
+          <option value="math">📐 二年級數學（100 題）</option>
+          <option value="chinese">📖 二年級國語（100 題）</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">⭐ 勝利目標</label>
+        <select class="form-input" id="selGoal">
+          <option value="5" selected>⭐ 先集滿 5 顆星星（約 3 分鐘）</option>
+          <option value="8">⭐ 先集滿 8 顆星星（約 5 分鐘）</option>
+          <option value="12">⭐ 先集滿 12 顆星星（深度闖關）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-label">🌻 挑選各隊變身的向日葵英雄（可自訂隊名或小朋友名字）</div>
+    <div class="players-setup-grid" id="playersSetupGrid"></div>
+
+    <button type="button" class="btn-primary" id="btnStartGame">🚀 出發！開始東勢校園尋寶大富翁！</button>
+  </div>
+</div>
+
+<!-- ==================== 2. 遊戲主畫面 ==================== -->
+<div id="gameScreen">
+  <div id="boardWrap">
+    <canvas id="boardCanvas"></canvas>
+  </div>
+
+  <div id="sidePanel">
+    <div class="turn-banner">
+      <div class="turn-who" id="turnWhoText">輪到：小隊 1</div>
+      <div class="goal-sub" id="goalSubText">目標：先集滿 5 顆 ⭐ 獲勝！</div>
+    </div>
+
+    <div class="dice-box">
+      <div class="dice-face" id="diceFace">🎲</div>
+      <button type="button" id="btnRollDice">🎲 擲骰子前進！</button>
+    </div>
+
+    <div class="score-list" id="scoreList"></div>
+
+    <div class="side-tools">
+      <button type="button" class="btn-blue" id="btnOpenReview">📊 錯題 <span id="wrongBadge">(0)</span></button>
+      <button type="button" class="btn-secondary" id="btnGameMute">🔊 音樂</button>
+      <button type="button" class="btn-gold" id="btnEndNow">🏆 結算</button>
+      <button type="button" class="btn-secondary" id="btnBackLobby">🏠 回首頁</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 3. 問答挑戰彈窗 ==================== -->
+<div id="quizModal">
+  <div class="quiz-card">
+    <div class="quiz-top-row">
+      <span style="font-size:16px;font-weight:900;color:#fde047;" id="quizTag">🎁 尋寶箱答題</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="tts-btn" id="btnReadAloud">🔊 聽題目</button>
+        <button type="button" class="tts-btn auto-on" id="btnToggleAutoRead">🔈 自動唸題：開</button>
+      </div>
+    </div>
+    <div class="quiz-q-box" id="quizQText">題目載入中...</div>
+    <div class="quiz-feedback" id="quizFeedback">答對就能獲得星星和金幣喔！💪</div>
+    <div class="quiz-opts">
+      <button type="button" class="opt-btn left" id="btnOpt0">選項 A</button>
+      <button type="button" class="opt-btn right" id="btnOpt1">選項 B</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 4. 校園驚喜事件彈窗 ==================== -->
+<div id="eventModal">
+  <div class="event-card">
+    <div class="event-ico" id="evIco">🎉</div>
+    <div class="event-title" id="evTitle">校園驚喜卡！</div>
+    <div class="event-desc" id="evDesc">獲得幸運獎勵！</div>
+    <button type="button" class="btn-primary" id="btnEvOk">✨ 太棒了！繼續前進</button>
+  </div>
+</div>
+
+<!-- ==================== 5. 勝利頒獎台 ==================== -->
+<div id="endModal">
+  <div class="card" style="max-width:720px;">
+    <h2 class="title">🏆 東勢校園尋寶大富翁・頒獎台</h2>
+    <div class="subtitle" id="endSub">恭喜所有勇敢的向日葵小英雄！</div>
+    <div class="podium-grid" id="endPodiumGrid"></div>
+    <div class="score-list" id="endFullList" style="max-height:180px;margin-bottom:14px;"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button type="button" class="btn-blue" id="btnOpenReviewEnd" style="flex:1;padding:14px;font-size:17px;">📊 檢討最常答錯題目</button>
+      <button type="button" class="btn-primary" id="btnPlayAgain" style="flex:1;">🔄 再玩一局</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 6. 📊 錯題檢討排行榜 ==================== -->
+<div id="reviewModal">
+  <div class="review-shell">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:10px;border-bottom:2px solid #1e293b;">
+      <div>
+        <div style="font-size:22px;font-weight:900;color:#fde047;">📊 全班錯題檢討排行榜（答錯率高 ➔ 低）</div>
+        <div style="font-size:13px;color:#94a3b8;" id="reviewSummaryTxt">統計本場第一次作答紀錄</div>
+      </div>
+      <button type="button" class="btn-secondary" id="btnCloseReview">✖ 關閉</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <button type="button" class="btn-blue" id="btnRevMask">🙈 先藏答案（考考大家）</button>
+      <button type="button" class="btn-gold" id="btnRevReveal">👁️ 全部揭曉正解</button>
+      <button type="button" class="btn-secondary" id="btnRevCsv" style="margin-left:auto;border-color:#4ade80;color:#86efac;">📥 下載 CSV</button>
+    </div>
+    <div class="review-list" id="reviewList"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ============================================================================
+   常數：14 位向日葵英雄、20 格東勢國小跑道棋盤座標（虛擬尺寸 1200 × 800）
+   ============================================================================ */
+const WORLD_W = 1200;
+const WORLD_H = 800;
+
+const HERO_LIST = [
+  { key: 'hero1',  name: '小睿睿', icon: '⚡', color: '#38bdf8' },
+  { key: 'hero2',  name: '小晴',   icon: '🌟', color: '#facc15' },
+  { key: 'hero3',  name: '呈呈',   icon: '🌹', color: '#ec4899' },
+  { key: 'hero4',  name: '喬喬',   icon: '🎨', color: '#a855f7' },
+  { key: 'hero5',  name: '佑佑',   icon: '🌀', color: '#84cc16' },
+  { key: 'hero6',  name: '小馨馨', icon: '🖌️', color: '#f97316' },
+  { key: 'hero7',  name: '蔡捷捷', icon: '🎶', color: '#c084fc' },
+  { key: 'hero8',  name: '榕妹妹', icon: '🐻', color: '#fb7185' },
+  { key: 'hero9',  name: '煊',     icon: '🍄', color: '#f472b6' },
+  { key: 'hero10', name: '芳',     icon: '🔮', color: '#a78bfa' },
+  { key: 'hero11', name: '卉',     icon: '👑', color: '#f43f5e' },
+  { key: 'hero12', name: '翊',     icon: '🏐', color: '#0ea5e9' },
+  { key: 'hero13', name: '宸',     icon: '⚡', color: '#2563eb' },
+  { key: 'hero14', name: '萁',     icon: '🧹', color: '#eab308' }
+];
+
+const TEAM_COLORS = ['#38bdf8', '#fb7185', '#4ade80', '#facc15'];
+const DEFAULT_TEAM_NAMES = ['藍天向日葵隊', '陽光紅隊', '快樂綠隊', '閃耀金隊'];
+
+// 沿著東勢國小俯視插畫地圖（school_map.jpg）紅色操場跑道排列的 20 格尋寶路線
+const BOARD_TILES = [
+  // 上方直線（司令台前由左到右：0 ~ 5）
+  { x: 265, y: 205, type: 'start',   icon: '🏁', label: '起點',   color: '#16a34a' },
+  { x: 400, y: 205, type: 'chest',   icon: '🎁', label: '寶箱',   color: '#eab308' },
+  { x: 535, y: 205, type: 'coin',    icon: '🪙', label: '金幣',   color: '#f59e0b' },
+  { x: 670, y: 205, type: 'monster', icon: '🍄', label: '栗寶寶', color: '#dc2626', mob: 'small1' },
+  { x: 805, y: 205, type: 'chest',   icon: '🎁', label: '寶箱',   color: '#eab308' },
+  { x: 935, y: 205, type: 'chance',  icon: '❓', label: '驚喜',   color: '#9333ea' },
+  // 右側彎道（6 ~ 9）
+  { x: 1005, y: 295, type: 'boost',  icon: '🚀', label: '加速',   color: '#0284c7' },
+  { x: 1020, y: 400, type: 'chest',  icon: '💎', label: '大寶箱', color: '#ca8a04' },
+  { x: 1005, y: 505, type: 'monster',icon: '🐢', label: '綠殼龜', color: '#dc2626', mob: 'small2' },
+  { x: 935,  y: 590, type: 'coin',   icon: '🪙', label: '金幣',   color: '#f59e0b' },
+  // 下方直線（由右到左：10 ~ 15）
+  { x: 805, y: 590, type: 'chest',   icon: '🎁', label: '寶箱',   color: '#eab308' },
+  { x: 670, y: 590, type: 'chance',  icon: '❓', label: '驚喜',   color: '#9333ea' },
+  { x: 535, y: 590, type: 'monster', icon: '🐢', label: '紅殼龜', color: '#dc2626', mob: 'small5' },
+  { x: 400, y: 590, type: 'chest',   icon: '🎁', label: '寶箱',   color: '#eab308' },
+  { x: 265, y: 590, type: 'boost',   icon: '🚀', label: '加速',   color: '#0284c7' },
+  { x: 195, y: 505, type: 'coin',    icon: '🪙', label: '金幣',   color: '#f59e0b' },
+  // 左側彎道（16 ~ 19）
+  { x: 178, y: 400, type: 'chest',   icon: '💎', label: '大寶箱', color: '#ca8a04' },
+  { x: 195, y: 295, type: 'monster', icon: '🦔', label: '尖刺龜', color: '#dc2626', mob: 'small6' },
+  { x: 230, y: 245, type: 'chance',  icon: '❓', label: '驚喜',   color: '#9333ea' },
+  { x: 315, y: 205, type: 'chance',  icon: '🌻', label: '向日葵', color: '#16a34a' }
+];
+
+// 重新均勻微調 20 格橢圓跑道位置，確保完全不重疊、剛好壓在紅色跑道上
+(function layoutOvalTrack() {
+  const cx = 595, cy = 405, rx = 425, ry = 192;
+  for (let i = 0; i < BOARD_TILES.length; i++) {
+    // 從左上角起點順時針繞跑道一圈
+    const ang = -Math.PI * 0.78 + (i / BOARD_TILES.length) * Math.PI * 2;
+    BOARD_TILES[i].x = Math.round(cx + Math.cos(ang) * rx);
+    BOARD_TILES[i].y = Math.round(cy + Math.sin(ang) * ry);
+  }
+})();
+
+const CHANCE_CARDS = [
+  { ico: '🌻', title: '撿到幸運向日葵！', desc: '太幸運了！馬上獲得 1 顆 ⭐ 星星，而且可以再擲一次骰子！', stars: 1, coins: 15, extraTurn: true },
+  { ico: '🏫', title: '司令台模範生表揚！', desc: '熱心幫助同學，校長頒發 1 顆 ⭐ 星星與 20 枚金幣！', stars: 1, coins: 20, extraTurn: false },
+  { ico: '📚', title: '幫老師發作業本！', desc: '動作又快又整齊，獲得 30 枚金幣並前進 2 格！', stars: 0, coins: 30, move: 2 },
+  { ico: '🎈', title: '向日葵順風氣球！', desc: '搭著彩色氣球飛起來，直接前進 3 格並獲得 15 金幣！', stars: 0, coins: 15, move: 3 },
+  { ico: '🎁', title: '神秘加碼問答箱！', desc: '答對這題特別題，直接帶走 2 顆 ⭐ 星星大獎！', bonusQuiz: true }
+];
+
+const FALLBACK_G2 = [
+  { q: '2 × 3 ＝ ？', a: '6', b: '5' },
+  { q: '5 × 4 ＝ ？', a: '20', b: '25' },
+  { q: '「高」的相反詞是什麼？', a: '矮', b: '長' },
+  { q: '一（　）小魚在水裡游。', a: '條', b: '張' }
+];
+
+/* ============================================================================
+   全域狀態
+   ============================================================================ */
+let setupConfigs = [
+  { name: DEFAULT_TEAM_NAMES[0], heroIdx: 0 },
+  { name: DEFAULT_TEAM_NAMES[1], heroIdx: 1 },
+  { name: DEFAULT_TEAM_NAMES[2], heroIdx: 2 },
+  { name: DEFAULT_TEAM_NAMES[3], heroIdx: 3 }
+];
+
+let players = [];
+let currentTurn = 0;
+let targetStars = 5;
+let selectedSubject = 'all';
+let isBusy = false;
+let gameEnded = false;
+
+// 抽題袋與錯題統計
+let quizBag = [];
+let activeQuiz = null;
+let autoReadEnabled = true;
+let qStatsMap = Object.create(null);
+let reviewMask = true;
+let revealedQs = new Set();
+
+// Canvas 與特效
+let canvas = null, ctx = null;
+let rafId = 0, lastTime = 0;
+let particles = [], floatTexts = [], dustList = [];
+let pendingEventCallback = null;
+
+/* ============================================================================
+   🎵 音樂、音效與台灣國語語音唸題
+   ============================================================================ */
+const MENU_BGM_URL = 'mp3/bg.mp3';
+const BATTLE_BGM_TRACKS = ['mp3/pk/bgm_1.mp3', 'mp3/pk/bgm_2.mp3', 'mp3/pk/bgm_3.mp3'];
+const SUCCESS_BGM_URL = 'mp3/success.mp3';
+let bgmMode = 'menu', menuAudio = null, battleAudio = null, lastBattleIdx = -1, isMuted = false;
+const missingAudio = new Set();
+let audioCtx = null;
+
+function playTone(freq, dur = 0.09, type = 'triangle', vol = 0.12) {
+  if (isMuted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function playSfx(url, vol = 0.78, fallback = null) {
+  if (isMuted) return;
+  if (typeof Audio === 'undefined' || missingAudio.has(url)) { if (fallback) fallback(); return; }
+  const a = new Audio(url);
+  a.volume = vol;
+  a.addEventListener('error', () => { missingAudio.add(url); if (fallback) fallback(); }, { once: true });
+  a.play().catch(() => { if (fallback) fallback(); });
+}
+
+function startMenuBgm() {
+  bgmMode = 'menu';
+  if (battleAudio) { try { battleAudio.pause(); } catch (e) {} battleAudio = null; }
+  if (missingAudio.has(MENU_BGM_URL)) return;
+  if (!menuAudio) {
+    menuAudio = new Audio(MENU_BGM_URL);
+    menuAudio.loop = true; menuAudio.volume = 0.28;
+    menuAudio.addEventListener('error', () => missingAudio.add(MENU_BGM_URL), { once: true });
+  }
+  menuAudio.muted = isMuted;
+  if (!isMuted && menuAudio.paused) menuAudio.play().catch(() => {});
+}
+
+function startGameBgm() {
+  bgmMode = 'game';
+  if (menuAudio) { try { menuAudio.pause(); menuAudio.currentTime = 0; } catch (e) {} }
+  if (battleAudio) { try { battleAudio.pause(); } catch (e) {} battleAudio = null; }
+  const avail = BATTLE_BGM_TRACKS.map((_, i) => i).filter((i) => !missingAudio.has(BATTLE_BGM_TRACKS[i]));
+  if (!avail.length) return;
+  const pool = avail.filter((i) => i !== lastBattleIdx);
+  const idx = (pool.length ? pool : avail)[Math.floor(Math.random() * (pool.length ? pool.length : avail.length))];
+  const au = new Audio(BATTLE_BGM_TRACKS[idx]);
+  au.volume = 0.26; au.muted = isMuted;
+  au.addEventListener('ended', () => { if (bgmMode === 'game' && !gameEnded && battleAudio === au) startGameBgm(); }, { once: true });
+  au.addEventListener('error', () => missingAudio.add(BATTLE_BGM_TRACKS[idx]), { once: true });
+  au.addEventListener('playing', () => { lastBattleIdx = idx; }, { once: true });
+  battleAudio = au;
+  if (!isMuted) au.play().catch(() => {});
+}
+
+function toggleMute() {
+  isMuted = !isMuted;
+  document.getElementById('btnLobbyMute').textContent = isMuted ? '🔇 音樂：關' : '🔊 音樂：開';
+  document.getElementById('btnGameMute').textContent = isMuted ? '🔇 靜音' : '🔊 音樂';
+  if (menuAudio) menuAudio.muted = isMuted;
+  if (battleAudio) battleAudio.muted = isMuted;
+  if (!isMuted) {
+    if (bgmMode === 'menu') startMenuBgm();
+    else if (bgmMode === 'game' && battleAudio && battleAudio.paused) battleAudio.play().catch(() => {});
+  }
+}
+
+function speakQuestion(text) {
+  if (typeof window.speechSynthesis === 'undefined' || !text) return;
+  try {
+    window.speechSynthesis.cancel();
+    const spoken = String(text)
+      .replace(/（\s*）/g, '框框').replace(/×/g, '乘以').replace(/÷/g, '除以')
+      .replace(/＋/g, '加').replace(/－/g, '減').replace(/＝/g, '等於').replace(/？/g, '多少');
+    const u = new SpeechSynthesisUtterance(spoken);
+    u.lang = 'zh-TW'; u.rate = 0.92; u.pitch = 1.05;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ============================================================================
+   圖片載入（東勢國小俯視插畫底圖 school_map.jpg ＋ 14 位英雄精靈圖）
+   ============================================================================ */
+const mapImg = new Image();
+let mapImgReady = false;
+mapImg.onload = () => { mapImgReady = mapImg.naturalWidth > 0; };
+mapImg.src = 'img/school_map.jpg';
+
+const heroRunCache = Object.create(null);
+function getHeroRunSprite(hk) {
+  if (heroRunCache[hk]) return heroRunCache[hk];
+  const img = new Image();
+  const entry = { img, ready: false };
+  img.onload = () => { entry.ready = img.naturalWidth > 0; };
+  img.src = `img/sheets/${hk}_run.png`;
+  heroRunCache[hk] = entry;
+  return entry;
+}
+
+/* ============================================================================
+   工具與二年級 200 題洗牌抽題袋
+   ============================================================================ */
+let toastTimer = null;
+function showToast(msg, ms = 2200) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.display = 'none'; }, ms);
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+function updateBankPill() {
+  const el = document.getElementById('bankStatusPill');
+  const bk = window.QUIZ_BANK_G2 || {};
+  const m = Array.isArray(bk.math) ? bk.math.length : 0;
+  const c = Array.isArray(bk.chinese) ? bk.chinese.length : 0;
+  if (m + c > 0) {
+    el.classList.remove('warn');
+    el.textContent = `📚 二年級題庫已載入：共 ${m + c} 題（數學 ${m} ＋ 國語 ${c}）｜洗牌零重複`;
+  } else {
+    el.classList.add('warn');
+    el.textContent = '⚠️ 未讀到 questions_g2.js，請確認與本檔案在同一個資料夾！';
+  }
+}
+
+function refillQuizBag(subj) {
+  const bk = window.QUIZ_BANK_G2 || {};
+  let pool = [];
+  if (subj === 'math' && Array.isArray(bk.math)) pool = bk.math.slice();
+  else if (subj === 'chinese' && Array.isArray(bk.chinese)) pool = bk.chinese.slice();
+  else {
+    if (Array.isArray(bk.math)) pool = pool.concat(bk.math);
+    if (Array.isArray(bk.chinese)) pool = pool.concat(bk.chinese);
+  }
+  if (!pool.length) pool = FALLBACK_G2.slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+  }
+  quizBag = pool;
+}
+
+function drawQuestion() {
+  if (!quizBag.length) refillQuizBag(selectedSubject);
+  const raw = quizBag.pop();
+  const swap = Math.random() < 0.5;
+  return { raw, q: raw.q, correct: raw.a, wrongOpt: raw.b, opts: swap ? [raw.b, raw.a] : [raw.a, raw.b], firstAttempt: true };
+}
+
+/* ============================================================================
+   開局選角介面渲染
+   ============================================================================ */
+function renderPlayersSetup() {
+  const cnt = Number(document.getElementById('selPlayerCount').value || 2);
+  const grid = document.getElementById('playersSetupGrid');
+  grid.innerHTML = Array.from({ length: cnt }, (_, i) => {
+    const cfg = setupConfigs[i];
+    const h = HERO_LIST[cfg.heroIdx];
+    const defName = cnt === 1 ? '向日葵小英雄' : cfg.name;
+    return `<div class="p-setup-card" style="border-color:${TEAM_COLORS[i]};">
+      <div style="font-size:13px;font-weight:900;color:${TEAM_COLORS[i]};">${cnt === 1 ? '🎒 我的英雄' : `第 ${i + 1} 組`}</div>
+      <img class="p-avatar-big" src="img/${h.key}.png" alt="${h.name}"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+      <span style="display:none;font-size:40px;line-height:62px;">${h.icon}</span>
+      <div class="p-hero-cycle">
+        <button type="button" class="mini-arrow" data-p="${i}" data-dir="-1">◀</button>
+        <span style="font-size:14px;font-weight:900;color:#fde047;">${h.name}</span>
+        <button type="button" class="mini-arrow" data-p="${i}" data-dir="1">▶</button>
+      </div>
+      <input class="form-input" style="padding:6px 8px;font-size:14px;text-align:center;"
+             data-pname="${i}" maxlength="8" value="${escapeHtml(defName)}" />
+    </div>`;
+  }).join('');
+
+  grid.querySelectorAll('.mini-arrow').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.p), dir = Number(btn.dataset.dir);
+      setupConfigs[idx].heroIdx = (setupConfigs[idx].heroIdx + dir + HERO_LIST.length) % HERO_LIST.length;
+      playTone(540, 0.06);
+      renderPlayersSetup();
+    });
+  });
+  grid.querySelectorAll('[data-pname]').forEach((inp) => {
+    inp.addEventListener('input', () => {
+      setupConfigs[Number(inp.dataset.pname)].name = inp.value;
+    });
+  });
+}
+
+/* ============================================================================
+   遊戲啟動與回合核心流程
+   ============================================================================ */
+function startGame() {
+  const cnt = Number(document.getElementById('selPlayerCount').value || 2);
+  selectedSubject = document.getElementById('selSubject').value || 'all';
+  targetStars = Number(document.getElementById('selGoal').value || 5);
+  qStatsMap = Object.create(null);
+  revealedQs.clear();
+  refillQuizBag(selectedSubject);
+  gameEnded = false;
+  isBusy = false;
+  currentTurn = 0;
+
+  players = Array.from({ length: cnt }, (_, i) => {
+    const cfg = setupConfigs[i];
+    const h = HERO_LIST[cfg.heroIdx];
+    const nm = (cfg.name || '').trim() || (cnt === 1 ? '向日葵小英雄' : DEFAULT_TEAM_NAMES[i]);
+    getHeroRunSprite(h.key);
+    return {
+      idx: i, name: nm, heroKey: h.key, heroIcon: h.icon, teamColor: TEAM_COLORS[i],
+      tile: 0, x: BOARD_TILES[0].x, y: BOARD_TILES[0].y,
+      hopProgress: 0, stars: 0, coins: 0, laps: 0, correct: 0
+    };
+  });
+
+  document.getElementById('lobbyScreen').classList.remove('active');
+  document.getElementById('btnLobbyMute').style.display = 'none';
+  document.getElementById('gameScreen').classList.add('active');
+
+  canvas = document.getElementById('boardCanvas');
+  ctx = canvas.getContext('2d');
+  resizeBoard();
+  window.addEventListener('resize', resizeBoard);
+
+  updateTurnAndScoresUI();
+  updateWrongBadge();
+  startGameBgm();
+
+  lastTime = performance.now();
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(gameLoop);
+}
+
+function resizeBoard() {
+  if (!canvas) return;
+  const wrap = document.getElementById('boardWrap');
+  canvas.width = wrap.clientWidth;
+  canvas.height = wrap.clientHeight;
+}
+
+function updateTurnAndScoresUI() {
+  const cur = players[currentTurn];
+  if (!cur) return;
+  document.getElementById('turnWhoText').innerHTML = `
+    <img class="turn-avatar" src="img/${cur.heroKey}.png" alt="${escapeHtml(cur.name)}"
+         onerror="this.style.display='none';">
+    <span>輪到：${escapeHtml(cur.name)}</span>
+  `;
+  document.getElementById('goalSubText').textContent = `目標：先集滿 ${targetStars} 顆 ⭐ 獲勝！（過起點 +1⭐）`;
+
+  const listEl = document.getElementById('scoreList');
+  listEl.innerHTML = players.map((p, i) => `
+    <div class="score-card ${i === currentTurn ? 'active-turn' : ''}" style="border-left:5px solid ${p.teamColor};">
+      <img class="score-avatar" src="img/${p.heroKey}.png" alt="${escapeHtml(p.name)}"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+      <span style="display:none;font-size:26px;">${p.heroIcon}</span>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:14px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.name)}</div>
+        <div style="font-size:13px;font-weight:900;color:#fde047;">⭐ ${p.stars}/${targetStars} ｜ 🪙 ${p.coins}</div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('btnRollDice').disabled = isBusy || gameEnded;
+}
+
+function rollDice() {
+  if (isBusy || gameEnded) return;
+  isBusy = true;
+  updateTurnAndScoresUI();
+
+  const face = document.getElementById('diceFace');
+  face.classList.add('rolling');
+  const diceIcons = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+  let ticks = 0;
+  const rollInterval = setInterval(() => {
+    const r = Math.floor(Math.random() * 6);
+    face.textContent = diceIcons[r];
+    playTone(340 + r * 55, 0.04, 'square', 0.07);
+    ticks++;
+    if (ticks >= 11) {
+      clearInterval(rollInterval);
+      face.classList.remove('rolling');
+      const steps = 1 + Math.floor(Math.random() * 6);
+      face.textContent = `${steps}`;
+      playTone(760, 0.12);
+      const p = players[currentTurn];
+      addFloat(p.x, p.y - 54, `🎲 擲出 ${steps} 點！`, '#fde047');
+      movePlayerSteps(p, steps, () => resolveTileLanding(p));
+    }
+  }, 65);
+}
+
+function movePlayerSteps(p, steps, onDone) {
+  let left = steps;
+  const stepOnce = () => {
+    if (left <= 0 || gameEnded) {
+      if (onDone) onDone();
+      return;
+    }
+    left--;
+    const fromT = BOARD_TILES[p.tile];
+    const nextIdx = (p.tile + 1) % BOARD_TILES.length;
+    const toT = BOARD_TILES[nextIdx];
+    const passedStart = nextIdx === 0;
+    const startMs = performance.now();
+    const dur = 260;
+
+    playTone(500 + (steps - left) * 40, 0.06);
+    const animStep = (now) => {
+      const u = Math.min(1, (now - startMs) / dur);
+      p.x = fromT.x + (toT.x - fromT.x) * u;
+      p.y = fromT.y + (toT.y - fromT.y) * u;
+      p.hopProgress = Math.sin(u * Math.PI);
+      if (u < 1) {
+        requestAnimationFrame(animStep);
+      } else {
+        p.tile = nextIdx;
+        p.x = toT.x; p.y = toT.y; p.hopProgress = 0;
+        spawnDust(p.x, p.y);
+        if (passedStart) {
+          p.laps++;
+          p.stars += 1;
+          p.coins += 30;
+          spawnBurst(p.x, p.y - 20, '#fde047', 16);
+          addFloat(p.x, p.y - 60, '🏁 繞操場一圈！+1⭐ +30🪙', '#4ade80');
+          playSfx('mp3/pk/hit_heavy.mp3', 0.7, () => playTone(880, 0.14));
+          updateTurnAndScoresUI();
+          if (checkWinCondition()) return;
+        }
+        setTimeout(stepOnce, 75);
+      }
+    };
+    requestAnimationFrame(animStep);
+  };
+  stepOnce();
+}
+
+function resolveTileLanding(p) {
+  const tile = BOARD_TILES[p.tile];
+  if (tile.type === 'chest') {
+    const isBig = tile.icon === '💎';
+    openQuiz(p, isBig ? '💎 黃金大寶箱挑戰（答對 +2⭐）' : '🎁 校園尋寶箱挑戰（答對 +1⭐）', isBig ? 2 : 1, isBig ? 35 : 25);
+  } else if (tile.type === 'monster') {
+    openQuiz(p, `${tile.icon} 遇到【${tile.label}】！答對趕跑牠（+1⭐ +30🪙）`, 1, 30);
+  } else if (tile.type === 'coin') {
+    p.coins += 20;
+    spawnBurst(p.x, p.y - 24, '#facc15', 14);
+    addFloat(p.x, p.y - 54, '🪙 幸運金幣 +20！', '#fde047');
+    playTone(880, 0.12);
+    updateTurnAndScoresUI();
+    setTimeout(finishTurn, 750);
+  } else if (tile.type === 'boost') {
+    showEventCard('🚀', '順風加速跑道！', `${p.name} 踩到加速箭頭，自動向前衝刺 2 格！`, () => {
+      movePlayerSteps(p, 2, () => resolveTileLanding(p));
+    });
+  } else if (tile.type === 'chance') {
+    const card = CHANCE_CARDS[Math.floor(Math.random() * CHANCE_CARDS.length)];
+    showEventCard(card.ico, card.title, card.desc, () => {
+      if (card.bonusQuiz) {
+        openQuiz(p, '🎁 加碼雙倍星星題（答對 +2⭐）', 2, 30);
+        return;
+      }
+      if (card.stars) p.stars += card.stars;
+      if (card.coins) p.coins += card.coins;
+      updateTurnAndScoresUI();
+      if (checkWinCondition()) return;
+      if (card.move) {
+        movePlayerSteps(p, card.move, () => resolveTileLanding(p));
+      } else if (card.extraTurn) {
+        showToast(`🌟 ${p.name} 獲得「再擲一次骰子」獎勵！`, 2200);
+        isBusy = false;
+        updateTurnAndScoresUI();
+      } else {
+        finishTurn();
+      }
+    });
+  } else {
+    finishTurn();
+  }
+}
+
+function showEventCard(ico, title, desc, onOk) {
+  document.getElementById('evIco').textContent = ico;
+  document.getElementById('evTitle').textContent = title;
+  document.getElementById('evDesc').textContent = desc;
+  pendingEventCallback = onOk;
+  document.getElementById('eventModal').classList.add('active');
+  playTone(680, 0.12);
+}
+
+/* ============================================================================
+   問答彈窗與錯題統計
+   ============================================================================ */
+function recordQStat(qObj, isCorrect) {
+  const key = qObj.q;
+  if (!qStatsMap[key]) qStatsMap[key] = { q: key, a: qObj.correct, b: qObj.wrongOpt, total: 0, wrong: 0 };
+  qStatsMap[key].total++;
+  if (!isCorrect) qStatsMap[key].wrong++;
+  updateWrongBadge();
+}
+
+function updateWrongBadge() {
+  const cnt = Object.values(qStatsMap).filter((s) => s.wrong > 0).length;
+  document.getElementById('wrongBadge').textContent = `(${cnt})`;
+  const endBtn = document.getElementById('btnOpenReviewEnd');
+  if (endBtn) endBtn.textContent = `📊 檢討最常答錯題目（${cnt} 題）`;
+}
+
+function openQuiz(player, titleText, rewardStars, rewardCoins) {
+  const qData = drawQuestion();
+  activeQuiz = { player, qData, rewardStars, rewardCoins, solved: false };
+
+  document.getElementById('quizTag').textContent = titleText;
+  document.getElementById('quizQText').textContent = qData.q;
+  const fb = document.getElementById('quizFeedback');
+  fb.style.color = '#4ade80';
+  fb.textContent = `${player.name} 加油！選對就能帶走 ⭐ +${rewardStars} 與 🪙 +${rewardCoins}！`;
+
+  const b0 = document.getElementById('btnOpt0');
+  const b1 = document.getElementById('btnOpt1');
+  b0.textContent = qData.opts[0]; b0.classList.remove('wrong-shake');
+  b1.textContent = qData.opts[1]; b1.classList.remove('wrong-shake');
+
+  document.getElementById('quizModal').classList.add('active');
+  if (autoReadEnabled) speakQuestion(qData.q);
+}
+
+function handleQuizOption(idx) {
+  if (!activeQuiz || activeQuiz.solved) return;
+  const { player, qData, rewardStars, rewardCoins } = activeQuiz;
+  const isOk = qData.opts[idx] === qData.correct;
+  const fb = document.getElementById('quizFeedback');
+
+  if (qData.firstAttempt) {
+    qData.firstAttempt = false;
+    recordQStat(qData, isOk);
+  }
+
+  if (!isOk) {
+    const btn = document.getElementById(`btnOpt${idx}`);
+    btn.classList.remove('wrong-shake'); void btn.offsetWidth; btn.classList.add('wrong-shake');
+    playTone(210, 0.16, 'triangle', 0.1);
+    fb.style.color = '#fbbf24';
+    fb.textContent = '💡 差一點點！再試試另一個選項，答對一樣有鼓勵金幣喔！';
+    if (qData.raw && quizBag.length > 0) {
+      quizBag.splice(Math.max(0, quizBag.length - 4), 0, qData.raw);
+      qData.raw = null;
+    }
+    return;
+  }
+
+  activeQuiz.solved = true;
+  player.correct++;
+  player.stars += rewardStars;
+  player.coins += rewardCoins;
+  playSfx('mp3/pk/hit_heavy.mp3', 0.8, () => playTone(840, 0.14));
+  fb.style.color = '#4ade80';
+  fb.textContent = `🎉 答對了！獲得 ⭐ +${rewardStars} 與 🪙 +${rewardCoins}！`;
+
+  setTimeout(() => {
+    document.getElementById('quizModal').classList.remove('active');
+    activeQuiz = null;
+    spawnBurst(player.x, player.y - 24, '#fde047', 18);
+    addFloat(player.x, player.y - 58, `⭐ +${rewardStars}  🪙 +${rewardCoins}`, '#4ade80');
+    updateTurnAndScoresUI();
+    if (!checkWinCondition()) finishTurn();
+  }, 650);
+}
+
+function finishTurn() {
+  if (gameEnded) return;
+  currentTurn = (currentTurn + 1) % players.length;
+  isBusy = false;
+  updateTurnAndScoresUI();
+}
+
+function checkWinCondition() {
+  const winner = players.find((p) => p.stars >= targetStars);
+  if (winner) {
+    endGame(winner);
+    return true;
+  }
+  return false;
+}
+
+/* ============================================================================
+   結算頒獎台與五彩紙花
+   ============================================================================ */
+function endGame(winner = null) {
+  if (gameEnded) return;
+  gameEnded = true;
+  isBusy = true;
+  bgmMode = 'victory';
+  if (battleAudio) { try { battleAudio.pause(); } catch (e) {} }
+  playSfx(SUCCESS_BGM_URL, 0.72, () => playTone(880, 0.25));
+
+  const sorted = players.slice().sort((a, b) => (b.stars - a.stars) || (b.coins - a.coins));
+  const top = winner || sorted[0];
+  document.getElementById('endSub').textContent = `恭喜【${top.name}】以 ⭐ ${top.stars} 顆星星、🪙 ${top.coins} 金幣拿下校園尋寶王！`;
+
+  const order = sorted.length >= 3 ? [1, 0, 2] : (sorted.length === 2 ? [1, 0] : [0]);
+  const titles = { 0: '🥇 尋寶冠軍王', 1: '🥈 銀牌尋寶家', 2: '🥉 銅牌尋寶家' };
+  document.getElementById('endPodiumGrid').innerHTML = order.map((i) => {
+    const p = sorted[i];
+    return `<div class="podium-card rank-${i + 1}">
+      <div style="font-size:15px;font-weight:900;color:#fde047;">${titles[i]}</div>
+      <div class="podium-full-wrap">
+        <img class="podium-full-img" src="img/${p.heroKey}_full.png" alt="${escapeHtml(p.name)}"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+        <span style="display:none;font-size:48px;">${p.heroIcon}</span>
+      </div>
+      <div style="font-size:16px;font-weight:900;">${escapeHtml(p.name)}</div>
+      <div style="font-size:13.5px;font-weight:900;color:#4ade80;margin-top:4px;">⭐ ${p.stars} 顆 ｜ 🪙 ${p.coins} 幣</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('endFullList').innerHTML = sorted.map((p, i) => `
+    <div class="score-card" style="border-left:5px solid ${p.teamColor};">
+      <span style="font-weight:900;color:#fde047;">#${i + 1}</span>
+      <img class="score-avatar" src="img/${p.heroKey}.png" alt="${escapeHtml(p.name)}" onerror="this.style.display='none';">
+      <div style="flex:1;font-weight:900;">${escapeHtml(p.name)}</div>
+      <div style="font-weight:900;color:#fde047;">⭐ ${p.stars} ｜ 🪙 ${p.coins} ｜ 答對 ${p.correct} 題</div>
+    </div>
+  `).join('');
+
+  updateWrongBadge();
+  document.getElementById('endModal').classList.add('active');
+  startConfetti();
+}
+
+function startConfetti() {
+  const cc = document.getElementById('confettiCanvas');
+  cc.style.display = 'block';
+  cc.width = window.innerWidth; cc.height = window.innerHeight;
+  const cg = cc.getContext('2d');
+  const cols = ['#fde047', '#38bdf8', '#4ade80', '#fb7185', '#c084fc'];
+  const bits = Array.from({ length: 80 }, () => ({
+    x: Math.random() * cc.width, y: -Math.random() * cc.height,
+    vx: (Math.random() - 0.5) * 70, vy: 90 + Math.random() * 140,
+    sz: 6 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 6,
+    col: cols[Math.floor(Math.random() * cols.length)]
+  }));
+  let prev = performance.now();
+  const tick = (now) => {
+    if (!document.getElementById('endModal').classList.contains('active')) { cc.style.display = 'none'; return; }
+    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    cg.clearRect(0, 0, cc.width, cc.height);
+    bits.forEach((b) => {
+      b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt;
+      if (b.y > cc.height + 20) { b.y = -10; b.x = Math.random() * cc.width; }
+      cg.save(); cg.translate(b.x, b.y); cg.rotate(b.rot);
+      cg.fillStyle = b.col; cg.fillRect(-b.sz / 2, -b.sz / 3, b.sz, b.sz * 0.65);
+      cg.restore();
+    });
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ============================================================================
+   📊 錯題檢討排行榜 Modal 渲染與 CSV 匯出
+   ============================================================================ */
+function getSortedStats() {
+  return Object.values(qStatsMap)
+    .map((s) => ({ ...s, rate: s.total > 0 ? Math.round((s.wrong / s.total) * 100) : 0 }))
+    .sort((a, b) => (b.rate - a.rate) || (b.wrong - a.wrong));
+}
+
+function renderReviewModal() {
+  const all = getSortedStats();
+  const wrongOnly = all.filter((x) => x.wrong > 0);
+  const tot = all.reduce((s, x) => s + x.total, 0);
+  const wrg = all.reduce((s, x) => s + x.wrong, 0);
+  const acc = tot > 0 ? Math.round(((tot - wrg) / tot) * 100) : 100;
+  document.getElementById('reviewSummaryTxt').textContent = `總作答 ${tot} 次 ｜ 一次答對率 ${acc}% ｜ 曾答錯 ${wrongOnly.length} 題`;
+
+  const box = document.getElementById('reviewList');
+  if (!wrongOnly.length) {
+    box.innerHTML = `<div style="text-align:center;padding:36px;font-size:19px;font-weight:900;color:#86efac;">
+      ${tot === 0 ? '⏳ 目前還沒有作答紀錄喔！' : '🎉 太棒了！目前沒有任何答錯的題目！'}
+    </div>`;
+    return;
+  }
+
+  box.innerHTML = wrongOnly.map((it, idx) => {
+    const shown = !reviewMask || revealedQs.has(it.q);
+    return `<div class="rev-item ${idx === 0 ? 'hot-1' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <span style="background:#dc2626;color:#fff;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:900;">第 ${idx + 1} 名常錯</span>
+        <span style="color:#fda4af;font-weight:900;font-size:14px;">答錯率 ${it.rate}%（錯 ${it.wrong} / 共 ${it.total} 次）</span>
+      </div>
+      <div class="rev-q">${escapeHtml(it.q)}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          ${shown
+            ? `<span style="color:#86efac;font-weight:900;font-size:16px;margin-right:12px;">✅ 正解：${escapeHtml(it.a)}</span>
+               <span style="color:#fecdd3;font-weight:800;font-size:14px;">❌ 易誤選：${escapeHtml(it.b)}</span>`
+            : `<button type="button" class="btn-blue" data-rev="${idx}" style="padding:6px 14px;">👁️ 點我揭曉正解</button>`}
+        </div>
+        <button type="button" class="btn-secondary" data-spk="${idx}" style="padding:6px 12px;">🔊 唸題目</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  box.querySelectorAll('[data-rev]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const item = wrongOnly[Number(b.dataset.rev)];
+      if (item) { revealedQs.add(item.q); renderReviewModal(); }
+    });
+  });
+  box.querySelectorAll('[data-spk]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const item = wrongOnly[Number(b.dataset.spk)];
+      if (item) speakQuestion(item.q);
+    });
+  });
+}
+
+function exportCsv() {
+  const list = getSortedStats();
+  if (!list.length) { showToast('⚠️ 目前沒有紀錄可匯出！'); return; }
+  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = ['排名,答錯率(%),答錯次數,總作答次數,題目,正確答案,易錯選項'];
+  list.forEach((r, i) => lines.push([i + 1, r.rate + '%', r.wrong, r.total, esc(r.q), esc(r.a), esc(r.b)].join(',')));
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = u; a.download = '東勢校園大富翁_二年級錯題統計.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u);
+}
+
+/* ============================================================================
+   Canvas 棋盤與角色繪製迴圈
+   ============================================================================ */
+function addFloat(x, y, text, color) { floatTexts.push({ x, y, text, color, life: 1.15 }); }
+function spawnBurst(x, y, color, cnt = 12) {
+  for (let i = 0; i < cnt; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 55 + Math.random() * 130;
+    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, color, life: 0.5 });
+  }
+}
+function spawnDust(x, y) {
+  for (let i = 0; i < 4; i++) {
+    dustList.push({ x: x + (Math.random() - 0.5) * 16, y: y + 6, vx: (Math.random() - 0.5) * 28, vy: -12 - Math.random() * 16, r: 5, life: 0.35 });
+  }
+}
+
+function gameLoop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    particles[i].x += particles[i].vx * dt; particles[i].y += particles[i].vy * dt; particles[i].life -= dt;
+    if (particles[i].life <= 0) particles.splice(i, 1);
+  }
+  for (let i = dustList.length - 1; i >= 0; i--) {
+    dustList[i].x += dustList[i].vx * dt; dustList[i].y += dustList[i].vy * dt; dustList[i].r += 10 * dt; dustList[i].life -= dt;
+    if (dustList[i].life <= 0) dustList.splice(i, 1);
+  }
+  for (let i = floatTexts.length - 1; i >= 0; i--) {
+    floatTexts[i].y -= 36 * dt; floatTexts[i].life -= dt;
+    if (floatTexts[i].life <= 0) floatTexts.splice(i, 1);
+  }
+
+  renderBoard(now * 0.001);
+  rafId = requestAnimationFrame(gameLoop);
+}
+
+function renderBoard(nowSec) {
+  if (!ctx || !canvas) return;
+  const cw = canvas.width, ch = canvas.height;
+  ctx.clearRect(0, 0, cw, ch);
+
+  const scale = Math.min(cw / WORLD_W, ch / WORLD_H);
+  const ox = (cw - WORLD_W * scale) * 0.5;
+  const oy = (ch - WORLD_H * scale) * 0.5;
+
+  ctx.save();
+  ctx.translate(ox, oy);
+  ctx.scale(scale, scale);
+
+  // 1. 東勢國小俯視插畫底圖
+  if (mapImgReady) {
+    ctx.drawImage(mapImg, 0, 0, WORLD_W, WORLD_H);
+  } else {
+    ctx.fillStyle = '#4d7c3f'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+    ctx.fillStyle = '#c24d36';
+    ctx.beginPath(); ctx.roundRect(110, 150, 980, 500, 230); ctx.fill();
+    ctx.fillStyle = '#65a34e';
+    ctx.beginPath(); ctx.roundRect(220, 250, 760, 300, 140); ctx.fill();
+  }
+
+  // 2. 連接 20 格的虛線尋寶路徑
+  ctx.save();
+  ctx.strokeStyle = 'rgba(254, 240, 138, 0.75)';
+  ctx.lineWidth = 6;
+  ctx.setLineDash([12, 10]);
+  ctx.beginPath();
+  BOARD_TILES.forEach((t, i) => {
+    if (i === 0) ctx.moveTo(t.x, t.y);
+    else ctx.lineTo(t.x, t.y);
+  });
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+
+  // 3. 繪製 20 格大富翁彩色步格
+  const curPlayer = players[currentTurn];
+  BOARD_TILES.forEach((t, idx) => {
+    const isCurrentTile = curPlayer && curPlayer.tile === idx;
+    const pulse = isCurrentTile ? (1 + Math.sin(nowSec * 7) * 0.08) : 1;
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    ctx.scale(pulse, pulse);
+
+    // 陰影
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
+    ctx.beginPath(); ctx.ellipse(0, 12, 34, 15, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 格子圓底
+    ctx.fillStyle = t.color;
+    ctx.strokeStyle = isCurrentTile ? '#fef08a' : '#ffffff';
+    ctx.lineWidth = isCurrentTile ? 4.5 : 3;
+    ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // 圖示與小標籤
+    ctx.font = '26px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(t.icon, 0, 5);
+    ctx.font = '900 11.5px "Microsoft JhengHei"';
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.strokeText(t.label, 0, 24);
+    ctx.fillText(t.label, 0, 24);
+    ctx.restore();
+  });
+
+  // 4. 操場中央招牌標語
+  ctx.save();
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(420, 358, 350, 92, 22); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fde047'; ctx.font = '900 26px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+  ctx.fillText('🌻 東勢校園尋寶大富翁', 595, 398);
+  ctx.fillStyle = '#bae6fd'; ctx.font = '800 15px "Microsoft JhengHei"';
+  ctx.fillText(`先集滿 ${targetStars} 顆 ⭐ 星星就是尋寶冠軍！`, 595, 430);
+  ctx.restore();
+
+  // 5. 塵煙
+  dustList.forEach((d) => {
+    ctx.save(); ctx.globalAlpha = Math.max(0, d.life * 1.5);
+    ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+
+  // 6. 繪製所有隊伍的向日葵英雄棋子（同格自動微幅錯開不重疊）
+  const offsets = [[-16, -8], [16, -8], [-16, 12], [16, 12]];
+  const sortedDraw = players.slice().sort((a, b) => a.y - b.y);
+  sortedDraw.forEach((p) => {
+    const off = players.length > 1 ? offsets[p.idx % 4] : [0, 0];
+    const px = p.x + off[0];
+    const py = p.y + off[1] - (p.hopProgress || 0) * 34;
+    const isMyTurn = p.idx === currentTurn;
+
+    ctx.save();
+    ctx.translate(px, py);
+
+    // 腳下發光隊伍底座
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.4)';
+    ctx.beginPath(); ctx.ellipse(0, 8, 22, 9, 0, 0, Math.PI * 2); ctx.fill();
+    if (isMyTurn) {
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3.5;
+      ctx.setLineDash([8, 5]); ctx.lineDashOffset = -nowSec * 36;
+      ctx.beginPath(); ctx.ellipse(0, 8, 28, 12, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    const sp = getHeroRunSprite(p.heroKey);
+    const drawH = isMyTurn ? 78 : 66;
+    if (sp.ready) {
+      const fw = sp.img.naturalWidth / 4, fh = sp.img.naturalHeight;
+      const fIdx = Math.floor(nowSec * (p.hopProgress > 0 ? 14 : 6) + p.idx) % 4;
+      const drawW = drawH * (fw / Math.max(1, fh));
+      ctx.drawImage(sp.img, fIdx * fw, 0, fw, fh, -drawW / 2, -drawH + 12, drawW, drawH);
+    } else {
+      ctx.fillStyle = p.teamColor; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, -22, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(p.heroIcon, 0, -14);
+    }
+
+    // 頭頂名牌
+    ctx.font = '900 13px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+    const tw = ctx.measureText(p.name).width + 12;
+    ctx.fillStyle = isMyTurn ? 'rgba(202, 138, 4, 0.95)' : 'rgba(15, 23, 42, 0.86)';
+    ctx.strokeStyle = p.teamColor; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-tw / 2, -drawH - 12, tw, 20, 999); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillText(p.name, 0, -drawH + 2);
+    ctx.restore();
+  });
+
+  // 7. 粒子與浮動文字
+  particles.forEach((pt) => {
+    ctx.fillStyle = pt.color; ctx.globalAlpha = Math.max(0, pt.life * 2);
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+  floatTexts.forEach((ft) => {
+    ctx.font = '900 20px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+    ctx.strokeText(ft.text, ft.x, ft.y);
+    ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
+  });
+
+  ctx.restore();
+}
+
+/* ============================================================================
+   事件綁定
+   ============================================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(updateBankPill, 400);
+  renderPlayersSetup();
+  document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+
+  // 登入大廳音樂 mp3/bg.mp3
+  startMenuBgm();
+  const unlock = () => { if (!isMuted && bgmMode === 'menu') startMenuBgm(); };
+  window.addEventListener('pointerdown', unlock, { once: true });
+
+  document.getElementById('btnLobbyMute').addEventListener('click', toggleMute);
+  document.getElementById('btnGameMute').addEventListener('click', toggleMute);
+  document.getElementById('selPlayerCount').addEventListener('change', renderPlayersSetup);
+  document.getElementById('btnStartGame').addEventListener('click', startGame);
+  document.getElementById('btnRollDice').addEventListener('click', rollDice);
+
+  document.getElementById('btnOpt0').addEventListener('click', () => handleQuizOption(0));
+  document.getElementById('btnOpt1').addEventListener('click', () => handleQuizOption(1));
+  document.getElementById('btnReadAloud').addEventListener('click', () => { if (activeQuiz) speakQuestion(activeQuiz.qData.q); });
+  document.getElementById('btnToggleAutoRead').addEventListener('click', () => {
+    autoReadEnabled = !autoReadEnabled;
+    const b = document.getElementById('btnToggleAutoRead');
+    b.classList.toggle('auto-on', autoReadEnabled);
+    b.textContent = autoReadEnabled ? '🔈 自動唸題：開' : '🔇 自動唸題：關';
+  });
+
+  document.getElementById('btnEvOk').addEventListener('click', () => {
+    document.getElementById('eventModal').classList.remove('active');
+    const cb = pendingEventCallback; pendingEventCallback = null;
+    if (cb) cb();
+  });
+
+  document.getElementById('btnEndNow').addEventListener('click', () => endGame(null));
+  document.getElementById('btnBackLobby').addEventListener('click', () => location.reload());
+  document.getElementById('btnPlayAgain').addEventListener('click', () => location.reload());
+
+  // 錯題檢討
+  const openRev = () => { renderReviewModal(); document.getElementById('reviewModal').classList.add('active'); };
+  document.getElementById('btnOpenReview').addEventListener('click', openRev);
+  document.getElementById('btnOpenReviewEnd').addEventListener('click', openRev);
+  document.getElementById('btnCloseReview').addEventListener('click', () => document.getElementById('reviewModal').classList.remove('active'));
+  document.getElementById('btnRevMask').addEventListener('click', () => { reviewMask = true; revealedQs.clear(); renderReviewModal(); });
+  document.getElementById('btnRevReveal').addEventListener('click', () => { reviewMask = false; renderReviewModal(); });
+  document.getElementById('btnRevCsv').addEventListener('click', exportCsv);
+});
+</script>
+</body>
+</html>
