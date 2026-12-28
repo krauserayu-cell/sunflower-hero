@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>🌻 向日葵全班合作打怪獸（國小二年級版・含錯題檢討）</title>
+  <title>🌻 向日葵全班合作打怪獸（國小二年級版）</title>
   <!-- Firebase Realtime Database Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -27,36 +27,73 @@
     button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
     input, select { font-family: inherit; user-select: text; -webkit-user-select: text; }
 
-    /* ====== 通用畫面與卡片 ====== */
+    /* ====== 通用畫面與明亮童趣校園背景 ====== */
     .screen {
       position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-      background: radial-gradient(circle at top, #1e3a8a 0%, #0f172a 72%);
+      background:
+        radial-gradient(circle at 18% 15%, rgba(250, 204, 21, 0.28) 0%, transparent 40%),
+        radial-gradient(circle at 82% 20%, rgba(56, 189, 248, 0.30) 0%, transparent 42%),
+        linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 45%, #0f172a 100%);
       z-index: 20; padding: 14px; overflow-y: auto;
     }
     .screen.active { display: flex; }
+
+    /* 飄浮背景裝飾雲與星星 */
+    .bg-deco-layer {
+      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 19;
+    }
+    .deco-orb {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.28), transparent 70%);
+      animation: floatSlow 9s ease-in-out infinite alternate;
+    }
+    @keyframes floatSlow {
+      from { transform: translateY(0px) translateX(0px); }
+      to { transform: translateY(-22px) translateX(18px); }
+    }
+
+    /* 登入與大廳右上角懸浮音樂開關 */
+    #btnLobbyMute {
+      position: fixed; top: 14px; right: 14px; z-index: 55;
+      padding: 8px 14px; border-radius: 999px;
+      border: 2.5px solid #fde047; background: rgba(15, 23, 42, 0.88);
+      color: #fef08a; font-size: 15px; font-weight: 900;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    #btnLobbyMute:active { transform: scale(0.95); }
+
     .card {
-      background: rgba(15, 23, 42, 0.94); border: 3px solid #38bdf8; border-radius: 24px;
-      padding: 20px 22px; width: 100%; max-width: 580px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      position: relative;
+      background: rgba(15, 23, 42, 0.90);
+      backdrop-filter: blur(8px);
+      border: 3px solid #38bdf8; border-radius: 26px;
+      padding: 22px 24px; width: 100%; max-width: 600px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255,255,255,0.08) inset;
     }
     .title {
-      font-size: 28px; font-weight: 900; text-align: center; color: #fde047;
-      margin: 0 0 6px; text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+      font-size: 30px; font-weight: 900; text-align: center; color: #fde047;
+      margin: 0 0 6px; text-shadow: 0 3px 12px rgba(0,0,0,0.65);
     }
-    .subtitle { font-size: 14px; color: #bae6fd; text-align: center; margin-bottom: 16px; font-weight: 700; }
+    .subtitle { font-size: 14.5px; color: #bae6fd; text-align: center; margin-bottom: 16px; font-weight: 700; }
 
-    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
     .role-btn {
-      padding: 22px 14px; border-radius: 18px; border: 3px solid #38bdf8;
-      background: linear-gradient(180deg, #1d4ed8, #0f172a); color: #fff;
+      padding: 24px 16px; border-radius: 20px; border: 3px solid #38bdf8;
+      background: linear-gradient(180deg, #2563eb, #1e3a8a 65%, #0f172a); color: #fff;
       display: flex; flex-direction: column; align-items: center; gap: 8px;
-      transition: transform 0.12s;
+      box-shadow: 0 8px 0 rgba(15, 23, 42, 0.7), 0 14px 26px rgba(37, 99, 235, 0.35);
+      transition: transform 0.12s, box-shadow 0.12s;
     }
-    .role-btn:active { transform: scale(0.96); }
-    .role-btn.teacher { border-color: #facc15; background: linear-gradient(180deg, #a16207, #1c1917); }
-    .role-ico { font-size: 46px; }
-    .role-name { font-size: 20px; font-weight: 900; }
-    .role-desc { font-size: 12.5px; color: #e2e8f0; text-align: center; line-height: 1.45; }
+    .role-btn:hover { transform: translateY(-3px); }
+    .role-btn:active { transform: translateY(2px); }
+    .role-btn.teacher {
+      border-color: #facc15;
+      background: linear-gradient(180deg, #d97706, #92400e 65%, #292524);
+      box-shadow: 0 8px 0 rgba(28, 25, 23, 0.75), 0 14px 26px rgba(217, 119, 6, 0.35);
+    }
+    .role-ico { font-size: 50px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4)); }
+    .role-name { font-size: 21px; font-weight: 900; }
+    .role-desc { font-size: 13px; color: #f1f5f9; text-align: center; line-height: 1.45; }
 
     .form-row { margin-bottom: 11px; }
     .form-row label { display: block; font-size: 14px; font-weight: 900; color: #fde047; margin-bottom: 5px; }
@@ -64,7 +101,7 @@
       width: 100%; padding: 11px 14px; border-radius: 14px; border: 2.5px solid #334155;
       background: #1e293b; color: #fff; font-size: 18px; font-weight: 800; outline: none;
     }
-    .form-input:focus { border-color: #38bdf8; }
+    .form-input:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25); }
     .btn-primary {
       width: 100%; padding: 14px 16px; border-radius: 16px; border: none;
       background: linear-gradient(180deg, #4ade80, #16a34a); color: #fff;
@@ -103,10 +140,10 @@
     .teacher-lobby-card { max-width: 940px; }
     .room-banner {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
-      background: linear-gradient(90deg, rgba(250,204,21,0.18), rgba(56,189,248,0.18));
+      background: linear-gradient(90deg, rgba(250,204,21,0.20), rgba(56,189,248,0.20));
       border: 2.5px solid #facc15; border-radius: 18px; padding: 14px 18px; margin-bottom: 12px;
     }
-    .room-code-big { font-size: 50px; font-weight: 900; letter-spacing: 8px; color: #fde047; line-height: 1; }
+    .room-code-big { font-size: 52px; font-weight: 900; letter-spacing: 8px; color: #fde047; line-height: 1; text-shadow: 0 3px 10px rgba(0,0,0,0.5); }
     .roster-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
       gap: 8px; max-height: 230px; overflow-y: auto; margin: 10px 0;
@@ -120,7 +157,7 @@
       border: 2px solid #facc15; background: #0f172a; flex-shrink: 0;
     }
 
-    /* ====== 小二生免帳密快速入房：座號＋英雄頭像 ====== */
+    /* ====== 小二生免帳密快速入房 ====== */
     .seat-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
       gap: 6px; max-height: 108px; overflow-y: auto; padding: 6px;
@@ -130,7 +167,7 @@
       padding: 7px 0; border-radius: 10px; border: 2px solid #334155;
       background: #0f172a; color: #e2e8f0; font-size: 15px; font-weight: 900;
     }
-    .seat-btn.selected { border-color: #facc15; background: #ca8a04; color: #fff; }
+    .seat-btn.selected { border-color: #facc15; background: #ca8a04; color: #fff; box-shadow: 0 0 10px rgba(250,204,21,0.5); }
     .hero-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
       gap: 7px; max-height: 168px; overflow-y: auto; padding: 6px;
@@ -158,32 +195,57 @@
     }
     #teacherCanvas { display: block; width: 100%; height: 100%; }
 
+    /* 雙倍火力脈動金紅邊框 */
+    .double-border-fx {
+      position: absolute; inset: 0; pointer-events: none; z-index: 8; display: none;
+      box-shadow: inset 0 0 42px rgba(249, 115, 22, 0.85), inset 0 0 14px rgba(250, 204, 21, 0.95);
+      animation: feverBorderPulse 0.7s infinite alternate;
+    }
+    .double-border-fx.active { display: block; }
+    @keyframes feverBorderPulse { from { opacity: 0.45; } to { opacity: 1; } }
+
     .boss-hud-top {
       position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
       width: min(760px, 92%); background: rgba(15, 23, 42, 0.90);
-      border: 3px solid #facc15; border-radius: 20px; padding: 10px 18px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6); pointer-events: none; z-index: 10;
+      backdrop-filter: blur(6px);
+      border: 3px solid #facc15; border-radius: 22px; padding: 10px 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55); pointer-events: none; z-index: 10;
     }
     .boss-hud-row {
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
-      font-size: 18px; font-weight: 900;
+      font-size: 18px; font-weight: 900; gap: 10px;
     }
+    .wave-dots { display: flex; align-items: center; gap: 6px; }
+    .wave-dot {
+      width: 24px; height: 24px; border-radius: 50%; font-size: 12px; font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #1e293b; border: 2px solid #475569; color: #94a3b8;
+    }
+    .wave-dot.done { background: #16a34a; border-color: #4ade80; color: #fff; }
+    .wave-dot.now { background: #ca8a04; border-color: #fde047; color: #fff; box-shadow: 0 0 10px #facc15; }
+
     .hp-track {
-      width: 100%; height: 26px; background: #1e293b; border-radius: 999px;
-      border: 2px solid #475569; overflow: hidden; position: relative;
+      width: 100%; height: 28px; background: #1e293b; border-radius: 999px;
+      border: 2.5px solid #475569; overflow: hidden; position: relative;
     }
     .hp-fill {
       height: 100%; width: 100%;
-      background: linear-gradient(90deg, #ef4444, #f97316, #facc15);
-      transition: width 0.2s ease-out;
+      background: linear-gradient(90deg, #dc2626, #f97316, #facc15);
+      transition: width 0.22s ease-out; position: relative;
     }
+    .hp-fill::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%);
+      animation: hpShine 2.4s linear infinite;
+    }
+    @keyframes hpShine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
     .hp-text-center {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      font-size: 14px; font-weight: 900; color: #fff; text-shadow: 0 1px 4px #000;
+      font-size: 14.5px; font-weight: 900; color: #fff; text-shadow: 0 1px 4px #000;
     }
 
     #teacherSidebar {
-      width: 315px; height: 100%; background: #0f172a;
+      width: 318px; height: 100%; background: #0f172a;
       border-left: 3px solid #38bdf8; display: flex; flex-direction: column; padding: 12px; gap: 10px;
     }
     .t-info-box {
@@ -222,12 +284,12 @@
     #studentGameScreen.active { display: flex; }
     #stuStageWrap {
       position: relative; height: 38%; min-height: 170px; width: 100%;
-      overflow: hidden; border-bottom: 3px solid #facc15; background: #1e3a8a;
+      overflow: hidden; border-bottom: 3.5px solid #facc15; background: #1e3a8a;
     }
     #studentCanvas { display: block; width: 100%; height: 100%; }
     .stu-boss-bar {
       position: absolute; top: 8px; left: 10px; right: 10px;
-      display: flex; align-items: center; gap: 8px; pointer-events: none;
+      display: flex; align-items: center; gap: 8px; pointer-events: none; z-index: 10;
     }
     .stu-boss-bar .hp-track { height: 22px; flex: 1; }
     .stu-badge {
@@ -237,21 +299,29 @@
 
     #stuQuizPanel {
       flex: 1; display: flex; flex-direction: column; padding: 12px 16px 16px; gap: 10px;
-      background: linear-gradient(180deg, #0f172a, #1e293b); overflow: hidden;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 75%); overflow: hidden;
     }
     .stu-toolbar {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
     }
     .tts-btn {
-      padding: 8px 14px; border-radius: 999px; border: 2px solid #38bdf8;
-      background: #0369a1; color: #fff; font-size: 15px; font-weight: 900;
+      padding: 7px 13px; border-radius: 999px; border: 2px solid #38bdf8;
+      background: #0369a1; color: #fff; font-size: 14.5px; font-weight: 900;
     }
     .tts-btn:active { transform: scale(0.95); }
     .tts-btn.auto-on { background: #15803d; border-color: #4ade80; }
-    .streak-bar {
+    .energy-orbs {
       display: flex; align-items: center; gap: 6px;
-      background: rgba(15, 23, 42, 0.85); border: 2px solid #facc15;
+      background: rgba(15, 23, 42, 0.88); border: 2px solid #facc15;
       border-radius: 999px; padding: 5px 14px; font-size: 15px; font-weight: 900; color: #fde047;
+    }
+    .orb {
+      display: inline-block; font-size: 18px; transition: transform 0.2s;
+      filter: grayscale(1) opacity(0.4);
+    }
+    .orb.lit {
+      filter: none; transform: scale(1.18);
+      text-shadow: 0 0 10px #facc15;
     }
 
     #btnStuHadouken {
@@ -259,26 +329,27 @@
       border: 3px solid #fde047;
       background: linear-gradient(90deg, #0284c7, #38bdf8, #0284c7);
       color: #fff; font-size: 22px; font-weight: 900;
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.9);
-      animation: pulseBtn 0.75s infinite alternate;
+      box-shadow: 0 0 26px rgba(56, 189, 248, 0.95);
+      animation: pulseBtn 0.72s infinite alternate;
     }
     #btnStuHadouken.show { display: block; }
     @keyframes pulseBtn { from { transform: scale(1); } to { transform: scale(1.03); } }
 
     .stu-q-box {
       flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;
-      background: #0f172a; border: 2.5px solid #475569; border-radius: 20px;
-      padding: 14px 18px; font-size: clamp(21px, 3.6vw, 32px); font-weight: 900;
+      background: rgba(15, 23, 42, 0.92); border: 3px solid #38bdf8; border-radius: 22px;
+      padding: 14px 18px; font-size: clamp(22px, 3.6vw, 33px); font-weight: 900;
       color: #ffffff; line-height: 1.4;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
     }
     .stu-feedback {
-      text-align: center; font-size: 16px; font-weight: 900; min-height: 22px; color: #4ade80;
+      text-align: center; font-size: 16.5px; font-weight: 900; min-height: 22px; color: #4ade80;
     }
     .stu-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .stu-opt-btn {
-      min-height: 84px; padding: 14px 12px; border-radius: 20px; border: 3.5px solid #fff;
-      font-size: clamp(20px, 3.2vw, 28px); font-weight: 900; color: #fff;
-      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.4); transition: transform 0.08s;
+      min-height: 86px; padding: 14px 12px; border-radius: 22px; border: 3.5px solid #fff;
+      font-size: clamp(21px, 3.3vw, 29px); font-weight: 900; color: #fff;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.42); transition: transform 0.08s;
     }
     .stu-opt-btn:active { transform: translateY(3px); }
     .stu-opt-btn.opt-left { background: linear-gradient(180deg, #38bdf8, #0284c7); }
@@ -311,6 +382,9 @@
       background: rgba(2, 6, 23, 0.90); z-index: 70; padding: 16px; overflow-y: auto;
     }
     #endModal.active { display: flex; }
+    #confettiCanvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 69; display: none;
+    }
     .podium-grid {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
       margin: 16px 0 12px; align-items: end;
@@ -322,6 +396,7 @@
     .podium-card.rank-1 {
       order: 2; min-height: 280px; border-color: #facc15;
       background: linear-gradient(180deg, rgba(250,204,21,0.24), rgba(30,41,59,0.96) 55%);
+      box-shadow: 0 10px 26px rgba(250,204,21,0.28);
     }
     .podium-card.rank-2 { order: 1; min-height: 244px; border-color: #cbd5e1; }
     .podium-card.rank-3 { order: 3; min-height: 222px; border-color: #fb923c; }
@@ -330,7 +405,7 @@
     .podium-card.rank-1 .podium-full-wrap { height: 152px; }
     .podium-card.rank-1 .podium-full-img { max-height: 150px; }
 
-    /* ====== 📊 全班錯題檢討排行榜 Modal（教室大屏專用） ====== */
+    /* ====== 📊 全班錯題檢討排行榜 Modal ====== */
     #reviewModal {
       position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
       background: rgba(2, 6, 23, 0.93); z-index: 80; padding: 16px;
@@ -346,16 +421,12 @@
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
       padding-bottom: 12px; border-bottom: 2px solid #1e293b;
     }
-    .review-summary {
-      display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 12px;
-    }
+    .review-summary { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 12px; }
     .rev-stat-pill {
       background: #1e293b; border: 1.5px solid #334155; border-radius: 12px;
       padding: 7px 14px; font-size: 14px; font-weight: 900; color: #e2e8f0;
     }
-    .review-toolbar {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center;
-    }
+    .review-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
     .review-list {
       flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
       padding-right: 6px; touch-action: pan-y;
@@ -366,31 +437,14 @@
     .rev-item.hot-1 { border-color: #ef4444; background: linear-gradient(90deg, rgba(239,68,68,0.16), rgba(30,41,59,0.95)); }
     .rev-item.hot-2 { border-color: #f97316; background: linear-gradient(90deg, rgba(249,115,22,0.14), rgba(30,41,59,0.95)); }
     .rev-item.hot-3 { border-color: #facc15; background: linear-gradient(90deg, rgba(250,204,21,0.12), rgba(30,41,59,0.95)); }
-    .rev-top-row {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-      margin-bottom: 8px;
-    }
-    .rev-rank-badge {
-      font-size: 14px; font-weight: 900; padding: 4px 12px; border-radius: 999px;
-      background: #dc2626; color: #fff;
-    }
-    .rev-rate-wrap {
-      display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 900; color: #fda4af;
-    }
-    .rev-bar-track {
-      width: 120px; height: 12px; background: #0f172a; border-radius: 999px; overflow: hidden;
-      border: 1px solid #475569;
-    }
+    .rev-top-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .rev-rank-badge { font-size: 14px; font-weight: 900; padding: 4px 12px; border-radius: 999px; background: #dc2626; color: #fff; }
+    .rev-rate-wrap { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 900; color: #fda4af; }
+    .rev-bar-track { width: 120px; height: 12px; background: #0f172a; border-radius: 999px; overflow: hidden; border: 1px solid #475569; }
     .rev-bar-fill { height: 100%; background: linear-gradient(90deg, #f97316, #ef4444); }
-    .rev-q-text {
-      font-size: 22px; font-weight: 900; color: #ffffff; line-height: 1.45; margin-bottom: 10px;
-    }
-    .rev-ans-row {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-    }
-    .rev-ans-box {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-    }
+    .rev-q-text { font-size: 22px; font-weight: 900; color: #ffffff; line-height: 1.45; margin-bottom: 10px; }
+    .rev-ans-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .rev-ans-box { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .ans-chip-ok {
       padding: 6px 14px; border-radius: 10px; font-size: 16px; font-weight: 900;
       background: rgba(22, 163, 74, 0.24); border: 2px solid #4ade80; color: #86efac;
@@ -424,8 +478,15 @@
 </head>
 <body>
 
+<div class="bg-deco-layer" id="bgDecoLayer">
+  <div class="deco-orb" style="width:280px;height:280px;left:-60px;top:-60px;"></div>
+  <div class="deco-orb" style="width:240px;height:240px;right:-40px;bottom:10%;animation-delay:2.5s;"></div>
+</div>
+
+<button type="button" id="btnLobbyMute" title="開關背景音樂">🔊 音樂：開</button>
 <div id="broadcastBanner"></div>
 <div id="toast"></div>
+<canvas id="confettiCanvas"></canvas>
 
 <!-- ==================== 1. 首頁：角色選擇 ==================== -->
 <div id="roleScreen" class="screen active">
@@ -535,10 +596,14 @@
 <div id="teacherGameScreen">
   <div id="teacherStageWrap">
     <canvas id="teacherCanvas"></canvas>
+    <div class="double-border-fx" id="tDoubleBorder"></div>
     <div class="boss-hud-top">
       <div class="boss-hud-row">
         <span id="tBossTitle" style="color:#fde047;">第 1/4 關：🍄 巨無霸栗寶寶王</span>
-        <span id="tDoubleTag" style="display:none;color:#fb7185;font-size:15px;">🔥 全班雙倍火力中！</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="tDoubleTag" style="display:none;color:#fb7185;font-size:15px;">🔥 雙倍火力中！</span>
+          <div class="wave-dots" id="tWaveDots"></div>
+        </div>
       </div>
       <div class="hp-track">
         <div class="hp-fill" id="tBossHpFill"></div>
@@ -575,6 +640,7 @@
 <div id="studentGameScreen">
   <div id="stuStageWrap">
     <canvas id="studentCanvas"></canvas>
+    <div class="double-border-fx" id="sDoubleBorder"></div>
     <div class="stu-boss-bar">
       <span class="stu-badge" id="sWaveBadge">第 1/4 關</span>
       <div class="hp-track">
@@ -587,11 +653,17 @@
 
   <div id="stuQuizPanel">
     <div class="stu-toolbar">
-      <div style="display:flex;gap:8px;align-items:center;">
+      <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
         <button type="button" class="tts-btn" id="btnReadAloud">🔊 聽題目</button>
         <button type="button" class="tts-btn auto-on" id="btnToggleAutoRead">🔈 自動唸題：開</button>
+        <button type="button" class="tts-btn" id="btnStuMute" style="background:#334155;border-color:#94a3b8;">🔊 音樂</button>
       </div>
-      <div class="streak-bar" id="sStreakBar">能量：☆ ☆ ☆</div>
+      <div class="energy-orbs" id="sStreakBar">
+        <span>能量：</span>
+        <span class="orb" id="orb1">⭐</span>
+        <span class="orb" id="orb2">⭐</span>
+        <span class="orb" id="orb3">⭐</span>
+      </div>
     </div>
 
     <button type="button" id="btnStuHadouken">🌊 能量滿了！點我發射超強波動拳！！</button>
@@ -648,7 +720,7 @@
 'use strict';
 
 /* ============================================================================
-   Firebase 連線設定（沿用現有專案 sunflower-coop 與 rooms/raid2_ 節點）
+   Firebase 連線設定（沿用 sunflower-coop 與 rooms/raid2_ 節點）
    ============================================================================ */
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDHWf2S5VyXpuYmthyGfgj8ufM14fTkYS8",
@@ -679,10 +751,30 @@ const HERO_LIST = [
 ];
 
 const BOSS_WAVES = [
-  { key: 'small1', name: '🍄 巨無霸栗寶寶王', baseHp: 180, scalePerStu: 65, drawH: 175, nativeLeft: false, paths: ['img/sheets/small1.png', 'img/sheets/small1.jpg'] },
-  { key: 'small2', name: '🐢 綠殼龜大將軍',   baseHp: 240, scalePerStu: 85, drawH: 195, nativeLeft: false, paths: ['img/sheets/small2.png', 'img/sheets/small2.jpg'] },
-  { key: 'small6', name: '🦔 尖刺鋼甲龜王',   baseHp: 300, scalePerStu: 105, drawH: 185, nativeLeft: false, paths: ['img/sheets/small6.png', 'img/sheets/small6.jpg'] },
-  { key: 'boss1',  name: '👹 終極大魔王・魔鬼教頭', baseHp: 420, scalePerStu: 145, drawH: 245, nativeLeft: true, paths: ['img/sheets/bigmonster1_run.png', 'img/sheets/bigmonster2_run.png'] }
+  {
+    key: 'small1', name: '🍄 巨無霸栗寶寶王', baseHp: 180, scalePerStu: 65, drawH: 175, nativeLeft: false,
+    paths: ['img/sheets/small1.png', 'img/sheets/small1.jpg'],
+    introLine: '嘻嘻！二年級的小朋友，來接招吧！',
+    hurtLines: ['哎呀！好痛喔！', '不要再答對了啦！', '你們怎麼這麼聰明！']
+  },
+  {
+    key: 'small2', name: '🐢 綠殼龜大將軍', baseHp: 240, scalePerStu: 85, drawH: 195, nativeLeft: false,
+    paths: ['img/sheets/small2.png', 'img/sheets/small2.jpg'],
+    introLine: '我的龜殼超級硬，打不破的！',
+    hurtLines: ['殼要裂開啦！', '救命呀！全班一起打太強了！', '頭好暈喔～']
+  },
+  {
+    key: 'small6', name: '🦔 尖刺鋼甲龜王', baseHp: 300, scalePerStu: 105, drawH: 185, nativeLeft: false,
+    paths: ['img/sheets/small6.png', 'img/sheets/small6.jpg'],
+    introLine: '看我的超級尖刺防禦！',
+    hurtLines: ['竟然被答題破解了！', '波動拳好亮好刺眼！', '我快撐不住啦！']
+  },
+  {
+    key: 'boss1', name: '👹 終極大魔王・魔鬼教頭', baseHp: 420, scalePerStu: 145, drawH: 245, nativeLeft: true,
+    paths: ['img/sheets/bigmonster1_run.png', 'img/sheets/bigmonster2_run.png'],
+    introLine: '哈哈哈哈！能過我這關，今天功課減半！',
+    hurtLines: ['不可能！二年級實力太強了！', '慈悲為懷…別再放波動拳了！', '哇啊！我要被全班打飛了！']
+  }
 ];
 
 const FALLBACK_G2 = [
@@ -693,7 +785,7 @@ const FALLBACK_G2 = [
 ];
 
 /* ============================================================================
-   全域狀態（新增 qStatsMap 記錄全班每一題作答與答錯率）
+   全域狀態
    ============================================================================ */
 let fbDb = null;
 let role = ''; // 'teacher' | 'student'
@@ -709,14 +801,13 @@ let playersMap = {};
 let eventLogs = [];
 let matchEnded = false;
 
-// 📊 全班答題與錯題統計（老師端彙整）
-// key = question text -> { q, a, b, total, wrong, right }
+// 📊 全班錯題統計
 let qStatsMap = Object.create(null);
-let reviewMaskAnswers = true; // 檢討時預設先隱藏答案，點一下揭曉
+let reviewMaskAnswers = true;
 let reviewWrongOnly = true;
 let revealedSet = new Set();
 
-// 學生答題與語音唸題狀態
+// 學生答題與唸題狀態
 let quizBag = [];
 let currentQ = null;
 let myStreak = 0;
@@ -725,20 +816,41 @@ let myTotalDmg = 0;
 let autoReadEnabled = true;
 let canAnswer = true;
 
-// 動畫與特效狀態
+// 動畫、環境與對話氣泡狀態
 let canvas = null, ctx = null;
 let rafId = 0, lastTime = 0;
-let bossHitFlash = 0, bossShakeX = 0, screenShake = 0;
-let projectiles = [], particles = [], floatTexts = [], shockwaves = [];
+let bossHitFlash = 0, bossShakeX = 0, screenShake = 0, flashOverlay = 0;
+let bossSpeech = { text: '', timer: 0 };
+let projectiles = [], particles = [], coinDrops = [], floatTexts = [], shockwaves = [];
 let localHeroAnim = { dashT: 0, atkT: 0, hadouT: 0 };
 let teacherRankDirty = false, teacherRankAcc = 0;
 let hostHpSyncAcc = 0, hostHpDirty = false;
 
+// 校園動態雲朵與漂浮微光花瓣
+const skyClouds = [
+  { x: 0.12, y: 0.14, s: 1.0, v: 0.012 },
+  { x: 0.52, y: 0.10, s: 1.25, v: 0.008 },
+  { x: 0.84, y: 0.19, s: 0.85, v: 0.015 }
+];
+const envPetals = Array.from({ length: 14 }, () => ({
+  x: Math.random(), y: Math.random() * 0.72,
+  vx: 0.014 + Math.random() * 0.018, vy: 0.015 + Math.random() * 0.02,
+  ph: Math.random() * 6.28, sz: 4 + Math.random() * 3,
+  col: Math.random() < 0.5 ? '#fef08a' : '#fbcfe8'
+}));
+
 /* ============================================================================
-   🎵 音樂、音效與台灣國語語音唸題
+   🎵 背景音樂系統（登入/大廳播 mp3/bg.mp3；進入遊戲播 mp3/pk/bgm_1~3.mp3 隨機）
    ============================================================================ */
-const BGM_TRACKS = ['mp3/pk/bgm_1.mp3', 'mp3/pk/bgm_2.mp3', 'mp3/pk/bgm_3.mp3'];
-let bgmAudio = null, lastBgmIdx = -1, isAudioMuted = false;
+const MENU_BGM_URL = 'mp3/bg.mp3';
+const BATTLE_BGM_TRACKS = ['mp3/pk/bgm_1.mp3', 'mp3/pk/bgm_2.mp3', 'mp3/pk/bgm_3.mp3'];
+const SUCCESS_BGM_URL = 'mp3/success.mp3';
+
+let currentBgmMode = 'menu'; // 'menu' | 'battle' | 'victory'
+let menuBgmAudio = null;
+let battleBgmAudio = null;
+let lastBattleBgmIdx = -1;
+let isAudioMuted = false;
 const missingAudioUrls = new Set();
 const sfxPool = Object.create(null);
 let audioCtx = null;
@@ -778,23 +890,108 @@ function playSfxMp3(url, vol = 0.8, fallback = null) {
   inst.play().catch(() => { if (fallback) fallback(); });
 }
 
-function startRandomBgm() {
-  if (bgmAudio) { try { bgmAudio.pause(); } catch (e) {} bgmAudio = null; }
-  const avail = BGM_TRACKS.map((u, i) => i).filter((i) => !missingAudioUrls.has(BGM_TRACKS[i]));
+function updateAllMuteButtonsUI() {
+  const lobbyBtn = document.getElementById('btnLobbyMute');
+  if (lobbyBtn) lobbyBtn.textContent = isAudioMuted ? '🔇 音樂：關' : '🔊 音樂：開';
+  const tBtn = document.getElementById('btnTeacherMute');
+  if (tBtn) tBtn.textContent = isAudioMuted ? '🔇' : '🔊';
+  const sBtn = document.getElementById('btnStuMute');
+  if (sBtn) sBtn.textContent = isAudioMuted ? '🔇 靜音' : '🔊 音樂';
+}
+
+function stopMenuBgm() {
+  if (menuBgmAudio) {
+    try { menuBgmAudio.pause(); menuBgmAudio.currentTime = 0; } catch (e) {}
+  }
+}
+
+function stopBattleBgm() {
+  if (battleBgmAudio) {
+    try { battleBgmAudio.pause(); battleBgmAudio.currentTime = 0; } catch (e) {}
+    battleBgmAudio = null;
+  }
+}
+
+function startMenuBgm() {
+  currentBgmMode = 'menu';
+  stopBattleBgm();
+  if (typeof Audio === 'undefined' || missingAudioUrls.has(MENU_BGM_URL)) return;
+  if (!menuBgmAudio) {
+    menuBgmAudio = new Audio(MENU_BGM_URL);
+    menuBgmAudio.loop = true;
+    menuBgmAudio.volume = 0.30;
+    menuBgmAudio.addEventListener('error', () => { missingAudioUrls.add(MENU_BGM_URL); }, { once: true });
+  }
+  menuBgmAudio.muted = isAudioMuted;
+  if (!isAudioMuted && menuBgmAudio.paused) {
+    menuBgmAudio.play().catch(() => {});
+  }
+}
+
+function startBattleBgm() {
+  currentBgmMode = 'battle';
+  stopMenuBgm();
+  stopBattleBgm();
+  if (typeof Audio === 'undefined') return;
+  const avail = BATTLE_BGM_TRACKS.map((u, i) => i).filter((i) => !missingAudioUrls.has(BATTLE_BGM_TRACKS[i]));
   if (!avail.length) return;
-  const pool = avail.filter((i) => i !== lastBgmIdx);
-  const idx = (pool.length ? pool : avail)[Math.floor(Math.random() * (pool.length ? pool.length : avail.length))];
-  const au = new Audio(BGM_TRACKS[idx]);
-  au.volume = 0.28;
-  au.muted = isAudioMuted;
-  au.addEventListener('ended', () => { if (!matchEnded && bgmAudio === au) startRandomBgm(); }, { once: true });
-  au.addEventListener('error', () => { missingAudioUrls.add(BGM_TRACKS[idx]); }, { once: true });
-  au.addEventListener('playing', () => { lastBgmIdx = idx; }, { once: true });
-  bgmAudio = au;
-  au.play().catch(() => {
-    const unlock = () => { if (bgmAudio && bgmAudio.paused && !isAudioMuted && !matchEnded) bgmAudio.play().catch(() => {}); };
-    window.addEventListener('pointerdown', unlock, { once: true });
+  const pool = avail.filter((i) => i !== lastBattleBgmIdx);
+  const picked = (pool.length ? pool : avail)[Math.floor(Math.random() * (pool.length ? pool.length : avail.length))];
+
+  const tryTrack = (idx, tried) => {
+    const url = BATTLE_BGM_TRACKS[idx];
+    if (!url || tried.has(idx) || missingAudioUrls.has(url)) return;
+    tried.add(idx);
+    const au = new Audio(url);
+    au.loop = false;
+    au.volume = 0.28;
+    au.muted = isAudioMuted;
+    au.addEventListener('ended', () => {
+      if (currentBgmMode === 'battle' && !matchEnded && battleBgmAudio === au) startBattleBgm();
+    }, { once: true });
+    au.addEventListener('error', () => {
+      missingAudioUrls.add(url);
+      if (battleBgmAudio === au) battleBgmAudio = null;
+      const nextIdx = (idx + 1) % BATTLE_BGM_TRACKS.length;
+      if (!tried.has(nextIdx)) tryTrack(nextIdx, tried);
+    }, { once: true });
+    au.addEventListener('playing', () => { lastBattleBgmIdx = idx; }, { once: true });
+    battleBgmAudio = au;
+    if (!isAudioMuted) au.play().catch(() => {});
+  };
+  tryTrack(picked, new Set());
+}
+
+function playVictoryFanfare() {
+  currentBgmMode = 'victory';
+  stopMenuBgm();
+  stopBattleBgm();
+  playSfxMp3(SUCCESS_BGM_URL, 0.72, () => {
+    playTone(523, 0.12);
+    setTimeout(() => playTone(659, 0.12), 120);
+    setTimeout(() => playTone(784, 0.14), 240);
+    setTimeout(() => playTone(1046, 0.30), 380);
   });
+}
+
+function resumeCurrentBgmOnGesture() {
+  if (isAudioMuted) return;
+  if (currentBgmMode === 'menu') {
+    if (!menuBgmAudio) startMenuBgm();
+    else if (menuBgmAudio.paused) menuBgmAudio.play().catch(() => {});
+  } else if (currentBgmMode === 'battle') {
+    if (!battleBgmAudio) startBattleBgm();
+    else if (battleBgmAudio.paused) battleBgmAudio.play().catch(() => {});
+  }
+}
+
+function toggleGlobalMute() {
+  isAudioMuted = !isAudioMuted;
+  updateAllMuteButtonsUI();
+  if (menuBgmAudio) menuBgmAudio.muted = isAudioMuted;
+  if (battleBgmAudio) battleBgmAudio.muted = isAudioMuted;
+  if (!isAudioMuted) resumeCurrentBgmOnGesture();
+  showToast(isAudioMuted ? '🔇 已關閉音樂與音效' : '🔊 已開啟音樂與音效', 1400);
 }
 
 function speakQuestion(text) {
@@ -822,6 +1019,20 @@ const campusBgImg = new Image();
 let campusBgReady = false;
 campusBgImg.onload = () => { campusBgReady = campusBgImg.naturalWidth > 0; };
 campusBgImg.src = 'img/bg1.jpg';
+
+const hadouWaveImg = { source: null, ready: false, w: 0, h: 0 };
+(function preloadHadouWave() {
+  const im = new Image();
+  im.onload = () => {
+    if (im.naturalWidth > 0) {
+      hadouWaveImg.source = smartCleanSolidBg(im);
+      hadouWaveImg.w = im.naturalWidth;
+      hadouWaveImg.h = im.naturalHeight;
+      hadouWaveImg.ready = true;
+    }
+  };
+  im.src = 'img/sheets/pk_hadouken.png';
+})();
 
 function smartCleanSolidBg(img) {
   try {
@@ -906,9 +1117,17 @@ function showBanner(text, ms = 2600) {
   bannerTimer = setTimeout(() => el.classList.remove('show'), ms);
 }
 
+function triggerBossSpeech(text, sec = 2.6) {
+  bossSpeech.text = text;
+  bossSpeech.timer = sec;
+}
+
 function switchScreen(id) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
   if (id) document.getElementById(id).classList.add('active');
+  const isLobby = !!id;
+  document.getElementById('btnLobbyMute').style.display = isLobby ? 'block' : 'none';
+  document.getElementById('bgDecoLayer').style.display = isLobby ? 'block' : 'none';
 }
 
 function escapeHtml(s) {
@@ -964,12 +1183,9 @@ function nextStudentQuestion() {
   const raw = quizBag.pop();
   const swap = Math.random() < 0.5;
   currentQ = {
-    raw,
-    q: raw.q,
-    correct: raw.a,
-    wrongOpt: raw.b,
+    raw, q: raw.q, correct: raw.a, wrongOpt: raw.b,
     opts: swap ? [raw.b, raw.a] : [raw.a, raw.b],
-    firstAttempt: true // 用於精準統計第一次作答的答錯率
+    firstAttempt: true
   };
   canAnswer = true;
 
@@ -983,7 +1199,7 @@ function nextStudentQuestion() {
 }
 
 /* ============================================================================
-   老師端：開房、波次與血量計算、接收攻擊與錯題統計
+   老師端：開房、波次與血量計算
    ============================================================================ */
 function calcWaveMaxHp(waveIdx, stuCount, diff) {
   const b = BOSS_WAVES[Math.max(0, Math.min(BOSS_WAVES.length - 1, waveIdx))];
@@ -1007,16 +1223,9 @@ function createTeacherRoom() {
       status: 'lobby',
       subject: document.getElementById('tSelSubject').value,
       diff: document.getElementById('tSelDiff').value,
-      wave: 0,
-      bossHp: 500,
-      bossMaxHp: 500,
-      doubleUntil: 0,
-      createdAt: Date.now()
+      wave: 0, bossHp: 500, bossMaxHp: 500, doubleUntil: 0, createdAt: Date.now()
     },
-    players: {},
-    attacks: {},
-    qEvents: {},
-    logs: {}
+    players: {}, attacks: {}, qEvents: {}, logs: {}
   }).then(() => {
     roomRef.onDisconnect().remove();
     document.getElementById('tRoomCodeDisplay').textContent = roomCode;
@@ -1074,10 +1283,12 @@ function hostAdvanceWave(manual = false) {
   roomMeta.bossHp = maxHp;
   roomMeta.bossMaxHp = maxHp;
   roomRef.child('meta').update({ wave: nextW, bossHp: maxHp, bossMaxHp: maxHp });
-  const bName = BOSS_WAVES[nextW].name;
-  showBanner(`🚨 第 ${nextW + 1}/4 關：【${bName}】登場！`, 3000);
-  pushLog(`🚨 ${manual ? '老師切換下一關' : '成功過關'}！第 ${nextW + 1} 關【${bName}】登場！`);
+  const bDef = BOSS_WAVES[nextW];
+  showBanner(`🚨 第 ${nextW + 1}/4 關：【${bDef.name}】登場！`, 3000);
+  triggerBossSpeech(bDef.introLine, 3.2);
+  pushLog(`🚨 ${manual ? '老師切換下一關' : '成功過關'}！第 ${nextW + 1} 關【${bDef.name}】登場！`);
   screenShake = 0.25;
+  flashOverlay = 0.35;
 }
 
 /* ============================================================================
@@ -1098,10 +1309,7 @@ function recordQuestionEvent(ev) {
 
 function getSortedQuestionStats() {
   return Object.values(qStatsMap)
-    .map((s) => ({
-      ...s,
-      wrongRate: s.total > 0 ? Math.round((s.wrong / s.total) * 100) : 0
-    }))
+    .map((s) => ({ ...s, wrongRate: s.total > 0 ? Math.round((s.wrong / s.total) * 100) : 0 }))
     .sort((x, y) => {
       if (y.wrongRate !== x.wrongRate) return y.wrongRate - x.wrongRate;
       if (y.wrong !== x.wrong) return y.wrong - x.wrong;
@@ -1179,10 +1387,7 @@ function renderReviewModal() {
   box.querySelectorAll('[data-reveal-idx]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const it = displayList[Number(btn.dataset.revealIdx)];
-      if (it) {
-        revealedSet.add(it.q);
-        renderReviewModal();
-      }
+      if (it) { revealedSet.add(it.q); renderReviewModal(); }
     });
   });
   box.querySelectorAll('[data-speak-idx]').forEach((btn) => {
@@ -1286,7 +1491,7 @@ async function joinStudentRoom() {
 }
 
 /* ============================================================================
-   Firebase 即時監聽（老師收全班攻擊＋作答統計、學生同步血條與波次）
+   Firebase 即時監聽
    ============================================================================ */
 function attachRoomListeners() {
   roomRef.child('meta').on('value', (snap) => {
@@ -1300,12 +1505,15 @@ function attachRoomListeners() {
       enterStudentGameView();
     }
     if (role === 'student' && m.status === 'playing' && m.wave !== prevWave) {
-      showBanner(`🎉 過關！下一隻怪獸【${BOSS_WAVES[m.wave]?.name || '大魔王'}】出現了！`, 2600);
+      const bDef = BOSS_WAVES[m.wave] || BOSS_WAVES[0];
+      showBanner(`🎉 過關！下一隻怪獸【${bDef.name}】出現了！`, 2600);
+      triggerBossSpeech(bDef.introLine, 3.0);
       screenShake = 0.2;
+      flashOverlay = 0.35;
     }
     if (m.status === 'victory' && !matchEnded) {
       matchEnded = true;
-      if (bgmAudio) { try { bgmAudio.pause(); } catch (e) {} }
+      playVictoryFanfare();
       showVictoryPodium();
     }
     updateBossHpBarsUI();
@@ -1338,14 +1546,12 @@ function attachRoomListeners() {
   });
 
   if (role === 'teacher') {
-    // 1. 接收全班作答統計事件（自動累計答錯率排行榜）
     roomRef.child('qEvents').on('child_added', (snap) => {
       const ev = snap.val();
       snap.ref.remove().catch(() => {});
       if (ev) recordQuestionEvent(ev);
     });
 
-    // 2. 接收全班攻擊封包
     roomRef.child('attacks').on('child_added', (snap) => {
       const atk = snap.val();
       snap.ref.remove().catch(() => {});
@@ -1359,6 +1565,7 @@ function attachRoomListeners() {
           spawnHadouWave(pl._x || 260, (pl._y || 340) - 40, true);
           playSfxMp3('mp3/pk/hadouken.mp3', 0.9, () => playTone(320, 0.25, 'sawtooth'));
           showBanner(`🌊 ${pl.name} 發射超強波動拳！造成 ${dmg} 點超大傷害！`, 2200);
+          flashOverlay = 0.28;
         } else {
           pl.dashT = 0.42;
           pl.atkT = 0.36;
@@ -1372,9 +1579,17 @@ function attachRoomListeners() {
       bossShakeX = atk.isHadou ? 24 : 12;
       if (atk.isHadou || atk.isCrit) screenShake = 0.16;
 
+      // 怪獸受擊可愛台詞
+      if (atk.isHadou || Math.random() < 0.22) {
+        const bDef = BOSS_WAVES[Math.max(0, Math.min(BOSS_WAVES.length - 1, Number(roomMeta.wave || 0)))];
+        const line = bDef.hurtLines[Math.floor(Math.random() * bDef.hurtLines.length)];
+        triggerBossSpeech(line, 2.2);
+      }
+
       const bx = canvas ? canvas.width * 0.77 : 700;
-      const by = canvas ? canvas.height * 0.56 : 360;
+      const by = canvas ? canvas.height * 0.58 : 360;
       spawnBurst(bx + (Math.random() - 0.5) * 70, by - 40 + (Math.random() - 0.5) * 60, atk.isHadou ? '#38bdf8' : '#fde047', atk.isHadou ? 18 : 8);
+      spawnCoinArc(bx, by - 40, atk.isHadou ? 6 : 2);
       addFloat(bx + (Math.random() - 0.5) * 90, by - 80, `${atk.name} ${atk.isHadou ? '🌊' : ''}-${dmg}!`, atk.isHadou ? '#7dd3fc' : '#fde047');
 
       updateBossHpBarsUI();
@@ -1444,21 +1659,31 @@ function updateBossHpBarsUI() {
     document.getElementById('tBossHpFill').style.width = pct + '%';
     document.getElementById('tBossHpText').textContent = `${hp} / ${maxHp}`;
     document.getElementById('tDoubleTag').style.display = isDouble ? 'inline' : 'none';
+    document.getElementById('tDoubleBorder').classList.toggle('active', isDouble);
+    const dotsEl = document.getElementById('tWaveDots');
+    if (dotsEl) {
+      dotsEl.innerHTML = BOSS_WAVES.map((_, idx) => {
+        const cls = idx < w ? 'done' : (idx === w ? 'now' : '');
+        return `<span class="wave-dot ${cls}">${idx < w ? '✓' : idx + 1}</span>`;
+      }).join('');
+    }
   } else if (role === 'student') {
     document.getElementById('sWaveBadge').textContent = `第 ${w + 1}/${BOSS_WAVES.length} 關`;
     document.getElementById('sBossHpFill').style.width = pct + '%';
     document.getElementById('sBossHpText').textContent = `${b.name} (${Math.ceil(pct)}%)`;
     document.getElementById('sMyScoreBadge').textContent = `⭐ 答對 ${myCorrect} 題`;
+    document.getElementById('sDoubleBorder').classList.toggle('active', isDouble);
   }
 }
 
 /* ============================================================================
-   學生端答題（回報首次作答統計給老師端）與波動拳
+   學生端答題與波動拳
    ============================================================================ */
 function updateStreakUI() {
-  const filled = '★'.repeat(Math.min(3, myStreak));
-  const empty = '☆'.repeat(Math.max(0, 3 - myStreak));
-  document.getElementById('sStreakBar').textContent = `能量：${filled}${empty}`;
+  for (let i = 1; i <= 3; i++) {
+    const orb = document.getElementById(`orb${i}`);
+    if (orb) orb.classList.toggle('lit', myStreak >= i);
+  }
   document.getElementById('btnStuHadouken').classList.toggle('show', myStreak >= 3);
 }
 
@@ -1468,15 +1693,11 @@ function handleStudentAnswer(optIdx) {
   const isCorrect = picked === currentQ.correct;
   const fb = document.getElementById('sFeedbackText');
 
-  // 📊 僅在每題第一次作答時上報老師端統計（確保答錯率準確）
   if (currentQ.firstAttempt && roomRef) {
     currentQ.firstAttempt = false;
     roomRef.child('qEvents').push({
-      q: currentQ.q,
-      a: currentQ.correct,
-      b: currentQ.wrongOpt,
-      ok: isCorrect ? 1 : 0,
-      ts: Date.now()
+      q: currentQ.q, a: currentQ.correct, b: currentQ.wrongOpt,
+      ok: isCorrect ? 1 : 0, ts: Date.now()
     }).catch(() => {});
   }
 
@@ -1510,6 +1731,7 @@ function handleStudentAnswer(optIdx) {
   playSfxMp3(isCrit ? 'mp3/pk/hit_heavy.mp3' : 'mp3/pk/hit_light.mp3', 0.8, () => playTone(760, 0.12));
   if (canvas) {
     spawnBurst(canvas.width * 0.76, canvas.height * 0.56, isCrit ? '#fde047' : '#4ade80', 12);
+    spawnCoinArc(canvas.width * 0.76, canvas.height * 0.54, 3);
     addFloat(canvas.width * 0.76, canvas.height * 0.36, isCrit ? `💥 超強一擊 -${dmg}!` : `⚔️ 命中 -${dmg}!`, '#fde047');
   }
 
@@ -1540,10 +1762,12 @@ function castStudentHadouken() {
   bossHitFlash = 0.2;
   bossShakeX = 24;
   screenShake = 0.18;
+  flashOverlay = 0.28;
   playSfxMp3('mp3/pk/hadouken.mp3', 0.9, () => playTone(320, 0.25, 'sawtooth'));
 
   if (canvas) {
     spawnHadouWave(canvas.width * 0.24, canvas.height * 0.62, false);
+    spawnCoinArc(canvas.width * 0.75, canvas.height * 0.52, 6);
     addFloat(canvas.width * 0.75, canvas.height * 0.34, `🌊 波動拳 -${dmg}!!`, '#7dd3fc');
   }
   const fb = document.getElementById('sFeedbackText');
@@ -1558,14 +1782,25 @@ function castStudentHadouken() {
 }
 
 /* ============================================================================
-   Canvas 戰鬥舞台繪製
+   Canvas 戰鬥舞台與環境美化（陽光射線、飄雲、落葉、怪獸對話框、噴出金幣）
    ============================================================================ */
-function addFloat(x, y, text, color) { floatTexts.push({ x, y, text, color, life: 1.0 }); }
+function addFloat(x, y, text, color) { floatTexts.push({ x, y, text, color, life: 1.0, maxLife: 1.0 }); }
 function spawnBurst(x, y, color, cnt = 10) {
   if (particles.length > 90) return;
   for (let i = 0; i < cnt; i++) {
     const a = Math.random() * Math.PI * 2, sp = 70 + Math.random() * 140;
     particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, color, life: 0.45 });
+  }
+}
+function spawnCoinArc(x, y, cnt = 3) {
+  if (coinDrops.length > 36) return;
+  for (let i = 0; i < cnt; i++) {
+    coinDrops.push({
+      x, y,
+      vx: -70 - Math.random() * 140,
+      vy: -160 - Math.random() * 120,
+      life: 0.9
+    });
   }
 }
 function spawnHadouWave(x, y, isTeacher) {
@@ -1584,7 +1819,8 @@ function enterTeacherGameView() {
   BOSS_WAVES.forEach((_, i) => getBossSheet(i));
   updateBossHpBarsUI();
   updateTeacherLeaderboard();
-  startRandomBgm();
+  triggerBossSpeech(BOSS_WAVES[0].introLine, 3.2);
+  startBattleBgm();
   lastTime = performance.now();
   cancelAnimationFrame(rafId);
   rafId = requestAnimationFrame(loop);
@@ -1602,6 +1838,7 @@ function enterStudentGameView() {
   updateStreakUI();
   updateBossHpBarsUI();
   nextStudentQuestion();
+  startBattleBgm();
   lastTime = performance.now();
   cancelAnimationFrame(rafId);
   rafId = requestAnimationFrame(loop);
@@ -1621,6 +1858,24 @@ function loop(now) {
   if (bossHitFlash > 0) bossHitFlash = Math.max(0, bossHitFlash - dt);
   if (bossShakeX > 0) bossShakeX = Math.max(0, bossShakeX - dt * 90);
   if (screenShake > 0) screenShake = Math.max(0, screenShake - dt);
+  if (flashOverlay > 0) flashOverlay = Math.max(0, flashOverlay - dt * 1.6);
+  if (bossSpeech.timer > 0) bossSpeech.timer = Math.max(0, bossSpeech.timer - dt);
+
+  // 更新雲朵與落葉花瓣
+  skyClouds.forEach((c) => { c.x += c.v * dt; if (c.x > 1.18) c.x = -0.18; });
+  envPetals.forEach((p) => {
+    p.ph += dt * 2.4;
+    p.x += (p.vx + Math.sin(p.ph) * 0.008) * dt;
+    p.y += p.vy * dt;
+    if (p.x > 1.05) p.x = -0.05;
+    if (p.y > 0.74) { p.y = -0.04; p.x = Math.random(); }
+  });
+
+  // 雙倍火力結束自動關閉邊框
+  if (roomMeta.doubleUntil > 0 && Date.now() > roomMeta.doubleUntil) {
+    roomMeta.doubleUntil = 0;
+    updateBossHpBarsUI();
+  }
 
   if (role === 'teacher') {
     Object.values(playersMap).forEach((p) => {
@@ -1654,6 +1909,11 @@ function loop(now) {
   for (let i = particles.length - 1; i >= 0; i--) {
     particles[i].x += particles[i].vx * dt; particles[i].y += particles[i].vy * dt; particles[i].life -= dt;
     if (particles[i].life <= 0) particles.splice(i, 1);
+  }
+  for (let i = coinDrops.length - 1; i >= 0; i--) {
+    const cd = coinDrops[i];
+    cd.vy += 460 * dt; cd.x += cd.vx * dt; cd.y += cd.vy * dt; cd.life -= dt;
+    if (cd.life <= 0) coinDrops.splice(i, 1);
   }
   for (let i = shockwaves.length - 1; i >= 0; i--) {
     shockwaves[i].r += (shockwaves[i].maxR - shockwaves[i].r) * Math.min(1, dt * 10);
@@ -1712,6 +1972,25 @@ function drawHeroSprite(hk, x, y, drawH, dashT, atkT, hadouT, nowSec, nameLabel,
   ctx.restore();
 }
 
+function drawBossSpeechBubble(x, y, text) {
+  if (!text) return;
+  ctx.save();
+  ctx.font = '900 16px "Microsoft JhengHei"';
+  ctx.textAlign = 'center';
+  const tw = Math.min(280, ctx.measureText(text).width + 26);
+  const bx = x - tw / 2, by = y - 42;
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(bx, by, tw, 36, 16); ctx.fill(); ctx.stroke();
+  // 氣泡小尾巴
+  ctx.beginPath(); ctx.moveTo(x - 6, by + 35); ctx.lineTo(x + 6, by + 35); ctx.lineTo(x + 2, by + 46); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText(text, x, by + 23);
+  ctx.restore();
+}
+
 function renderBattleStage(nowSec) {
   if (!ctx || !canvas) return;
   const cw = canvas.width, ch = canvas.height;
@@ -1722,6 +2001,7 @@ function renderBattleStage(nowSec) {
     ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
   }
 
+  // 1. 東勢國小背景（img/bg1.jpg）＋ 明亮陽光氛圍
   if (campusBgReady) {
     const bgH = ch * 0.78;
     const scale = Math.max(cw / campusBgImg.naturalWidth, bgH / campusBgImg.naturalHeight);
@@ -1733,20 +2013,60 @@ function renderBattleStage(nowSec) {
     sky.addColorStop(0, '#38bdf8'); sky.addColorStop(0.65, '#bae6fd'); sky.addColorStop(0.66, '#4ade80'); sky.addColorStop(1, '#15803d');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, cw, ch);
   }
+
+  // 柔和太陽與光暈
+  ctx.save();
+  const sunX = cw * 0.08, sunY = ch * 0.14;
+  const sunG = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 90);
+  sunG.addColorStop(0, 'rgba(254, 240, 138, 0.75)');
+  sunG.addColorStop(0.45, 'rgba(253, 224, 71, 0.25)');
+  sunG.addColorStop(1, 'rgba(253, 224, 71, 0)');
+  ctx.fillStyle = sunG;
+  ctx.beginPath(); ctx.arc(sunX, sunY, 90, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // 飄浮白雲
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+  skyClouds.forEach((cl) => {
+    const cx = cl.x * cw, cy = cl.y * ch, r = 24 * cl.s;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.arc(cx + r * 0.9, cy - r * 0.2, r * 0.85, 0, Math.PI * 2);
+    ctx.arc(cx + r * 1.7, cy + r * 0.05, r * 0.7, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.restore();
+
+  // 操場草緣＋紅土跑道地板
   const groundY = ch * 0.72;
+  ctx.fillStyle = '#4ade80';
+  ctx.fillRect(0, groundY - 8, cw, 10);
   const gGrad = ctx.createLinearGradient(0, groundY, 0, ch);
-  gGrad.addColorStop(0, '#c24d36'); gGrad.addColorStop(1, '#9a3412');
+  gGrad.addColorStop(0, '#c8533b'); gGrad.addColorStop(1, '#9a3412');
   ctx.fillStyle = gGrad;
   ctx.fillRect(0, groundY, cw, ch - groundY);
-  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(255,255,255,0.62)'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(0, groundY + 14); ctx.lineTo(cw, groundY + 14); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(0, groundY + (ch - groundY) * 0.55); ctx.lineTo(cw, groundY + (ch - groundY) * 0.55); ctx.stroke();
 
+  // 隨風飄落的微光花瓣
+  envPetals.forEach((pt) => {
+    ctx.save();
+    ctx.translate(pt.x * cw, pt.y * ch);
+    ctx.rotate(pt.ph);
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = pt.col;
+    ctx.beginPath(); ctx.ellipse(0, 0, pt.sz, pt.sz * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+
+  // 2. 繪製右側巨型怪獸／大魔王
   const wIdx = Math.max(0, Math.min(BOSS_WAVES.length - 1, Number(roomMeta.wave || 0)));
   const bossDef = BOSS_WAVES[wIdx];
   const bossSp = getBossSheet(wIdx);
   const bx = cw * 0.78 + (bossShakeX > 0 ? Math.sin(nowSec * 55) * bossShakeX : 0);
-  const by = ch * 0.86;
+  const by = ch * 0.87;
   const bossH = role === 'teacher' ? Math.min(ch * 0.44, bossDef.drawH * 1.15) : Math.min(ch * 0.58, 128);
 
   ctx.save();
@@ -1759,7 +2079,7 @@ function renderBattleStage(nowSec) {
     const drawW = bossH * (fw / Math.max(1, fh));
     const flip = bossSp.nativeLeft ? 1 : -1;
     ctx.save();
-    ctx.scale(flip * (bossHitFlash > 0 ? 1.08 : 1), bossHitFlash > 0 ? 0.92 : 1);
+    ctx.scale(flip * (bossHitFlash > 0 ? 1.09 : 1), bossHitFlash > 0 ? 0.91 : 1);
     ctx.drawImage(bossSp.source, fIdx * fw, 0, fw, fh, -drawW / 2, -bossH + 14, drawW, bossH);
     ctx.restore();
   } else {
@@ -1772,10 +2092,16 @@ function renderBattleStage(nowSec) {
   }
   ctx.restore();
 
+  // 怪獸趣味對話氣泡
+  if (bossSpeech.timer > 0 && bossSpeech.text && role === 'teacher') {
+    drawBossSpeechBubble(bx, by - bossH - 6, bossSpeech.text);
+  }
+
+  // 3. 繪製英雄們
   if (role === 'teacher') {
     const list = Object.values(playersMap);
     const cols = Math.min(5, Math.max(1, Math.ceil(Math.sqrt(list.length))));
-    const hSize = list.length > 14 ? 76 : 92;
+    const hSize = list.length > 14 ? 76 : 94;
     list.forEach((p, idx) => {
       const col = idx % cols;
       const row = Math.floor(idx / cols);
@@ -1790,10 +2116,11 @@ function renderBattleStage(nowSec) {
     const baseX = cw * 0.22;
     const baseY = ch * 0.87;
     const dashOffset = localHeroAnim.dashT > 0 ? Math.sin((localHeroAnim.dashT / 0.42) * Math.PI) * (cw * 0.40) : 0;
-    const hSize = Math.min(ch * 0.56, 112);
+    const hSize = Math.min(ch * 0.56, 114);
     drawHeroSprite(myProfile.heroKey, baseX + dashOffset, baseY, hSize, localHeroAnim.dashT, localHeroAnim.atkT, localHeroAnim.hadouT, nowSec, myProfile.name, 0);
   }
 
+  // 4. 波動拳光波、震波、噴出金幣、粒子與彈跳浮動字
   shockwaves.forEach((sw) => {
     ctx.save(); ctx.globalAlpha = Math.max(0, sw.alpha);
     ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 5;
@@ -1802,10 +2129,26 @@ function renderBattleStage(nowSec) {
   });
   projectiles.forEach((b) => {
     ctx.save();
-    const g = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, b.r * 1.4);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#38bdf8'); g.addColorStop(1, 'rgba(56,189,248,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 1.4, 0, Math.PI * 2); ctx.fill();
+    if (hadouWaveImg.ready && hadouWaveImg.source) {
+      const fw = hadouWaveImg.w / 4, fh = hadouWaveImg.h;
+      const fIdx = 1 + (Math.floor(nowSec * 14) % 2);
+      const dh = b.r * 2.5, dw = dh * (fw / Math.max(1, fh));
+      ctx.drawImage(hadouWaveImg.source, fIdx * fw, 0, fw, fh, b.x - dw / 2, b.y - dh / 2, dw, dh);
+    } else {
+      const g = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, b.r * 1.4);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#38bdf8'); g.addColorStop(1, 'rgba(56,189,248,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 1.4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  });
+  coinDrops.forEach((cd) => {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, cd.life * 2);
+    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#713f12'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cd.x, cd.y, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath(); ctx.arc(cd.x - 2, cd.y - 2, 3, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   });
   particles.forEach((pt) => {
@@ -1814,21 +2157,66 @@ function renderBattleStage(nowSec) {
     ctx.globalAlpha = 1;
   });
   floatTexts.forEach((ft) => {
+    const age = (ft.maxLife || 1) - ft.life;
+    const pop = age < 0.15 ? 1 + (0.15 - age) * 2.4 : 1;
+    ctx.save();
+    ctx.translate(ft.x, ft.y); ctx.scale(pop, pop);
     ctx.font = '900 22px "Microsoft JhengHei"'; ctx.textAlign = 'center';
     ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
-    ctx.strokeText(ft.text, ft.x, ft.y);
-    ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.strokeText(ft.text, 0, 0);
+    ctx.fillStyle = ft.color; ctx.fillText(ft.text, 0, 0);
+    ctx.restore();
   });
+
+  // 全螢幕閃白衝擊光
+  if (flashOverlay > 0) {
+    ctx.fillStyle = `rgba(255, 255, 255, ${flashOverlay})`;
+    ctx.fillRect(0, 0, cw, ch);
+  }
 
   ctx.restore();
 }
 
 /* ============================================================================
-   全班勝利頒獎台（老師端附一鍵開啟「全班錯題檢討排行榜」）
+   🎉 勝利五彩紙花動畫 ＋ 頒獎台
    ============================================================================ */
+function startVictoryConfetti() {
+  const cc = document.getElementById('confettiCanvas');
+  if (!cc) return;
+  cc.style.display = 'block';
+  cc.width = window.innerWidth; cc.height = window.innerHeight;
+  const cg = cc.getContext('2d');
+  const cols = ['#fde047', '#38bdf8', '#4ade80', '#fb7185', '#c084fc', '#fb923c'];
+  const bits = Array.from({ length: 85 }, () => ({
+    x: Math.random() * cc.width, y: -Math.random() * cc.height,
+    vx: (Math.random() - 0.5) * 80, vy: 90 + Math.random() * 140,
+    sz: 6 + Math.random() * 6, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 6,
+    col: cols[Math.floor(Math.random() * cols.length)]
+  }));
+  let prev = performance.now();
+  const tick = (now) => {
+    if (!document.getElementById('endModal').classList.contains('active')) {
+      cc.style.display = 'none'; return;
+    }
+    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    cg.clearRect(0, 0, cc.width, cc.height);
+    bits.forEach((b) => {
+      b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt;
+      if (b.y > cc.height + 20) { b.y = -15; b.x = Math.random() * cc.width; }
+      cg.save(); cg.translate(b.x, b.y); cg.rotate(b.rot);
+      cg.fillStyle = b.col; cg.fillRect(-b.sz / 2, -b.sz / 3, b.sz, b.sz * 0.65);
+      cg.restore();
+    });
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
 function showVictoryPodium() {
   const modal = document.getElementById('endModal');
   modal.classList.add('active');
+  startVictoryConfetti();
+
   const rows = Object.values(playersMap).sort((a, b) => (b.dmg || 0) - (a.dmg || 0));
   const totalClassDmg = rows.reduce((s, r) => s + (r.dmg || 0), 0);
   const totalClassCorrect = rows.reduce((s, r) => s + (r.correct || 0), 0);
@@ -1880,6 +2268,17 @@ document.addEventListener('DOMContentLoaded', () => {
   setTimeout(updateBankPill, 400);
   document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 
+  // 進入首頁即嘗試播放登入畫面背景音樂 mp3/bg.mp3；若被瀏覽器阻擋，於首次點擊時自動補播
+  startMenuBgm();
+  const unlockBgm = () => resumeCurrentBgmOnGesture();
+  window.addEventListener('pointerdown', unlockBgm, { once: true });
+  window.addEventListener('keydown', unlockBgm, { once: true });
+
+  // 三處靜音開關同步
+  document.getElementById('btnLobbyMute').addEventListener('click', toggleGlobalMute);
+  document.getElementById('btnTeacherMute').addEventListener('click', toggleGlobalMute);
+  document.getElementById('btnStuMute').addEventListener('click', toggleGlobalMute);
+
   document.getElementById('btnPickTeacher').addEventListener('click', createTeacherRoom);
   document.getElementById('btnPickStudent').addEventListener('click', () => {
     switchScreen('studentLobbyScreen');
@@ -1888,11 +2287,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btnTeacherBack').addEventListener('click', () => location.reload());
   document.getElementById('btnTeacherStart').addEventListener('click', startTeacherRaid);
-  document.getElementById('btnTeacherMute').addEventListener('click', () => {
-    isAudioMuted = !isAudioMuted;
-    document.getElementById('btnTeacherMute').textContent = isAudioMuted ? '🔇' : '🔊';
-    if (bgmAudio) bgmAudio.muted = isAudioMuted;
-  });
   document.getElementById('btnDoublePower').addEventListener('click', () => {
     if (!roomRef) return;
     roomRef.child('meta/doubleUntil').set(Date.now() + 15000);
