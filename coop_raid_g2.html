@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>🌻 向日葵全班合作打怪獸（國小二年級版）</title>
+  <title>🌻 向日葵全班合作打怪獸（國小二年級版・含錯題檢討）</title>
   <!-- Firebase Realtime Database Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -80,6 +80,11 @@
       border: none; border-radius: 12px; padding: 10px 12px; font-weight: 900;
       box-shadow: 0 4px 0 #854d0e;
     }
+    .btn-blue {
+      background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff;
+      border: none; border-radius: 12px; padding: 10px 12px; font-weight: 900;
+      box-shadow: 0 4px 0 #075985;
+    }
     .btn-danger {
       background: linear-gradient(180deg, #fb7185, #dc2626); color: #fff;
       border: none; border-radius: 12px; padding: 10px 12px; font-weight: 900;
@@ -153,7 +158,6 @@
     }
     #teacherCanvas { display: block; width: 100%; height: 100%; }
 
-    /* 大屏上方巨型魔王血條 */
     .boss-hud-top {
       position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
       width: min(760px, 92%); background: rgba(15, 23, 42, 0.90);
@@ -179,7 +183,7 @@
     }
 
     #teacherSidebar {
-      width: 310px; height: 100%; background: #0f172a;
+      width: 315px; height: 100%; background: #0f172a;
       border-left: 3px solid #38bdf8; display: flex; flex-direction: column; padding: 12px; gap: 10px;
     }
     .t-info-box {
@@ -205,7 +209,7 @@
       border: 1.5px solid #38bdf8; background: #0f172a; flex-shrink: 0;
     }
     .event-feed {
-      height: 115px; overflow-y: auto; background: rgba(2, 6, 23, 0.85);
+      height: 105px; overflow-y: auto; background: rgba(2, 6, 23, 0.85);
       border: 1.5px solid #334155; border-radius: 12px; padding: 8px;
       font-size: 12px; line-height: 1.5; color: #bae6fd; touch-action: pan-y;
     }
@@ -250,7 +254,6 @@
       border-radius: 999px; padding: 5px 14px; font-size: 15px; font-weight: 900; color: #fde047;
     }
 
-    /* 超大波動拳發動按鈕（連對 3 題時取代選項上方或顯眼彈出） */
     #btnStuHadouken {
       display: none; width: 100%; padding: 14px; border-radius: 18px;
       border: 3px solid #fde047;
@@ -271,14 +274,11 @@
     .stu-feedback {
       text-align: center; font-size: 16px; font-weight: 900; min-height: 22px; color: #4ade80;
     }
-    .stu-opts {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
-    }
+    .stu-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .stu-opt-btn {
       min-height: 84px; padding: 14px 12px; border-radius: 20px; border: 3.5px solid #fff;
       font-size: clamp(20px, 3.2vw, 28px); font-weight: 900; color: #fff;
-      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.4);
-      transition: transform 0.08s;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.4); transition: transform 0.08s;
     }
     .stu-opt-btn:active { transform: translateY(3px); }
     .stu-opt-btn.opt-left { background: linear-gradient(180deg, #38bdf8, #0284c7); }
@@ -330,6 +330,80 @@
     .podium-card.rank-1 .podium-full-wrap { height: 152px; }
     .podium-card.rank-1 .podium-full-img { max-height: 150px; }
 
+    /* ====== 📊 全班錯題檢討排行榜 Modal（教室大屏專用） ====== */
+    #reviewModal {
+      position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+      background: rgba(2, 6, 23, 0.93); z-index: 80; padding: 16px;
+    }
+    #reviewModal.active { display: flex; }
+    .review-card-shell {
+      background: #0f172a; border: 3px solid #38bdf8; border-radius: 24px;
+      width: 100%; max-width: 960px; max-height: 92vh;
+      display: flex; flex-direction: column; padding: 20px 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+    }
+    .review-header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding-bottom: 12px; border-bottom: 2px solid #1e293b;
+    }
+    .review-summary {
+      display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 12px;
+    }
+    .rev-stat-pill {
+      background: #1e293b; border: 1.5px solid #334155; border-radius: 12px;
+      padding: 7px 14px; font-size: 14px; font-weight: 900; color: #e2e8f0;
+    }
+    .review-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center;
+    }
+    .review-list {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+      padding-right: 6px; touch-action: pan-y;
+    }
+    .rev-item {
+      background: #1e293b; border: 2px solid #334155; border-radius: 16px; padding: 14px 18px;
+    }
+    .rev-item.hot-1 { border-color: #ef4444; background: linear-gradient(90deg, rgba(239,68,68,0.16), rgba(30,41,59,0.95)); }
+    .rev-item.hot-2 { border-color: #f97316; background: linear-gradient(90deg, rgba(249,115,22,0.14), rgba(30,41,59,0.95)); }
+    .rev-item.hot-3 { border-color: #facc15; background: linear-gradient(90deg, rgba(250,204,21,0.12), rgba(30,41,59,0.95)); }
+    .rev-top-row {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .rev-rank-badge {
+      font-size: 14px; font-weight: 900; padding: 4px 12px; border-radius: 999px;
+      background: #dc2626; color: #fff;
+    }
+    .rev-rate-wrap {
+      display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 900; color: #fda4af;
+    }
+    .rev-bar-track {
+      width: 120px; height: 12px; background: #0f172a; border-radius: 999px; overflow: hidden;
+      border: 1px solid #475569;
+    }
+    .rev-bar-fill { height: 100%; background: linear-gradient(90deg, #f97316, #ef4444); }
+    .rev-q-text {
+      font-size: 22px; font-weight: 900; color: #ffffff; line-height: 1.45; margin-bottom: 10px;
+    }
+    .rev-ans-row {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .rev-ans-box {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .ans-chip-ok {
+      padding: 6px 14px; border-radius: 10px; font-size: 16px; font-weight: 900;
+      background: rgba(22, 163, 74, 0.24); border: 2px solid #4ade80; color: #86efac;
+    }
+    .ans-chip-wrong {
+      padding: 6px 14px; border-radius: 10px; font-size: 15px; font-weight: 800;
+      background: rgba(239, 68, 68, 0.16); border: 1.5px solid #fb7185; color: #fecdd3;
+    }
+    .ans-masked-btn {
+      padding: 7px 16px; border-radius: 10px; font-size: 15px; font-weight: 900;
+      background: #0284c7; border: 2px solid #7dd3fc; color: #fff;
+    }
+
     #toast {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.95); border: 2px solid #facc15; color: #fef08a;
@@ -340,6 +414,7 @@
     @media (max-width: 900px) {
       #teacherSidebar { width: 245px; }
       .role-grid { grid-template-columns: 1fr; }
+      .rev-q-text { font-size: 18px; }
     }
     @media (max-height: 540px) {
       #stuStageWrap { height: 32%; min-height: 130px; }
@@ -356,12 +431,12 @@
 <div id="roleScreen" class="screen active">
   <div class="card">
     <h1 class="title">🌻 向日葵全班合作打怪獸</h1>
-    <div class="subtitle">國小二年級專屬・免搖桿超大按鈕・內建國語唸題・全班齊心打倒大魔王！</div>
+    <div class="subtitle">國小二年級專屬・免搖桿超大按鈕・內建國語唸題・賽後自動統計錯題排行榜！</div>
     <div class="role-grid">
       <button type="button" class="role-btn teacher" id="btnPickTeacher">
         <span class="role-ico">🖥️</span>
         <span class="role-name">我是老師（教室大屏）</span>
-        <span class="role-desc">開房產生房號與 QR Code、大屏呈現全班英雄合體攻擊怪獸、即時傷害英雄榜</span>
+        <span class="role-desc">開房產生房號與 QR Code、全班合體打怪獸、即時統計答錯率最高題目檢討</span>
       </button>
       <button type="button" class="role-btn" id="btnPickStudent">
         <span class="role-ico">📱</span>
@@ -484,7 +559,8 @@
     <div class="t-controls">
       <button type="button" class="btn-gold" id="btnDoublePower">🔥 雙倍火力</button>
       <button type="button" class="btn-secondary" id="btnNextWave">⏭️ 下一隻怪</button>
-      <button type="button" class="btn-danger" id="btnEndNow" style="grid-column:span 2;">🏆 提前結束並頒獎</button>
+      <button type="button" class="btn-blue" id="btnOpenReviewLive">📊 錯題檢討 <span id="tWrongCountBadge">(0)</span></button>
+      <button type="button" class="btn-danger" id="btnEndNow">🏆 結束並頒獎</button>
     </div>
 
     <div style="font-size:14px;font-weight:900;color:#fde047;">⚔️ 全班攻擊英雄榜（MVP）</div>
@@ -532,12 +608,39 @@
 
 <!-- ==================== 6. 全班勝利頒獎台 ==================== -->
 <div id="endModal">
-  <div class="card" style="max-width:720px;">
+  <div class="card" style="max-width:740px;">
     <h2 class="title" id="endTitle">🎉 全班合作大勝利！成功打倒大魔王！</h2>
     <div class="subtitle" id="endSubtitle">每一位向日葵小英雄都超棒的！</div>
     <div class="podium-grid" id="endPodiumGrid"></div>
-    <div class="rank-list" id="endFullRankList" style="max-height:200px;margin-bottom:14px;"></div>
-    <button type="button" class="btn-primary" id="btnBackToHome">🔄 回到首頁再玩一局</button>
+    <div class="rank-list" id="endFullRankList" style="max-height:190px;margin-bottom:14px;"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button type="button" class="btn-blue" id="btnOpenReviewEnd" style="flex:1;padding:14px;font-size:17px;display:none;">📊 全班錯題排行榜（檢討用）</button>
+      <button type="button" class="btn-primary" id="btnBackToHome" style="flex:1;">🔄 回到首頁再玩一局</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 7. 📊 全班錯題檢討大屏 Modal ==================== -->
+<div id="reviewModal">
+  <div class="review-card-shell">
+    <div class="review-header">
+      <div>
+        <div style="font-size:24px;font-weight:900;color:#fde047;">📊 全班錯題檢討排行榜（答錯率高 ➔ 低）</div>
+        <div style="font-size:13px;color:#94a3b8;margin-top:2px;">以每位小朋友「第一次作答」統計，先隱藏答案可帶全班一起再想一次！</div>
+      </div>
+      <button type="button" class="btn-secondary" id="btnCloseReview" style="font-size:15px;">✖ 關閉檢討</button>
+    </div>
+
+    <div class="review-summary" id="reviewSummaryBar"></div>
+
+    <div class="review-toolbar">
+      <button type="button" class="btn-blue" id="btnMaskAllAns">🙈 全部先藏答案（考考全班）</button>
+      <button type="button" class="btn-gold" id="btnRevealAllAns">👁️ 全部揭曉正解</button>
+      <button type="button" class="btn-secondary" id="btnToggleWrongOnly">🔎 目前：只看有答錯的題目</button>
+      <button type="button" class="btn-secondary" id="btnExportCsv" style="margin-left:auto;border-color:#4ade80;color:#86efac;">📥 下載統計表 (CSV)</button>
+    </div>
+
+    <div class="review-list" id="reviewListContainer"></div>
   </div>
 </div>
 
@@ -545,7 +648,7 @@
 'use strict';
 
 /* ============================================================================
-   Firebase 連線設定（沿用現有專案 sunflower-coop 與 rooms/ 節點）
+   Firebase 連線設定（沿用現有專案 sunflower-coop 與 rooms/raid2_ 節點）
    ============================================================================ */
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDHWf2S5VyXpuYmthyGfgj8ufM14fTkYS8",
@@ -575,7 +678,6 @@ const HERO_LIST = [
   { key: 'hero14', name: '萁',     icon: '🧹', color: '#eab308' }
 ];
 
-// 4 關合作打怪獸波次設定
 const BOSS_WAVES = [
   { key: 'small1', name: '🍄 巨無霸栗寶寶王', baseHp: 180, scalePerStu: 65, drawH: 175, nativeLeft: false, paths: ['img/sheets/small1.png', 'img/sheets/small1.jpg'] },
   { key: 'small2', name: '🐢 綠殼龜大將軍',   baseHp: 240, scalePerStu: 85, drawH: 195, nativeLeft: false, paths: ['img/sheets/small2.png', 'img/sheets/small2.jpg'] },
@@ -591,7 +693,7 @@ const FALLBACK_G2 = [
 ];
 
 /* ============================================================================
-   全域狀態
+   全域狀態（新增 qStatsMap 記錄全班每一題作答與答錯率）
    ============================================================================ */
 let fbDb = null;
 let role = ''; // 'teacher' | 'student'
@@ -603,9 +705,16 @@ let selectedSeat = 1;
 let selectedHeroIdx = 0;
 let myProfile = null;
 let roomMeta = { status: 'lobby', subject: 'all', diff: 'normal', wave: 0, bossHp: 500, bossMaxHp: 500, doubleUntil: 0 };
-let playersMap = {}; // uid -> player info + animation state
+let playersMap = {};
 let eventLogs = [];
 let matchEnded = false;
+
+// 📊 全班答題與錯題統計（老師端彙整）
+// key = question text -> { q, a, b, total, wrong, right }
+let qStatsMap = Object.create(null);
+let reviewMaskAnswers = true; // 檢討時預設先隱藏答案，點一下揭曉
+let reviewWrongOnly = true;
+let revealedSet = new Set();
 
 // 學生答題與語音唸題狀態
 let quizBag = [];
@@ -626,7 +735,7 @@ let teacherRankDirty = false, teacherRankAcc = 0;
 let hostHpSyncAcc = 0, hostHpDirty = false;
 
 /* ============================================================================
-   🎵 音樂、音效與台灣國語語音唸題（Web Speech API）
+   🎵 音樂、音效與台灣國語語音唸題
    ============================================================================ */
 const BGM_TRACKS = ['mp3/pk/bgm_1.mp3', 'mp3/pk/bgm_2.mp3', 'mp3/pk/bgm_3.mp3'];
 let bgmAudio = null, lastBgmIdx = -1, isAudioMuted = false;
@@ -692,7 +801,6 @@ function speakQuestion(text) {
   if (typeof window.speechSynthesis === 'undefined' || !text) return;
   try {
     window.speechSynthesis.cancel();
-    // 把數學符號與括號轉成好聽懂的中文唸法
     const spoken = String(text)
       .replace(/（\s*）/g, '框框')
       .replace(/×/g, '乘以')
@@ -702,15 +810,13 @@ function speakQuestion(text) {
       .replace(/＝/g, '等於')
       .replace(/？/g, '多少');
     const u = new SpeechSynthesisUtterance(spoken);
-    u.lang = 'zh-TW';
-    u.rate = 0.92;
-    u.pitch = 1.05;
+    u.lang = 'zh-TW'; u.rate = 0.92; u.pitch = 1.05;
     window.speechSynthesis.speak(u);
   } catch (e) {}
 }
 
 /* ============================================================================
-   圖片載入與智慧去背（沿用 bg1.jpg ＋ 14 位英雄 ＋ 怪獸精靈圖）
+   圖片載入與智慧去背
    ============================================================================ */
 const campusBgImg = new Image();
 let campusBgReady = false;
@@ -782,10 +888,10 @@ function getBossSheet(waveIdx) {
 }
 
 /* ============================================================================
-   工具與題庫洗牌抽題袋（200 題零重複）
+   工具與洗牌抽題袋（200 題零重複）
    ============================================================================ */
 let toastTimer = null;
-function showToast(msg, ms = 2200) {
+function showToast(msg, ms = 2400) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.style.display = 'block';
   clearTimeout(toastTimer);
@@ -803,6 +909,10 @@ function showBanner(text, ms = 2600) {
 function switchScreen(id) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
   if (id) document.getElementById(id).classList.add('active');
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 }
 
 function ensureFirebase() {
@@ -853,7 +963,14 @@ function nextStudentQuestion() {
   if (!quizBag.length) refillQuizBag(roomMeta.subject || 'all');
   const raw = quizBag.pop();
   const swap = Math.random() < 0.5;
-  currentQ = { raw, q: raw.q, correct: raw.a, opts: swap ? [raw.b, raw.a] : [raw.a, raw.b] };
+  currentQ = {
+    raw,
+    q: raw.q,
+    correct: raw.a,
+    wrongOpt: raw.b,
+    opts: swap ? [raw.b, raw.a] : [raw.a, raw.b],
+    firstAttempt: true // 用於精準統計第一次作答的答錯率
+  };
   canAnswer = true;
 
   document.getElementById('sQuestionText').textContent = currentQ.q;
@@ -866,7 +983,7 @@ function nextStudentQuestion() {
 }
 
 /* ============================================================================
-   老師端：開房、波次與血量計算、接收全班攻擊封包
+   老師端：開房、波次與血量計算、接收攻擊與錯題統計
    ============================================================================ */
 function calcWaveMaxHp(waveIdx, stuCount, diff) {
   const b = BOSS_WAVES[Math.max(0, Math.min(BOSS_WAVES.length - 1, waveIdx))];
@@ -882,6 +999,8 @@ function createTeacherRoom() {
   roomRef = fbDb.ref(`rooms/raid2_${roomCode}`);
   matchEnded = false;
   playersMap = {};
+  qStatsMap = Object.create(null);
+  revealedSet.clear();
 
   roomRef.set({
     meta: {
@@ -896,6 +1015,7 @@ function createTeacherRoom() {
     },
     players: {},
     attacks: {},
+    qEvents: {},
     logs: {}
   }).then(() => {
     roomRef.onDisconnect().remove();
@@ -909,6 +1029,8 @@ function createTeacherRoom() {
     switchScreen('teacherLobbyScreen');
     attachRoomListeners();
     showToast(`✅ 房間 ${roomCode} 開好了！請小朋友掃碼加入`, 2800);
+  }).catch((e) => {
+    showToast('❌ 開房失敗（請確認 Firebase 規則已發布）：' + (e.message || e), 4000);
   });
 }
 
@@ -924,7 +1046,12 @@ function startTeacherRaid() {
   const stuCnt = Object.keys(playersMap).length;
   const maxHp = calcWaveMaxHp(0, stuCnt, diff);
 
+  qStatsMap = Object.create(null);
+  revealedSet.clear();
+  updateWrongCountBadge();
+
   roomRef.child('attacks').remove();
+  roomRef.child('qEvents').remove();
   roomRef.child('meta').update({
     status: 'playing', subject: subj, diff, wave: 0,
     bossHp: maxHp, bossMaxHp: maxHp, doubleUntil: 0
@@ -951,6 +1078,137 @@ function hostAdvanceWave(manual = false) {
   showBanner(`🚨 第 ${nextW + 1}/4 關：【${bName}】登場！`, 3000);
   pushLog(`🚨 ${manual ? '老師切換下一關' : '成功過關'}！第 ${nextW + 1} 關【${bName}】登場！`);
   screenShake = 0.25;
+}
+
+/* ============================================================================
+   📊 全班錯題統計與檢討排行榜引擎
+   ============================================================================ */
+function recordQuestionEvent(ev) {
+  if (!ev || !ev.q) return;
+  const key = String(ev.q);
+  if (!qStatsMap[key]) {
+    qStatsMap[key] = { q: key, a: ev.a || '', b: ev.b || '', total: 0, wrong: 0, right: 0 };
+  }
+  const st = qStatsMap[key];
+  st.total += 1;
+  if (ev.ok) st.right += 1;
+  else st.wrong += 1;
+  updateWrongCountBadge();
+}
+
+function getSortedQuestionStats() {
+  return Object.values(qStatsMap)
+    .map((s) => ({
+      ...s,
+      wrongRate: s.total > 0 ? Math.round((s.wrong / s.total) * 100) : 0
+    }))
+    .sort((x, y) => {
+      if (y.wrongRate !== x.wrongRate) return y.wrongRate - x.wrongRate;
+      if (y.wrong !== x.wrong) return y.wrong - x.wrong;
+      return y.total - x.total;
+    });
+}
+
+function updateWrongCountBadge() {
+  const wrongQs = Object.values(qStatsMap).filter((s) => s.wrong > 0).length;
+  const el = document.getElementById('tWrongCountBadge');
+  if (el) el.textContent = `(${wrongQs})`;
+  const endBtn = document.getElementById('btnOpenReviewEnd');
+  if (endBtn && role === 'teacher') {
+    endBtn.textContent = `📊 全班錯題排行榜（${wrongQs} 題待檢討）`;
+  }
+}
+
+function openReviewModal() {
+  renderReviewModal();
+  document.getElementById('reviewModal').classList.add('active');
+}
+
+function renderReviewModal() {
+  const allStats = getSortedQuestionStats();
+  const totalAttempts = allStats.reduce((s, r) => s + r.total, 0);
+  const totalWrong = allStats.reduce((s, r) => s + r.wrong, 0);
+  const wrongQCount = allStats.filter((r) => r.wrong > 0).length;
+  const accRate = totalAttempts > 0 ? Math.round(((totalAttempts - totalWrong) / totalAttempts) * 100) : 100;
+
+  document.getElementById('reviewSummaryBar').innerHTML = `
+    <div class="rev-stat-pill">📝 全班總作答：<span style="color:#38bdf8;">${totalAttempts} 次</span></div>
+    <div class="rev-stat-pill">🎯 全班一次答對率：<span style="color:#4ade80;">${accRate}%</span></div>
+    <div class="rev-stat-pill">⚠️ 曾答錯題數：<span style="color:#fb7185;">${wrongQCount} 題</span></div>
+  `;
+
+  const toggleBtn = document.getElementById('btnToggleWrongOnly');
+  toggleBtn.textContent = reviewWrongOnly ? '🔎 目前：只看有答錯的題目' : '🔎 目前：顯示全部已作答題目';
+
+  const displayList = reviewWrongOnly ? allStats.filter((r) => r.wrong > 0) : allStats;
+  const box = document.getElementById('reviewListContainer');
+
+  if (!displayList.length) {
+    box.innerHTML = `<div style="text-align:center;padding:42px 16px;color:#86efac;font-size:20px;font-weight:900;">
+      ${totalAttempts === 0 ? '⏳ 目前還沒有作答紀錄，開始答題後這裡會自動統計！' : '🎉 太厲害了！目前全班沒有任何答錯的題目！'}
+    </div>`;
+    return;
+  }
+
+  box.innerHTML = displayList.map((item, idx) => {
+    const hotCls = idx === 0 ? 'hot-1' : (idx === 1 ? 'hot-2' : (idx === 2 ? 'hot-3' : ''));
+    const rankLabel = idx === 0 ? '🔥 第 1 名最常錯' : (idx === 1 ? '⚠️ 第 2 名常錯' : (idx === 2 ? '⚠️ 第 3 名常錯' : `第 ${idx + 1} 名`));
+    const isShown = !reviewMaskAnswers || revealedSet.has(item.q);
+
+    const ansHtml = isShown
+      ? `<span class="ans-chip-ok">✅ 正解：${escapeHtml(item.a)}</span>
+         <span class="ans-chip-wrong">❌ 容易誤選：${escapeHtml(item.b)}</span>`
+      : `<button type="button" class="ans-masked-btn" data-reveal-idx="${idx}">👁️ 答案已隱藏，點我揭曉正解</button>`;
+
+    return `<div class="rev-item ${hotCls}">
+      <div class="rev-top-row">
+        <span class="rev-rank-badge">${rankLabel}</span>
+        <div class="rev-rate-wrap">
+          <span>答錯率 ${item.wrongRate}%（錯 ${item.wrong} / 共 ${item.total} 次）</span>
+          <div class="rev-bar-track"><div class="rev-bar-fill" style="width:${item.wrongRate}%;"></div></div>
+        </div>
+      </div>
+      <div class="rev-q-text">${escapeHtml(item.q)}</div>
+      <div class="rev-ans-row">
+        <div class="rev-ans-box">${ansHtml}</div>
+        <button type="button" class="btn-secondary" data-speak-idx="${idx}" style="padding:6px 12px;">🔊 唸題目</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  box.querySelectorAll('[data-reveal-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const it = displayList[Number(btn.dataset.revealIdx)];
+      if (it) {
+        revealedSet.add(it.q);
+        renderReviewModal();
+      }
+    });
+  });
+  box.querySelectorAll('[data-speak-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const it = displayList[Number(btn.dataset.speakIdx)];
+      if (it) speakQuestion(it.q);
+    });
+  });
+}
+
+function exportReviewCsv() {
+  const list = getSortedQuestionStats();
+  if (!list.length) { showToast('⚠️ 目前沒有答題紀錄可下載！'); return; }
+  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = ['排名,答錯率(%),答錯次數,總作答次數,題目,正確答案,易錯選項'];
+  list.forEach((r, i) => {
+    lines.push([i + 1, r.wrongRate + '%', r.wrong, r.total, esc(r.q), esc(r.a), esc(r.b)].join(','));
+  });
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `向日葵二年級錯題統計_${roomCode || 'class'}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('📥 已下載全班錯題統計 CSV！', 2200);
 }
 
 /* ============================================================================
@@ -1028,7 +1286,7 @@ async function joinStudentRoom() {
 }
 
 /* ============================================================================
-   Firebase 即時監聽（老師收全班攻擊、學生同步怪獸血條與波次）
+   Firebase 即時監聽（老師收全班攻擊＋作答統計、學生同步血條與波次）
    ============================================================================ */
 function attachRoomListeners() {
   roomRef.child('meta').on('value', (snap) => {
@@ -1079,8 +1337,15 @@ function attachRoomListeners() {
     }
   });
 
-  // 老師端接收全班攻擊封包，權威扣血＋觸發該位學生的英雄衝出去打魔王！
   if (role === 'teacher') {
+    // 1. 接收全班作答統計事件（自動累計答錯率排行榜）
+    roomRef.child('qEvents').on('child_added', (snap) => {
+      const ev = snap.val();
+      snap.ref.remove().catch(() => {});
+      if (ev) recordQuestionEvent(ev);
+    });
+
+    // 2. 接收全班攻擊封包
     roomRef.child('attacks').on('child_added', (snap) => {
       const atk = snap.val();
       snap.ref.remove().catch(() => {});
@@ -1107,7 +1372,6 @@ function attachRoomListeners() {
       bossShakeX = atk.isHadou ? 24 : 12;
       if (atk.isHadou || atk.isCrit) screenShake = 0.16;
 
-      // 飄出傷害大字與擊中火花
       const bx = canvas ? canvas.width * 0.77 : 700;
       const by = canvas ? canvas.height * 0.56 : 360;
       spawnBurst(bx + (Math.random() - 0.5) * 70, by - 40 + (Math.random() - 0.5) * 60, atk.isHadou ? '#38bdf8' : '#fde047', atk.isHadou ? 18 : 8);
@@ -1189,7 +1453,7 @@ function updateBossHpBarsUI() {
 }
 
 /* ============================================================================
-   學生端答題與發射波動拳
+   學生端答題（回報首次作答統計給老師端）與波動拳
    ============================================================================ */
 function updateStreakUI() {
   const filled = '★'.repeat(Math.min(3, myStreak));
@@ -1204,8 +1468,19 @@ function handleStudentAnswer(optIdx) {
   const isCorrect = picked === currentQ.correct;
   const fb = document.getElementById('sFeedbackText');
 
+  // 📊 僅在每題第一次作答時上報老師端統計（確保答錯率準確）
+  if (currentQ.firstAttempt && roomRef) {
+    currentQ.firstAttempt = false;
+    roomRef.child('qEvents').push({
+      q: currentQ.q,
+      a: currentQ.correct,
+      b: currentQ.wrongOpt,
+      ok: isCorrect ? 1 : 0,
+      ts: Date.now()
+    }).catch(() => {});
+  }
+
   if (!isCorrect) {
-    // 溫和鼓勵制：不扣分、不死亡，把錯題隔 4 題後再出現複習，這題讓孩子再試一次！
     const btn = document.getElementById(`btnOpt${optIdx}`);
     btn.classList.remove('wrong-shake');
     void btn.offsetWidth;
@@ -1215,7 +1490,7 @@ function handleStudentAnswer(optIdx) {
     fb.textContent = '💡 差一點點！沒關係，選另一個答案試試看喔！💪';
     if (currentQ.raw && quizBag.length > 0) {
       quizBag.splice(Math.max(0, quizBag.length - 4), 0, currentQ.raw);
-      currentQ.raw = null; // 避免同題重複塞多次
+      currentQ.raw = null;
     }
     return;
   }
@@ -1228,7 +1503,6 @@ function handleStudentAnswer(optIdx) {
   const dmg = Math.round((isCrit ? 45 : 30) * (isDouble ? 2 : 1));
   myTotalDmg += dmg;
 
-  // 本地小舞台動畫與音效
   localHeroAnim.dashT = 0.42;
   localHeroAnim.atkT = 0.36;
   bossHitFlash = 0.14;
@@ -1244,7 +1518,6 @@ function handleStudentAnswer(optIdx) {
   updateStreakUI();
   updateBossHpBarsUI();
 
-  // 推送攻擊封包至老師大屏＋更新個人累積貢獻
   roomRef.child('attacks').push({
     uid: myUid, name: myProfile.name, heroKey: myProfile.heroKey,
     dmg, isCrit, isHadou: false, ts: Date.now()
@@ -1285,7 +1558,7 @@ function castStudentHadouken() {
 }
 
 /* ============================================================================
-   Canvas 戰鬥舞台繪製（老師大屏全班合體 vs 學生平板個人特寫）
+   Canvas 戰鬥舞台繪製
    ============================================================================ */
 function addFloat(x, y, text, color) { floatTexts.push({ x, y, text, color, life: 1.0 }); }
 function spawnBurst(x, y, color, cnt = 10) {
@@ -1371,7 +1644,6 @@ function loop(now) {
     if (localHeroAnim.hadouT > 0) localHeroAnim.hadouT = Math.max(0, localHeroAnim.hadouT - dt);
   }
 
-  // 更新波動拳、粒子與浮動字
   for (let i = projectiles.length - 1; i >= 0; i--) {
     projectiles[i].x += projectiles[i].vx * dt;
     projectiles[i].life -= dt;
@@ -1401,7 +1673,6 @@ function drawHeroSprite(hk, x, y, drawH, dashT, atkT, hadouT, nowSec, nameLabel,
   ctx.save();
   ctx.translate(x, y);
 
-  // 地面陰影
   ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
   ctx.beginPath(); ctx.ellipse(0, 6, drawH * 0.34, drawH * 0.11, 0, 0, Math.PI * 2); ctx.fill();
 
@@ -1451,7 +1722,6 @@ function renderBattleStage(nowSec) {
     ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
   }
 
-  // 1. 東勢國小全景背景（img/bg1.jpg）＋ 操場地面
   if (campusBgReady) {
     const bgH = ch * 0.78;
     const scale = Math.max(cw / campusBgImg.naturalWidth, bgH / campusBgImg.naturalHeight);
@@ -1463,7 +1733,6 @@ function renderBattleStage(nowSec) {
     sky.addColorStop(0, '#38bdf8'); sky.addColorStop(0.65, '#bae6fd'); sky.addColorStop(0.66, '#4ade80'); sky.addColorStop(1, '#15803d');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, cw, ch);
   }
-  // 操場紅土跑道地板
   const groundY = ch * 0.72;
   const gGrad = ctx.createLinearGradient(0, groundY, 0, ch);
   gGrad.addColorStop(0, '#c24d36'); gGrad.addColorStop(1, '#9a3412');
@@ -1473,7 +1742,6 @@ function renderBattleStage(nowSec) {
   ctx.beginPath(); ctx.moveTo(0, groundY + 14); ctx.lineTo(cw, groundY + 14); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(0, groundY + (ch - groundY) * 0.55); ctx.lineTo(cw, groundY + (ch - groundY) * 0.55); ctx.stroke();
 
-  // 2. 繪製右側巨型怪獸／大魔王
   const wIdx = Math.max(0, Math.min(BOSS_WAVES.length - 1, Number(roomMeta.wave || 0)));
   const bossDef = BOSS_WAVES[wIdx];
   const bossSp = getBossSheet(wIdx);
@@ -1489,7 +1757,6 @@ function renderBattleStage(nowSec) {
     const fw = bossSp.w / 4, fh = bossSp.h;
     const fIdx = Math.floor(nowSec * 7) % 4;
     const drawW = bossH * (fw / Math.max(1, fh));
-    // 怪獸統一朝向左邊面對全班英雄
     const flip = bossSp.nativeLeft ? 1 : -1;
     ctx.save();
     ctx.scale(flip * (bossHitFlash > 0 ? 1.08 : 1), bossHitFlash > 0 ? 0.92 : 1);
@@ -1505,7 +1772,6 @@ function renderBattleStage(nowSec) {
   }
   ctx.restore();
 
-  // 3. 繪製英雄們（老師端：全班陣列；學生端：自己的英雄特寫）
   if (role === 'teacher') {
     const list = Object.values(playersMap);
     const cols = Math.min(5, Math.max(1, Math.ceil(Math.sqrt(list.length))));
@@ -1528,7 +1794,6 @@ function renderBattleStage(nowSec) {
     drawHeroSprite(myProfile.heroKey, baseX + dashOffset, baseY, hSize, localHeroAnim.dashT, localHeroAnim.atkT, localHeroAnim.hadouT, nowSec, myProfile.name, 0);
   }
 
-  // 4. 波動拳光波、震波、火花粒子與傷害浮動字
   shockwaves.forEach((sw) => {
     ctx.save(); ctx.globalAlpha = Math.max(0, sw.alpha);
     ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 5;
@@ -1559,7 +1824,7 @@ function renderBattleStage(nowSec) {
 }
 
 /* ============================================================================
-   全班勝利頒獎台（左 2、中 1、右 3 ＋ 英雄全身照）
+   全班勝利頒獎台（老師端附一鍵開啟「全班錯題檢討排行榜」）
    ============================================================================ */
 function showVictoryPodium() {
   const modal = document.getElementById('endModal');
@@ -1568,6 +1833,12 @@ function showVictoryPodium() {
   const totalClassDmg = rows.reduce((s, r) => s + (r.dmg || 0), 0);
   const totalClassCorrect = rows.reduce((s, r) => s + (r.correct || 0), 0);
   document.getElementById('endSubtitle').textContent = `全班共答對 ${totalClassCorrect} 題，合力打出 ${totalClassDmg} 點總傷害！`;
+
+  const revEndBtn = document.getElementById('btnOpenReviewEnd');
+  if (revEndBtn) {
+    revEndBtn.style.display = role === 'teacher' ? 'block' : 'none';
+    updateWrongCountBadge();
+  }
 
   const order = [1, 0, 2];
   const titles = { 0: '🥇 最佳神隊友', 1: '🥈 銀牌小英雄', 2: '🥉 銅牌小英雄' };
@@ -1607,8 +1878,6 @@ function showVictoryPodium() {
    ============================================================================ */
 document.addEventListener('DOMContentLoaded', () => {
   setTimeout(updateBankPill, 400);
-
-  // 防雙擊放大
   document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 
   document.getElementById('btnPickTeacher').addEventListener('click', createTeacherRoom);
@@ -1636,6 +1905,27 @@ document.addEventListener('DOMContentLoaded', () => {
     roomRef.child('meta/status').set('victory');
   });
 
+  // 📊 錯題檢討視窗按鈕
+  document.getElementById('btnOpenReviewLive').addEventListener('click', openReviewModal);
+  document.getElementById('btnOpenReviewEnd').addEventListener('click', openReviewModal);
+  document.getElementById('btnCloseReview').addEventListener('click', () => {
+    document.getElementById('reviewModal').classList.remove('active');
+  });
+  document.getElementById('btnMaskAllAns').addEventListener('click', () => {
+    reviewMaskAnswers = true;
+    revealedSet.clear();
+    renderReviewModal();
+  });
+  document.getElementById('btnRevealAllAns').addEventListener('click', () => {
+    reviewMaskAnswers = false;
+    renderReviewModal();
+  });
+  document.getElementById('btnToggleWrongOnly').addEventListener('click', () => {
+    reviewWrongOnly = !reviewWrongOnly;
+    renderReviewModal();
+  });
+  document.getElementById('btnExportCsv').addEventListener('click', exportReviewCsv);
+
   document.getElementById('btnStuBack').addEventListener('click', () => switchScreen('roleScreen'));
   document.getElementById('btnStuJoin').addEventListener('click', joinStudentRoom);
   document.getElementById('btnOpt0').addEventListener('click', () => handleStudentAnswer(0));
@@ -1652,7 +1942,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('btnBackToHome').addEventListener('click', () => location.reload());
 
-  // 掃描老師 QR Code 直達小朋友加入頁
   const params = new URLSearchParams(location.search);
   if (params.get('room')) {
     switchScreen('studentLobbyScreen');
