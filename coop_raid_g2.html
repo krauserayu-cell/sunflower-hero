@@ -233,6 +233,17 @@
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
       font-size: 18px; font-weight: 900; gap: 10px;
     }
+    .timer-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 12px; border-radius: 999px;
+      background: #0f172a; border: 2px solid #38bdf8;
+      color: #7dd3fc; font-size: 16px; font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-pill.urgent {
+      border-color: #ef4444; background: rgba(220, 38, 38, 0.25); color: #fca5a5;
+      animation: pulseBtn 0.55s infinite alternate;
+    }
     .wave-dots { display: flex; align-items: center; gap: 6px; }
     .wave-dot {
       width: 24px; height: 24px; border-radius: 50%; font-size: 12px; font-weight: 900;
@@ -616,13 +627,22 @@
 
     <div id="tBankPill" class="bank-pill">📚 正在載入二年級 200 題題庫...</div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));gap:10px;margin-bottom:12px;">
       <div>
         <label style="font-size:13px;color:#bae6fd;font-weight:900;">📚 選擇題庫科目</label>
         <select class="form-input" id="tSelSubject" style="padding:8px;font-size:15px;">
           <option value="all">🌟 國語＋數學綜合（200 題）</option>
           <option value="math">📐 二年級數學（100 題）</option>
           <option value="chinese">📖 二年級國語（100 題）</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:13px;color:#bae6fd;font-weight:900;">⏱️ 遊戲模式與時間</label>
+        <select class="form-input" id="tSelMode" style="padding:8px;font-size:15px;">
+          <option value="timed_3">⏱️ 限時 3 分鐘（怪獸無限進化）</option>
+          <option value="timed_5" selected>⏱️ 限時 5 分鐘（怪獸無限進化）</option>
+          <option value="timed_8">⏱️ 限時 8 分鐘（怪獸無限進化）</option>
+          <option value="classic">🏆 經典 4 關制（打完魔王結束）</option>
         </select>
       </div>
       <div>
@@ -704,6 +724,7 @@
         <span id="tBossTitle" style="color:#fde047;">第 1/4 關：🍄 巨無霸栗寶寶王</span>
         <div style="display:flex;align-items:center;gap:10px;">
           <span id="tDoubleTag" style="display:none;color:#fb7185;font-size:15px;">🔥 雙倍火力中！</span>
+          <span id="tTimerBadge" class="timer-pill" style="display:none;">⏱️ 05:00</span>
           <div class="wave-dots" id="tWaveDots"></div>
         </div>
       </div>
@@ -925,6 +946,7 @@ let selectedHeroIdx = 0;
 let myProfile = null;
 let roomMeta = {
   status: 'lobby', subject: 'all', diff: 'normal',
+  gameMode: 'timed', timeLeft: 300, defeatedCount: 0,
   wave: 0, bossHp: 500, bossMaxHp: 500,
   doubleUntil: 0, paused: false, teamEnergy: 0, feverSeq: 0
 };
@@ -953,6 +975,8 @@ let myFirstTotal = 0;
 let autoReadEnabled = true;
 let canAnswer = true;
 let wrongCooldownTimer = null;
+let readLockTimer = null;
+let hostTimerAcc = 0;
 
 // 動畫、環境與對話氣泡狀態
 let canvas = null, ctx = null;
@@ -1199,7 +1223,7 @@ function speakQuestion(text, opts = null) {
       spoken += `。選項一，${o1}。選項二，${o2}。`;
     }
     const u = new SpeechSynthesisUtterance(spoken);
-    u.lang = 'zh-TW'; u.rate = 0.90; u.pitch = 1.05;
+    u.lang = 'zh-TW'; u.rate = 0.80; u.pitch = 1.05;
     window.speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -1370,8 +1394,16 @@ function refillQuizBag(subj) {
   quizBag = pool;
 }
 
+function formatClock(sec) {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  const mm = String(Math.floor(s / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
+}
+
 function nextStudentQuestion() {
   clearTimeout(wrongCooldownTimer);
+  clearTimeout(readLockTimer);
   if (!quizBag.length) refillQuizBag(roomMeta.subject || 'all');
   const raw = quizBag.pop();
   const swap = Math.random() < 0.5;
@@ -1380,15 +1412,33 @@ function nextStudentQuestion() {
     opts: swap ? [raw.b, raw.a] : [raw.a, raw.b],
     firstAttempt: true
   };
-  canAnswer = true;
 
+  // 1.5 秒讀題緩衝：避免不看題直接盲按，讓大家有時間看題目與聽題
+  canAnswer = false;
   document.getElementById('sQuestionText').textContent = currentQ.q;
   const b0 = document.getElementById('btnOpt0');
   const b1 = document.getElementById('btnOpt1');
-  b0.textContent = currentQ.opts[0]; b0.classList.remove('wrong-shake', 'cooldown-lock');
-  b1.textContent = currentQ.opts[1]; b1.classList.remove('wrong-shake', 'cooldown-lock');
+  b0.textContent = currentQ.opts[0]; b0.classList.remove('wrong-shake'); b0.classList.add('cooldown-lock');
+  b1.textContent = currentQ.opts[1]; b1.classList.remove('wrong-shake'); b1.classList.add('cooldown-lock');
+
+  const fb = document.getElementById('sFeedbackText');
+  if (fb) {
+    fb.style.color = '#7dd3fc';
+    fb.textContent = '👀 先看題目喔…（讀題緩衝中）';
+  }
 
   if (autoReadEnabled && !roomMeta.paused) speakQuestion(currentQ.q, currentQ.opts);
+
+  readLockTimer = setTimeout(() => {
+    if (matchEnded) return;
+    b0.classList.remove('cooldown-lock');
+    b1.classList.remove('cooldown-lock');
+    canAnswer = true;
+    if (fb && fb.textContent.includes('讀題緩衝')) {
+      fb.style.color = '#4ade80';
+      fb.textContent = '✨ 可以作答囉！請點選正確答案！';
+    }
+  }, 1500);
 }
 
 /* ============================================================================
@@ -1447,6 +1497,7 @@ function createTeacherRoom() {
       status: 'lobby',
       subject: document.getElementById('tSelSubject').value,
       diff: document.getElementById('tSelDiff').value,
+      gameMode: 'timed', timeLeft: 300, defeatedCount: 0,
       wave: 0, bossHp: 500, bossMaxHp: 500,
       doubleUntil: 0, paused: false, teamEnergy: 0, feverSeq: 0,
       createdAt: Date.now()
@@ -1478,21 +1529,29 @@ function startTeacherRaid() {
   if (!roomRef) return;
   const subj = document.getElementById('tSelSubject').value;
   const diff = document.getElementById('tSelDiff').value;
+  const modeVal = document.getElementById('tSelMode').value || 'timed_5';
+  const isTimed = modeVal.startsWith('timed_');
+  const durationSec = isTimed ? (Number(modeVal.split('_')[1]) || 5) * 60 : 0;
   const stuCnt = Object.keys(playersMap).length;
   const maxHp = calcWaveMaxHp(0, stuCnt, diff);
 
   qStatsMap = Object.create(null);
   revealedSet.clear();
   updateWrongCountBadge();
+  hostTimerAcc = 0;
 
   roomRef.child('attacks').remove();
   roomRef.child('qEvents').remove();
   roomRef.child('meta').update({
-    status: 'playing', subject: subj, diff, wave: 0,
-    bossHp: maxHp, bossMaxHp: maxHp,
+    status: 'playing', subject: subj, diff,
+    gameMode: isTimed ? 'timed' : 'classic',
+    timeLeft: durationSec,
+    defeatedCount: 0,
+    wave: 0, bossHp: maxHp, bossMaxHp: maxHp,
     doubleUntil: 0, paused: false, teamEnergy: 0, feverSeq: 0
   });
-  pushLog(`🚀 全班 ${Math.max(1, stuCnt)} 位小英雄出發！第一關：${BOSS_WAVES[0].name}！`);
+  const modeNote = isTimed ? `限時 ${Math.round(durationSec / 60)} 分鐘無限進化` : '經典 4 關制';
+  pushLog(`🚀 全班 ${Math.max(1, stuCnt)} 位小英雄出發（${modeNote}）！首隻怪獸：${BOSS_WAVES[0].name}！`);
   enterTeacherGameView();
 }
 
@@ -1532,13 +1591,36 @@ function updatePauseUI() {
 
 function hostAdvanceWave(manual = false) {
   if (role !== 'teacher' || matchEnded) return;
+  const stuCnt = Object.keys(playersMap).length;
+
+  if (roomMeta.gameMode === 'timed') {
+    const newDefeated = Number(roomMeta.defeatedCount || 0) + (manual ? 0 : 1);
+    const nextW = (Number(roomMeta.wave || 0) + 1) % BOSS_WAVES.length;
+    const lvScale = 1 + newDefeated * 0.12;
+    const maxHp = Math.round(calcWaveMaxHp(nextW, stuCnt, roomMeta.diff || 'normal') * lvScale);
+    roomMeta.defeatedCount = newDefeated;
+    roomMeta.wave = nextW;
+    roomMeta.bossHp = maxHp;
+    roomMeta.bossMaxHp = maxHp;
+    roomRef.child('meta').update({
+      wave: nextW, defeatedCount: newDefeated, bossHp: maxHp, bossMaxHp: maxHp
+    }).catch(() => {});
+    const bDef = BOSS_WAVES[nextW];
+    const lvNum = newDefeated + 1;
+    showBanner(`🎉 ${manual ? '切換怪獸' : `擊敗第 ${newDefeated} 隻怪獸`}！Lv.${lvNum}【${bDef.name}】進化登場！`, 3000);
+    triggerBossSpeech(bDef.introLine, 3.2);
+    pushLog(`🔥 ${manual ? '老師切換怪獸' : `全班擊敗第 ${newDefeated} 隻怪獸`}！Lv.${lvNum}【${bDef.name}】登場！`);
+    screenShake = 0.25;
+    flashOverlay = 0.35;
+    return;
+  }
+
   const nextW = (roomMeta.wave || 0) + 1;
   if (nextW >= BOSS_WAVES.length) {
     roomRef.child('meta').update({ status: 'victory', bossHp: 0, paused: false });
     pushLog('🎉 太棒了！全班齊心協力打倒了終極大魔王！');
     return;
   }
-  const stuCnt = Object.keys(playersMap).length;
   const maxHp = calcWaveMaxHp(nextW, stuCnt, roomMeta.diff || 'normal');
   roomMeta.wave = nextW;
   roomMeta.bossHp = maxHp;
@@ -1916,7 +1998,7 @@ function attachRoomListeners() {
 
       // 🌻 若全班集氣達 100%，立即觸發「超級向日葵合體光束」＋ 10 秒雙倍火力！
       if (roomMeta.teamEnergy >= 100 && roomMeta.bossHp > 0) {
-        const feverDmg = Math.max(120, Math.round((roomMeta.bossMaxHp || 500) * 0.16));
+        const feverDmg = Math.max(80, Math.round((roomMeta.bossMaxHp || 500) * 0.08));
         roomMeta.teamEnergy = 0;
         roomMeta.feverSeq = Number(roomMeta.feverSeq || 0) + 1;
         roomMeta.doubleUntil = Math.max(Number(roomMeta.doubleUntil || 0), Date.now() + 10000);
@@ -1996,25 +2078,48 @@ function updateBossHpBarsUI() {
   const isDouble = (roomMeta.doubleUntil || 0) > Date.now();
   const energyPct = Math.max(0, Math.min(100, Math.round(roomMeta.teamEnergy || 0)));
 
+  const isTimed = roomMeta.gameMode === 'timed';
+  const defeated = Number(roomMeta.defeatedCount || 0);
+  const timeLeft = Math.max(0, Number(roomMeta.timeLeft || 0));
+
   if (role === 'teacher') {
-    document.getElementById('tBossTitle').textContent = `第 ${w + 1}/${BOSS_WAVES.length} 關：${b.name}`;
+    document.getElementById('tBossTitle').textContent = isTimed
+      ? `Lv.${defeated + 1} ${b.name}（已擊敗 ${defeated} 隻）`
+      : `第 ${w + 1}/${BOSS_WAVES.length} 關：${b.name}`;
     document.getElementById('tBossHpFill').style.width = pct + '%';
     document.getElementById('tBossHpText').textContent = `${hp} / ${maxHp}`;
     document.getElementById('tDoubleTag').style.display = isDouble ? 'inline' : 'none';
     document.getElementById('tDoubleBorder').classList.toggle('active', isDouble);
     document.getElementById('tFeverFill').style.width = energyPct + '%';
     document.getElementById('tFeverPct').textContent = energyPct + '%';
+
+    const tTimer = document.getElementById('tTimerBadge');
     const dotsEl = document.getElementById('tWaveDots');
-    if (dotsEl) {
-      dotsEl.innerHTML = BOSS_WAVES.map((_, idx) => {
-        const cls = idx < w ? 'done' : (idx === w ? 'now' : '');
-        return `<span class="wave-dot ${cls}">${idx < w ? '✓' : idx + 1}</span>`;
-      }).join('');
+    if (isTimed) {
+      if (tTimer) {
+        tTimer.style.display = 'inline-flex';
+        tTimer.textContent = `⏱️ ${formatClock(timeLeft)}`;
+        tTimer.classList.toggle('urgent', timeLeft <= 30 && timeLeft > 0);
+      }
+      if (dotsEl) dotsEl.style.display = 'none';
+    } else {
+      if (tTimer) tTimer.style.display = 'none';
+      if (dotsEl) {
+        dotsEl.style.display = 'flex';
+        dotsEl.innerHTML = BOSS_WAVES.map((_, idx) => {
+          const cls = idx < w ? 'done' : (idx === w ? 'now' : '');
+          return `<span class="wave-dot ${cls}">${idx < w ? '✓' : idx + 1}</span>`;
+        }).join('');
+      }
     }
   } else if (role === 'student') {
-    document.getElementById('sWaveBadge').textContent = `第 ${w + 1}/${BOSS_WAVES.length} 關`;
+    document.getElementById('sWaveBadge').textContent = isTimed
+      ? `⏱️ ${formatClock(timeLeft)}`
+      : `第 ${w + 1}/${BOSS_WAVES.length} 關`;
     document.getElementById('sBossHpFill').style.width = pct + '%';
-    document.getElementById('sBossHpText').textContent = `${b.name} (${Math.ceil(pct)}%)`;
+    document.getElementById('sBossHpText').textContent = isTimed
+      ? `Lv.${defeated + 1} ${b.name} (${Math.ceil(pct)}%)`
+      : `${b.name} (${Math.ceil(pct)}%)`;
     document.getElementById('sMyScoreBadge').textContent = `⭐ 答對 ${myCorrect} 題`;
     document.getElementById('sDoubleBorder').classList.toggle('active', isDouble);
     document.getElementById('sFeverFill').style.width = energyPct + '%';
@@ -2132,7 +2237,7 @@ function handleStudentAnswer(optIdx) {
     firstRight: myFirstRight, firstTotal: myFirstTotal
   }).catch(() => {});
 
-  setTimeout(() => { if (!matchEnded) nextStudentQuestion(); }, 540);
+  setTimeout(() => { if (!matchEnded) nextStudentQuestion(); }, 1300);
 }
 
 function castStudentHadouken() {
@@ -2291,6 +2396,25 @@ function loop(now) {
         bossHp: Math.max(0, Math.round(roomMeta.bossHp)),
         teamEnergy: Math.max(0, Math.min(100, Math.round(roomMeta.teamEnergy || 0)))
       }).catch(() => {});
+    }
+    if (roomMeta.gameMode === 'timed' && roomMeta.status === 'playing' && !matchEnded && !roomMeta.paused) {
+      hostTimerAcc += dt;
+      if (hostTimerAcc >= 1.0) {
+        const steps = Math.floor(hostTimerAcc);
+        hostTimerAcc -= steps;
+        roomMeta.timeLeft = Math.max(0, Number(roomMeta.timeLeft || 0) - steps);
+        updateBossHpBarsUI();
+        if (roomRef) {
+          roomRef.child('meta/timeLeft').set(roomMeta.timeLeft).catch(() => {});
+        }
+        if (roomMeta.timeLeft === 30) {
+          showBanner('⏰ 倒數 30 秒！大家做最後衝刺！！', 2600);
+        }
+        if (roomMeta.timeLeft <= 0 && roomRef) {
+          roomRef.child('meta').update({ status: 'victory', paused: false, timeLeft: 0 }).catch(() => {});
+          pushLog(`⏰ 時間到！全班共擊敗 ${roomMeta.defeatedCount || 0} 隻怪獸！`);
+        }
+      }
     }
   } else {
     if (localHeroAnim.dashT > 0) localHeroAnim.dashT = Math.max(0, localHeroAnim.dashT - dt);
@@ -2657,7 +2781,8 @@ function showVictoryPodium() {
   const rows = Object.values(playersMap).sort((a, b) => (b.dmg || 0) - (a.dmg || 0));
   const totalClassDmg = rows.reduce((s, r) => s + (r.dmg || 0), 0);
   const totalClassCorrect = rows.reduce((s, r) => s + (r.correct || 0), 0);
-  document.getElementById('endSubtitle').textContent = `全班共答對 ${totalClassCorrect} 題，合力打出 ${totalClassDmg} 點總傷害！`;
+  const defeatedTxt = roomMeta.gameMode === 'timed' ? `共擊敗 ${roomMeta.defeatedCount || 0} 隻怪獸、` : '';
+  document.getElementById('endSubtitle').textContent = `全班${defeatedTxt}答對 ${totalClassCorrect} 題，合力打出 ${totalClassDmg} 點總傷害！`;
 
   const revEndBtn = document.getElementById('btnOpenReviewEnd');
   if (revEndBtn) {
