@@ -1,0 +1,2829 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🌻 向日葵班・扇形大冒險 EX</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FFFDF5;
+      --sun-yellow: #FACC15;
+      --sun-amber: #F59E0B;
+      --sky-blue: #38BDF8;
+      --mint-green: #34D399;
+      --coral-orange: #FB7185;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#FDE68A 1.2px, transparent 1.2px);
+      background-size: 28px 28px;
+      color: #334155;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    canvas {
+      touch-action: none;
+      display: block;
+    }
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.16);
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.16);
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+    .subtab-btn.active {
+      background-color: #0284C7;
+      color: white;
+      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.3);
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      line-height: 1.1;
+    }
+    .frac-num {
+      border-bottom: 2.5px solid currentColor;
+      padding: 0 6px 2px;
+      font-weight: 900;
+    }
+    .frac-den {
+      padding: 2px 6px 0;
+      font-weight: 900;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      height: 14px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #F59E0B;
+      border: 4px solid white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes heroBounceIn {
+      0% { transform: translateY(130%) scale(0.7); opacity: 0; }
+      65% { transform: translateY(-12px) scale(1.05); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    @keyframes heroHappyJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-28px) scale(1.1) rotate(-4deg); }
+      70% { transform: translateY(-10px) scale(1.04) rotate(3deg); }
+    }
+    @keyframes floatScore {
+      0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+      100% { transform: translate(-50%, -70px) scale(1.25); opacity: 0; }
+    }
+    @keyframes stampSlam {
+      0% { transform: scale(2.8) rotate(-20deg); opacity: 0; }
+      70% { transform: scale(0.92) rotate(-10deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-12deg); opacity: 1; }
+    }
+    .hero-enter { animation: heroBounceIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .hero-jump { animation: heroHappyJump 0.45s ease; }
+    .float-score {
+      position: fixed;
+      pointer-events: none;
+      z-index: 95;
+      font-weight: 900;
+      text-shadow: 0 3px 0 rgba(255,255,255,0.95), 0 5px 12px rgba(0,0,0,0.2);
+      animation: floatScore 0.95s ease-out forwards;
+    }
+    .hero-standee {
+      height: 185px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 0 6px rgba(255,255,255,0.95)) drop-shadow(0 8px 14px rgba(0,0,0,0.22));
+      cursor: pointer;
+    }
+    .stamp-seal {
+      animation: stampSlam 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 10-Second Buzzer Bar -->
+  <div id="buzzer-bar" class="hidden fixed top-0 left-0 right-0 z-50 bg-rose-600 text-white shadow-xl px-4 py-2 flex items-center justify-center gap-4 animate-pop">
+    <span class="text-xl md:text-2xl font-black">⏱️ 全班搶答倒數！</span>
+    <span id="buzzer-num" class="text-3xl md:text-4xl font-black bg-white text-rose-600 px-4 py-0.5 rounded-2xl min-w-[70px] text-center">10</span>
+    <div class="w-48 md:w-72 h-4 bg-rose-900/50 rounded-full overflow-hidden">
+      <div id="buzzer-fill" class="h-full bg-amber-300 transition-all duration-1000 ease-linear" style="width:100%"></div>
+    </div>
+    <button onclick="stopBuzzer()" class="btn-3d px-3 py-1 rounded-xl bg-white text-rose-700 font-black text-sm">✖ 關閉</button>
+  </div>
+
+  <!-- Random Sunflower Hero Popup Widget -->
+  <div id="hero-popup" class="hidden fixed bottom-3 left-4 z-50 flex items-end gap-2 max-w-[92vw] pointer-events-auto">
+    <div id="hero-visual-wrap" onclick="clickActiveHero()" class="relative flex-shrink-0 cursor-pointer select-none" title="點我加油！">
+      <!-- Image or Fallback Badge injected by JS -->
+    </div>
+    <div class="bg-white/95 backdrop-blur border-4 border-amber-400 rounded-3xl p-4 shadow-2xl max-w-[300px] md:max-w-[380px] relative mb-4">
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <span id="hero-name-tag" class="text-xs md:text-sm font-black bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full border border-amber-300">🌻 向日葵英雄 #1</span>
+        <button onclick="hideHeroPopup()" class="text-slate-400 hover:text-slate-700 font-black text-sm px-1">✖</button>
+      </div>
+      <p id="hero-speech" class="text-base md:text-lg font-black text-slate-800 leading-snug">向日葵班最棒了，這題一定難不倒你！</p>
+      <div class="text-[11px] font-bold text-amber-600 mt-1">👆 點擊英雄可以擊掌換台詞喔！</div>
+    </div>
+  </div>
+
+  <!-- Hero Collection Modal -->
+  <div id="hero-dex-modal" class="hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border-4 border-amber-400 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-pop">
+      <div class="bg-amber-100 px-6 py-4 flex items-center justify-between border-b-2 border-amber-300">
+        <div>
+          <h2 class="text-2xl md:text-3xl font-black text-amber-950">📖 向日葵英雄圖鑑 (<span id="dex-count-title">0</span> / 15)</h2>
+          <p class="text-sm font-bold text-amber-800">課堂中現身加油過的英雄都會點亮！集滿 15 位解鎖全班驚喜彩蛋！</p>
+        </div>
+        <button onclick="closeHeroDex()" class="btn-3d w-12 h-12 rounded-2xl bg-white text-amber-900 font-black text-xl border-2 border-amber-300">✖</button>
+      </div>
+      <div id="dex-grid" class="p-5 overflow-y-auto grid grid-cols-3 sm:grid-cols-5 gap-3 bg-amber-50/40"></div>
+      <div id="dex-easter-egg" class="hidden bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 p-3 text-center font-black text-amber-950 text-lg">
+        🎉 恭喜向日葵班集滿全部 15 位英雄！全員大集合為你們喝采！🌻✨
+      </div>
+    </div>
+  </div>
+
+  <!-- Final Honor Hall Modal -->
+  <div id="honor-modal" class="hidden fixed inset-0 z-[85] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border-4 border-amber-400 rounded-3xl max-w-3xl w-full p-6 text-center shadow-2xl animate-pop">
+      <div class="text-5xl mb-2">🏆🌻🎉</div>
+      <h2 class="text-3xl md:text-4xl font-black text-amber-900 mb-1">向日葵班・扇形大師榮譽榜</h2>
+      <p class="text-base font-bold text-slate-600 mb-5">太厲害了！你們已經掌握了扇形的所有核心能力！</p>
+      <div class="grid grid-cols-3 gap-3 mb-5">
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3">
+          <div class="text-xs font-bold text-amber-700">總積分</div>
+          <div id="honor-score" class="text-3xl font-black text-amber-600">0</div>
+        </div>
+        <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-3">
+          <div class="text-xs font-bold text-rose-700">最高連擊</div>
+          <div id="honor-combo" class="text-3xl font-black text-rose-600">0 🔥</div>
+        </div>
+        <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3">
+          <div class="text-xs font-bold text-emerald-700">獲得稱號</div>
+          <div id="honor-rank" class="text-lg md:text-xl font-black text-emerald-700 mt-1">🌱 見習小葵</div>
+        </div>
+      </div>
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 mb-5">
+        <div class="text-sm font-black text-sky-900 mb-2">📸 本堂課現身加油的向日葵英雄合照 (<span id="honor-hero-cnt">0</span>/15)</div>
+        <div id="honor-heroes" class="flex flex-wrap justify-center gap-2 max-h-36 overflow-y-auto"></div>
+      </div>
+      <button onclick="document.getElementById('honor-modal').classList.add('hidden')" class="btn-3d px-8 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xl">✨ 繼續探索冒險</button>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="bg-white/95 backdrop-blur border-b-4 border-amber-300 shadow-sm sticky top-0 z-40 px-4 py-2">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 border-2 border-amber-400 flex items-center justify-center text-2xl shadow-inner">🌻</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg md:text-xl font-black text-amber-900 tracking-tight leading-tight">向日葵班・扇形大冒險 EX</h1>
+            <span id="rank-badge" class="text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full">🌱 見習小葵</span>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span class="text-xs font-black text-amber-700">積分：<span id="score-val">0</span></span>
+            <span id="combo-badge" class="hidden text-xs font-black bg-rose-500 text-white px-2 py-0.5 rounded-full animate-pulse">🔥 0 COMBO!</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage Tabs -->
+      <nav class="flex flex-wrap items-center gap-1.5" id="stage-tabs">
+        <button onclick="switchStage(1)" data-stage="1" class="tab-btn active px-3 py-2 rounded-2xl font-bold text-sm md:text-base bg-amber-50 text-amber-900 border-2 border-amber-200 min-h-[44px]">🔍 1. 扇形鑑定師</button>
+        <button onclick="switchStage(2)" data-stage="2" class="tab-btn px-3 py-2 rounded-2xl font-bold text-sm md:text-base bg-amber-50 text-amber-900 border-2 border-amber-200 min-h-[44px]">📐 2. 圓心角神槍手</button>
+        <button onclick="switchStage(3)" data-stage="3" class="tab-btn px-3 py-2 rounded-2xl font-bold text-sm md:text-base bg-amber-50 text-amber-900 border-2 border-amber-200 min-h-[44px]">🍕 3. 幾分之幾圓</button>
+        <button onclick="switchStage(4)" data-stage="4" class="tab-btn px-3 py-2 rounded-2xl font-bold text-sm md:text-base bg-amber-50 text-amber-900 border-2 border-amber-200 min-h-[44px]">🧭 4. 製圖工坊</button>
+        <button onclick="switchStage(5)" data-stage="5" class="tab-btn px-3 py-2 rounded-2xl font-bold text-sm md:text-base bg-amber-50 text-amber-900 border-2 border-amber-200 min-h-[44px]">🏆 5. 終極大挑戰</button>
+      </nav>
+
+      <!-- Tools & Progress -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="summonRandomHero('manual')" class="btn-3d px-3 py-2 rounded-2xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-sm min-h-[44px]" title="召喚向日葵英雄加油">📣 召喚英雄</button>
+        <button onclick="openHeroDex()" class="btn-3d px-3 py-2 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-900 border-2 border-purple-300 font-black text-sm min-h-[44px]">📖 圖鑑 <span id="dex-btn-cnt">0</span>/15</button>
+        <button onclick="startBuzzer()" class="btn-3d px-3 py-2 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-800 border-2 border-rose-300 font-black text-sm min-h-[44px]" title="10秒全班搶答計時器">⏱️ 10秒搶答</button>
+        <div class="flex items-center gap-1 bg-amber-100 border-2 border-amber-300 px-2.5 py-2 rounded-2xl font-black text-amber-800 text-sm min-h-[44px]">
+          <span>⭐</span><span id="star-count">0</span>
+        </div>
+        <button id="sound-btn" onclick="toggleSound()" class="btn-3d w-11 h-11 rounded-2xl bg-sky-100 border-2 border-sky-300 text-xl flex items-center justify-center" title="音效開關">🔊</button>
+        <button id="fs-btn" onclick="toggleFullscreen()" class="btn-3d w-11 h-11 rounded-2xl bg-emerald-100 border-2 border-emerald-300 text-lg flex items-center justify-center font-bold" title="全螢幕切換">⛶</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 md:p-5 flex flex-col">
+
+    <!-- ==================== STAGE 1: 扇形鑑定師 ==================== -->
+    <section id="stage-1" class="stage-section flex-1 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-3xl border-2 border-amber-200 shadow-sm">
+        <div class="flex gap-2">
+          <button onclick="setS1Mode('explore')" id="s1-tab-explore" class="subtab-btn active px-5 py-2.5 rounded-2xl font-bold text-base md:text-lg bg-slate-100 text-slate-700 min-h-[48px]">🧪 自由探索實驗</button>
+          <button onclick="setS1Mode('quiz')" id="s1-tab-quiz" class="subtab-btn px-5 py-2.5 rounded-2xl font-bold text-base md:text-lg bg-slate-100 text-slate-700 min-h-[48px]">👁️ 火眼金睛鑑定挑戰 (8題)</button>
+        </div>
+        <div class="text-sm md:text-base font-bold text-amber-800 bg-amber-50 px-4 py-2 rounded-2xl border border-amber-200">
+          💡 小叮嚀：以「圓心」為頂點，兩條「半徑」為邊，加上「弧」圍成的圖形才是扇形！
+        </div>
+      </div>
+
+      <!-- S1 Explore -->
+      <div id="s1-explore-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <div class="lg:col-span-7 bg-white rounded-3xl border-4 border-sky-200 shadow-md p-3 flex flex-col items-center justify-center relative min-h-[440px]">
+          <canvas id="s1-explore-canvas" class="w-full h-[460px] rounded-2xl"></canvas>
+          <div id="s1-reflex-bubble" class="hidden absolute top-4 left-4 right-4 bg-amber-100/95 border-3 border-amber-400 text-amber-900 px-4 py-2.5 rounded-2xl font-bold text-base md:text-lg shadow-lg animate-pop text-center">
+            🎉 超過 180 度的大塊蛋糕，只要頂點在圓心、兩邊是半徑，依然是標準的扇形喔！
+          </div>
+          <div class="absolute bottom-4 right-4 flex gap-2">
+            <button onclick="snapS1Vertex()" class="btn-3d px-4 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-base min-h-[48px]">🧲 一鍵吸回圓心</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <!-- Verdict Card -->
+          <div id="s1-verdict-card" class="bg-emerald-50 border-4 border-emerald-400 rounded-3xl p-5 shadow-sm transition-all">
+            <div class="text-2xl md:text-3xl font-black text-emerald-700 flex items-center gap-2" id="s1-verdict-title">
+              <span>✅ 這是標準的扇形！</span>
+            </div>
+            <p class="text-base md:text-lg font-bold text-emerald-800/90 mt-1" id="s1-verdict-desc">
+              頂點剛好在圓心上，兩條邊都是半徑！
+            </p>
+          </div>
+
+          <!-- 3 Checklist Lamps -->
+          <div class="bg-white border-2 border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col gap-3">
+            <h3 class="text-lg font-black text-slate-700">🔎 扇形三大條件檢核燈</h3>
+            <div id="lamp-1" class="flex items-center justify-between p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 font-bold text-base md:text-lg">
+              <span>① 頂點在圓心上</span>
+              <span class="lamp-badge text-emerald-700 font-black">🟢 符合</span>
+            </div>
+            <div id="lamp-2" class="flex items-center justify-between p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 font-bold text-base md:text-lg">
+              <span>② 兩條直線邊等長（都是半徑）</span>
+              <span class="lamp-badge text-emerald-700 font-black">🟢 符合</span>
+            </div>
+            <div id="lamp-3" class="flex items-center justify-between p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 font-bold text-base md:text-lg">
+              <span>③ 弧是圓周的一部分</span>
+              <span class="lamp-badge text-emerald-700 font-black">🟢 符合</span>
+            </div>
+          </div>
+
+          <!-- Live Measurements -->
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-3xl p-4 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-white rounded-2xl p-3 border border-amber-200">
+              <div class="text-xs font-bold text-slate-500">張開角度</div>
+              <div class="text-2xl font-black text-amber-600" id="s1-angle-val">120°</div>
+            </div>
+            <div class="bg-white rounded-2xl p-3 border border-amber-200">
+              <div class="text-xs font-bold text-slate-500">直線邊 A</div>
+              <div class="text-2xl font-black text-sky-600" id="s1-len1-val">10.0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-3 border border-amber-200">
+              <div class="text-xs font-bold text-slate-500">直線邊 B</div>
+              <div class="text-2xl font-black text-sky-600" id="s1-len2-val">10.0</div>
+            </div>
+          </div>
+          <p class="text-sm font-bold text-slate-500 text-center">👆 試著拖曳圓周上的「藍色點」改變角度，或拖曳中間「橘色頂點」離開圓心！</p>
+        </div>
+      </div>
+
+      <!-- S1 Quiz -->
+      <div id="s1-quiz-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <div class="lg:col-span-7 bg-white rounded-3xl border-4 border-amber-300 shadow-md p-4 flex flex-col items-center justify-center relative min-h-[440px]">
+          <div class="absolute top-3 left-4 bg-amber-100 text-amber-900 font-black px-4 py-1.5 rounded-full text-base border border-amber-300" id="s1-q-badge">第 1 / 8 題</div>
+          <canvas id="s1-quiz-canvas" class="w-full h-[440px] rounded-2xl"></canvas>
+        </div>
+        <div class="lg:col-span-5 flex flex-col justify-between gap-4 bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm">
+          <div>
+            <h2 class="text-2xl md:text-3xl font-black text-slate-800 mb-2" id="s1-q-title">這個塗色圖形是扇形嗎？</h2>
+            <p class="text-base md:text-lg font-bold text-slate-600 mb-6" id="s1-q-sub">仔細觀察頂點、兩條邊與弧線喔！</p>
+
+            <div class="grid grid-cols-2 gap-4 mb-5">
+              <button onclick="answerS1Quiz(true)" id="s1-btn-yes" class="btn-3d py-5 rounded-3xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-2xl min-h-[72px]">✅ 是扇形</button>
+              <button onclick="answerS1Quiz(false)" id="s1-btn-no" class="btn-3d py-5 rounded-3xl bg-rose-500 hover:bg-rose-600 text-white font-black text-2xl min-h-[72px]">❌ 不是扇形</button>
+            </div>
+
+            <div id="s1-q-feedback" class="hidden p-4 rounded-2xl border-2 text-lg font-bold animate-pop"></div>
+          </div>
+
+          <div class="flex items-center justify-between pt-4 border-t-2 border-slate-100">
+            <button onclick="prevS1Quiz()" class="btn-3d px-5 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-lg min-h-[52px]">⬅️ 上一題</button>
+            <span class="font-black text-amber-600 text-lg" id="s1-q-score">答對：0 / 8</span>
+            <button onclick="nextS1Quiz()" class="btn-3d px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-lg min-h-[52px]">下一題 ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 2: 圓心角神槍手 ==================== -->
+    <section id="stage-2" class="stage-section hidden flex-1 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-3xl border-2 border-sky-200 shadow-sm">
+        <div class="flex gap-2">
+          <button onclick="setS2Mode('measure')" id="s2-tab-measure" class="subtab-btn active px-5 py-2.5 rounded-2xl font-bold text-base md:text-lg bg-slate-100 text-slate-700 min-h-[48px]">📏 透明量角器實測</button>
+          <button onclick="setS2Mode('deduce')" id="s2-tab-deduce" class="subtab-btn px-5 py-2.5 rounded-2xl font-bold text-base md:text-lg bg-slate-100 text-slate-700 min-h-[48px]">🧠 周角推理計算 (6題)</button>
+        </div>
+        <div class="text-sm md:text-base font-bold text-sky-800 bg-sky-50 px-4 py-2 rounded-2xl border border-sky-200">
+          💡 半圓圓心角 = 180°，一個圓的圓心角 = 360°！
+        </div>
+      </div>
+
+      <!-- S2 Measure -->
+      <div id="s2-measure-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <div class="lg:col-span-8 bg-white rounded-3xl border-4 border-sky-200 shadow-md p-3 flex flex-col relative min-h-[480px]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-2">
+            <span class="bg-sky-100 text-sky-900 font-black px-4 py-1.5 rounded-full text-base border border-sky-300" id="s2-m-badge">題目 1 / 6</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="snapProtractorCenter()" class="btn-3d px-3 py-2 rounded-xl bg-amber-400 text-amber-950 font-bold text-sm min-h-[44px]">🎯 對準圓心</button>
+              <button onclick="rotateProtractor(-5)" class="btn-3d px-3 py-2 rounded-xl bg-slate-200 font-bold text-sm min-h-[44px]">↺ -5°</button>
+              <button onclick="rotateProtractor(-1)" class="btn-3d px-3 py-2 rounded-xl bg-slate-200 font-bold text-sm min-h-[44px]">-1°</button>
+              <button onclick="rotateProtractor(1)" class="btn-3d px-3 py-2 rounded-xl bg-slate-200 font-bold text-sm min-h-[44px]">+1°</button>
+              <button onclick="rotateProtractor(5)" class="btn-3d px-3 py-2 rounded-xl bg-slate-200 font-bold text-sm min-h-[44px]">+5° ↻</button>
+              <button onclick="cycleS2Strategy()" id="s2-strategy-btn" class="hidden btn-3d px-3 py-2 rounded-xl bg-purple-500 text-white font-bold text-sm min-h-[44px]">💡 解題策略提示</button>
+            </div>
+          </div>
+          <canvas id="s2-measure-canvas" class="w-full h-[430px] rounded-2xl"></canvas>
+          <div id="s2-strategy-text" class="hidden mt-2 bg-purple-50 border-2 border-purple-300 text-purple-900 px-4 py-2 rounded-2xl font-bold text-center text-base"></div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white rounded-3xl border-2 border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <h3 class="text-xl font-black text-slate-800 mb-1">輸入量出的圓心角度數</h3>
+            <p class="text-sm font-bold text-slate-500 mb-3">拖曳量角器中心對準圓心，拖曳藍色把手旋轉（誤差 ±3° 內即過關）</p>
+            <div class="flex items-center justify-center bg-sky-50 border-3 border-sky-300 rounded-2xl py-3 px-4 mb-3">
+              <span id="s2-m-input" class="text-4xl font-black text-sky-700 tracking-wider min-w-[90px] text-center">?</span>
+              <span class="text-3xl font-black text-sky-600 ml-1">°</span>
+            </div>
+            <!-- Numpad -->
+            <div class="grid grid-cols-3 gap-2" id="s2-m-numpad"></div>
+            <div id="s2-m-feedback" class="hidden mt-3 p-3 rounded-2xl border-2 font-bold text-base text-center animate-pop"></div>
+          </div>
+          <div class="flex justify-between gap-2 pt-2">
+            <button onclick="changeS2Measure(-1)" class="btn-3d flex-1 py-3 rounded-2xl bg-slate-200 font-bold text-base min-h-[48px]">⬅️ 上一題</button>
+            <button onclick="changeS2Measure(1)" class="btn-3d flex-1 py-3 rounded-2xl bg-amber-500 text-white font-bold text-base min-h-[48px]">下一題 ➡️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- S2 Deduce -->
+      <div id="s2-deduce-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <div class="lg:col-span-7 bg-white rounded-3xl border-4 border-amber-300 shadow-md p-4 flex flex-col items-center justify-center relative min-h-[440px]">
+          <div class="absolute top-3 left-4 bg-amber-100 text-amber-900 font-black px-4 py-1.5 rounded-full text-base border border-amber-300" id="s2-d-badge">推理題 1 / 6</div>
+          <canvas id="s2-deduce-canvas" class="w-full h-[420px] rounded-2xl"></canvas>
+        </div>
+        <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <h3 class="text-2xl font-black text-slate-800 mb-1">算算看，塗色扇形的圓心角是幾度？</h3>
+            <div class="flex items-center justify-center bg-amber-50 border-3 border-amber-300 rounded-2xl py-3 px-4 my-3">
+              <span id="s2-d-input" class="text-4xl font-black text-amber-700 min-w-[90px] text-center">?</span>
+              <span class="text-3xl font-black text-amber-600 ml-1">°</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2" id="s2-d-numpad"></div>
+            <button onclick="toggleS2Steps()" class="btn-3d w-full mt-3 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-900 border-2 border-sky-300 font-bold text-base min-h-[48px]">📝 顯示算式步驟</button>
+            <div id="s2-d-steps" class="hidden mt-2 p-3 rounded-2xl bg-sky-50 border-2 border-sky-200 text-sky-900 font-bold text-base"></div>
+            <div id="s2-d-feedback" class="hidden mt-2 p-3 rounded-2xl border-2 font-bold text-base text-center animate-pop"></div>
+          </div>
+          <div class="flex justify-between gap-2 pt-2">
+            <button onclick="changeS2Deduce(-1)" class="btn-3d flex-1 py-3 rounded-2xl bg-slate-200 font-bold text-base min-h-[48px]">⬅️ 上一題</button>
+            <button onclick="changeS2Deduce(1)" class="btn-3d flex-1 py-3 rounded-2xl bg-amber-500 text-white font-bold text-base min-h-[48px]">下一題 ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 3: 幾分之幾圓實驗室 ==================== -->
+    <section id="stage-3" class="stage-section hidden flex-1 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-3xl border-2 border-emerald-200 shadow-sm">
+        <div class="flex gap-2">
+          <button onclick="setS3Mode('cake')" id="s3-tab-cake" class="subtab-btn active px-5 py-2.5 rounded-2xl font-bold text-base md:text-lg bg-slate-100 text-slate-700 min-h-[48px]">🎂 動態切蛋糕機</button>
+          <button onclick="setS3Mode('arena')" id="s3-tab-arena" class="subtab-btn px-5 py-2.5 rounded-2xl font-bold text-base md:text-lg bg-slate-100 text-slate-700 min-h-[48px]">⚔️ 雙向換算小擂台</button>
+        </div>
+        <div class="text-sm md:text-base font-bold text-emerald-800 bg-emerald-50 px-4 py-2 rounded-2xl border border-emerald-200">
+          💡 1 度 ＝ 1/360 圓｜角度→分數：圓心角 ÷ 360｜分數→角度：360 × 幾分之幾
+        </div>
+      </div>
+
+      <!-- S3 Cake -->
+      <div id="s3-cake-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <div class="lg:col-span-7 bg-white rounded-3xl border-4 border-emerald-200 shadow-md p-4 flex flex-col gap-3">
+          <div>
+            <div class="text-sm font-black text-slate-600 mb-1.5">🍰 選擇等分切片（點擊蛋糕切片可上色／取消）：</div>
+            <div class="flex flex-wrap gap-1.5" id="s3-div-btns"></div>
+          </div>
+          <div class="flex items-center gap-3 bg-amber-50 p-2.5 rounded-2xl border border-amber-200">
+            <span class="font-black text-amber-900 text-sm whitespace-nowrap">🎚️ 自由角度：</span>
+            <input type="range" id="s3-free-slider" min="1" max="360" value="120" class="flex-1" oninput="setS3FreeAngle(this.value)">
+            <span id="s3-free-label" class="font-black text-amber-700 text-lg w-14 text-right">120°</span>
+          </div>
+          <canvas id="s3-cake-canvas" class="w-full h-[360px] rounded-2xl"></canvas>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <div class="bg-white rounded-3xl border-3 border-amber-300 p-5 shadow-sm text-center">
+            <div class="text-base font-bold text-slate-500">目前塗色扇形的圓心角</div>
+            <div class="text-5xl font-black text-amber-600 my-1" id="s3-big-angle">120°</div>
+          </div>
+
+          <div class="bg-emerald-50 rounded-3xl border-3 border-emerald-300 p-5 shadow-sm text-center">
+            <div class="text-base font-bold text-emerald-800 mb-2">換算成「幾分之幾圓」</div>
+            <div class="text-3xl md:text-4xl font-black text-emerald-700 flex items-center justify-center flex-wrap gap-2" id="s3-big-frac">
+              <!-- filled by JS -->
+            </div>
+          </div>
+
+          <div class="bg-sky-50 rounded-3xl border-2 border-sky-200 p-5 shadow-sm flex flex-col gap-3">
+            <h3 class="text-lg font-black text-sky-900">🔄 雙向換算魔法公式</h3>
+            <div class="bg-white p-3.5 rounded-2xl border border-sky-200 text-base md:text-lg font-bold text-slate-700" id="s3-formula-1"></div>
+            <div class="bg-white p-3.5 rounded-2xl border border-sky-200 text-base md:text-lg font-bold text-slate-700" id="s3-formula-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S3 Arena -->
+      <div id="s3-arena-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <div class="lg:col-span-7 bg-white rounded-3xl border-4 border-emerald-300 shadow-md p-6 flex flex-col items-center justify-between">
+          <div class="flex gap-2 w-full justify-center mb-2">
+            <button onclick="setS3ArenaType('deg2frac')" id="s3-at-d2f" class="btn-3d px-5 py-3 rounded-2xl bg-emerald-500 text-white font-black text-base min-h-[48px]">角度 ➡️ 幾分之幾圓</button>
+            <button onclick="setS3ArenaType('frac2deg')" id="s3-at-f2d" class="btn-3d px-5 py-3 rounded-2xl bg-slate-200 text-slate-700 font-black text-base min-h-[48px]">幾分之幾圓 ➡️ 圓心角</button>
+          </div>
+          <canvas id="s3-arena-canvas" class="w-full h-[280px] rounded-2xl"></canvas>
+          <div class="text-2xl md:text-3xl font-black text-slate-800 text-center my-2" id="s3-arena-q"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <!-- Answer boxes -->
+            <div id="s3-ans-frac-wrap" class="flex items-center justify-center gap-3 my-2">
+              <div class="flex flex-col items-center gap-1.5">
+                <button onclick="selectS3Field('num')" id="s3-box-num" class="w-28 h-16 rounded-2xl border-4 border-amber-500 bg-amber-50 text-3xl font-black text-amber-800">?</button>
+                <div class="w-32 h-1.5 bg-slate-800 rounded-full"></div>
+                <button onclick="selectS3Field('den')" id="s3-box-den" class="w-28 h-16 rounded-2xl border-3 border-slate-300 bg-slate-50 text-3xl font-black text-slate-700">?</button>
+              </div>
+              <span class="text-3xl font-black text-slate-700">圓（最簡分數）</span>
+            </div>
+
+            <div id="s3-ans-deg-wrap" class="hidden flex items-center justify-center bg-amber-50 border-3 border-amber-300 rounded-2xl py-3 px-4 my-3">
+              <span id="s3-box-deg" class="text-4xl font-black text-amber-700 min-w-[90px] text-center">?</span>
+              <span class="text-3xl font-black text-amber-600 ml-1">°</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mt-3" id="s3-arena-numpad"></div>
+            <div id="s3-arena-feedback" class="hidden mt-3 p-3 rounded-2xl border-2 font-bold text-base text-center animate-pop"></div>
+          </div>
+
+          <div class="flex justify-between gap-2 pt-2">
+            <button onclick="nextS3Arena(-1)" class="btn-3d flex-1 py-3 rounded-2xl bg-slate-200 font-bold text-base min-h-[48px]">⬅️ 上一題</button>
+            <button onclick="nextS3Arena(1)" class="btn-3d flex-1 py-3 rounded-2xl bg-amber-500 text-white font-bold text-base min-h-[48px]">下一題 ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 4: 扇形製圖工坊 ==================== -->
+    <section id="stage-4" class="stage-section hidden flex-1 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-3xl border-2 border-amber-200 shadow-sm">
+        <div class="flex flex-wrap gap-2" id="s4-task-btns"></div>
+        <div class="text-sm md:text-base font-bold text-amber-800 bg-amber-50 px-4 py-2 rounded-2xl border border-amber-200">
+          📐 每小格邊長 ＝ 0.5 公分（2 格 ＝ 1 公分）
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <div class="lg:col-span-7 bg-white rounded-3xl border-4 border-sky-200 shadow-md p-3 flex flex-col items-center justify-center relative min-h-[460px]">
+          <canvas id="s4-canvas" class="w-full h-[460px] rounded-2xl"></canvas>
+          <div id="s4-stamp" class="hidden absolute top-6 right-6 border-4 border-rose-600 text-rose-600 bg-rose-50/90 px-4 py-2 rounded-2xl font-black text-xl md:text-2xl shadow-lg stamp-seal pointer-events-none">
+            🌻 繪圖大師合格！
+          </div>
+          <div id="s4-score-banner" class="hidden absolute bottom-4 left-4 right-4 bg-emerald-500 text-white font-black text-xl py-3 px-5 rounded-2xl shadow-lg text-center animate-pop"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-slate-200 p-5 shadow-sm flex flex-col gap-3">
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5">
+            <div class="text-xs font-bold text-amber-700">目前製圖任務</div>
+            <div class="text-xl md:text-2xl font-black text-amber-950" id="s4-task-title">半徑 4 公分，圓心角 110°</div>
+          </div>
+
+          <!-- Step 1 -->
+          <div id="s4-step-1" class="p-3.5 rounded-2xl border-2 border-sky-400 bg-sky-50 transition-all">
+            <div class="flex items-center justify-between font-black text-sky-900 text-base mb-2">
+              <span>步驟 1：打開圓規畫圓</span>
+              <span id="s4-check-1">👉 進行中</span>
+            </div>
+            <div class="flex items-center gap-3 mb-2">
+              <span class="font-bold text-sm">半徑：</span>
+              <input type="range" id="s4-r-slider" min="1" max="5" step="0.5" value="2" class="flex-1" oninput="updateS4RadiusPreview(this.value)">
+              <span id="s4-r-label" class="font-black text-sky-700 text-lg w-24 text-right">2.0 cm (4格)</span>
+            </div>
+            <button onclick="doS4Step1()" id="s4-btn-1" class="btn-3d w-full py-2.5 rounded-xl bg-sky-500 text-white font-bold text-base min-h-[48px]">🧭 旋轉圓規畫圓</button>
+          </div>
+
+          <!-- Step 2 -->
+          <div id="s4-step-2" class="p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 opacity-60 transition-all">
+            <div class="flex items-center justify-between font-black text-slate-700 text-base mb-2">
+              <span>步驟 2：用直尺畫第一條半徑</span>
+              <span id="s4-check-2">⏳ 等待中</span>
+            </div>
+            <button onclick="doS4Step2()" id="s4-btn-2" disabled class="btn-3d w-full py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-base min-h-[48px] disabled:bg-slate-300">📏 畫出起始半徑</button>
+          </div>
+
+          <!-- Step 3 -->
+          <div id="s4-step-3" class="p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 opacity-60 transition-all">
+            <div class="flex items-center justify-between font-black text-slate-700 text-base mb-2">
+              <span>步驟 3：量角器定角度做記號</span>
+              <span id="s4-check-3">⏳ 等待中</span>
+            </div>
+            <div id="s4-frac-calc" class="hidden mb-2 p-2.5 bg-amber-100 rounded-xl border border-amber-300">
+              <div class="text-sm font-bold text-amber-900 mb-1.5" id="s4-frac-prompt">先算算看：1/12 圓的圓心角是幾度？</div>
+              <div class="flex gap-2">
+                <input type="number" id="s4-frac-input" placeholder="輸入度數" class="flex-1 px-3 py-2 rounded-xl border-2 border-amber-400 font-black text-lg text-center bg-white">
+                <button onclick="checkS4FracAngle()" class="btn-3d px-4 py-2 rounded-xl bg-amber-500 text-white font-bold">確認</button>
+              </div>
+            </div>
+            <p class="text-sm font-bold text-slate-600 mb-2" id="s4-step3-hint">在左側圓周上拖曳「橘色鉛筆點」量出指定角度，再按確認！</p>
+            <button onclick="doS4Step3()" id="s4-btn-3" disabled class="btn-3d w-full py-2.5 rounded-xl bg-amber-500 text-white font-bold text-base min-h-[48px] disabled:bg-slate-300">✏️ 確認角度記號 (<span id="s4-cur-deg">0°</span>)</button>
+          </div>
+
+          <!-- Step 4 -->
+          <div id="s4-step-4" class="p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 opacity-60 transition-all">
+            <div class="flex items-center justify-between font-black text-slate-700 text-base mb-2">
+              <span>步驟 4：連第二條半徑＋擦掉多餘線</span>
+              <span id="s4-check-4">⏳ 等待中</span>
+            </div>
+            <button onclick="doS4Step4()" id="s4-btn-4" disabled class="btn-3d w-full py-2.5 rounded-xl bg-rose-500 text-white font-bold text-base min-h-[48px] disabled:bg-slate-300">🧽 連線並擦掉多餘圓周</button>
+          </div>
+
+          <div id="s4-feedback" class="hidden p-2.5 rounded-xl text-center font-bold text-base"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 5: 向日葵終極大挑戰 ==================== -->
+    <section id="stage-5" class="stage-section hidden flex-1 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-3xl border-2 border-rose-200 shadow-sm">
+        <div class="flex gap-2">
+          <button onclick="setS5Mode('combine')" id="s5-tab-combine" class="subtab-btn active px-5 py-2.5 rounded-2xl font-bold text-base md:text-lg bg-slate-100 text-slate-700 min-h-[48px]">🧩 扇形合體機</button>
+          <button onclick="setS5Mode('triangle')" id="s5-tab-triangle" class="subtab-btn px-5 py-2.5 rounded-2xl font-bold text-base md:text-lg bg-slate-100 text-slate-700 min-h-[48px]">🔺 神祕三角形 OAB 探密</button>
+        </div>
+        <div class="text-sm md:text-base font-bold text-rose-800 bg-rose-50 px-4 py-2 rounded-2xl border border-rose-200">
+          🏆 統整應用大考驗，破關成為向日葵班扇形大師！
+        </div>
+      </div>
+
+      <!-- S5 Combine -->
+      <div id="s5-combine-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <div class="lg:col-span-7 bg-white rounded-3xl border-4 border-amber-300 shadow-md p-4 flex flex-col relative min-h-[440px]">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex gap-2" id="s5-c-tabs">
+              <button onclick="loadS5Combine(0)" class="btn-3d px-4 py-2 rounded-xl bg-amber-500 text-white font-bold text-sm">題目 1：1/4 + 1/8 圓</button>
+              <button onclick="loadS5Combine(1)" class="btn-3d px-4 py-2 rounded-xl bg-amber-100 text-amber-900 font-bold text-sm">題目 2：1/3 + 1/6 圓</button>
+              <button onclick="loadS5Combine(2)" class="btn-3d px-4 py-2 rounded-xl bg-amber-100 text-amber-900 font-bold text-sm">題目 3：1/5 + 1/10 圓</button>
+            </div>
+            <button onclick="resetS5Combine()" class="btn-3d px-3 py-2 rounded-xl bg-slate-200 font-bold text-sm">🔄 重置</button>
+          </div>
+          <canvas id="s5-combine-canvas" class="w-full h-[390px] rounded-2xl"></canvas>
+          <p class="text-center font-bold text-amber-700 text-base mt-1" id="s5-c-drag-hint">👆 拖曳右側扇形靠近左側扇形，體驗「喀噠」磁吸合體！</p>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-4">
+            <h3 class="text-2xl font-black text-slate-800" id="s5-c-title">合併 1/4 圓 和 1/8 圓</h3>
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+              <label class="block font-black text-sky-900 text-lg mb-2">① 合併後的圓心角是幾度？</label>
+              <div class="flex items-center gap-2">
+                <input type="number" id="s5-c-deg" placeholder="例如 135" class="w-36 px-4 py-3 rounded-2xl border-3 border-sky-400 text-2xl font-black text-center bg-white">
+                <span class="text-2xl font-black text-sky-800">度</span>
+              </div>
+            </div>
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">
+              <label class="block font-black text-emerald-900 text-lg mb-2">② 合起來是幾分之幾圓？（最簡分數）</label>
+              <div class="flex items-center gap-3">
+                <input type="number" id="s5-c-num" placeholder="分子" class="w-24 px-3 py-3 rounded-2xl border-3 border-emerald-400 text-2xl font-black text-center bg-white">
+                <span class="text-3xl font-black text-emerald-800">/</span>
+                <input type="number" id="s5-c-den" placeholder="分母" class="w-24 px-3 py-3 rounded-2xl border-3 border-emerald-400 text-2xl font-black text-center bg-white">
+                <span class="text-2xl font-black text-emerald-800">圓</span>
+              </div>
+            </div>
+            <button onclick="checkS5Combine()" class="btn-3d w-full py-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xl min-h-[56px]">✅ 送出答案</button>
+            <div id="s5-c-feedback" class="hidden p-4 rounded-2xl border-2 font-bold text-lg text-center animate-pop"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S5 Triangle OAB -->
+      <div id="s5-triangle-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+        <div class="lg:col-span-7 bg-white rounded-3xl border-4 border-rose-200 shadow-md p-4 flex flex-col items-center justify-center relative min-h-[450px]">
+          <div class="text-lg font-black text-rose-900 bg-rose-50 px-4 py-1.5 rounded-full border border-rose-200 mb-2">
+            右圖是一個 1/6 圓的扇形，頂點是圓心 O
+          </div>
+          <canvas id="s5-tri-canvas" class="w-full h-[360px] rounded-2xl"></canvas>
+          <div class="flex flex-wrap justify-center gap-2 mt-2">
+            <button onclick="toggleTriStep(1)" id="tri-btn-1" class="btn-3d px-4 py-3 rounded-2xl bg-sky-500 text-white font-bold text-base min-h-[48px]">① 連接 A、B 兩點</button>
+            <button onclick="toggleTriStep(2)" id="tri-btn-2" class="btn-3d px-4 py-3 rounded-2xl bg-amber-500 text-white font-bold text-base min-h-[48px]">② 檢查兩條半徑</button>
+            <button onclick="toggleTriStep(3)" id="tri-btn-3" class="btn-3d px-4 py-3 rounded-2xl bg-emerald-500 text-white font-bold text-base min-h-[48px]">③ 算出圓心角 ∠O</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div class="flex flex-col gap-3">
+            <h3 class="text-2xl font-black text-slate-800">🔍 破解三角形 OAB 的祕密</h3>
+            <div id="tri-clue-box" class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-900 font-bold text-base">
+              👆 點擊左側三個探索按鈕，一步步找出線索吧！
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-sky-50 p-3.5 rounded-2xl border-2 border-sky-200">
+                <label class="block font-black text-sky-900 text-base mb-1">∠1 是幾度？</label>
+                <div class="flex items-center gap-1">
+                  <input type="number" id="tri-a1" placeholder="?" class="w-full px-3 py-2.5 rounded-xl border-2 border-sky-400 text-2xl font-black text-center bg-white">
+                  <span class="text-2xl font-black text-sky-700">°</span>
+                </div>
+              </div>
+              <div class="bg-sky-50 p-3.5 rounded-2xl border-2 border-sky-200">
+                <label class="block font-black text-sky-900 text-base mb-1">∠2 是幾度？</label>
+                <div class="flex items-center gap-1">
+                  <input type="number" id="tri-a2" placeholder="?" class="w-full px-3 py-2.5 rounded-xl border-2 border-sky-400 text-2xl font-black text-center bg-white">
+                  <span class="text-2xl font-black text-sky-700">°</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-emerald-50 p-3.5 rounded-2xl border-2 border-emerald-200">
+              <label class="block font-black text-emerald-900 text-base mb-2">三角形 OAB 是「正三角形」嗎？</label>
+              <div class="grid grid-cols-2 gap-3">
+                <button onclick="selectTriIso(true)" id="tri-iso-yes" class="btn-3d py-3 rounded-2xl bg-white border-2 border-emerald-400 text-emerald-800 font-black text-lg min-h-[50px]">⭕ 是正三角形</button>
+                <button onclick="selectTriIso(false)" id="tri-iso-no" class="btn-3d py-3 rounded-2xl bg-white border-2 border-slate-300 text-slate-700 font-black text-lg min-h-[50px]">❌ 不是</button>
+              </div>
+            </div>
+
+            <button onclick="checkTriAnswer()" class="btn-3d w-full py-4 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black text-xl min-h-[56px]">🏆 提交終極解答</button>
+            <div id="tri-feedback" class="hidden p-4 rounded-2xl border-2 font-bold text-lg text-center animate-pop"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       GLOBAL UTILITIES: AudioFX, Stars, Confetti, Math Helpers, Canvas Sizing
+       ========================================================================= */
+    const AudioFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      playTone(freq, dur, type = 'sine', vol = 0.15, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+      },
+      click() { this.playTone(620, 0.05, 'triangle', 0.08); },
+      snap() { this.playTone(880, 0.08, 'sine', 0.15); this.playTone(1320, 0.1, 'sine', 0.12, 0.05); },
+      slice() { this.playTone(440, 0.06, 'sine', 0.1); this.playTone(660, 0.07, 'triangle', 0.1, 0.03); },
+      tick() { this.playTone(950, 0.03, 'square', 0.05); },
+      heroAppear() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.playTone(n, 0.16, 'sine', 0.14, i * 0.06));
+      },
+      ding(comboBoost = 0) {
+        const mult = 1 + Math.min(comboBoost, 8) * 0.05;
+        this.playTone(587.33 * mult, 0.15, 'sine', 0.16, 0);
+        this.playTone(880 * mult, 0.3, 'sine', 0.18, 0.12);
+      },
+      buzz() { this.playTone(220, 0.18, 'sawtooth', 0.1, 0); this.playTone(185, 0.22, 'sawtooth', 0.1, 0.15); },
+      cheer() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach((n, i) => this.playTone(n, 0.25, 'triangle', 0.18, i * 0.09));
+      }
+    };
+
+    /* =========================================================================
+       GAMIFICATION: Score, Combo, Ranks, Floating Text & 10s Buzzer
+       ========================================================================= */
+    let stars = 0;
+    let totalScore = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    const earnedKeys = new Set();
+
+    const RANKS = [
+      { min: 0, title: '🌱 見習小葵' },
+      { min: 300, title: '🔍 扇形偵探' },
+      { min: 700, title: '📐 角度神槍手' },
+      { min: 1200, title: '🧭 幾何建築師' },
+      { min: 1800, title: '👑 向日葵傳說英雄' }
+    ];
+
+    function getCurrentRank() {
+      let r = RANKS[0].title;
+      for (const item of RANKS) {
+        if (totalScore >= item.min) r = item.title;
+      }
+      return r;
+    }
+
+    function updateHud() {
+      document.getElementById('star-count').textContent = stars;
+      document.getElementById('score-val').textContent = totalScore;
+      document.getElementById('rank-badge').textContent = getCurrentRank();
+      const cb = document.getElementById('combo-badge');
+      if (combo >= 2) {
+        cb.textContent = `🔥 ${combo} COMBO!`;
+        cb.classList.remove('hidden');
+      } else {
+        cb.classList.add('hidden');
+      }
+    }
+
+    function spawnFloatText(text, color = '#F59E0B', x = window.innerWidth / 2, y = window.innerHeight * 0.42) {
+      const el = document.createElement('div');
+      el.className = 'float-score text-3xl md:text-4xl';
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.color = color;
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 980);
+    }
+
+    function onCorrectAction(key, basePts = 100) {
+      combo++;
+      if (combo > maxCombo) maxCombo = combo;
+      const bonus = combo >= 3 ? (combo - 2) * 20 : 0;
+      const pts = basePts + bonus;
+      totalScore += pts;
+      if (!earnedKeys.has(key)) {
+        earnedKeys.add(key);
+        stars++;
+      }
+      AudioFX.ding(combo);
+      updateHud();
+      spawnFloatText(`+${pts} ⭐${combo >= 3 ? ' 🔥' : ''}`, '#D97706');
+      if (combo >= 3 && combo % 3 === 0) {
+        summonRandomHero('combo');
+      }
+    }
+
+    function onWrongAction() {
+      combo = 0;
+      AudioFX.buzz();
+      updateHud();
+      if (Math.random() < 0.45) {
+        summonRandomHero('encourage');
+      }
+    }
+
+    function earnStar(key) {
+      onCorrectAction(key, 100);
+    }
+
+    /* 10-Second Classroom Buzzer */
+    let buzzerTimer = null;
+    let buzzerSec = 10;
+    function startBuzzer() {
+      stopBuzzer();
+      AudioFX.click();
+      buzzerSec = 10;
+      const bar = document.getElementById('buzzer-bar');
+      const num = document.getElementById('buzzer-num');
+      const fill = document.getElementById('buzzer-fill');
+      bar.classList.remove('hidden');
+      num.textContent = buzzerSec;
+      fill.style.width = '100%';
+      buzzerTimer = setInterval(() => {
+        buzzerSec--;
+        num.textContent = buzzerSec;
+        fill.style.width = (buzzerSec * 10) + '%';
+        if (buzzerSec > 0) AudioFX.tick();
+        else {
+          clearInterval(buzzerTimer);
+          buzzerTimer = null;
+          AudioFX.buzz();
+          num.textContent = '時間到!';
+          setTimeout(stopBuzzer, 1800);
+        }
+      }, 1000);
+    }
+    function stopBuzzer() {
+      if (buzzerTimer) { clearInterval(buzzerTimer); buzzerTimer = null; }
+      document.getElementById('buzzer-bar').classList.add('hidden');
+    }
+
+    /* =========================================================================
+       15 SUNFLOWER HEROES RANDOM CHEER SYSTEM (img/hero1_full.png ~ hero15_full.png)
+       ========================================================================= */
+    const HEROES = Array.from({ length: 15 }, (_, i) => ({
+      id: i + 1,
+      name: `向日葵英雄 #${i + 1}`,
+      img: `img/hero${i + 1}_full.png`,
+      colors: [
+        ['#FACC15','#F97316'], ['#38BDF8','#2563EB'], ['#34D399','#059669'],
+        ['#FB7185','#E11D48'], ['#A78BFA','#7C3AED']
+      ][i % 5],
+      icon: ['🌻','⭐','⚡','🔥','🌈','🚀','🎯','🏆','💎','🎨','🧭','🍕','📐','✨','👑'][i]
+    }));
+
+    const CHEER_LINES = [
+      '尖尖在圓心、兩邊是半徑，扇形鑑定沒問題！',
+      '超過 180 度也是扇形喔，別被大塊蛋糕騙了！',
+      '向日葵班最棒了，這題一定難不倒你！',
+      '360 度除以等分數，圓心角秒殺！',
+      '半圓也是標準的扇形，圓心角剛好 180 度！',
+      '量角器中心對準圓心，內外圈刻度看仔細喔！',
+      '1 度就是 1/360 圓，這招超好用！',
+      '角度換分數：圓心角除以 360，別忘了約分喔！',
+      '分數換角度：360 乘以幾分之幾，輕鬆搞定！',
+      '兩條半徑一樣長，連線就能變出等腰三角形！',
+      '哇！你的專注力閃閃發光，繼續保持！',
+      '畫扇形四步驟：畫圓、畫半徑、量角度、擦多餘線！',
+      '遇到大於 180 度的角，用 360 減掉空白角超快！',
+      '向日葵班出動！大家一起討論更有力量！',
+      '1/4 圓是 90 度直角，一眼就能認出來！',
+      '1/6 圓是 60 度，連接兩端點就是正三角形！',
+      '1/8 圓是 45 度，切披薩最常看到它！',
+      '1/12 圓是 30 度，就像時鐘上走一大格！',
+      '慢慢算沒關係，一步一步來最準確！',
+      '你的幾何直覺越來越強囉，加油加油！',
+      '全壘打牆距離不一樣，棒球場就不是標準扇形喔！',
+      '答錯沒關係，那是變強的秘密階梯！',
+      '太神啦！連擊火花越燒越旺了！',
+      '扇形是圓的一部分，弧一定要在圓周上喔！',
+      '你是向日葵班的數學小天才，衝鴨！',
+      '記得檢查單位是「度」還是「幾分之幾圓」喔！'
+    ];
+
+    const collectedHeroes = new Set();
+    let activeHeroId = null;
+    let heroHideTimer = null;
+    let heroAutoTimer = null;
+
+    function createHeroBadgeHTML(hero, sizeClass = 'w-28 h-28 text-4xl') {
+      return `<div class="${sizeClass} rounded-full border-4 border-white shadow-xl flex flex-col items-center justify-center text-white font-black select-none" style="background:linear-gradient(135deg, ${hero.colors[0]}, ${hero.colors[1]})">
+        <span>${hero.icon}</span>
+        <span class="text-xs bg-black/25 px-2 py-0.5 rounded-full mt-0.5">#${hero.id}</span>
+      </div>`;
+    }
+
+    function renderHeroMedia(hero, isStandee = true) {
+      const fallback = createHeroBadgeHTML(hero, isStandee ? 'w-32 h-32 text-5xl' : 'w-20 h-20 text-3xl');
+      const cls = isStandee ? 'hero-standee' : 'h-20 w-auto object-contain mx-auto drop-shadow';
+      return `<img src="${hero.img}" alt="${hero.name}" class="${cls}" onerror="this.outerHTML='${fallback.replace(/'/g, "\\'").replace(/\n/g, '')}'" />`;
+    }
+
+    function summonRandomHero(reason = 'auto') {
+      const hero = HEROES[Math.floor(Math.random() * HEROES.length)];
+      activeHeroId = hero.id;
+      collectedHeroes.add(hero.id);
+      document.getElementById('dex-btn-cnt').textContent = collectedHeroes.size;
+
+      let line = CHEER_LINES[Math.floor(Math.random() * CHEER_LINES.length)];
+      if (reason === 'combo') line = `🔥 太神啦！已經 ${combo} 連擊了！向日葵班氣勢無人能擋！`;
+      else if (reason === 'encourage') line = `💪 別灰心！再看一次線索，向日葵英雄陪你一起破關！`;
+      else if (reason === 'win') line = `🏆 恭喜通關！你簡直是向日葵班的扇形傳說！`;
+
+      const popup = document.getElementById('hero-popup');
+      const isRight = Math.random() < 0.5;
+      popup.classList.remove('left-4', 'right-4', 'flex-row', 'flex-row-reverse', 'hidden', 'hero-enter');
+      popup.classList.add(isRight ? 'right-4' : 'left-4', isRight ? 'flex-row-reverse' : 'flex-row');
+      void popup.offsetWidth;
+      popup.classList.add('hero-enter');
+
+      document.getElementById('hero-visual-wrap').innerHTML = renderHeroMedia(hero, true);
+      document.getElementById('hero-name-tag').textContent = `🌻 ${hero.name}`;
+      document.getElementById('hero-speech').textContent = line;
+
+      AudioFX.heroAppear();
+      if (heroHideTimer) clearTimeout(heroHideTimer);
+      heroHideTimer = setTimeout(hideHeroPopup, 5500);
+    }
+
+    function hideHeroPopup() {
+      document.getElementById('hero-popup').classList.add('hidden');
+      if (heroHideTimer) { clearTimeout(heroHideTimer); heroHideTimer = null; }
+    }
+
+    function clickActiveHero() {
+      AudioFX.snap();
+      const wrap = document.getElementById('hero-visual-wrap');
+      wrap.classList.remove('hero-jump');
+      void wrap.offsetWidth;
+      wrap.classList.add('hero-jump');
+      document.getElementById('hero-speech').textContent = CHEER_LINES[Math.floor(Math.random() * CHEER_LINES.length)];
+      const rect = wrap.getBoundingClientRect();
+      spawnFloatText('💖 ⭐ 🌻', '#FB7185', rect.left + rect.width / 2, rect.top);
+      if (heroHideTimer) clearTimeout(heroHideTimer);
+      heroHideTimer = setTimeout(hideHeroPopup, 5500);
+    }
+
+    function scheduleNextAutoHero() {
+      if (heroAutoTimer) clearTimeout(heroAutoTimer);
+      const delay = (18 + Math.random() * 17) * 1000; // 18~35 seconds
+      heroAutoTimer = setTimeout(() => {
+        if (document.getElementById('hero-popup').classList.contains('hidden')) {
+          summonRandomHero('auto');
+        }
+        scheduleNextAutoHero();
+      }, delay);
+    }
+
+    function openHeroDex() {
+      AudioFX.click();
+      document.getElementById('dex-count-title').textContent = collectedHeroes.size;
+      const grid = document.getElementById('dex-grid');
+      grid.innerHTML = '';
+      HEROES.forEach(h => {
+        const unlocked = collectedHeroes.has(h.id);
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-3 border-2 flex flex-col items-center justify-center text-center transition-all ${unlocked ? 'bg-white border-amber-300 shadow-sm' : 'bg-slate-100 border-slate-200 opacity-60 grayscale'}`;
+        card.innerHTML = `
+          <div class="h-20 flex items-center justify-center mb-1">${unlocked ? renderHeroMedia(h, false) : '<div class="w-16 h-16 rounded-full bg-slate-300 flex items-center justify-center text-2xl font-black text-slate-500">?</div>'}</div>
+          <div class="text-xs font-black ${unlocked ? 'text-amber-900' : 'text-slate-500'}">${unlocked ? h.name : '尚未現身 #' + h.id}</div>
+        `;
+        grid.appendChild(card);
+      });
+      const egg = document.getElementById('dex-easter-egg');
+      if (collectedHeroes.size === 15) {
+        egg.classList.remove('hidden');
+        launchConfetti();
+        AudioFX.cheer();
+      } else {
+        egg.classList.add('hidden');
+      }
+      document.getElementById('hero-dex-modal').classList.remove('hidden');
+    }
+    function closeHeroDex() {
+      AudioFX.click();
+      document.getElementById('hero-dex-modal').classList.add('hidden');
+    }
+
+    function showHonorHall() {
+      document.getElementById('honor-score').textContent = totalScore;
+      document.getElementById('honor-combo').textContent = maxCombo + ' 🔥';
+      document.getElementById('honor-rank').textContent = getCurrentRank();
+      document.getElementById('honor-hero-cnt').textContent = collectedHeroes.size;
+      const box = document.getElementById('honor-heroes');
+      box.innerHTML = '';
+      if (collectedHeroes.size === 0) {
+        box.innerHTML = '<span class="text-sm font-bold text-slate-500">快點擊上方「📣 召喚英雄」邀請向日葵英雄合照吧！</span>';
+      } else {
+        HEROES.filter(h => collectedHeroes.has(h.id)).forEach(h => {
+          const d = document.createElement('div');
+          d.className = 'w-16 h-16 flex items-center justify-center';
+          d.innerHTML = renderHeroMedia(h, false);
+          box.appendChild(d);
+        });
+      }
+      document.getElementById('honor-modal').classList.remove('hidden');
+    }
+
+    function toggleSound() {
+      AudioFX.enabled = !AudioFX.enabled;
+      document.getElementById('sound-btn').textContent = AudioFX.enabled ? '🔊' : '🔇';
+      if (AudioFX.enabled) AudioFX.click();
+    }
+
+    function toggleFullscreen() {
+      AudioFX.click();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    function gcd(a, b) {
+      a = Math.abs(Math.round(a));
+      b = Math.abs(Math.round(b));
+      while (b) { [a, b] = [b, a % b]; }
+      return a || 1;
+    }
+
+    function normAngle(rad) {
+      let a = rad % (Math.PI * 2);
+      if (a < 0) a += Math.PI * 2;
+      return a;
+    }
+
+    function setupCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      if (rect.width === 0 || rect.height === 0) return { w: 600, h: 400, ctx: canvas.getContext('2d') };
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: rect.width, h: rect.height, ctx };
+    }
+
+    function getCanvasPos(canvas, e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    /* Confetti Engine */
+    const confettiPieces = [];
+    let confettiActive = false;
+    function launchConfetti() {
+      const c = document.getElementById('confetti-canvas');
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      const colors = ['#FACC15', '#38BDF8', '#34D399', '#FB7185', '#A78BFA', '#F97316'];
+      for (let i = 0; i < 120; i++) {
+        confettiPieces.push({
+          x: Math.random() * c.width,
+          y: -20 - Math.random() * 200,
+          vx: (Math.random() - 0.5) * 6,
+          vy: 3 + Math.random() * 5,
+          size: 8 + Math.random() * 8,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2,
+          color: colors[i % colors.length],
+          life: 160 + Math.random() * 60
+        });
+      }
+      if (!confettiActive) {
+        confettiActive = true;
+        requestAnimationFrame(tickConfetti);
+      }
+    }
+    function tickConfetti() {
+      const c = document.getElementById('confetti-canvas');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      for (let i = confettiPieces.length - 1; i >= 0; i--) {
+        const p = confettiPieces[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        p.life--;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+        if (p.life <= 0 || p.y > c.height + 30) confettiPieces.splice(i, 1);
+      }
+      if (confettiPieces.length > 0) requestAnimationFrame(tickConfetti);
+      else { confettiActive = false; ctx.clearRect(0, 0, c.width, c.height); }
+    }
+
+    /* Stage Navigation */
+    let currentStage = 1;
+    function switchStage(num) {
+      AudioFX.click();
+      currentStage = num;
+      document.querySelectorAll('.stage-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('stage-' + num).classList.remove('hidden');
+      document.querySelectorAll('#stage-tabs .tab-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.stage) === num);
+      });
+      setTimeout(redrawActiveStage, 30);
+    }
+
+    function redrawActiveStage() {
+      if (currentStage === 1) { drawS1Explore(); drawS1Quiz(); }
+      if (currentStage === 2) { drawS2Measure(); drawS2Deduce(); }
+      if (currentStage === 3) { drawS3Cake(); drawS3Arena(); }
+      if (currentStage === 4) { drawS4(); }
+      if (currentStage === 5) { drawS5Combine(); drawS5Tri(); }
+    }
+
+    window.addEventListener('resize', () => {
+      redrawActiveStage();
+    });
+
+    /* Reusable Numpad Builder */
+    function buildNumpad(containerId, onDigit, onBack, onSubmit) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = '';
+      const keys = ['7','8','9','4','5','6','1','2','3','⌫','0','✓'];
+      keys.forEach(k => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-3d py-3 rounded-2xl font-black text-2xl min-h-[54px] ' +
+          (k === '✓' ? 'bg-emerald-500 text-white hover:bg-emerald-600' :
+           k === '⌫' ? 'bg-rose-100 text-rose-700 hover:bg-rose-200 border-2 border-rose-200' :
+           'bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-200');
+        btn.textContent = k;
+        btn.onclick = () => {
+          AudioFX.click();
+          if (k === '⌫') onBack();
+          else if (k === '✓') onSubmit();
+          else onDigit(k);
+        };
+        el.appendChild(btn);
+      });
+    }
+
+    /* =========================================================================
+       STAGE 1: 扇形鑑定師
+       ========================================================================= */
+    let s1Mode = 'explore';
+    function setS1Mode(mode) {
+      AudioFX.click();
+      s1Mode = mode;
+      document.getElementById('s1-tab-explore').classList.toggle('active', mode === 'explore');
+      document.getElementById('s1-tab-quiz').classList.toggle('active', mode === 'quiz');
+      document.getElementById('s1-explore-panel').classList.toggle('hidden', mode !== 'explore');
+      document.getElementById('s1-quiz-panel').classList.toggle('hidden', mode !== 'quiz');
+      setTimeout(() => { if (mode === 'explore') drawS1Explore(); else drawS1Quiz(); }, 20);
+    }
+
+    // S1 Explore State
+    const s1Ex = {
+      a1: -Math.PI / 2,
+      a2: Math.PI / 6,
+      vx: 0, vy: 0, // offset from center in px
+      dragging: null
+    };
+
+    function snapS1Vertex() {
+      AudioFX.snap();
+      s1Ex.vx = 0;
+      s1Ex.vy = 0;
+      drawS1Explore();
+    }
+
+    function drawS1Explore() {
+      const canvas = document.getElementById('s1-explore-canvas');
+      if (!canvas || canvas.offsetParent === null) return;
+      const { w, h, ctx } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2, cy = h / 2;
+      const R = Math.min(w, h) * 0.38;
+
+      // Dashed full circle
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fillStyle = '#FEFCE8';
+      ctx.fill();
+      ctx.setLineDash([8, 8]);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#94A3B8';
+      ctx.stroke();
+      ctx.restore();
+
+      const vx = cx + s1Ex.vx;
+      const vy = cy + s1Ex.vy;
+      const p1 = { x: cx + R * Math.cos(s1Ex.a1), y: cy + R * Math.sin(s1Ex.a1) };
+      const p2 = { x: cx + R * Math.cos(s1Ex.a2), y: cy + R * Math.sin(s1Ex.a2) };
+
+      let sweep = normAngle(s1Ex.a2 - s1Ex.a1);
+      let deg = Math.round(sweep * 180 / Math.PI);
+      if (deg < 15) deg = 15;
+      if (deg > 345) deg = 345;
+
+      const distCenter = Math.hypot(s1Ex.vx, s1Ex.vy);
+      const isCenter = distCenter < 10;
+
+      // Draw Sector / Pseudo-sector shape
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(vx, vy);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.arc(cx, cy, R, s1Ex.a1, s1Ex.a2, false);
+      ctx.closePath();
+      ctx.fillStyle = isCenter ? 'rgba(250, 204, 21, 0.55)' : 'rgba(251, 113, 133, 0.45)';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = isCenter ? '#EA580C' : '#E11D48';
+      ctx.stroke();
+      ctx.restore();
+
+      // Highlight Arc in sky blue
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, s1Ex.a1, s1Ex.a2, false);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#0284C7';
+      ctx.stroke();
+      ctx.restore();
+
+      // True center dot
+      ctx.beginPath();
+      ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#059669';
+      ctx.fill();
+
+      // Labels when valid
+      if (isCenter) {
+        const midA = s1Ex.a1 + sweep / 2;
+        ctx.font = '900 18px "Noto Sans TC"';
+        ctx.fillStyle = '#0284C7';
+        ctx.textAlign = 'center';
+        ctx.fillText('弧', cx + (R + 24) * Math.cos(midA), cy + (R + 24) * Math.sin(midA) + 6);
+
+        ctx.fillStyle = '#DC2626';
+        ctx.fillText('半徑', (cx + p1.x) / 2 + 18, (cy + p1.y) / 2);
+        ctx.fillText('半徑', (cx + p2.x) / 2 + 18, (cy + p2.y) / 2);
+
+        ctx.fillStyle = '#059669';
+        ctx.fillText('圓心', cx, cy + 28);
+      } else {
+        ctx.font = '900 16px "Noto Sans TC"';
+        ctx.fillStyle = '#059669';
+        ctx.textAlign = 'center';
+        ctx.fillText('圓心在這裡', cx, cy - 14);
+      }
+
+      // Draggable Handles
+      // Blue handle 1 & 2
+      [p1, p2].forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
+        ctx.fillStyle = '#0284C7';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+      });
+
+      // Orange Vertex handle
+      ctx.beginPath();
+      ctx.arc(vx, vy, 16, 0, Math.PI * 2);
+      ctx.fillStyle = isCenter ? '#F59E0B' : '#E11D48';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.stroke();
+
+      // Update UI Info
+      const len1 = (Math.hypot(p1.x - vx, p1.y - vy) / R * 10).toFixed(1);
+      const len2 = (Math.hypot(p2.x - vx, p2.y - vy) / R * 10).toFixed(1);
+      const edgesEqual = Math.abs(len1 - len2) < 0.2 && isCenter;
+
+      document.getElementById('s1-angle-val').textContent = deg + '°';
+      document.getElementById('s1-len1-val').textContent = len1;
+      document.getElementById('s1-len2-val').textContent = len2;
+
+      const setLamp = (id, ok) => {
+        const el = document.getElementById(id);
+        el.className = `flex items-center justify-between p-3.5 rounded-2xl border-2 font-bold text-base md:text-lg ${ok ? 'bg-emerald-50 border-emerald-300' : 'bg-rose-50 border-rose-300'}`;
+        el.querySelector('.lamp-badge').className = `lamp-badge font-black ${ok ? 'text-emerald-700' : 'text-rose-700'}`;
+        el.querySelector('.lamp-badge').textContent = ok ? '🟢 符合' : '🔴 不符合';
+      };
+      setLamp('lamp-1', isCenter);
+      setLamp('lamp-2', edgesEqual);
+      setLamp('lamp-3', true);
+
+      const vCard = document.getElementById('s1-verdict-card');
+      const vTitle = document.getElementById('s1-verdict-title');
+      const vDesc = document.getElementById('s1-verdict-desc');
+      if (isCenter) {
+        vCard.className = 'bg-emerald-50 border-4 border-emerald-400 rounded-3xl p-5 shadow-sm transition-all';
+        vTitle.className = 'text-2xl md:text-3xl font-black text-emerald-700 flex items-center gap-2';
+        vTitle.textContent = '✅ 這是標準的扇形！';
+        vDesc.className = 'text-base md:text-lg font-bold text-emerald-800/90 mt-1';
+        vDesc.textContent = deg === 180 ? '半圓也是標準的扇形喔！（圓心角 180°）' : '頂點剛好在圓心上，兩條邊都是等長的半徑！';
+      } else {
+        vCard.className = 'bg-rose-50 border-4 border-rose-400 rounded-3xl p-5 shadow-sm transition-all';
+        vTitle.className = 'text-2xl md:text-3xl font-black text-rose-700 flex items-center gap-2';
+        vTitle.textContent = '❌ 這不是扇形！';
+        vDesc.className = 'text-base md:text-lg font-bold text-rose-800/90 mt-1';
+        vDesc.textContent = `頂點離開圓心了！兩條邊長度（${len1} 與 ${len2}）不是圓的半徑。`;
+      }
+
+      const reflexBubble = document.getElementById('s1-reflex-bubble');
+      reflexBubble.classList.toggle('hidden', !(isCenter && deg > 180));
+    }
+
+    // S1 Explore Pointer Events
+    (function initS1ExploreEvents() {
+      const canvas = document.getElementById('s1-explore-canvas');
+      canvas.addEventListener('pointerdown', e => {
+        canvas.setPointerCapture(e.pointerId);
+        const pos = getCanvasPos(canvas, e);
+        const { w, h } = setupCanvas(canvas);
+        const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.38;
+        const vx = cx + s1Ex.vx, vy = cy + s1Ex.vy;
+        const p1 = { x: cx + R * Math.cos(s1Ex.a1), y: cy + R * Math.sin(s1Ex.a1) };
+        const p2 = { x: cx + R * Math.cos(s1Ex.a2), y: cy + R * Math.sin(s1Ex.a2) };
+
+        if (Math.hypot(pos.x - vx, pos.y - vy) < 28) s1Ex.dragging = 'v';
+        else if (Math.hypot(pos.x - p1.x, pos.y - p1.y) < 28) s1Ex.dragging = 'p1';
+        else if (Math.hypot(pos.x - p2.x, pos.y - p2.y) < 28) s1Ex.dragging = 'p2';
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!s1Ex.dragging) return;
+        const pos = getCanvasPos(canvas, e);
+        const { w, h } = setupCanvas(canvas);
+        const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.38;
+
+        if (s1Ex.dragging === 'v') {
+          let dx = pos.x - cx, dy = pos.y - cy;
+          const d = Math.hypot(dx, dy);
+          if (d < 12) { dx = 0; dy = 0; }
+          else if (d > R * 0.75) { dx = dx / d * R * 0.75; dy = dy / d * R * 0.75; }
+          s1Ex.vx = dx; s1Ex.vy = dy;
+        } else {
+          const ang = Math.atan2(pos.y - cy, pos.x - cx);
+          if (s1Ex.dragging === 'p1') {
+            const sweep = normAngle(s1Ex.a2 - ang);
+            if (sweep > 0.25 && sweep < Math.PI * 2 - 0.25) s1Ex.a1 = ang;
+          } else {
+            const sweep = normAngle(ang - s1Ex.a1);
+            if (sweep > 0.25 && sweep < Math.PI * 2 - 0.25) s1Ex.a2 = ang;
+          }
+        }
+        drawS1Explore();
+      });
+      canvas.addEventListener('pointerup', () => { s1Ex.dragging = null; });
+    })();
+
+    // S1 Quiz Data (8 classic questions)
+    const s1Questions = [
+      { type: 'acute', isSector: true, title: '這個塗色圖形是扇形嗎？', reason: '✅ 是扇形！頂點在圓心上，兩條邊都是半徑，加上一段圓弧。' },
+      { type: 'reflex', isSector: true, title: '這塊大於 180° 的塗色圖形是扇形嗎？', reason: '✅ 是扇形！大於 180° 的優角，只要頂點在圓心、兩邊是半徑，依然是標準扇形！' },
+      { type: 'semi', isSector: true, title: '這個半圓是扇形嗎？', reason: '✅ 是扇形！半圓的頂點在圓心，圓心角是 180°，兩條邊剛好連成直徑（兩條半徑）。' },
+      { type: 'short', isSector: false, title: '這個塗色圖形是扇形嗎？', reason: '❌ 不是扇形！它的頂點沒有碰到圓心，兩條邊不是圓的半徑。' },
+      { type: 'past', isSector: false, title: '這個塗色圖形是扇形嗎？', reason: '❌ 不是扇形！它的頂點超過了圓心，兩條邊比半徑還長。' },
+      { type: 'oncirc', isSector: false, title: '這個塗色圖形是扇形嗎？', reason: '❌ 不是扇形！它的頂點在圓周上，不在圓心上。' },
+      { type: 'unequal', isSector: false, title: '這個塗色圖形是扇形嗎？', reason: '❌ 不是扇形！它的兩條直線邊不一樣長，不是同一個圓的半徑。' },
+      { type: 'baseball', isSector: false, title: '【生活素養題】臺中洲際棒球場紅框內是扇形嗎？', sub: '本壘板到左/右外野標竿各 325 呎，到中外野全壘打牆是 400 呎。', reason: '❌ 不是扇形！因為中外野距離 400 呎比兩側 325 呎長，全壘打牆不是以本壘板為圓心的同一個圓弧！' }
+    ];
+    let s1QIdx = 0;
+    let s1QAnswered = false;
+    let s1QCorrectCount = 0;
+    let s1QVerifyProgress = 0;
+    let s1QAnimId = null;
+
+    function loadS1Quiz() {
+      const q = s1Questions[s1QIdx];
+      s1QAnswered = false;
+      s1QVerifyProgress = 0;
+      document.getElementById('s1-q-badge').textContent = `第 ${s1QIdx + 1} / ${s1Questions.length} 題`;
+      document.getElementById('s1-q-title').textContent = q.title;
+      document.getElementById('s1-q-sub').textContent = q.sub || '仔細觀察頂點、兩條邊與弧線喔！';
+      document.getElementById('s1-q-feedback').classList.add('hidden');
+      drawS1Quiz();
+    }
+
+    function answerS1Quiz(choice) {
+      if (s1QAnswered) return;
+      s1QAnswered = true;
+      const q = s1Questions[s1QIdx];
+      const ok = choice === q.isSector;
+      const fb = document.getElementById('s1-q-feedback');
+      fb.classList.remove('hidden');
+      if (ok) {
+        s1QCorrectCount++;
+        earnStar('s1q-' + s1QIdx);
+        fb.className = 'p-4 rounded-2xl border-2 text-lg font-bold animate-pop bg-emerald-50 border-emerald-400 text-emerald-800';
+        fb.textContent = '🎉 答對了！' + q.reason;
+      } else {
+        onWrongAction();
+        fb.className = 'p-4 rounded-2xl border-2 text-lg font-bold animate-pop bg-rose-50 border-rose-400 text-rose-800';
+        fb.textContent = '😅 再想想喔！' + q.reason;
+      }
+      document.getElementById('s1-q-score').textContent = `答對：${s1QCorrectCount} / 8`;
+      // Play auxiliary circle verification animation
+      s1QVerifyProgress = 0.01;
+      animateS1Verify();
+    }
+
+    function animateS1Verify() {
+      if (s1QAnimId) cancelAnimationFrame(s1QAnimId);
+      function step() {
+        s1QVerifyProgress = Math.min(1, s1QVerifyProgress + 0.04);
+        drawS1Quiz();
+        if (s1QVerifyProgress < 1) s1QAnimId = requestAnimationFrame(step);
+      }
+      s1QAnimId = requestAnimationFrame(step);
+    }
+
+    function prevS1Quiz() { AudioFX.click(); s1QIdx = (s1QIdx - 1 + s1Questions.length) % s1Questions.length; loadS1Quiz(); }
+    function nextS1Quiz() { AudioFX.click(); s1QIdx = (s1QIdx + 1) % s1Questions.length; loadS1Quiz(); }
+
+    function drawS1Quiz() {
+      const canvas = document.getElementById('s1-quiz-canvas');
+      if (!canvas || canvas.offsetParent === null) return;
+      const { w, h, ctx } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const q = s1Questions[s1QIdx];
+      const cx = w / 2, cy = h / 2;
+      const R = Math.min(w, h) * 0.36;
+
+      if (q.type === 'baseball') {
+        // Draw Taichung Intercontinental Baseball Stadium
+        const bx = cx, by = h * 0.82;
+        const rSide = Math.min(w, h) * 0.52; // 325 ft
+        const rCenter = rSide * (400 / 325); // 400 ft
+        const aLeft = -Math.PI * 0.75;
+        const aRight = -Math.PI * 0.25;
+        const lx = bx + rSide * Math.cos(aLeft), ly = by + rSide * Math.sin(aLeft);
+        const rx = bx + rSide * Math.cos(aRight), ry = by + rSide * Math.sin(aRight);
+        const tx = bx, ty = by - rCenter;
+
+        // Outfield grass
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(lx, ly);
+        ctx.quadraticCurveTo(bx, ty - 45, rx, ry);
+        ctx.closePath();
+        ctx.fillStyle = '#4ADE80';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#DC2626';
+        ctx.stroke();
+
+        // Infield dirt
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.arc(bx, by, rSide * 0.45, aLeft, aRight);
+        ctx.closePath();
+        ctx.fillStyle = '#FCD34D';
+        ctx.fill();
+
+        // Diamond
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx - 38, by - 38);
+        ctx.lineTo(bx, by - 76);
+        ctx.lineTo(bx + 38, by - 38);
+        ctx.closePath();
+        ctx.fillStyle = '#22C55E';
+        ctx.fill();
+
+        // Center dashed line
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(tx, by - rCenter * 0.92);
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // Labels
+        ctx.font = '900 18px "Noto Sans TC"';
+        ctx.fillStyle = '#1E293B';
+        ctx.textAlign = 'center';
+        ctx.fillText('本壘板', bx, by + 28);
+        ctx.fillText('325 呎', (bx + lx) / 2 - 36, (by + ly) / 2 + 10);
+        ctx.fillText('325 呎', (bx + rx) / 2 + 36, (by + ry) / 2 + 10);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText('中外野 400 呎', bx, by - rSide * 0.78);
+
+        // Verification arc (radius = 325ft)
+        if (s1QVerifyProgress > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(bx, by, rSide, aLeft, aLeft + (aRight - aLeft) * s1QVerifyProgress);
+          ctx.setLineDash([10, 6]);
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#2563EB';
+          ctx.stroke();
+          ctx.restore();
+        }
+        return;
+      }
+
+      // Draw dashed reference circle
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.setLineDash([7, 7]);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#94A3B8';
+      ctx.stroke();
+      ctx.restore();
+
+      let vx = cx, vy = cy, a1 = -Math.PI / 2, a2 = 0;
+      if (q.type === 'acute') { a1 = -Math.PI * 0.7; a2 = -Math.PI * 0.25; }
+      else if (q.type === 'reflex') { a1 = Math.PI * 0.2; a2 = Math.PI * 1.75; }
+      else if (q.type === 'semi') { a1 = -Math.PI / 2; a2 = Math.PI / 2; }
+      else if (q.type === 'short') { vx = cx - 25; vy = cy - 45; a1 = -Math.PI * 0.75; a2 = -Math.PI * 0.35; }
+      else if (q.type === 'past') { vx = cx - 45; vy = cy; a1 = -Math.PI * 0.25; a2 = Math.PI * 0.25; }
+      else if (q.type === 'oncirc') { vx = cx + R * Math.cos(-Math.PI * 0.2); vy = cy + R * Math.sin(-Math.PI * 0.2); a1 = Math.PI * 0.7; a2 = Math.PI * 1.1; }
+      else if (q.type === 'unequal') { vx = cx + 30; vy = cy + 40; a1 = -Math.PI * 0.85; a2 = -Math.PI * 0.15; }
+
+      const p1 = { x: cx + R * Math.cos(a1), y: cy + R * Math.sin(a1) };
+
+      ctx.beginPath();
+      ctx.moveTo(vx, vy);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.arc(cx, cy, R, a1, a2, false);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#0369A1';
+      ctx.stroke();
+
+      // Center dot
+      ctx.beginPath();
+      ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#0F172A';
+      ctx.fill();
+
+      // Verification circle animation from vertex
+      if (s1QVerifyProgress > 0) {
+        const testR = Math.hypot(p1.x - vx, p1.y - vy);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(vx, vy, testR, 0, Math.PI * 2 * s1QVerifyProgress);
+        ctx.lineWidth = 4;
+        ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = q.isSector ? '#10B981' : '#EF4444';
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    /* =========================================================================
+       STAGE 2: 圓心角神槍手
+       ========================================================================= */
+    let s2Mode = 'measure';
+    function setS2Mode(mode) {
+      AudioFX.click();
+      s2Mode = mode;
+      document.getElementById('s2-tab-measure').classList.toggle('active', mode === 'measure');
+      document.getElementById('s2-tab-deduce').classList.toggle('active', mode === 'deduce');
+      document.getElementById('s2-measure-panel').classList.toggle('hidden', mode !== 'measure');
+      document.getElementById('s2-deduce-panel').classList.toggle('hidden', mode !== 'deduce');
+      setTimeout(() => { if (mode === 'measure') drawS2Measure(); else drawS2Deduce(); }, 20);
+    }
+
+    // S2 Measure State
+    const s2MeasureAngles = [60, 90, 135, 180, 240, 270];
+    let s2MIdx = 0;
+    let s2MInput = '';
+    let s2Strategy = 0; // 0: off, 1: 360-blank, 2: 180+extra
+    const prot = { x: 180, y: 260, rot: 0, dragging: null };
+
+    function snapProtractorCenter() {
+      AudioFX.snap();
+      const canvas = document.getElementById('s2-measure-canvas');
+      const { w, h } = setupCanvas(canvas);
+      prot.x = w / 2;
+      prot.y = h / 2;
+      drawS2Measure();
+    }
+    function rotateProtractor(d) {
+      AudioFX.click();
+      prot.rot += d * Math.PI / 180;
+      drawS2Measure();
+    }
+    function cycleS2Strategy() {
+      AudioFX.click();
+      s2Strategy = (s2Strategy + 1) % 3;
+      const box = document.getElementById('s2-strategy-text');
+      const ang = s2MeasureAngles[s2MIdx];
+      if (s2Strategy === 0) box.classList.add('hidden');
+      else if (s2Strategy === 1) {
+        box.classList.remove('hidden');
+        box.textContent = `策略 ①：先量出「空白處」是 ${360 - ang}°，再用 360° － ${360 - ang}° ＝ ？`;
+      } else {
+        box.classList.remove('hidden');
+        box.textContent = `策略 ②：畫一條平角輔助線（180°），再量出多出來的 ${ang - 180}°，180° ＋ ${ang - 180}° ＝ ？`;
+      }
+      drawS2Measure();
+    }
+
+    function changeS2Measure(delta) {
+      AudioFX.click();
+      s2MIdx = (s2MIdx + delta + s2MeasureAngles.length) % s2MeasureAngles.length;
+      s2MInput = '';
+      s2Strategy = 0;
+      document.getElementById('s2-m-input').textContent = '?';
+      document.getElementById('s2-m-feedback').classList.add('hidden');
+      document.getElementById('s2-strategy-text').classList.add('hidden');
+      document.getElementById('s2-m-badge').textContent = `題目 ${s2MIdx + 1} / ${s2MeasureAngles.length}`;
+      document.getElementById('s2-strategy-btn').classList.toggle('hidden', s2MeasureAngles[s2MIdx] <= 180);
+      drawS2Measure();
+    }
+
+    function drawS2Measure() {
+      const canvas = document.getElementById('s2-measure-canvas');
+      if (!canvas || canvas.offsetParent === null) return;
+      const { w, h, ctx } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2, cy = h / 2;
+      const R = Math.min(w, h) * 0.38;
+      const deg = s2MeasureAngles[s2MIdx];
+      const startA = -Math.PI / 2;
+      const endA = startA + deg * Math.PI / 180;
+
+      // Dashed full circle
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.stroke();
+      ctx.restore();
+
+      // Colored sector
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, R, startA, endA, false);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.5)';
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#D97706';
+      ctx.stroke();
+
+      // Angle arc indicator
+      ctx.beginPath();
+      ctx.arc(cx, cy, 32, startA, endA, false);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#EA580C';
+      ctx.stroke();
+
+      // Strategy helper lines
+      if (deg > 180 && s2Strategy === 1) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 48, endA, startA + Math.PI * 2, false);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#9333EA';
+        ctx.stroke();
+      } else if (deg > 180 && s2Strategy === 2) {
+        ctx.save();
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx, cy + R + 15);
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#9333EA';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Center dot
+      ctx.beginPath();
+      ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#0F172A';
+      ctx.fill();
+
+      // Draw Virtual Protractor
+      const pR = Math.min(w, h) * 0.34;
+      ctx.save();
+      ctx.translate(prot.x, prot.y);
+      ctx.rotate(prot.rot);
+
+      // Semi-transparent body
+      ctx.beginPath();
+      ctx.arc(0, 0, pR, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#0284C7';
+      ctx.stroke();
+
+      // Inner cutout
+      ctx.beginPath();
+      ctx.arc(0, 0, pR * 0.28, Math.PI, 0, false);
+      ctx.strokeStyle = 'rgba(2, 132, 199, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Ticks & Numbers (0 to 180)
+      for (let d = 0; d <= 180; d += 5) {
+        const rad = Math.PI + d * Math.PI / 180;
+        const isMajor = d % 10 === 0;
+        const len = isMajor ? 14 : 8;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(rad) * pR, Math.sin(rad) * pR);
+        ctx.lineTo(Math.cos(rad) * (pR - len), Math.sin(rad) * (pR - len));
+        ctx.lineWidth = isMajor ? 1.8 : 1;
+        ctx.strokeStyle = '#0369A1';
+        ctx.stroke();
+
+        if (d % 20 === 0) {
+          ctx.save();
+          ctx.rotate(rad + Math.PI / 2);
+          ctx.font = 'bold 11px "Noto Sans TC"';
+          ctx.fillStyle = '#0C4A6E';
+          ctx.textAlign = 'center';
+          ctx.fillText(d, 0, -pR + 25);
+          ctx.fillStyle = '#DC2626';
+          ctx.fillText(180 - d, 0, -pR + 39);
+          ctx.restore();
+        }
+      }
+
+      // Crosshair at protractor center
+      ctx.beginPath();
+      ctx.moveTo(-12, 0); ctx.lineTo(12, 0);
+      ctx.moveTo(0, -12); ctx.lineTo(0, 4);
+      ctx.strokeStyle = '#E11D48';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Center drag handle
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(225, 29, 72, 0.25)';
+      ctx.fill();
+
+      // Rotate handle at top (90 deg)
+      ctx.beginPath();
+      ctx.arc(0, -pR - 18, 14, 0, Math.PI * 2);
+      ctx.fillStyle = '#0284C7';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('↻', 0, -pR - 13);
+
+      ctx.restore();
+    }
+
+    (function initS2MeasureEvents() {
+      const canvas = document.getElementById('s2-measure-canvas');
+      canvas.addEventListener('pointerdown', e => {
+        canvas.setPointerCapture(e.pointerId);
+        const pos = getCanvasPos(canvas, e);
+        const { w, h } = setupCanvas(canvas);
+        const pR = Math.min(w, h) * 0.34;
+        const rx = prot.x + Math.cos(prot.rot - Math.PI / 2) * (pR + 18);
+        const ry = prot.y + Math.sin(prot.rot - Math.PI / 2) * (pR + 18);
+
+        if (Math.hypot(pos.x - rx, pos.y - ry) < 28) prot.dragging = 'rot';
+        else if (Math.hypot(pos.x - prot.x, pos.y - prot.y) < pR * 0.85) {
+          prot.dragging = 'move';
+          prot.ox = pos.x - prot.x;
+          prot.oy = pos.y - prot.y;
+        }
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!prot.dragging) return;
+        const pos = getCanvasPos(canvas, e);
+        if (prot.dragging === 'move') {
+          prot.x = pos.x - prot.ox;
+          prot.y = pos.y - prot.oy;
+        } else if (prot.dragging === 'rot') {
+          prot.rot = Math.atan2(pos.y - prot.y, pos.x - prot.x) + Math.PI / 2;
+        }
+        drawS2Measure();
+      });
+      canvas.addEventListener('pointerup', () => { prot.dragging = null; });
+    })();
+
+    buildNumpad('s2-m-numpad',
+      d => { if (s2MInput.length < 3) { s2MInput += d; document.getElementById('s2-m-input').textContent = s2MInput; } },
+      () => { s2MInput = s2MInput.slice(0, -1); document.getElementById('s2-m-input').textContent = s2MInput || '?'; },
+      () => {
+        const val = Number(s2MInput);
+        const target = s2MeasureAngles[s2MIdx];
+        const fb = document.getElementById('s2-m-feedback');
+        fb.classList.remove('hidden');
+        if (Math.abs(val - target) <= 3) {
+          earnStar('s2m-' + s2MIdx);
+          fb.className = 'mt-3 p-3 rounded-2xl border-2 font-bold text-base text-center animate-pop bg-emerald-50 border-emerald-400 text-emerald-800';
+          fb.textContent = `🎉 太神準了！標準答案是 ${target}°！`;
+        } else {
+          onWrongAction();
+          fb.className = 'mt-3 p-3 rounded-2xl border-2 font-bold text-base text-center animate-pop bg-rose-50 border-rose-400 text-rose-800';
+          fb.textContent = `😅 差一點點喔！再確認一下量角器刻度（注意內外圈）。`;
+        }
+      }
+    );
+
+    // S2 Deduce State (6 classic workbook problems)
+    const s2DeduceQs = [
+      { slices: [{ deg: 288, label: '288°', color: '#FFFFFF' }, { deg: 72, label: '?', color: '#FDE047' }], ans: 72, steps: '一個圓 ＝ 360°\n360° － 288° ＝ 72°' },
+      { slices: [{ deg: 160, label: '160°', color: '#FFFFFF' }, { deg: 50, label: '50°', color: '#F1F5F9' }, { deg: 150, label: '?', color: '#7DD3FC' }], ans: 150, steps: '360° － 160° － 50° ＝ 150°' },
+      { slices: [{ deg: 90, label: '1/4 圓', color: '#FFFFFF' }, { deg: 80, label: '80°', color: '#F1F5F9' }, { deg: 190, label: '?', color: '#6EE7B7' }], ans: 190, steps: '1/4 圓 ＝ 360° × 1/4 ＝ 90°\n360° － 90° － 80° ＝ 190°' },
+      { slices: [{ deg: 180, label: '180° (半圓)', color: '#FFFFFF' }, { deg: 50, label: '50°', color: '#F1F5F9' }, { deg: 130, label: '?', color: '#FDA4AF' }], ans: 130, steps: '下半圓 ＝ 180°\n180° － 50° ＝ 130°' },
+      { slices: [{ deg: 135, label: '135°', color: '#FFFFFF' }, { deg: 70, label: '70°', color: '#F1F5F9' }, { deg: 155, label: '?', color: '#C4B5FD' }], ans: 155, steps: '360° － 135° － 70° ＝ 155°' },
+      { slices: [{ deg: 180, label: '1/2 圓', color: '#FFFFFF' }, { deg: 40, label: '40°', color: '#F1F5F9' }, { deg: 140, label: '?', color: '#FDBA74' }], ans: 140, steps: '1/2 圓 ＝ 180°\n360° － 180° － 40° ＝ 140°' }
+    ];
+    let s2DIdx = 0;
+    let s2DInput = '';
+
+    function changeS2Deduce(delta) {
+      AudioFX.click();
+      s2DIdx = (s2DIdx + delta + s2DeduceQs.length) % s2DeduceQs.length;
+      s2DInput = '';
+      document.getElementById('s2-d-input').textContent = '?';
+      document.getElementById('s2-d-steps').classList.add('hidden');
+      document.getElementById('s2-d-feedback').classList.add('hidden');
+      document.getElementById('s2-d-badge').textContent = `推理題 ${s2DIdx + 1} / ${s2DeduceQs.length}`;
+      drawS2Deduce();
+    }
+
+    function toggleS2Steps() {
+      AudioFX.click();
+      const box = document.getElementById('s2-d-steps');
+      box.innerHTML = s2DeduceQs[s2DIdx].steps.replace(/\n/g, '<br>');
+      box.classList.toggle('hidden');
+    }
+
+    function drawS2Deduce() {
+      const canvas = document.getElementById('s2-deduce-canvas');
+      if (!canvas || canvas.offsetParent === null) return;
+      const { w, h, ctx } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.4;
+      const q = s2DeduceQs[s2DIdx];
+      let curA = -Math.PI / 2;
+
+      q.slices.forEach(s => {
+        const sweep = s.deg * Math.PI / 180;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R, curA, curA + sweep, false);
+        ctx.closePath();
+        ctx.fillStyle = s.color;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#334155';
+        ctx.stroke();
+
+        const midA = curA + sweep / 2;
+        const tx = cx + R * 0.56 * Math.cos(midA);
+        const ty = cy + R * 0.56 * Math.sin(midA);
+        ctx.font = '900 22px "Noto Sans TC"';
+        ctx.fillStyle = s.label === '?' ? '#B45309' : '#1E293B';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(s.label, tx, ty);
+
+        curA += sweep;
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#0F172A';
+      ctx.fill();
+    }
+
+    buildNumpad('s2-d-numpad',
+      d => { if (s2DInput.length < 3) { s2DInput += d; document.getElementById('s2-d-input').textContent = s2DInput; } },
+      () => { s2DInput = s2DInput.slice(0, -1); document.getElementById('s2-d-input').textContent = s2DInput || '?'; },
+      () => {
+        const val = Number(s2DInput);
+        const q = s2DeduceQs[s2DIdx];
+        const fb = document.getElementById('s2-d-feedback');
+        fb.classList.remove('hidden');
+        if (val === q.ans) {
+          earnStar('s2d-' + s2DIdx);
+          fb.className = 'mt-2 p-3 rounded-2xl border-2 font-bold text-base text-center animate-pop bg-emerald-50 border-emerald-400 text-emerald-800';
+          fb.textContent = `🎉 答對了！答案正是 ${q.ans}°！`;
+        } else {
+          onWrongAction();
+          fb.className = 'mt-2 p-3 rounded-2xl border-2 font-bold text-base text-center animate-pop bg-rose-50 border-rose-400 text-rose-800';
+          fb.textContent = `😅 算錯囉，點點看「顯示算式步驟」吧！`;
+        }
+      }
+    );
+
+    /* =========================================================================
+       STAGE 3: 幾分之幾圓實驗室
+       ========================================================================= */
+    let s3Mode = 'cake';
+    function setS3Mode(mode) {
+      AudioFX.click();
+      s3Mode = mode;
+      document.getElementById('s3-tab-cake').classList.toggle('active', mode === 'cake');
+      document.getElementById('s3-tab-arena').classList.toggle('active', mode === 'arena');
+      document.getElementById('s3-cake-panel').classList.toggle('hidden', mode !== 'cake');
+      document.getElementById('s3-arena-panel').classList.toggle('hidden', mode !== 'arena');
+      setTimeout(() => { if (mode === 'cake') drawS3Cake(); else drawS3Arena(); }, 20);
+    }
+
+    const s3DivOptions = [2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20];
+    let s3CakeType = 'div';
+    let s3DivN = 3;
+    let s3SelectedSlices = new Set([0]);
+    let s3FreeDeg = 120;
+
+    (function initS3DivBtns() {
+      const wrap = document.getElementById('s3-div-btns');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      s3DivOptions.forEach(n => {
+        const b = document.createElement('button');
+        b.dataset.div = n;
+        b.className = 'btn-3d px-3 py-1.5 rounded-xl font-black text-sm min-h-[40px] ' +
+          (n === s3DivN ? 'bg-emerald-500 text-white' : 'bg-emerald-50 text-emerald-900 border border-emerald-200');
+        b.textContent = n + ' 等分';
+        b.onclick = () => {
+          AudioFX.click();
+          s3CakeType = 'div';
+          s3DivN = n;
+          s3SelectedSlices = new Set([0]);
+          document.querySelectorAll('#s3-div-btns button').forEach(btn => {
+            btn.className = 'btn-3d px-3 py-1.5 rounded-xl font-black text-sm min-h-[40px] ' +
+              (Number(btn.dataset.div) === n ? 'bg-emerald-500 text-white' : 'bg-emerald-50 text-emerald-900 border border-emerald-200');
+          });
+          drawS3Cake();
+        };
+        wrap.appendChild(b);
+      });
+    })();
+
+    function setS3FreeAngle(val) {
+      s3CakeType = 'free';
+      s3FreeDeg = Number(val);
+      document.getElementById('s3-free-label').textContent = s3FreeDeg + '°';
+      document.querySelectorAll('#s3-div-btns button').forEach(btn => {
+        btn.className = 'btn-3d px-3 py-1.5 rounded-xl font-black text-sm min-h-[40px] bg-emerald-50 text-emerald-900 border border-emerald-200';
+      });
+      drawS3Cake();
+    }
+
+    function drawS3Cake() {
+      const canvas = document.getElementById('s3-cake-canvas');
+      if (!canvas || canvas.offsetParent === null) return;
+      const { w, h, ctx } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.42;
+      let deg = 0;
+
+      if (s3CakeType === 'div') {
+        const step = Math.PI * 2 / s3DivN;
+        for (let i = 0; i < s3DivN; i++) {
+          const a1 = -Math.PI / 2 + i * step;
+          const a2 = a1 + step;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, R, a1, a2, false);
+          ctx.closePath();
+          ctx.fillStyle = s3SelectedSlices.has(i) ? '#FDE047' : '#FFFBEB';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#D97706';
+          ctx.stroke();
+        }
+        deg = Math.round((s3SelectedSlices.size / s3DivN) * 360);
+      } else {
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFBEB';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + s3FreeDeg * Math.PI / 180, false);
+        ctx.closePath();
+        ctx.fillStyle = '#FDE047';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#D97706';
+        ctx.stroke();
+        deg = s3FreeDeg;
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#92400E';
+      ctx.fill();
+
+      // Update right info cards
+      document.getElementById('s3-big-angle').textContent = deg + '°';
+      const g = gcd(deg, 360);
+      const simpNum = deg / g, simpDen = 360 / g;
+      const fracHTML = deg === 0 ? '0 圓' :
+        deg === 360 ? '1 個完整的圓' :
+        `<span class="frac"><span class="frac-num">${deg}</span><span class="frac-den">360</span></span> 圓 ＝ <span class="frac text-rose-600"><span class="frac-num">${simpNum}</span><span class="frac-den">${simpDen}</span></span> 圓`;
+      document.getElementById('s3-big-frac').innerHTML = fracHTML;
+
+      document.getElementById('s3-formula-1').innerHTML =
+        `角度 → 分數：<span class="frac"><span class="frac-num">${deg}</span><span class="frac-den">360</span></span> ＝ <span class="text-rose-600 font-black">${simpNum}/${simpDen} 圓</span>`;
+      document.getElementById('s3-formula-2').innerHTML =
+        `分數 → 角度：360° × <span class="frac"><span class="frac-num">${simpNum}</span><span class="frac-den">${simpDen}</span></span> ＝ <span class="text-amber-600 font-black">${deg}°</span>`;
+    }
+
+    document.getElementById('s3-cake-canvas').addEventListener('pointerdown', e => {
+      if (s3CakeType !== 'div') return;
+      const canvas = document.getElementById('s3-cake-canvas');
+      const pos = getCanvasPos(canvas, e);
+      const { w, h } = setupCanvas(canvas);
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.42;
+      if (Math.hypot(pos.x - cx, pos.y - cy) > R) return;
+      let ang = normAngle(Math.atan2(pos.y - cy, pos.x - cx) + Math.PI / 2);
+      const idx = Math.floor(ang / (Math.PI * 2 / s3DivN)) % s3DivN;
+      AudioFX.slice();
+      if (s3SelectedSlices.has(idx)) s3SelectedSlices.delete(idx);
+      else s3SelectedSlices.add(idx);
+      drawS3Cake();
+    });
+
+    // S3 Arena
+    const s3Deg2FracQs = [
+      { deg: 120, num: 1, den: 3 },
+      { deg: 80, num: 2, den: 9 },
+      { deg: 135, num: 3, den: 8 },
+      { deg: 144, num: 2, den: 5 },
+      { deg: 72, num: 1, den: 5 },
+      { deg: 45, num: 1, den: 8 }
+    ];
+    const s3Frac2DegQs = [
+      { num: 1, den: 5, deg: 72 },
+      { num: 1, den: 8, deg: 45 },
+      { num: 1, den: 12, deg: 30 },
+      { num: 1, den: 18, deg: 20 },
+      { num: 3, den: 20, deg: 54 }
+    ];
+    let s3ArenaType = 'deg2frac';
+    let s3ArenaIdx = 0;
+    let s3ActiveField = 'num';
+    let s3Inputs = { num: '', den: '', deg: '' };
+
+    function setS3ArenaType(t) {
+      AudioFX.click();
+      s3ArenaType = t;
+      s3ArenaIdx = 0;
+      document.getElementById('s3-at-d2f').className = 'btn-3d px-5 py-3 rounded-2xl font-black text-base min-h-[48px] ' + (t === 'deg2frac' ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-700');
+      document.getElementById('s3-at-f2d').className = 'btn-3d px-5 py-3 rounded-2xl font-black text-base min-h-[48px] ' + (t === 'frac2deg' ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-700');
+      document.getElementById('s3-ans-frac-wrap').classList.toggle('hidden', t !== 'deg2frac');
+      document.getElementById('s3-ans-deg-wrap').classList.toggle('hidden', t !== 'frac2deg');
+      loadS3Arena();
+    }
+
+    function selectS3Field(f) {
+      AudioFX.click();
+      s3ActiveField = f;
+      document.getElementById('s3-box-num').className = `w-28 h-16 rounded-2xl text-3xl font-black ${f === 'num' ? 'border-4 border-amber-500 bg-amber-50 text-amber-800' : 'border-3 border-slate-300 bg-slate-50 text-slate-700'}`;
+      document.getElementById('s3-box-den').className = `w-28 h-16 rounded-2xl text-3xl font-black ${f === 'den' ? 'border-4 border-amber-500 bg-amber-50 text-amber-800' : 'border-3 border-slate-300 bg-slate-50 text-slate-700'}`;
+    }
+
+    function loadS3Arena() {
+      s3Inputs = { num: '', den: '', deg: '' };
+      s3ActiveField = s3ArenaType === 'deg2frac' ? 'num' : 'deg';
+      document.getElementById('s3-box-num').textContent = '?';
+      document.getElementById('s3-box-den').textContent = '?';
+      document.getElementById('s3-box-deg').textContent = '?';
+      document.getElementById('s3-arena-feedback').classList.add('hidden');
+      if (s3ArenaType === 'deg2frac') {
+        selectS3Field('num');
+        const q = s3Deg2FracQs[s3ArenaIdx];
+        document.getElementById('s3-arena-q').textContent = `圓心角 ${q.deg}° 的扇形，是幾分之幾圓？`;
+      } else {
+        const q = s3Frac2DegQs[s3ArenaIdx];
+        document.getElementById('s3-arena-q').innerHTML = `<span class="frac"><span class="frac-num">${q.num}</span><span class="frac-den">${q.den}</span></span> 圓的扇形，圓心角是幾度？`;
+      }
+      drawS3Arena();
+    }
+
+    function nextS3Arena(delta) {
+      AudioFX.click();
+      const arr = s3ArenaType === 'deg2frac' ? s3Deg2FracQs : s3Frac2DegQs;
+      s3ArenaIdx = (s3ArenaIdx + delta + arr.length) % arr.length;
+      loadS3Arena();
+    }
+
+    function drawS3Arena() {
+      const canvas = document.getElementById('s3-arena-canvas');
+      if (!canvas || canvas.offsetParent === null) return;
+      const { w, h, ctx } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.42;
+      const deg = s3ArenaType === 'deg2frac' ? s3Deg2FracQs[s3ArenaIdx].deg : s3Frac2DegQs[s3ArenaIdx].deg;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + deg * Math.PI / 180, false);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.45)';
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#059669';
+      ctx.stroke();
+    }
+
+    buildNumpad('s3-arena-numpad',
+      d => {
+        const f = s3ArenaType === 'deg2frac' ? s3ActiveField : 'deg';
+        if (s3Inputs[f].length < 3) {
+          s3Inputs[f] += d;
+          document.getElementById('s3-box-' + f).textContent = s3Inputs[f];
+        }
+      },
+      () => {
+        const f = s3ArenaType === 'deg2frac' ? s3ActiveField : 'deg';
+        s3Inputs[f] = s3Inputs[f].slice(0, -1);
+        document.getElementById('s3-box-' + f).textContent = s3Inputs[f] || '?';
+      },
+      () => {
+        const fb = document.getElementById('s3-arena-feedback');
+        fb.classList.remove('hidden');
+        if (s3ArenaType === 'deg2frac') {
+          const q = s3Deg2FracQs[s3ArenaIdx];
+          const n = Number(s3Inputs.num), d = Number(s3Inputs.den);
+          if (n === q.num && d === q.den) {
+            earnStar('s3a-d2f-' + s3ArenaIdx);
+            fb.className = 'mt-3 p-3 rounded-2xl border-2 font-bold text-base text-center animate-pop bg-emerald-50 border-emerald-400 text-emerald-800';
+            fb.textContent = `🎉 答對了！${q.deg}/360 約分後正是 ${q.num}/${q.den} 圓！`;
+          } else {
+            onWrongAction();
+            fb.className = 'mt-3 p-3 rounded-2xl border-2 font-bold text-base text-center animate-pop bg-rose-50 border-rose-400 text-rose-800';
+            fb.textContent = `💡 提示：先把 ${q.deg}/360 上下同除以 ${gcd(q.deg, 360)} 約分看看！`;
+          }
+        } else {
+          const q = s3Frac2DegQs[s3ArenaIdx];
+          if (Number(s3Inputs.deg) === q.deg) {
+            earnStar('s3a-f2d-' + s3ArenaIdx);
+            fb.className = 'mt-3 p-3 rounded-2xl border-2 font-bold text-base text-center animate-pop bg-emerald-50 border-emerald-400 text-emerald-800';
+            fb.textContent = `🎉 太棒了！360° × ${q.num}/${q.den} ＝ ${q.deg}°！`;
+          } else {
+            onWrongAction();
+            fb.className = 'mt-3 p-3 rounded-2xl border-2 font-bold text-base text-center animate-pop bg-rose-50 border-rose-400 text-rose-800';
+            fb.textContent = `💡 提示：用 360 ÷ ${q.den} × ${q.num} 算算看！`;
+          }
+        }
+      }
+    );
+
+    /* =========================================================================
+       STAGE 4: 扇形製圖工坊
+       ========================================================================= */
+    const s4Tasks = [
+      { title: '半徑 4 公分，圓心角 110°', r: 4, deg: 110, frac: null },
+      { title: '半徑 3 公分，圓心角 250°', r: 3, deg: 250, frac: null },
+      { title: '半徑 4 公分，1/12 圓', r: 4, deg: 30, frac: '1/12' },
+      { title: '半徑 3 公分，1/6 圓', r: 3, deg: 60, frac: '1/6' }
+    ];
+    let s4Idx = 0;
+    const s4State = {
+      step: 1, // 1..5 (5=done)
+      rCm: 2,
+      compassProg: 0,
+      fracSolved: false,
+      markDeg: 45,
+      draggingMark: false
+    };
+
+    (function initS4TaskBtns() {
+      const wrap = document.getElementById('s4-task-btns');
+      s4Tasks.forEach((t, i) => {
+        const b = document.createElement('button');
+        b.className = 'btn-3d px-4 py-2 rounded-2xl font-bold text-sm md:text-base min-h-[44px] ' +
+          (i === 0 ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-900 border border-amber-300');
+        b.textContent = `任務 ${i + 1}`;
+        b.onclick = () => { AudioFX.click(); loadS4Task(i); };
+        wrap.appendChild(b);
+      });
+    })();
+
+    function loadS4Task(idx) {
+      s4Idx = idx;
+      const t = s4Tasks[idx];
+      s4State.step = 1;
+      s4State.rCm = 2;
+      s4State.compassProg = 0;
+      s4State.fracSolved = !t.frac;
+      s4State.markDeg = 45;
+
+      document.querySelectorAll('#s4-task-btns button').forEach((b, i) => {
+        b.className = 'btn-3d px-4 py-2 rounded-2xl font-bold text-sm md:text-base min-h-[44px] ' +
+          (i === idx ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-900 border border-amber-300');
+      });
+      document.getElementById('s4-task-title').textContent = t.title;
+      document.getElementById('s4-r-slider').value = 2;
+      document.getElementById('s4-r-label').textContent = '2.0 cm (4格)';
+      document.getElementById('s4-score-banner').classList.add('hidden');
+      document.getElementById('s4-stamp').classList.add('hidden');
+      document.getElementById('s4-feedback').classList.add('hidden');
+      document.getElementById('s4-frac-input').value = '';
+      if (t.frac) {
+        document.getElementById('s4-frac-prompt').textContent = `先算算看：${t.frac} 圓的圓心角是幾度？`;
+      }
+      updateS4StepUI();
+      drawS4();
+    }
+
+    function updateS4StepUI() {
+      const t = s4Tasks[s4Idx];
+      for (let i = 1; i <= 4; i++) {
+        const box = document.getElementById('s4-step-' + i);
+        const chk = document.getElementById('s4-check-' + i);
+        const btn = document.getElementById('s4-btn-' + i);
+        if (i < s4State.step) {
+          box.className = 'p-3.5 rounded-2xl border-2 border-emerald-400 bg-emerald-50 transition-all';
+          chk.textContent = '✅ 已完成';
+          btn.disabled = true;
+        } else if (i === s4State.step) {
+          box.className = 'p-3.5 rounded-2xl border-2 border-sky-400 bg-sky-50 transition-all';
+          chk.textContent = '👉 進行中';
+          btn.disabled = (i === 3 && !s4State.fracSolved);
+        } else {
+          box.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 opacity-60 transition-all';
+          chk.textContent = '⏳ 等待中';
+          btn.disabled = true;
+        }
+      }
+      document.getElementById('s4-frac-calc').classList.toggle('hidden', !(s4State.step === 3 && t.frac && !s4State.fracSolved));
+      document.getElementById('s4-cur-deg').textContent = s4State.markDeg + '°';
+    }
+
+    function updateS4RadiusPreview(val) {
+      s4State.rCm = Number(val);
+      document.getElementById('s4-r-label').textContent = `${s4State.rCm.toFixed(1)} cm (${s4State.rCm * 2}格)`;
+      drawS4();
+    }
+
+    function doS4Step1() {
+      const t = s4Tasks[s4Idx];
+      const fb = document.getElementById('s4-feedback');
+      if (s4State.rCm !== t.r) {
+        AudioFX.buzz();
+        fb.className = 'p-2.5 rounded-xl text-center font-bold text-base bg-rose-50 text-rose-700 border border-rose-300';
+        fb.textContent = `❌ 半徑不對喔！目標是 ${t.r} 公分（${t.r * 2} 小格）。`;
+        fb.classList.remove('hidden');
+        return;
+      }
+      AudioFX.ding();
+      fb.classList.add('hidden');
+      // Animate compass
+      s4State.compassProg = 0.02;
+      function anim() {
+        s4State.compassProg = Math.min(1, s4State.compassProg + 0.05);
+        drawS4();
+        if (s4State.compassProg < 1) requestAnimationFrame(anim);
+        else { s4State.step = 2; updateS4StepUI(); drawS4(); }
+      }
+      requestAnimationFrame(anim);
+    }
+
+    function doS4Step2() {
+      AudioFX.snap();
+      s4State.step = 3;
+      updateS4StepUI();
+      drawS4();
+    }
+
+    function checkS4FracAngle() {
+      const t = s4Tasks[s4Idx];
+      const val = Number(document.getElementById('s4-frac-input').value);
+      const fb = document.getElementById('s4-feedback');
+      if (val === t.deg) {
+        AudioFX.ding();
+        s4State.fracSolved = true;
+        fb.className = 'p-2.5 rounded-xl text-center font-bold text-base bg-emerald-50 text-emerald-700 border border-emerald-300';
+        fb.textContent = `✅ 答對了！${t.frac} 圓 ＝ ${t.deg}°，現在拖曳橘色點量出 ${t.deg}° 吧！`;
+        fb.classList.remove('hidden');
+        updateS4StepUI();
+      } else {
+        AudioFX.buzz();
+        fb.className = 'p-2.5 rounded-xl text-center font-bold text-base bg-rose-50 text-rose-700 border border-rose-300';
+        fb.textContent = `😅 再算算看：360° × ${t.frac} 是幾度呢？`;
+        fb.classList.remove('hidden');
+      }
+    }
+
+    function doS4Step3() {
+      const t = s4Tasks[s4Idx];
+      const fb = document.getElementById('s4-feedback');
+      if (Math.abs(s4State.markDeg - t.deg) <= 3) {
+        AudioFX.ding();
+        s4State.markDeg = t.deg;
+        s4State.step = 4;
+        fb.classList.add('hidden');
+        updateS4StepUI();
+        drawS4();
+      } else {
+        AudioFX.buzz();
+        fb.className = 'p-2.5 rounded-xl text-center font-bold text-base bg-rose-50 text-rose-700 border border-rose-300';
+        fb.textContent = `😅 目前是 ${s4State.markDeg}°，目標是 ${t.deg}°（誤差 ±3° 內即可）！`;
+        fb.classList.remove('hidden');
+      }
+    }
+
+    function doS4Step4() {
+      AudioFX.cheer();
+      launchConfetti();
+      s4State.step = 5;
+      earnStar('s4-' + s4Idx);
+      updateS4StepUI();
+      drawS4();
+      document.getElementById('s4-stamp').classList.remove('hidden');
+      const banner = document.getElementById('s4-score-banner');
+      banner.textContent = `🎉 完美製圖！精準度 100 分！完成了「${s4Tasks[s4Idx].title}」扇形！`;
+      banner.classList.remove('hidden');
+      summonRandomHero('win');
+    }
+
+    function drawS4() {
+      const canvas = document.getElementById('s4-canvas');
+      if (!canvas || canvas.offsetParent === null) return;
+      const { w, h, ctx } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2, cy = h / 2;
+      const gridPx = Math.min(w, h) / 20; // 1 small grid = 0.5cm, 2 grids = 1cm
+      const R = s4State.rCm * 2 * gridPx;
+
+      // Draw Grid Paper
+      ctx.strokeStyle = '#BAE6FD';
+      ctx.lineWidth = 1;
+      for (let x = cx % gridPx; x < w; x += gridPx) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = cy % gridPx; y < h; y += gridPx) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // Center dot
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#0F172A';
+      ctx.fill();
+
+      // Step 1 preview radius bar
+      if (s4State.step === 1 && s4State.compassProg === 0) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + R, cy);
+        ctx.strokeStyle = '#0284C7';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx + R, cy, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#0284C7';
+        ctx.fill();
+      }
+
+      // Compass Circle (steps 1..4)
+      if (s4State.compassProg > 0 && s4State.step < 5) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2 * s4State.compassProg);
+        ctx.strokeStyle = s4State.step === 4 ? '#94A3B8' : '#334155';
+        if (s4State.step === 4) ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Step 2+: First radius (horizontal right, 0 deg)
+      if (s4State.step >= 2 && s4State.step < 5) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + R, cy);
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+
+      // Step 3: Protractor guide & draggable angle marker (counter-clockwise from right)
+      if (s4State.step === 3) {
+        const pR = R * 0.92;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, pR, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(2, 132, 199, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        for (let d = 0; d < 360; d += 10) {
+          const rad = -d * Math.PI / 180;
+          const isMaj = d % 30 === 0;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(rad) * pR, cy + Math.sin(rad) * pR);
+          ctx.lineTo(cx + Math.cos(rad) * (pR - (isMaj ? 12 : 6)), cy + Math.sin(rad) * (pR - (isMaj ? 12 : 6)));
+          ctx.strokeStyle = '#0284C7';
+          ctx.stroke();
+          if (isMaj) {
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillStyle = '#0369A1';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(d + '°', cx + Math.cos(rad) * (pR - 24), cy + Math.sin(rad) * (pR - 24));
+          }
+        }
+        ctx.restore();
+
+        // Draggable pencil dot
+        const mRad = -s4State.markDeg * Math.PI / 180;
+        const mx = cx + R * Math.cos(mRad), my = cy + R * Math.sin(mRad);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(mx, my);
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.arc(mx, my, 16, 0, Math.PI * 2);
+        ctx.fillStyle = '#F59E0B';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+      }
+
+      // Step 4: Preview second radius before erasing
+      if (s4State.step === 4) {
+        const mRad = -s4State.markDeg * Math.PI / 180;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + R * Math.cos(mRad), cy + R * Math.sin(mRad));
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+
+      // Step 5: Final clean filled sector!
+      if (s4State.step === 5) {
+        const mRad = -s4State.markDeg * Math.PI / 180;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R, 0, mRad, true);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.6)';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#D97706';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 28, 0, mRad, true);
+        ctx.strokeStyle = '#EA580C';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+    }
+
+    (function initS4Events() {
+      const canvas = document.getElementById('s4-canvas');
+      canvas.addEventListener('pointerdown', e => {
+        if (s4State.step !== 3 || !s4State.fracSolved) return;
+        canvas.setPointerCapture(e.pointerId);
+        s4State.draggingMark = true;
+        updateS4MarkFromPointer(e);
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!s4State.draggingMark) return;
+        updateS4MarkFromPointer(e);
+      });
+      canvas.addEventListener('pointerup', () => { s4State.draggingMark = false; });
+
+      function updateS4MarkFromPointer(e) {
+        const pos = getCanvasPos(canvas, e);
+        const { w, h } = setupCanvas(canvas);
+        const cx = w / 2, cy = h / 2;
+        let deg = Math.round(normAngle(-Math.atan2(pos.y - cy, pos.x - cx)) * 180 / Math.PI);
+        if (deg === 0) deg = 360;
+        s4State.markDeg = deg;
+        document.getElementById('s4-cur-deg').textContent = deg + '°';
+        drawS4();
+      }
+    })();
+
+    /* =========================================================================
+       STAGE 5: 向日葵終極大挑戰
+       ========================================================================= */
+    let s5Mode = 'combine';
+    function setS5Mode(mode) {
+      AudioFX.click();
+      s5Mode = mode;
+      document.getElementById('s5-tab-combine').classList.toggle('active', mode === 'combine');
+      document.getElementById('s5-tab-triangle').classList.toggle('active', mode === 'triangle');
+      document.getElementById('s5-combine-panel').classList.toggle('hidden', mode !== 'combine');
+      document.getElementById('s5-triangle-panel').classList.toggle('hidden', mode !== 'triangle');
+      setTimeout(() => { if (mode === 'combine') drawS5Combine(); else drawS5Tri(); }, 20);
+    }
+
+    // S5 Combine
+    const s5CombineQs = [
+      { f1: '1/4', d1: 90, f2: '1/8', d2: 45, ansDeg: 135, ansNum: 3, ansDen: 8 },
+      { f1: '1/3', d1: 120, f2: '1/6', d2: 60, ansDeg: 180, ansNum: 1, ansDen: 2 },
+      { f1: '1/5', d1: 72, f2: '1/10', d2: 36, ansDeg: 108, ansNum: 3, ansDen: 10 }
+    ];
+    let s5CIdx = 0;
+    const s5C = { rx: 0, ry: 0, snapped: false, dragging: false, ox: 0, oy: 0 };
+
+    function loadS5Combine(idx) {
+      AudioFX.click();
+      s5CIdx = idx;
+      const q = s5CombineQs[idx];
+      document.querySelectorAll('#s5-c-tabs button').forEach((b, i) => {
+        b.className = 'btn-3d px-4 py-2 rounded-xl font-bold text-sm ' + (i === idx ? 'bg-amber-500 text-white' : 'bg-amber-100 text-amber-900');
+      });
+      document.getElementById('s5-c-title').textContent = `合併 ${q.f1} 圓 和 ${q.f2} 圓`;
+      document.getElementById('s5-c-deg').value = '';
+      document.getElementById('s5-c-num').value = '';
+      document.getElementById('s5-c-den').value = '';
+      document.getElementById('s5-c-feedback').classList.add('hidden');
+      resetS5Combine();
+    }
+
+    function resetS5Combine() {
+      const canvas = document.getElementById('s5-combine-canvas');
+      const { w, h } = setupCanvas(canvas);
+      s5C.rx = w * 0.68;
+      s5C.ry = h * 0.56;
+      s5C.snapped = false;
+      document.getElementById('s5-c-drag-hint').textContent = '👆 拖曳右側扇形靠近左側扇形，體驗「喀噠」磁吸合體！';
+      drawS5Combine();
+    }
+
+    function drawS5Combine() {
+      const canvas = document.getElementById('s5-combine-canvas');
+      if (!canvas || canvas.offsetParent === null) return;
+      const { w, h, ctx } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      if (s5C.rx === 0) { s5C.rx = w * 0.68; s5C.ry = h * 0.56; }
+      const q = s5CombineQs[s5CIdx];
+      const R = Math.min(w, h) * 0.34;
+      const lx = w * 0.34, ly = h * 0.56;
+
+      // Left fixed sector (from -90 deg clockwise by d1)
+      const a0 = -Math.PI / 2;
+      const a1 = a0 + q.d1 * Math.PI / 180;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.arc(lx, ly, R, a0, a1, false);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#0284C7';
+      ctx.stroke();
+
+      ctx.font = '900 20px "Noto Sans TC"';
+      ctx.fillStyle = '#0369A1';
+      ctx.textAlign = 'center';
+      ctx.fillText(q.f1 + ' 圓', lx + R * 0.5 * Math.cos((a0 + a1) / 2), ly + R * 0.5 * Math.sin((a0 + a1) / 2));
+
+      // Right draggable sector (starts at a1, sweeps d2)
+      const rx = s5C.snapped ? lx : s5C.rx;
+      const ry = s5C.snapped ? ly : s5C.ry;
+      const a2 = a1 + q.d2 * Math.PI / 180;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.arc(rx, ry, R, a1, a2, false);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.65)';
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#D97706';
+      ctx.stroke();
+
+      ctx.fillStyle = '#92400E';
+      ctx.fillText(q.f2 + ' 圓', rx + R * 0.55 * Math.cos((a1 + a2) / 2), ry + R * 0.55 * Math.sin((a1 + a2) / 2));
+    }
+
+    (function initS5CombineEvents() {
+      const canvas = document.getElementById('s5-combine-canvas');
+      canvas.addEventListener('pointerdown', e => {
+        if (s5C.snapped) return;
+        canvas.setPointerCapture(e.pointerId);
+        const pos = getCanvasPos(canvas, e);
+        if (Math.hypot(pos.x - s5C.rx, pos.y - s5C.ry) < 140) {
+          s5C.dragging = true;
+          s5C.ox = pos.x - s5C.rx;
+          s5C.oy = pos.y - s5C.ry;
+        }
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!s5C.dragging) return;
+        const pos = getCanvasPos(canvas, e);
+        const { w, h } = setupCanvas(canvas);
+        const lx = w * 0.34, ly = h * 0.56;
+        s5C.rx = pos.x - s5C.ox;
+        s5C.ry = pos.y - s5C.oy;
+        if (Math.hypot(s5C.rx - lx, s5C.ry - ly) < 42) {
+          s5C.snapped = true;
+          s5C.dragging = false;
+          AudioFX.snap();
+          document.getElementById('s5-c-drag-hint').textContent = '✨ 喀噠！合體成功！現在算出合併後的角度與分數吧！';
+        }
+        drawS5Combine();
+      });
+      canvas.addEventListener('pointerup', () => { s5C.dragging = false; });
+    })();
+
+    function checkS5Combine() {
+      const q = s5CombineQs[s5CIdx];
+      const deg = Number(document.getElementById('s5-c-deg').value);
+      const num = Number(document.getElementById('s5-c-num').value);
+      const den = Number(document.getElementById('s5-c-den').value);
+      const fb = document.getElementById('s5-c-feedback');
+      fb.classList.remove('hidden');
+      if (deg === q.ansDeg && num === q.ansNum && den === q.ansDen) {
+        AudioFX.cheer();
+        earnStar('s5c-' + s5CIdx);
+        fb.className = 'p-4 rounded-2xl border-2 font-bold text-lg text-center animate-pop bg-emerald-50 border-emerald-400 text-emerald-800';
+        fb.textContent = `🎉 全部答對！合併後是 ${q.ansDeg}°，也就是 ${q.ansNum}/${q.ansDen} 圓！`;
+      } else {
+        onWrongAction();
+        fb.className = 'p-4 rounded-2xl border-2 font-bold text-lg text-center animate-pop bg-rose-50 border-rose-400 text-rose-800';
+        fb.textContent = `💡 提示：先分別算出兩個扇形的角度（${q.d1}° 和 ${q.d2}°），再相加並約分喔！`;
+      }
+    }
+
+    // S5 Triangle OAB
+    const triState = { s1: false, s2: false, s3: false, isoChoice: null };
+    function toggleTriStep(n) {
+      AudioFX.snap();
+      triState['s' + n] = !triState['s' + n];
+      const clues = [];
+      if (triState.s1) clues.push('① 連接 A、B 後形成三角形 OAB。');
+      if (triState.s2) clues.push('② OA 與 OB 都是同一個圓的半徑（等長），所以是等腰三角形，∠1 ＝ ∠2！');
+      if (triState.s3) clues.push('③ 1/6 圓的圓心角 ∠O ＝ 360° × 1/6 ＝ 60°。');
+      document.getElementById('tri-clue-box').innerHTML = clues.length ? clues.join('<br>') : '👆 點擊左側三個探索按鈕，一步步找出線索吧！';
+      drawS5Tri();
+    }
+
+    function selectTriIso(val) {
+      AudioFX.click();
+      triState.isoChoice = val;
+      document.getElementById('tri-iso-yes').className = 'btn-3d py-3 rounded-2xl font-black text-lg min-h-[50px] ' + (val === true ? 'bg-emerald-500 text-white' : 'bg-white border-2 border-emerald-400 text-emerald-800');
+      document.getElementById('tri-iso-no').className = 'btn-3d py-3 rounded-2xl font-black text-lg min-h-[50px] ' + (val === false ? 'bg-rose-500 text-white' : 'bg-white border-2 border-slate-300 text-slate-700');
+    }
+
+    function checkTriAnswer() {
+      const a1 = Number(document.getElementById('tri-a1').value);
+      const a2 = Number(document.getElementById('tri-a2').value);
+      const fb = document.getElementById('tri-feedback');
+      fb.classList.remove('hidden');
+      if (a1 === 60 && a2 === 60 && triState.isoChoice === true) {
+        AudioFX.cheer();
+        launchConfetti();
+        earnStar('s5-tri');
+        fb.className = 'p-4 rounded-2xl border-2 font-bold text-lg text-center animate-pop bg-amber-100 border-amber-400 text-amber-900';
+        fb.innerHTML = '🏆 太強了！∠1＝∠2＝(180°－60°)÷2＝60°，三個角都是 60°，所以是正三角形！<br>🌻 恭喜成為向日葵班扇形大師！';
+        summonRandomHero('win');
+        setTimeout(showHonorHall, 1400);
+      } else {
+        onWrongAction();
+        fb.className = 'p-4 rounded-2xl border-2 font-bold text-lg text-center animate-pop bg-rose-50 border-rose-400 text-rose-800';
+        fb.textContent = '💡 提示：三角形內角和是 180°，減去圓心角 60° 後，剩下的平分給 ∠1 和 ∠2 喔！';
+      }
+    }
+
+    function drawS5Tri() {
+      const canvas = document.getElementById('s5-tri-canvas');
+      if (!canvas || canvas.offsetParent === null) return;
+      const { w, h, ctx } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const ox = w * 0.28, oy = h * 0.78;
+      const R = Math.min(w * 0.52, h * 0.65);
+      const ax = ox + R, ay = oy;
+      const bx = ox + R * Math.cos(-Math.PI / 3), by = oy + R * Math.sin(-Math.PI / 3);
+
+      // Sector 1/6 circle
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.arc(ox, oy, R, 0, -Math.PI / 3, true);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.5)';
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#334155';
+      ctx.stroke();
+
+      // Step 2: Highlight OA and OB
+      if (triState.s2) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(ax, ay); ctx.lineTo(ox, oy); ctx.lineTo(bx, by);
+        ctx.lineWidth = 7;
+        ctx.strokeStyle = '#F59E0B';
+        ctx.stroke();
+        ctx.font = '900 16px "Noto Sans TC"';
+        ctx.fillStyle = '#B45309';
+        ctx.fillText('半徑相等', (ox + ax) / 2, ay + 24);
+        ctx.fillText('半徑相等', (ox + bx) / 2 - 42, (oy + by) / 2);
+        ctx.restore();
+      }
+
+      // Step 1: Chord AB
+      if (triState.s1) {
+        ctx.save();
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#0284C7';
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.font = '900 20px "Noto Sans TC"';
+        ctx.fillStyle = '#0369A1';
+        ctx.fillText('∠1', bx - 2, by + 42);
+        ctx.fillText('∠2', ax - 42, ay - 12);
+      }
+
+      // Step 3: Angle O = 60 deg
+      if (triState.s3) {
+        ctx.beginPath();
+        ctx.arc(ox, oy, 38, 0, -Math.PI / 3, true);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#059669';
+        ctx.stroke();
+        ctx.font = '900 20px "Noto Sans TC"';
+        ctx.fillStyle = '#059669';
+        ctx.fillText('60°', ox + 52, oy - 16);
+      }
+
+      // Points O, A, B
+      ctx.font = '900 22px "Noto Sans TC"';
+      ctx.fillStyle = '#0F172A';
+      ctx.fillText('O', ox - 24, oy + 8);
+      ctx.fillText('A', ax + 12, ay + 8);
+      ctx.fillText('B', bx - 8, by - 14);
+      ctx.beginPath(); ctx.arc(ox, oy, 6, 0, Math.PI * 2); ctx.fill();
+    }
+
+    /* =========================================================================
+       INITIALIZE ON LOAD
+       ========================================================================= */
+    window.onload = function () {
+      loadS1Quiz();
+      loadS3Arena();
+      loadS4Task(0);
+      drawS1Explore();
+      updateHud();
+      scheduleNextAutoHero();
+    };
+  </script>
+</body>
+</html>
